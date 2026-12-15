@@ -7400,6 +7400,12 @@ export class ChartProgram {
   readonly graphicSpec: GraphicSpec;
   readonly resolvedScales: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   readonly materializationConfigs: MaterializationConfigs;
+  /** `materializationConfigs.marks`: each mark's drawn appearance, by mark id. */
+  readonly markConfigs: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  /** `materializationConfigs.guides`: the axis, grid and legend settings. */
+  readonly guideConfigs: Readonly<Record<string, unknown>>;
+  /** `materializationConfigs.title`: the chart title's settings, when it has one. */
+  readonly titleConfig: Readonly<Record<string, unknown>> | undefined;
   readonly children: Readonly<Record<string, ChartProgram>>;
   readonly compositionSpec?: CompositionSpec;
   readonly context: Readonly<Record<string, unknown>>;

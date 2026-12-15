@@ -275,6 +275,18 @@ function operation(name) {
     : name.match(/^[a-z]+/)?.[0] ?? "";
 }
 
+// Options an ordinary request never states: each is a value another call hands
+// over, or a policy whose default is what a chart author wants. Cards mark
+// them `advanced`; describeAction lists them only when the call states one.
+export const ADVANCED_OPTIONS = Object.freeze({
+  prepared: "the result of the matching prepare* function",
+  requestToken: "the token the matching prepare* call was given",
+  dependents: "what happens to data and marks derived from the edited dataset (default: recompute)",
+  sourceBinding: "whether the regression refits when its points change (default from the stated options)",
+  population: "which rows a statistic reads (default: the bound data)",
+  scaleDomain: "which rows a hidden category keeps in the scale domain"
+});
+
 export function authoringRoles(action) {
   if (action.layer === "primitive") return ["H4"];
   const roles = [];

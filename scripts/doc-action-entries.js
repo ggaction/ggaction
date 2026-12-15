@@ -1,5 +1,6 @@
 import { buildDocProvenance } from "./doc-provenance.js";
 import { declaredActionMetadata } from "./action-card-source.js";
+import { ADVANCED_OPTIONS } from "./action-card-metadata.js";
 import { publicOptionDeclarations } from "./generate-doc-signatures.js";
 
 function titleId(title) {
@@ -70,7 +71,8 @@ export async function explicitActionPages({ catalog, sections, legacyLocations, 
       const typeNames = [...new Set(declaration.signature.match(/\b[A-Z][A-Za-z0-9]+\b/g) ?? [])]
         .filter(name => name !== "ChartProgram" && namedDeclarations.has(name));
       const optionRows = declaration.options.map(option =>
-        `| \`${option.name}\` | ${option.required ? "Required" : option.requiredInSomeForm ? "Required in some forms" : "Optional"} | ${typeCell(option.type)} |`
+        `| \`${option.name}\` | ${option.required ? "Required" : option.requiredInSomeForm ? "Required in some forms" : "Optional"}${
+          Object.hasOwn(ADVANCED_OPTIONS, option.name) ? ` (advanced: ${ADVANCED_OPTIONS[option.name]})` : ""} | ${typeCell(option.type)} |`
       );
       return [
         `### \`${action.name}\``, "",

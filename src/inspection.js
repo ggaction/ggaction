@@ -82,16 +82,20 @@ export function getExpressionFunctions(options = {}) {
 const KINDS = new Set(["data", "mark", "scale", "coordinate", "guide", ...STORED_RESOURCE_KINDS]);
 const RESTATING_ACTIONS = new Set(["editPlot", "switchMark"]);
 const ACTION_DESCRIPTORS = new Map(BUILTIN_ACTION_DESCRIPTOR_RECORDS.map(
-  ([name, options, idOptions, prerequisites, entryPoints, editableVia]) => [name, {
-    options: options.map(([path, required, kind, choices, unit]) => ({
+  ([name, options, idOptions, prerequisites, entryPoints, editableVia, layer, wraps, lifecycle]) => [name, {
+    options: options.map(([path, required, kind, choices, unit, advanced]) => ({
       path, required, kind,
       ...(choices === null ? {} : { choices }),
-      ...(unit === null ? {} : { unit })
+      ...(unit === null ? {} : { unit }),
+      ...(advanced ? { advanced: true } : {})
     })),
     idOptions,
     prerequisites,
     entryPoints,
-    editableVia
+    editableVia,
+    layer,
+    wraps,
+    lifecycle
   }]
 ));
 
@@ -385,6 +389,25 @@ export function getDatasetSchema(program, { data, childPath } = {}) {
   return cloneAndFreeze({ data: dataset.id, ...(owner === undefined ? {} : { owner, ...(edit === undefined ? {} : { edit }) }), schema });
 }
 
+/**
+ * Every built-in action, as the action cards state it: its layer (a step the
+ * library's own actions take is "internal"), the entries that offer it, the
+ * actions it wraps, its lifecycle, the actions that edit or remove what it
+ * makes, and its advanced options.
+ */
+const ACTION_LIST = Object.freeze([...ACTION_DESCRIPTORS].map(([name, descriptor]) => Object.freeze({
+  name,
+  layer: descriptor.entryPoints.includes("internal") ? "internal" : descriptor.layer,
+  entryPoints: Object.freeze([...descriptor.entryPoints]),
+  wraps: Object.freeze([...descriptor.wraps]),
+  ...(descriptor.lifecycle === null ? {} : { lifecycle: descriptor.lifecycle }),
+  editableVia: Object.freeze([...descriptor.editableVia]),
+  advancedOptions: Object.freeze(descriptor.options.filter(option => option.advanced).map(option => option.path))
+})));
+export function listActions() {
+  return ACTION_LIST;
+}
+
 export function describeAction(program, { action, target, options = {}, execute } = {}) {
   if (execute !== undefined && typeof execute !== "boolean") throw new TypeError("describeAction execute must be a boolean.");
   // A program is immutable, so the call itself is the check: it is run unless
@@ -462,6 +485,15 @@ function describeStatically(program, { action, target, options = {} } = {}) {
         findings: [{ severity: "info", code: "unsupported-combination", reason: "mark-type", message: `${action} supports ${markTypes.join(", ")} marks.`, resource: resourceRef(target.kind, target.id, target.childPath) }]
       });
     }
+  }
+  // A step other actions take is no call of a chart author: it is described as
+  // unsupported, whatever the options, and never run.
+  if (ACTION_DESCRIPTORS.get(action)?.entryPoints.includes("internal")) {
+    return cloneAndFreeze({
+      version: 1, action, applicability: "unsupported", layer: "internal", parameterDefinitions: [], requirements: [], checks: [],
+      findings: [{ severity: "info", code: "unsupported-combination", reason: "internal-action",
+        message: `${action} is a step the library's own actions take, not a call to write; listResources(program) names the call that edits each part of the chart.` }]
+    });
   }
   const fn = hasAction(program, action) ? program[action] : undefined;
   const metadata = typeof fn === "function" ? getWrappedActionMetadata(fn) : undefined;
@@ -598,11 +630,16 @@ function describeStatically(program, { action, target, options = {} } = {}) {
     ? [{ severity: "error", code: "invalid-option", reason: "unknown-option", message: `Unknown ${action} option "${unknown}".`, optionPath: unknown }]
     : [...missing.map(key => ({ severity: "info", code: "missing-input", reason: "required-option", message: `${action} requires option "${key}".`, optionPath: key })), ...fieldFinding];
   const applicability = unknown !== undefined || fieldFinding.length ? "incompatible" : missing.length ? "needs-input" : "supported";
+  // An advanced option (a prepared hand-over, a dependents policy) is listed
+  // by name; its definition is given only when the call states it.
+  const advancedOptions = (descriptor?.options ?? []).filter(definition => definition.advanced).map(definition => definition.path);
   return cloneAndFreeze({
     version: 1,
     action,
     applicability,
-    parameterDefinitions: descriptor?.options.map(definition => ({
+    ...(descriptor?.layer === undefined ? {} : { layer: descriptor.layer }),
+    ...(advancedOptions.length === 0 ? {} : { advancedOptions }),
+    parameterDefinitions: descriptor?.options.filter(definition => !definition.advanced || Object.hasOwn(options, definition.path)).map(definition => ({
       ...definition,
       // An option the plot's create action does not take changes nothing on it.
       active: createOptions === undefined || createOptions.has(definition.path),

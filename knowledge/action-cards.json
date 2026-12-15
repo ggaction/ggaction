@@ -448,12 +448,14 @@
         {
           "name": "prepared",
           "required": false,
-          "type": "PreparedTextMetrics | undefined"
+          "type": "PreparedTextMetrics | undefined",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": false,
-          "type": "string | undefined"
+          "type": "string | undefined",
+          "advanced": true
         },
         {
           "name": "target",
@@ -829,12 +831,14 @@
         {
           "name": "prepared",
           "required": true,
-          "type": "PreparedDataUpdate<\"create\" | \"parameter\" | \"revise\">"
+          "type": "PreparedDataUpdate<\"create\" | \"parameter\" | \"revise\">",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": true,
-          "type": "string"
+          "type": "string",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -2365,12 +2369,14 @@
         {
           "name": "prepared",
           "required": false,
-          "type": "PreparedInferredGraphData | undefined"
+          "type": "PreparedInferredGraphData | undefined",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": false,
-          "type": "string | undefined"
+          "type": "string | undefined",
+          "advanced": true
         },
         {
           "name": "target",
@@ -2467,12 +2473,14 @@
         {
           "name": "prepared",
           "required": false,
-          "type": "PreparedInferredGraphData | undefined"
+          "type": "PreparedInferredGraphData | undefined",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": false,
-          "type": "string | undefined"
+          "type": "string | undefined",
+          "advanced": true
         },
         {
           "name": "attributes",
@@ -4382,7 +4390,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -4462,7 +4471,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -4538,7 +4548,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "as",
@@ -4658,7 +4669,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -4735,7 +4747,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -4821,7 +4834,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "fields",
@@ -4907,7 +4921,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "fields",
@@ -4993,7 +5008,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -5099,7 +5115,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "groupBy",
@@ -5214,7 +5231,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "maxBins",
@@ -5354,7 +5372,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "missing",
@@ -5474,7 +5493,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "partitionBy",
@@ -5586,7 +5606,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -5712,7 +5733,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "category",
@@ -5812,7 +5834,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "method",
@@ -6035,7 +6058,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -6151,7 +6175,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -6252,7 +6277,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -6373,7 +6399,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -6449,7 +6476,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "key",
@@ -6560,7 +6588,8 @@
         {
           "name": "dependents",
           "required": false,
-          "type": "DerivedDataDependents | undefined"
+          "type": "DerivedDataDependents | undefined",
+          "advanced": true
         },
         {
           "name": "fields",
@@ -7279,7 +7308,8 @@
         {
           "name": "population",
           "required": false,
-          "type": "\"boundData\" | \"visibleItems\" | undefined"
+          "type": "\"boundData\" | \"visibleItems\" | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -7589,7 +7619,8 @@
         {
           "name": "population",
           "required": false,
-          "type": "\"boundData\" | \"visibleItems\" | undefined"
+          "type": "\"boundData\" | \"visibleItems\" | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -7848,7 +7879,8 @@
         {
           "name": "population",
           "required": false,
-          "type": "\"boundData\" | \"visibleItems\" | undefined"
+          "type": "\"boundData\" | \"visibleItems\" | undefined",
+          "advanced": true
         },
         {
           "name": "field",
@@ -16125,7 +16157,8 @@
         {
           "name": "sourceBinding",
           "required": false,
-          "type": "\"fixed\" | \"follow\" | undefined"
+          "type": "\"fixed\" | \"follow\" | undefined",
+          "advanced": true
         },
         {
           "name": "missing",
@@ -16350,7 +16383,8 @@
         {
           "name": "sourceBinding",
           "required": false,
-          "type": "\"fixed\" | \"follow\" | undefined"
+          "type": "\"fixed\" | \"follow\" | undefined",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -29117,7 +29151,8 @@
         {
           "name": "scaleDomain",
           "required": true,
-          "type": "\"all-data\" | \"visible-data\""
+          "type": "\"all-data\" | \"visible-data\"",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -36756,7 +36791,8 @@
         {
           "name": "sourceBinding",
           "required": false,
-          "type": "\"fixed\" | \"follow\" | undefined"
+          "type": "\"fixed\" | \"follow\" | undefined",
+          "advanced": true
         },
         {
           "name": "missing",
@@ -41553,12 +41589,14 @@
         {
           "name": "prepared",
           "required": true,
-          "type": "PreparedImageResource<\"create\">"
+          "type": "PreparedImageResource<\"create\">",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": true,
-          "type": "string"
+          "type": "string",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -41619,12 +41657,14 @@
         {
           "name": "prepared",
           "required": true,
-          "type": "PreparedImageResource<\"replace\">"
+          "type": "PreparedImageResource<\"replace\">",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": true,
-          "type": "string"
+          "type": "string",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -43253,12 +43293,14 @@
         {
           "name": "prepared",
           "required": true,
-          "type": "PreparedFontResource<\"create\">"
+          "type": "PreparedFontResource<\"create\">",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": true,
-          "type": "string"
+          "type": "string",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -43319,12 +43361,14 @@
         {
           "name": "prepared",
           "required": true,
-          "type": "PreparedFontResource<\"replace\">"
+          "type": "PreparedFontResource<\"replace\">",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": true,
-          "type": "string"
+          "type": "string",
+          "advanced": true
         }
       ],
       "callPatterns": [
@@ -45517,12 +45561,14 @@
         {
           "name": "prepared",
           "required": false,
-          "type": "PreparedGraphEdgeRoutes"
+          "type": "PreparedGraphEdgeRoutes",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": false,
-          "type": "string"
+          "type": "string",
+          "advanced": true
         },
         {
           "name": "method",
@@ -45630,12 +45676,14 @@
         {
           "name": "prepared",
           "required": false,
-          "type": "PreparedGraphEdgeRoutes"
+          "type": "PreparedGraphEdgeRoutes",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": false,
-          "type": "string"
+          "type": "string",
+          "advanced": true
         },
         {
           "name": "target",
@@ -45732,12 +45780,14 @@
         {
           "name": "prepared",
           "required": true,
-          "type": "PreparedGraphEdgeRoutesUpdate"
+          "type": "PreparedGraphEdgeRoutesUpdate",
+          "advanced": true
         },
         {
           "name": "requestToken",
           "required": true,
-          "type": "string"
+          "type": "string",
+          "advanced": true
         }
       ],
       "callPatterns": [

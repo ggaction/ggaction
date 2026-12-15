@@ -125,7 +125,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional | `string \| undefined` |
 | `source` | Optional | `string \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
@@ -218,7 +218,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `miterLimit` | Optional | `number \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `statistic` | Required in some forms | `ReferenceStatistic` |
@@ -294,7 +294,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `stroke` | Optional | `string \| false \| undefined` |
 | `strokeWidth` | Optional | `number \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `statistics` | Required in some forms | `readonly [ReferenceStatistic, ReferenceStatistic]` |

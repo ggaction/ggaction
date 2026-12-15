@@ -339,6 +339,11 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   `request: null`인 call은 `{ action, replayable: false, summary }`를 낸다. 모두 replayable이면 새 `chart()`에서 차례로 부른 결과는 `sameChart`로 같다. 편집 가능한
   snapshot은 `request`를 저장·검증한다. Evidence: `test/unit/persistence/recorded-calls.test.js`.
 - `describeAction`의 정적 기술은 action card의 `editableVia`(그것이 만든 것을 바꾸거나 지우는 action)를 낸다.
+- `describeAction`은 card의 `layer`를 내고, 내부 action(`ACTION_INDEX.internal`)은 실행하지 않고 `unsupported`,
+  `reason: "internal-action"`으로 답한다. card option의 `advanced: true`(`prepared`, `requestToken`, `dependents`,
+  `sourceBinding`, `population`, `scaleDomain`)는 `advancedOptions`에 이름만 나오고 call이 그 option을 쓸 때만
+  `parameterDefinitions`에 나온다. `listActions()`는 모든 built-in action을 `layer`(내부는 `"internal"`), `entryPoints`,
+  `wraps`, `lifecycle`, `editableVia`, `advancedOptions`와 함께 낸다. Evidence: `test/unit/inspection/action-layers.test.js`.
 - 저자가 쓰지 않은 다른 모든 자동 layout 결정도 같은 경로로 `severity: "info"` finding이 되며 `resource`는 그 guide다
   (`src/materialization/guides/layoutAdaptations.js`):
   - `labels-adapted`(`reason: "label-overlap"`): axis label config의 `responsiveResult.stage`가 `native`가 아님.

@@ -9,6 +9,7 @@ import {
   SymbolFlags
 } from "typescript/unstable/sync";
 import {
+  ADVANCED_OPTIONS,
   authoringRoles,
   completionRequirements,
   editableVia,
@@ -690,7 +691,8 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
     const expectedOptions = declaration.options.map(({ name, required, type }) => ({
       name,
       required,
-      type
+      type,
+      ...(Object.hasOwn(ADVANCED_OPTIONS, name) ? { advanced: true } : {})
     }));
     if (JSON.stringify(card.options) !== JSON.stringify(expectedOptions)) {
       throw new Error(`Option drift in compact card ${card.name}.`);
@@ -734,7 +736,7 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
     assertSnippet(action, declaration, card.snippet);
     const bytes = Buffer.byteLength(JSON.stringify(card), "utf8");
     // Keep every public selector literal in the complete editLegend option inventory.
-    const byteLimit = compactActionCardByteLimit(card.name);
+    const byteLimit = compactActionCardByteLimit(card.name, card);
     if (bytes > byteLimit) throw new Error(`${card.name} compact card is ${bytes} bytes (limit ${byteLimit}).`);
     maxBytes = Math.max(maxBytes, bytes);
     totalBytes += bytes;
@@ -753,7 +755,7 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
   };
 }
 
-export function compactActionCardByteLimit(name) {
+export function compactActionCardByteLimit(name, card) {
   // Full action cards now include the common explicit-target selector and typed wrapper.
   // Shadow inheritance measures ReferenceBand 3807, MarkLabels 4063,
   // Annotation 4057 bytes; ceilings round up by at most 7.
@@ -779,7 +781,9 @@ export function compactActionCardByteLimit(name) {
   // true (the default policy) and "auto" on any Canvas: 3689 bytes, ceiling 3694.
   // createDensityPlot also takes xScale/yScale, the scale words of every other
   // plot (read as its value or density scale): 4183 bytes, ceiling 4184.
-  return 180 + 24 + roleWords + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
+  // An advanced option carries `"advanced":true`: 16 bytes each.
+  const advanced = 16 * (card?.options.filter(option => option.advanced).length ?? 0);
+  return 180 + 24 + roleWords + advanced + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
     createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3655,
     createXAxisLabels: 3490, createYAxisLabels: 3490, createDensityPlot: 3640}[name] ?? 3360);
 }
@@ -859,7 +863,8 @@ export async function buildActionCards() {
       options: declaration.options.map(({ name, required, type }) => ({
         name,
         required,
-        type
+        type,
+        ...(Object.hasOwn(ADVANCED_OPTIONS, name) ? { advanced: true } : {})
       })),
       callPatterns: callPatterns(action, declaration.options, intentSource),
       snippet,

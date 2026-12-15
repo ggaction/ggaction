@@ -266,6 +266,7 @@ before a call runs, and [`inspectProgram`](./inspection.md) findings:
 | `entry-point` | `describeAction` | A scoped target needs an action of the full `ggaction` entry |
 | `descriptor-unavailable` | `describeAction` | The action is registered but has no static option descriptor; run it with `execute: true` |
 | `extension-unverified` | `describeAction` | An extension action whose options the library cannot check in advance |
+| `internal-action` | `describeAction` | A step the library's own actions take (`rebindLayerData`, `materialize…`), not a call to write; `listResources(program)` names the call that edits each part |
 | `unknown-option` | `describeAction` | An option the action does not take; `optionPath` names it |
 | `required-option` | `describeAction` | An option the action needs is missing; `optionPath` names it |
 | `layer-compatibility` | `describeAction` for `createLayerPlot` | The layers cannot share one plot; the message says why |

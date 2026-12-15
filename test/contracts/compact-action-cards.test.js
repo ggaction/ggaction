@@ -56,7 +56,7 @@ test("compact action cards are generated from the current action contract", asyn
   assert.match(artifact.errorPolicy, /curated error override/);
   assert.equal(stats.count, context.actions.length);
   for (const card of artifact.cards) {
-    const limit = compactActionCardByteLimit(card.name);
+    const limit = compactActionCardByteLimit(card.name, card);
     assert.ok(Buffer.byteLength(JSON.stringify(card)) <= limit, card.name);
   }
   assert.ok(artifact.cards.find(card => card.name === "editLegend").options
