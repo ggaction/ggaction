@@ -1297,8 +1297,8 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
   고정 Canvas와 exact plot에서도 편집 순서와 무관하게 적용되며(labels 편집 후 title 편집, 또는 그 반대), plot 안쪽
   (음수 offset) title과 labels가 반대편인 title은 쓴 자리에 둔다. `layout: "strict"`는 쓴 offset을 그대로 두고
   label item 위의 title을 `guide-collision`으로 거부한다. 밀린 title은 `offset-raised` (`guide-collision`)
-  inspection finding으로 얼마나 밀렸는지 보고한다. Title이 label 행(label bounds의 합)에 걸칠 때만 밀리며, 행에서
-  떨어진 저자 offset은 그대로다. 숫자 legend offset도 같은 규칙으로 채택된 layout과 exact plot에서 최소값이며
+  inspection finding으로 얼마나 밀렸는지 보고한다. Title이 label item 하나에라도 겹칠 때만 밀리며, label 사이나 행
+  밖에 놓인 저자 offset은 그대로다. 밀린 title은 label ink에 따라 놓이므로 animation guide anchor가 `guide-layout`으로 보고한다. 숫자 legend offset도 같은 규칙으로 채택된 layout과 exact plot에서 최소값이며
   (`raisesAuthoredGuideOffsets`), 밀린 legend도 `offset-raised` finding(`editLegend({ offset: "auto" })`)을 남긴다.
   Evidence: `test/unit/actions/guides/axis-title-offset-minimum.test.js`.
 - Labels에서 측정하는 title(`offset: { from: "labels", gap }`)은 자기 쪽 axis side의 label ink에서 측정한다. 그 side에
