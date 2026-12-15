@@ -105,3 +105,16 @@ export function unavailableField(message, rows, field) {
     { code: "invalid-value", reason: "field-unavailable", field, candidates: columns });
 }
 
+
+/**
+ * A request that names no resource, where the chart has none or several of
+ * the kind it needs: the candidates to name, and when there are none the call
+ * that makes one (`make`), said in the message and in `use`.
+ */
+export function unresolvedResource(message, candidates, { make, optionPath } = {}) {
+  const none = candidates.length === 0;
+  return annotateError(new Error(none && make !== undefined ? `${message} ${make} makes one.` : message), {
+    code: none ? "missing-resource" : "ambiguous-resource", reason: none ? "missing-resource" : "ambiguous-target",
+    candidates, ...(optionPath === undefined ? {} : { optionPath }), ...(none && make !== undefined ? { use: make } : {})
+  });
+}

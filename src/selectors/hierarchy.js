@@ -1,4 +1,4 @@
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, unresolvedResource } from "../core/diagnostics.js";
 import { resolveMaterializedDataset } from "./datasets.js";
 import { requireStoredResource, resolveInputReference } from "./resources.js";
 import { resolveLayoutResource } from "./layouts.js";
@@ -16,9 +16,8 @@ export function resolveHierarchyResource(program, kind, requested, method) {
   const candidates = program.semanticSpec.resources.filter(eligible);
   const active = candidates.find(resource => resource.id === current);
   if (active) return active;
-  if (candidates.length !== 1) throw annotateError(new Error(`An explicit ${kind} id is required unless one eligible resource exists.`), {
-    code: candidates.length ? "ambiguous-resource" : "missing-resource", candidates: candidates.map(resource => resource.id)
-  });
+  if (candidates.length !== 1) throw unresolvedResource(`An explicit ${kind} id is required unless one eligible resource exists.`,
+    candidates.map(resource => resource.id), { make: kind === "hierarchy" ? "createHierarchyData" : undefined });
   return candidates[0];
 }
 

@@ -805,20 +805,22 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 
 ## `insertCompositionChild`
 
-- Signature: `insertCompositionChild({ id, program, before?, after? })`.
-- Adds one complete unit or nested composition under a new stable ID. `before` and `after` are mutually exclusive;
+- Signature: `insertCompositionChild({ id?, program, before?, after? })`.
+- Adds one complete unit or nested composition under a new stable ID; without `id` the child is named `view-N`, the
+  first N no child has, as `hconcat` names its children. `before` and `after` are mutually exclusive;
   omission appends. The referenced anchor must exist. Child validation precedes all state changes.
 - Available only on concat compositions. The ordered child list is canonical and the complete namespaced snapshot is
   rematerialized without changing sibling references.
 
 ### Formal values — `insertCompositionChild`
 
-- Implemented: `insertCompositionChild({ id: UserId; program: CompleteChartProgram; before?: UserId; after?: UserId }): ChartProgram`, with `before` and `after` mutually exclusive.
+- Implemented: `insertCompositionChild({ id?: UserId; program: CompleteChartProgram; before?: UserId; after?: UserId }): ChartProgram`, with `before` and `after` mutually exclusive.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `insertCompositionChild`
 
-- ✅ Covered: before/after/tail insertion, duplicate ID, unknown anchor, incomplete child, concat-only scope,
+- ✅ Covered: before/after/tail insertion, an omitted ID (`view-N`), duplicate ID (`duplicate-id`, `use:
+  "replaceCompositionChild"`), unknown anchor (`candidates`), incomplete child, concat-only scope,
   preserved sibling identity, complete rematerialization and immutable failure.
 - Evidence: `test/unit/actions/composition/named-child-editing.test.js`,
   `test/contracts/composition-family-matrix.test.js`.

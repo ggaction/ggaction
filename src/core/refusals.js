@@ -142,7 +142,7 @@ function declaredWayOut(operation, args, details, program) {
   const named = top === undefined ? undefined : options.find(([name]) => name === top);
   if (details.code === "invalid-option" && (top === undefined || named === undefined) && !top?.includes(".")) {
     // An option it does not take, or options it cannot read together: the options it takes.
-    const missing = options.filter(([name, required]) => required && request[name] === undefined).map(([name]) => name);
+    const missing = options.filter(([name, required]) => required && !ADDRESS.has(name) && request[name] === undefined).map(([name]) => name);
     if (top === undefined && missing.length > 0 && details.reason === undefined) {
       return { reason: "required-option", optionPath: missing[0], candidates: missing };
     }
@@ -159,8 +159,10 @@ function declaredWayOut(operation, args, details, program) {
     const [name, , types] = misfits[0];
     return { code: "invalid-value", reason: "bad-value", optionPath: name, ...optionDomain(types) };
   }
-  const missing = options.filter(([name, required]) => required && request[name] === undefined).map(([name]) => name);
-  if (misfits.length === 0 && missing.length > 0 && (details.code === undefined || details.code === "invalid-value" || details.code === "invalid-option")) {
+  // A required option left out of a request that states none, or of one refused for its options.
+  const missing = options.filter(([name, required]) => required && !ADDRESS.has(name) && request[name] === undefined).map(([name]) => name);
+  const states = Object.keys(request).some(name => !ADDRESS.has(name) && request[name] !== undefined);
+  if (misfits.length === 0 && missing.length > 0 && (details.code === "invalid-option" || (!states && (details.code === undefined || details.code === "invalid-value")))) {
     return { code: "invalid-option", reason: "required-option", optionPath: missing[0], candidates: missing };
   }
   return undefined;

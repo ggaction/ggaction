@@ -9,10 +9,12 @@ import { CATEGORY_ORDER_CHANNELS, DATA_ORDERED_MARK_TYPES } from "../grammar/cat
 export function resolveCategoryOrderAssignment(program, args, operation, { activeOnly = false } = {}) {
   if (args.channel !== undefined && !CATEGORY_ORDER_CHANNELS.includes(args.channel)) {
     // A legend's categories are the colour scale's domain, ordered there.
-    const legend = ["color", "stroke", "shape", "strokeDash"].includes(args.channel)
-      ? ` The ${args.channel} categories are ordered by the scale's domain: edit${args.channel[0].toUpperCase()}${args.channel.slice(1)}Scale({ domain: [...] }).` : "";
+    const scaled = ["color", "stroke", "shape", "strokeDash"].includes(args.channel);
+    const editor = scaled ? `edit${args.channel[0].toUpperCase()}${args.channel.slice(1)}Scale` : undefined;
+    const legend = scaled ? ` The ${args.channel} categories are ordered by the scale's domain: ${editor}({ domain: [...] }).` : "";
     throw annotateError(new Error(`${operation} channel must be x, y, or theta.${legend}`),
-      { code: "invalid-option", reason: "channel", optionPath: "channel", candidates: [...CATEGORY_ORDER_CHANNELS] });
+      { code: "invalid-option", reason: "channel", optionPath: "channel", candidates: [...CATEGORY_ORDER_CHANNELS],
+        ...(scaled && typeof program[editor] === "function" ? { use: editor } : {}) });
   }
   const requested = args.target === undefined
     ? undefined

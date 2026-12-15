@@ -9,7 +9,8 @@ import {
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
-import { findLayer } from "../../selectors/layers.js";
+import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/index.js";
 import { resolveScalePreview, validatePendingMeasuredScale } from
@@ -434,13 +435,27 @@ function applyEncodingAssignments(program, plan) {
   return instantiateProgram(plan.state, program.constructor);
 }
 
+// An untargeted request encodes the mark the other encoders would: the
+// current mark, or the one mark the chart's marks belong to.
+function withEncodingTarget(program, args) {
+  if (!isPlainObject(args) || args.target !== undefined) return args;
+  const layers = program.semanticSpec.layers;
+  const layer = selectImplicitLayer(program, layers);
+  if (layer !== undefined) return { ...args, target: layer.id };
+  throw annotateError(new Error(layers.length === 0
+    ? "encodeChannels requires a mark to encode, and this chart has none."
+    : "encodeChannels target is ambiguous; provide target."), layers.length === 0
+    ? { code: "missing-resource", reason: "missing-resource", optionPath: "target", candidates: [] }
+    : { code: "ambiguous-resource", optionPath: "target", candidates: layers.map(candidate => candidate.id) });
+}
+
 export const encodeChannels = /* @__PURE__ */ action(
   {
     op: "encodeChannels",
     description: "Atomically assign multiple encoding channels to one mark."
   },
   function (args = {}) {
-    const { target, requests } = normalizeEncodeChannelsArgs(args);
+    const { target, requests } = normalizeEncodeChannelsArgs(withEncodingTarget(this, args));
     // Nested native owners may still be completing explicit plot-snapshot intent.
     // Their final proposal is admitted by the outer owner.
     if (this.actionStack.length === 1) assertEncodingAssignmentFrame(this, target, requests);

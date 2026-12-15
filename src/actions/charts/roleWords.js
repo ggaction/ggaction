@@ -67,7 +67,10 @@ function kind(place, spec) {
 const CARTESIAN_POINTS = Object.freeze({ aggregate: "createDotPlot", theta: "createPolarScatterPlot",
   radius: "createPolarScatterPlot" });
 const DISTRIBUTION = "it draws the distribution of its values";
-const NO_LAYOUT_DATA = Object.freeze({ data: { why: "it draws a layout resource, named with layout" } });
+// A hierarchy plot draws the hierarchy it reads: its data, categories and
+// values are the hierarchy's, given to createHierarchyData.
+const HIERARCHY_ROLE = Object.freeze({ why: "it draws the hierarchy createHierarchyData makes of the rows, which names its groups and value", use: "createHierarchyData" });
+const NO_LAYOUT_DATA = Object.freeze({ data: HIERARCHY_ROLE, value: HIERARCHY_ROLE, category: HIERARCHY_ROLE });
 
 // `own`: the shared words the action takes itself. `series`: its own words for
 // the series, first preferred; `false` in any of them asks for no series,

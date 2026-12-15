@@ -345,7 +345,7 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     if (this.markConfigs[layer.id]?.itemFilterable === false) {
       throw annotateError(new Error(
         `filterMarks does not support composite mark "${layer.id}"; filter its source dataset first (filterData).`
-      ), { code: "incompatible-resource", reason: "step-required", target: layer.id });
+      ), { code: "incompatible-resource", reason: "step-required", use: "filterData", resourceId: layer.id });
     }
     const owner = activeMarkFilter(this, layer);
     const selector = Object.fromEntries(

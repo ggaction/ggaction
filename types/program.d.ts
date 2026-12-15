@@ -388,7 +388,8 @@ export interface ReplaceCompositionChildOptions {
   program: ChartProgram;
 }
 export interface InsertCompositionChildOptions {
-  id: string;
+  /** The child's id; without one it is `view-N`, the first N no child has. */
+  id?: string;
   program: ChartProgram;
   before?: string;
   after?: string;

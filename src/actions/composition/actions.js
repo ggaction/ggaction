@@ -1,4 +1,4 @@
-import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { annotateError, duplicateIdError, nothingStated } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { normalizeCompositionLegends } from "../../core/compositionState.js";
 import { normalizeCompositionShares } from "../../core/compositionScales.js";
@@ -297,9 +297,12 @@ const insertCompositionChild = /* @__PURE__ */ closedAction(
   }, INSERTION_OPTIONS,
   function (args = {}) {
     requireConcat(this, "insertCompositionChild");
-    const id = validateUserId(args.id, "Composition child ID");
+    // A child without an id is named as hconcat names one: view-N, the first N free.
+    let free = this.compositionSpec.children.length + 1;
+    while (Object.hasOwn(this.children, `view-${free}`)) free += 1;
+    const id = args.id === undefined ? `view-${free}` : validateUserId(args.id, "Composition child ID");
     if (Object.hasOwn(this.children, id)) {
-      throw new Error(`Composition child "${id}" already exists.`);
+      throw duplicateIdError(`Composition child "${id}" already exists.`, id, "replaceCompositionChild");
     }
     if (!(args.program instanceof CoreChartProgram)) {
       throw new TypeError("insertCompositionChild program must be a ChartProgram.");
@@ -317,7 +320,10 @@ const insertCompositionChild = /* @__PURE__ */ closedAction(
       const property = args.before !== undefined ? "before" : "after";
       const anchor = validateUserId(args[property], `Composition child ${property}`);
       const index = order.indexOf(anchor);
-      if (index < 0) throw new Error(`Unknown composition child "${anchor}".`);
+      if (index < 0) {
+        throw annotateError(new Error(`Unknown composition child "${anchor}".`),
+          { code: "missing-resource", reason: "missing-resource", resourceId: anchor, optionPath: property, candidates: order });
+      }
       order.splice(index + (property === "after" ? 1 : 0), 0, id);
     } else {
       order.push(id);

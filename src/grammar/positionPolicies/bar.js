@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import {
   validateAggregate,
   validateAggregateFieldType
@@ -41,9 +42,12 @@ function resolveBarChannelPolicy({
 
   if (["nominal", "ordinal", "temporal"].includes(fieldType)) {
     if (args.aggregate !== undefined || args.bin !== undefined || args.stack !== undefined) {
-      throw new Error(
-        "Categorical bar position does not support bin or aggregate; a binned bar requires a quantitative field."
-      );
+      // A summary stated on the category side asks for the bar turned.
+      throw annotateError(new Error(
+        "Categorical bar position does not support bin or aggregate; a binned bar requires a quantitative field. " +
+        "editPlot({ orientation }) turns a bar, so that its summary is read along the other position."
+      ), { code: "invalid-value", reason: "bad-value", optionPath: ["aggregate", "bin", "stack"].find(key => args[key] !== undefined),
+        use: "editPlot" });
     }
   } else if (fieldType === "quantitative" && args.bin !== undefined) {
     if (opposite?.bin !== undefined) {

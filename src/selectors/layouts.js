@@ -1,4 +1,4 @@
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, unresolvedResource } from "../core/diagnostics.js";
 import { requireStoredResource } from "./resources.js";
 
 export function resolveLayoutResource(program, requested, inputKind, method, inputId) {
@@ -16,8 +16,7 @@ export function resolveLayoutResource(program, requested, inputKind, method, inp
   const candidates = program.semanticSpec.resources.filter(eligible);
   const current = candidates.find(resource => resource.id === program.context.currentResources?.layout);
   if (current) return current;
-  if (candidates.length !== 1) throw annotateError(new Error("An explicit layout id is required unless one eligible resource exists."), {
-    code: candidates.length ? "ambiguous-resource" : "missing-resource", candidates: candidates.map(resource => resource.id)
-  });
+  if (candidates.length !== 1) throw unresolvedResource("An explicit layout id is required unless one eligible resource exists.",
+    candidates.map(resource => resource.id), { make: inputKind === "graph" ? "layoutGraph" : "layoutHierarchy" });
   return candidates[0];
 }
