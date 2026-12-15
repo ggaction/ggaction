@@ -189,6 +189,17 @@ test("one value set per word: null resets as \"auto\", neighbouring values are r
   assert.throws(() => bar().editYScale({ domain: "wide" }), /domain/);
 });
 
+test("null is the word \"auto\" only where the option knows that word: text and names are never called auto", () => {
+  // An id, a title and a dataset name take any text, so there null is refused as it always was.
+  assert.throws(() => bar().createTitle({ text: null }));
+  assert.throws(() => bar().createOverlay({ id: null }));
+  assert.throws(() => chart().createData({ id: null, values: [{ a: 1 }] }));
+  for (const program of [bar().createTitle({ text: "T" })]) {
+    assert.throws(() => program.editTitle({ text: null }));
+    assert.equal(program.semanticSpec.title?.text ?? program.guideConfigs?.title?.text ?? "T", "T");
+  }
+});
+
 test("margin \"auto\" is the margin the default layout starts from, whole or per side", () => {
   const margin = p => p.materializationConfigs.canvas.margin;
   const start = margin(chart().createCanvas());

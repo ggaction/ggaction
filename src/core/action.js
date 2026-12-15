@@ -403,10 +403,22 @@ function valueInNeighbouringWords(program, args, error, { budget, read }) {
     for (const value of neighbouringValues(key, args[key])) {
       const request = { ...args, [key]: value };
       neighbourRetries.set(request, { budget: budget - 1, read });
-      try { return yield* run(program, request); } catch { /* The value written is refused as it was. */ }
+      let made;
+      try { made = yield* run(program, request); } catch { continue; /* The value written is refused as it was. */ }
+      // The reset marker is read as the word "auto" only where the option
+      // knows that word. An option that takes any text (an id, a title)
+      // would take it as that text, so there the refusal stands.
+      if (args[key] === null && (yield* takesAnyText(run, program, args, key, { budget, read }))) break;
+      return made;
     }
     throw error;
   };
+}
+
+function* takesAnyText(run, program, args, key, { budget, read }) {
+  const request = { ...args, [key]: "not-a-word-of-any-option" };
+  neighbourRetries.set(request, { budget: budget - 1, read });
+  try { yield* run(program, request); return true; } catch { return false; }
 }
 
 // `false` written for the words of a part removes the part (optionAliases.js).

@@ -23,9 +23,9 @@ test("a plot editor's options follow the action that made the target plot", () =
 
 test("each option kind follows the option's declared type", () => {
   const canvas = definitions(chart(), { action: "createCanvas", options: {}, execute: false });
-  // number | per-side record: several kinds, and the side names are no choices.
+  // number | per-side record | "auto": several kinds; the side names are no choices, the word is.
   assert.equal(canvas.margin.kind, "object");
-  assert.equal(canvas.margin.choices, undefined);
+  assert.deepEqual(canvas.margin.choices, ["auto"]);
   assert.deepEqual([canvas.responsive.kind, canvas.responsive.choices], ["object", [false]]);
   const line = definitions(base(), { action: "createReferenceLine", options: {}, execute: false });
   assert.equal(line.x.kind, "object");

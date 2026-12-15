@@ -58,12 +58,12 @@ test("listPlots and listResources on a composition list each view's plots with t
     base().createBoxPlot({ id: "m", x: "c", y: "v" }),
     base().createScatterPlot({ id: "s", x: "u", y: "v" })
   ] });
-  assert.deepEqual(listPlots(program).map(plot => [plot.id, plot.childPath]), [["m", ["view-1"]], ["s", ["view-2"]]]);
-  assert.deepEqual(listPlots(program, { childPath: ["view-2"] }).map(plot => [plot.id, plot.childPath]), [["s", ["view-2"]]]);
+  assert.deepEqual(listPlots(program).map(plot => [plot.id, plot.childPath]), [["m", ["m"]], ["s", ["s"]]]);
+  assert.deepEqual(listPlots(program, { childPath: ["s"] }).map(plot => [plot.id, plot.childPath]), [["s", ["s"]]]);
   const plot = listResources(program).find(entry => entry.kind === "plot" && entry.id === "s");
-  assert.deepEqual(plot.childPath, ["view-2"]);
+  assert.deepEqual(plot.childPath, ["s"]);
   const next = program[plot.edit](named(plot, { ...plot.address, color: "g" }));
-  assert.equal(next.children["view-2"].semanticSpec.layers.find(layer => layer.id === "s").encoding.color.field, "g");
+  assert.equal(next.children.s.semanticSpec.layers.find(layer => layer.id === "s").encoding.color.field, "g");
 });
 
 test("inspectProgram reports each decision that waits with the call that brings it back", () => {

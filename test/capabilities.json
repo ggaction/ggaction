@@ -1261,6 +1261,10 @@
       },
       {
         "type": "file",
+        "path": "unit/data/field-display.test.js"
+      },
+      {
+        "type": "file",
         "path": "unit/inspection-resources.test.js"
       },
       {

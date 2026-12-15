@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { chart, hconcat, render, vconcat } from "../../src/index.js";
+import { hasAction } from "../../src/core/programActions.js";
 import {
   chart as basicChart,
   render as basicRender
@@ -140,7 +141,7 @@ test("keeps the basic entry focused on common Cartesian charts", () => {
     "editRaincloudPlot",
     "packPoints"
   ]) {
-    assert.equal(program[method], undefined, method);
+    assert.equal(hasAction(program, method), false, method);
   }
 });
 
