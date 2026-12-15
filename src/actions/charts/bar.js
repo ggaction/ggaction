@@ -83,7 +83,10 @@ export const createBarPlot = /* @__PURE__ */ action(
     if (!numeric && ((xRange && !isBarCategoryEncoding(y)) || (yRange && !isBarCategoryEncoding(x)))) {
       throw new Error("createBarPlot range requires a categorical or temporal opposite position.");
     }
-    const positions = isBarCategoryEncoding(y) || orientation === "horizontal"
+    // A summary is bound before the position its bars stand on, so a type the
+    // request states for that position is read against the summary, and a
+    // quantitative one is refused as the position encoders refuse it.
+    const positions = isBarCategoryEncoding(y) || orientation === "horizontal" || (summarized(y) && !summarized(x) && !isBarCategoryEncoding(x) && !xRange && x.bin === undefined)
       ? [["encodeY", y], [xRange ? "encodeXRange" : "encodeX", x]]
       : [["encodeX", x], [yRange ? "encodeYRange" : "encodeY", y]];
     assertFacadePositionFrame(this, { id, data, mark: { type: "bar", ...bar,
