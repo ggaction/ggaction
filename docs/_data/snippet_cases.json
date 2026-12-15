@@ -1103,7 +1103,7 @@
     "contains": "const sumBars = meanBars",
     "mode": "complete",
     "environment": "node-esm",
-    "result": "sumBars, sumFromStart, recolored, gradient, quantized",
+    "result": "sumBars, sumFromStart, recolored, gradient, quantized, gradientAgain",
     "prerequisites": "Run this standalone ES module; all data and imports are included.",
     "rendering": "authoring-only",
     "checks": [
@@ -1114,15 +1114,10 @@
         ]
       },
       {
-        "refuses": {
-          "result": "gradient",
-          "action": "editColorScale",
-          "options": {
-            "type": "quantize"
-          },
-          "reason": "legend-not-kept",
-          "use": "removeLegend"
-        }
+        "drawsSame": [
+          "gradient",
+          "gradientAgain"
+        ]
       }
     ]
   },
