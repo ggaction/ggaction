@@ -1,3 +1,4 @@
+import { statingReasons } from "./core/refusals.js";
 import { datasetName } from "./selectors/datasets.js";
 import { hasAction } from "./core/programActions.js";
 import { countItemMissingRows, ITEM_MISSING_MARK_TYPES, resolveItemMissing } from "./grammar/itemMissing.js";
@@ -70,7 +71,7 @@ import { walkGraphicSources } from "./grammar/schemas/graphicSources.js";
 import { allDormantDecisions, waitingLegendSettings } from "./actions/marks/dormantDecisions.js";
 
 /** Read the immutable, closed expression registry without exposing execution. */
-export function getExpressionFunctions(options = {}) {
+function getExpressionFunctionsRefusing(options = {}) {
   ownRecord(options, "Expression registry options");
   if (Object.keys(options).some(key => key !== "registry") ||
       (Object.hasOwn(options, "registry") && options.registry !== "standard@1")) {
@@ -139,7 +140,7 @@ function resourceRef(kind, id, childPath) {
   return { kind, id, ...(childPath?.length ? { childPath: [...childPath] } : {}) };
 }
 
-export function getPlotComposition(program, { target, childPath } = {}) {
+function getPlotCompositionRefusing(program, { target, childPath } = {}) {
   requireProgram(program);
   if (isPlainObject(target)) { childPath = target.childPath; target = target.id; }
   const current = atChildPath(program, childPath);
@@ -224,7 +225,7 @@ function plotView(program, owner) {
  * scales and legends, and the request it was created with when one was
  * recorded.
  */
-export function listPlots(program, { childPath } = {}) {
+function listPlotsRefusing(program, { childPath } = {}) {
   requireProgram(program);
   return cloneAndFreeze(plotsOf(atChildPath(program, childPath), childPath ?? []));
 }
@@ -347,7 +348,7 @@ function viewResources(program, path) {
  * datasets, scales, coordinates, guides and stored resources. A composition
  * lists its views' resources with the `childPath` that names each.
  */
-export function listResources(program, { childPath } = {}) {
+function listResourcesRefusing(program, { childPath } = {}) {
   requireProgram(program);
   const visit = (current, path) => [...viewResources(current, path),
     ...(current.compositionSpec === undefined || current.compositionSpec.type === "facet" ? []
@@ -356,7 +357,7 @@ export function listResources(program, { childPath } = {}) {
 }
 
 /** Snapshot the native projection view without creating or retaining camera state. */
-export function getProjectionView(program, options = {}) {
+function getProjectionViewRefusing(program, options = {}) {
   requireProgram(program);
   ownRecord(options, "Projection view options");
   if (Object.keys(options).some(key => !["target", "childPath"].includes(key)) ||
@@ -369,7 +370,7 @@ export function getProjectionView(program, options = {}) {
     viewport: findCanvasGraphic(current) === undefined ? null : resolveGraphicBounds(current) });
 }
 
-export function getDatasetSchema(program, { data, childPath } = {}) {
+function getDatasetSchemaRefusing(program, { data, childPath } = {}) {
   requireProgram(program);
   const current = atChildPath(program, childPath);
   if (typeof data !== "string" || data.length === 0) {
@@ -385,7 +386,7 @@ export function getDatasetSchema(program, { data, childPath } = {}) {
   return cloneAndFreeze({ data: dataset.id, ...(owner === undefined ? {} : { owner, ...(edit === undefined ? {} : { edit }) }), schema });
 }
 
-export function describeAction(program, { action, target, options = {}, execute } = {}) {
+function describeActionRefusing(program, { action, target, options = {}, execute } = {}) {
   if (execute !== undefined && typeof execute !== "boolean") throw new TypeError("describeAction execute must be a boolean.");
   // A program is immutable, so the call itself is the check: it is run unless
   // the caller asks for the static checks alone, which cannot say "supported".
@@ -867,7 +868,7 @@ function valueDifferences(before, after) {
   return { differences: out, ...(truncated ? { truncated: true } : {}) };
 }
 
-export function comparePrograms(before, after, { target } = {}) {
+function compareProgramsRefusing(before, after, { target } = {}) {
   requireProgram(before, "Before program");
   requireProgram(after, "After program");
   if (target !== undefined) validateTarget(target);
@@ -1142,12 +1143,12 @@ function keptAxisTitleFindings(program, path) {
 
 // The chart a program says and draws, without the identity it allocated
 // (dataset lineage, generated row keys and the graphic IDs derived from them).
-export function programMeaning(program) {
+function programMeaningRefusing(program) {
   requireProgram(program);
   return cloneAndFreeze(meaningOf(program));
 }
 
-export function sameChart(first, second) {
+function sameChartRefusing(first, second) {
   requireProgram(first, "First program");
   requireProgram(second, "Second program");
   return equalMeaning(meaningOf(first), meaningOf(second));
@@ -1311,7 +1312,7 @@ function drawFindings(program, views, path) {
   return findings;
 }
 
-export function inspectProgram(program, { target } = {}) {
+function inspectProgramRefusing(program, { target } = {}) {
   requireProgram(program);
   if (target !== undefined) validateTarget(target);
   const views = [], layouts = [], grown = [];
@@ -1430,7 +1431,7 @@ export function inspectProgram(program, { target } = {}) {
 
 // Shared native final-item inspection for recommendations and direct selection.
 const markItemInspections = new WeakMap();
-export function getMarkItems(program, { target, grain = 'item' } = {}) {
+function getMarkItemsRefusing(program, { target, grain = 'item' } = {}) {
   requireProgram(program);
   const view = typeof target === 'object' ? atChildPath(program, target.childPath) : program;
   const requested = typeof target === 'object' ? target.id : target;
@@ -1469,3 +1470,17 @@ export function getMarkItems(program, { target, grain = 'item' } = {}) {
   })));
   stored.set(key,result); return result;
 }
+
+// Their refusals state a reason, as an action's do (core/refusals.js).
+export const getExpressionFunctions = /* @__PURE__ */ statingReasons(getExpressionFunctionsRefusing);
+export const getPlotComposition = /* @__PURE__ */ statingReasons(getPlotCompositionRefusing);
+export const listPlots = /* @__PURE__ */ statingReasons(listPlotsRefusing);
+export const listResources = /* @__PURE__ */ statingReasons(listResourcesRefusing);
+export const getProjectionView = /* @__PURE__ */ statingReasons(getProjectionViewRefusing);
+export const getDatasetSchema = /* @__PURE__ */ statingReasons(getDatasetSchemaRefusing);
+export const describeAction = /* @__PURE__ */ statingReasons(describeActionRefusing);
+export const comparePrograms = /* @__PURE__ */ statingReasons(compareProgramsRefusing);
+export const programMeaning = /* @__PURE__ */ statingReasons(programMeaningRefusing);
+export const sameChart = /* @__PURE__ */ statingReasons(sameChartRefusing);
+export const inspectProgram = /* @__PURE__ */ statingReasons(inspectProgramRefusing);
+export const getMarkItems = /* @__PURE__ */ statingReasons(getMarkItemsRefusing);

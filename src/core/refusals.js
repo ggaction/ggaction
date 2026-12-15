@@ -426,6 +426,32 @@ function dataOf(value, depth = 0) {
   return out;
 }
 
+/**
+ * A refusal of a function outside the action boundary (inspection,
+ * persistence) states its reason as an action's does: the one its thrower
+ * gave, else the family of its code, else of its class.
+ */
+export function statedReason(error) {
+  if (!(error instanceof Error)) return error;
+  const stated = getErrorDetails(error) ?? {};
+  if (stated.reason !== undefined && stated.code !== undefined && stated.code !== "action-failed") return error;
+  const typed = stated.code !== undefined && stated.code !== "action-failed";
+  const classOf = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
+    ? "bad-value" : "unsupported-request";
+  const reason = stated.reason ?? (typed ? FAMILY_OF_CODE[stated.code] ?? classOf : classOf);
+  const code = typed ? stated.code : CODE_OF_REASON[reason] ?? (classOf === "bad-value" ? "invalid-value" : "incompatible-resource");
+  return restateErrorDetails(error, { ...stated, code, reason });
+}
+
+/** `fn`, whose refusals state their reason (statedReason); a promise it returns too. */
+export function statingReasons(fn) {
+  return function (...args) {
+    let result;
+    try { result = fn.apply(this, args); } catch (error) { throw statedReason(error); }
+    return typeof result?.then === "function" ? result.then(value => value, error => { throw statedReason(error); }) : result;
+  };
+}
+
 export function stateRefusal(error, { program, args: request } = {}) {
   if (!(error instanceof Error)) return error;
   const args = dataOf(request);
