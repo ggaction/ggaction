@@ -37,20 +37,6 @@ export const d50XOptions = {"target": "d50", "lower": "lo", "upper": "hi", "scal
 export const d50YOptions = {"target": "d50", "lower": "bottom", "upper": "top", "scale": {"id": "y", "domain": [0, 270]}};
 export const d50ColorOptions = {"target": "d50", "field": "value", "fieldType": "quantitative", "scale": {"id": "d50Color", "domain": [0, 1], "range": ["red", "blue"], "interpolate": "lab"}};
 export const d50EditOptions = {"target": "d50", "whitePoint": "d50"};
-export const publicCalls = [
-  { op: "createCanvas", args: layout },
-  { op: "createData", args: d65DataOptions },
-  { op: "createRectMark", args: d65MarkOptions },
-  { op: "encodeXRange", args: d65XOptions },
-  { op: "encodeYRange", args: d65YOptions },
-  { op: "encodeColor", args: d65ColorOptions },
-  { op: "createData", args: d50DataOptions },
-  { op: "createRectMark", args: d50MarkOptions },
-  { op: "encodeXRange", args: d50XOptions },
-  { op: "encodeYRange", args: d50YOptions },
-  { op: "encodeColor", args: d50ColorOptions },
-  { op: "editColorScale", args: d50EditOptions }
-];
 export function createWhitePointComparison() {
   return chart()
     .createCanvas(layout)
