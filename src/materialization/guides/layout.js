@@ -112,7 +112,7 @@ function* adoptedTransactionStages(program, apply, validateCandidate, scope, sho
   let first = shortfall;
   if (!released) {
     try {
-      return yield* measuredTransactionStages(program, apply, validateCandidate, scope, { padding: ADOPTED_EDGE_PADDING });
+      return yield* measuredTransactionStages(program, apply, validateCandidate, scope, { padding: ADOPTED_EDGE_PADDING, measured });
     } catch (error) {
       if (!isGuideSpaceError(error)) throw error;
       first ??= error;
@@ -137,12 +137,13 @@ function* fittedTransactionStages(program, apply, validateCandidate, scope, shor
   };
   const known = new Map();
   const asUnit = yield* facetCellAsUnitStages(program, attempt, known);
-  if (asUnit !== undefined) return asUnit;
+  if (asUnit.result !== undefined) return asUnit.result;
+  const learn = asUnit.learn ?? (result => result);
   try {
-    return yield* attempt(atRequestedSize(program), shortfall);
+    return learn(yield* attempt(atRequestedSize(program), shortfall, false, asUnit.atRequested));
   } catch (error) {
     if (!isGuideSpaceError(error)) throw error;
-    return yield* (sharesFigure(program) ? growShareStages(program, error, attempt, known) : growCanvasStages(program, error, attempt));
+    return learn(yield* (sharesFigure(program) ? growShareStages : growCanvasStages)(program, error, attempt, known));
   }
 }
 
