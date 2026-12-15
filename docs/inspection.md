@@ -382,7 +382,7 @@ cell or composition view:
 | `labels-adapted` | `label-overlap` | Axis labels are wrapped, turned, or thinned; the message says how many are drawn and the angle |
 | `title-wrapped` | `guide-space` | A chart title, subtitle, or axis title without a written `maxWidth` takes more lines than written |
 | `offset-raised` | `guide-collision` | An axis title is drawn farther out than its authored numeric offset because its labels reach into it (the message says how far), or a legend is drawn past the axis lane its authored offset would put it in; the message names `editXAxisTitle({ offset: "auto" })` or `editLegend({ offset: "auto" })` |
-| `drawn-outside` | `canvas-overflow` | Something the chart draws (a mark, a mark label, a guide) reaches past the edge of a Canvas kept at its size, such as `layout: "strict"`, and is cut off; the message says by how much on each side and `editCanvas({ margin })` gives it room. A Canvas the layout sizes makes that room instead, except for ink no room holds (a mark past its own scale's range), which is drawn as written and reported here |
+| `drawn-outside` | `canvas-overflow` | Something the chart draws (a mark, a mark label, a guide) reaches past the Canvas edge and is cut off; the message says by how much on each side and `editCanvas({ margin })` gives it room. The layout makes room for guides only: marks and their labels are drawn where their data, scales and margins put them, on any layout |
 | `legend-wrapped` | `guide-space` | A legend without written `columns` is wrapped into several columns or rows |
 
 A chart that needed none of these reports no finding.

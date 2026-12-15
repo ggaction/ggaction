@@ -6,7 +6,6 @@ import { getErrorDetails } from "../../../src/diagnostics.js";
 import { inspectProgram } from "../../../src/inspection.js";
 import { canvasOverflowError } from "../../../src/layout/canvas.js";
 import { isLayoutRefusal } from "../../../src/core/refusals.js";
-import { resolveConcreteGraphicBounds } from "../../../src/grammar/schemas/graphicBounds.js";
 
 const canvas = { width: 200, height: 100 };
 
@@ -34,18 +33,23 @@ const rows = [{ c: 1, v: 10 }, { c: 2, v: 30 }, { c: 3, v: 20 }];
 const points = layout => chart().createCanvas({ ...layout, margin: { top: 0, right: 0, bottom: 0, left: 0 } })
   .createData({ values: rows }).createScatterPlot({ x: "c", y: "v", guides: false });
 
-test("marks drawn past the Canvas edge make room, or are reported where the Canvas keeps its size", () => {
-  const auto = points({});
-  const ink = resolveConcreteGraphicBounds(auto.graphicSpec, "scatterPlot", auto.materializationConfigs.textMetrics);
-  assert.ok(ink.left >= 0 && ink.top >= 0 && ink.right <= 640 && ink.bottom <= 400);
-  assert.equal(inspectProgram(auto).findings.some(finding => finding.code === "drawn-outside"), false);
-  const strict = points({ layout: "strict" });
-  const finding = inspectProgram(strict).findings.find(entry => entry.code === "drawn-outside");
-  assert.equal(finding?.reason, "canvas-overflow");
-  assert.match(finding.message, /reaches past the Canvas edge \(top 3 px, right 3 px, bottom 3 px, left 3 px\)/);
-  // The call the finding names makes the room.
-  const room = strict.editCanvas({ margin: { top: 4, right: 4, bottom: 4, left: 4 } });
-  assert.equal(inspectProgram(room).findings.some(entry => entry.code === "drawn-outside"), false);
+// Marks are placed by their author's data, scales and margins; the layout makes
+// room for guides only. Mark ink past the Canvas is drawn as written, leaves
+// the request's steps and the Canvas as they were, and is reported.
+test("marks drawn past the Canvas edge are drawn as written and reported, on any Canvas", () => {
+  for (const layout of [{}, { layout: "strict" }]) {
+    const program = points(layout);
+    assert.deepEqual(program.graphicSpec.objects.canvas.properties.width, 640);
+    assert.deepEqual(program.materializationConfigs.canvas.margin, { top: 0, right: 0, bottom: 0, left: 0 });
+    const finding = inspectProgram(program).findings.find(entry => entry.code === "drawn-outside");
+    assert.equal(finding?.reason, "canvas-overflow");
+    assert.match(finding.message, /reaches past the Canvas edge \(top 3 px, right 3 px, bottom 3 px, left 3 px\)/);
+    // The call the finding names makes the room.
+    const room = program.editCanvas({ margin: { top: 4, right: 4, bottom: 4, left: 4 } });
+    assert.equal(inspectProgram(room).findings.some(entry => entry.code === "drawn-outside"), false);
+  }
+  const edited = points({}).editPointMark({ opacity: 0.5 });
+  assert.deepEqual(edited.trace.children.at(-1).children.map(child => child.op), ["rematerializePointMark"]);
 });
 
 test("marks past their own scale's range, which no room holds, are drawn as written and reported", () => {

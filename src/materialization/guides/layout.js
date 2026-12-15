@@ -1,4 +1,4 @@
-import { withResponsiveLayoutStages, drawnInkOverflow } from "../responsiveLayout.js";
+import { withResponsiveLayoutStages } from "../responsiveLayout.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { restoreGuideVisibilityPaint, applyGuideVisibilityPaint } from "./visibility.js";
 import { restoreLegendItemsOffset, applyLegendItemsOffset } from "../legendItemsOffset.js";
@@ -209,30 +209,13 @@ function sameCanvasConfig(first, second) {
 // what is drawn without a layout pass (a removed legend, a filter, a mark edit)
 // is laid out once more, so room it freed returns to the plot and a grown
 // Canvas shrinks back toward the size its author gave.
-// The extension primitives write graphics and meaning as given; no layout
-// pass follows them.
-const UNLAID_PRIMITIVES = new Set(["createGraphics", "editGraphics", "editSemantic"]);
-
-function settleOwnedCanvasLayout(result, { source, operation }) {
-  if (isNestedRequest() || laidOut.has(result.graphicSpec)) return result;
-  // A domain request on a Canvas the layout may make room in that drew past
-  // its edge (a mark, a mark label) is laid out, so the Canvas makes the room.
-  if (!ownsCanvasLayout(result)) {
-    return !UNLAID_PRIMITIVES.has(operation) && outgrewCanvas(result, source) ? layOutAgain(result) : result;
-  }
+function settleOwnedCanvasLayout(result, { source }) {
+  if (isNestedRequest() || !ownsCanvasLayout(result) || laidOut.has(result.graphicSpec)) return result;
   if (result.graphicSpec === source.graphicSpec && result.materializationConfigs.canvas === source.materializationConfigs.canvas) return result;
   if (source.graphicSpec?.objects?.canvas?.type === "canvas" && sameCanvasConfig(result, source) &&
       inkSignature(result) === inkSignature(source)) return result;
   if (settledAroundExactPlot(result)) return result;
   return layOutAgain(result);
-}
-
-function outgrewCanvas(result, source) {
-  if (!canAdoptMeasuredLayout(result) || result.graphicSpec === source.graphicSpec) return false;
-  const overflow = drawnInkOverflow(result);
-  if (overflow === undefined) return false;
-  const before = source.graphicSpec?.objects?.canvas?.type === "canvas" ? drawnInkOverflow(source) : undefined;
-  return before === undefined || Object.keys(overflow).some(side => overflow[side] > before[side] + 0.5);
 }
 
 function layOutAgain(result) {
@@ -262,20 +245,11 @@ function* layoutTransactionStages(program, apply, options, scope) {
       throw exactPlotRefusal(program, error);
     }
   }
-  let shortfall;
   try {
     return yield* authoredMarginTransactionStages(program, apply, options, scope);
   } catch (error) {
     if (!isGuideSpaceError(error)) throw error;
-    shortfall = error;
-  }
-  const asAuthored = drawnAsAuthored.get(shortfall);
-  if (asAuthored === undefined) return yield* fittedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
-  try {
-    return yield* fittedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
-  } catch (error) {
-    if (!isGuideSpaceError(error)) throw error;
-    return asAuthored();
+    return yield* fittedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, error);
   }
 }
 
@@ -411,30 +385,8 @@ function* authoredMarginTransactionStages(program, apply, { validateCandidate } 
     context.deferGuideLayoutValidation = program.context.deferGuideLayoutValidation;
   }
   const next = result._clone({ context });
-  // On a Canvas the layout may make room in, what a finished request draws
-  // past its edge (marks, their labels) is short of room as a guide is: the
-  // Canvas adopts measured layout, which holds all of it, instead of cutting
-  // it off. A step inside a request may draw in passing what the request
-  // then places, so only the request as a whole is measured.
-  if (!isNestedRequest() && canAdoptMeasuredLayout(program)) {
-    const overflow = drawnInkOverflow(next);
-    if (overflow !== undefined) {
-      const sides = Object.entries(overflow).filter(([, value]) => value > 0.5)
-        .map(([side, value]) => `${side} ${Math.round(value * 100) / 100} px`).join(", ");
-      const error = annotateError(new Error(`What the chart draws reaches past the Canvas edge (${sides}).`),
-        { reason: "canvas-overflow", canvasOverflow: overflow });
-      drawnAsAuthored.set(error, () => validateFinalGuideLayout(next));
-      throw error;
-    }
-  }
   return validateFinalGuideLayout(next);
 }
-
-// The chart as its author laid it out, for ink past the Canvas that measured
-// layout could not make room for either (marks outside their own scale's
-// range reach past any plot): it is drawn as written, and inspection reports
-// what is cut off (`drawn-outside`).
-const drawnAsAuthored = new WeakMap();
 
 // A request refused for space outside any layout transaction (a mark that
 // needs a larger plot than the Canvas leaves it) is run again inside one, so
