@@ -136,3 +136,12 @@ test("the legend an appended encoding brings is laid out as createLegend lays it
   assert.deepEqual(encoded.graphicSpec.objects.colorLegendSymbols?.items?.map(item => item.properties),
     revised.graphicSpec.objects.colorLegendSymbols?.items?.map(item => item.properties));
 });
+
+test("a colour channel stated on a one-series kind names the group by its field", () => {
+  const rows = ["A", "B", "C", "A", "B", "C"].map((category, index) => ({ category, value: index + 1 }));
+  const plot = chart().createCanvas({ width: 320, height: 220, margin: 20 }).createData({ values: rows })
+    .createECDFPlot({ id: "ecdf", field: "value", groupBy: "category", color: "category", guides: false });
+  const revised = plot.editECDFPlot({ color: { field: "category", fieldType: "nominal", scale: { type: "ordinal" } } });
+  assert.equal(revised.materializationConfigs.plots.ecdf.options.groupBy, "category");
+  assert.equal(revised.resolvedScales.color.type, "ordinal");
+});

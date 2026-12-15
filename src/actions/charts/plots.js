@@ -1034,8 +1034,12 @@ function restateSeries(action, stated, merged, rows) {
   if (named.length !== 1) return;
   const field = stated[named[0]];
   if (entry.oneSeries === true) {
+    // A colour channel states its field with how it is drawn; the other words
+    // name the field alone, and keep how they were drawn.
+    const name = isPlainObject(field) ? field.field : field;
     for (const word of words) {
-      if (word !== named[0] && merged[word] !== undefined && merged[word] !== false) merged[word] = field;
+      if (word === named[0] || merged[word] === undefined || merged[word] === false) continue;
+      merged[word] = isPlainObject(merged[word]) ? { ...merged[word], field: name } : name;
     }
     return;
   }
