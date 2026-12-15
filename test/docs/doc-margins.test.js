@@ -56,7 +56,11 @@ const MARGIN_KEPT = Object.freeze({
   // Without its margin, encodeR({ field, mapping: false }) after createRosePlot
   // re-measures the guides and the measured arc refuses ("Measured Arc requires
   // equal-angle categorical theta and count or sum radius."): a library defect.
-  "readme-rose-sequence": "measured rose layout refuses a value radius"
+  "readme-rose-sequence": "measured rose layout refuses a value radius",
+  // The sunburst in this folder keeps its margin: without it the partition plot
+  // throws an untyped RangeError ("Partition radii must fit inside the polar
+  // frame."), a library defect. The treemap beside it passes none.
+  "world-population-treemap": "sunburst partition radii exceed the measured polar frame"
 });
 
 // An example passes no margin unless it is a pixel-comparison fixture: a chart
