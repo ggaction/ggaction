@@ -47,3 +47,11 @@ test("marks drawn past the Canvas edge make room, or are reported where the Canv
   const room = strict.editCanvas({ margin: { top: 4, right: 4, bottom: 4, left: 4 } });
   assert.equal(inspectProgram(room).findings.some(entry => entry.code === "drawn-outside"), false);
 });
+
+test("marks past their own scale's range, which no room holds, are drawn as written and reported", () => {
+  const bars = chart().createCanvas({ width: 440, height: 340, margin: 20 }).createData({ values: [{ c: "a", v: 1 }, { c: "b", v: 2 }] })
+    .createBarPlot({ x: "c", y: { field: "v", scale: { domain: [0, 1] } }, guides: false });
+  assert.deepEqual(bars.graphicSpec.objects.canvas.properties.width, 440);
+  const finding = inspectProgram(bars).findings.find(entry => entry.code === "drawn-outside");
+  assert.match(finding?.message ?? "", /reaches past the Canvas edge \(top /);
+});

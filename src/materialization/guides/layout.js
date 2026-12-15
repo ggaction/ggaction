@@ -253,7 +253,14 @@ function* layoutTransactionStages(program, apply, options, scope) {
     if (!isGuideSpaceError(error)) throw error;
     shortfall = error;
   }
-  return yield* fittedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
+  const asAuthored = drawnAsAuthored.get(shortfall);
+  if (asAuthored === undefined) return yield* fittedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
+  try {
+    return yield* fittedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
+  } catch (error) {
+    if (!isGuideSpaceError(error)) throw error;
+    return asAuthored();
+  }
 }
 
 // Margins grow around an exact plot, but the plot keeps the size its author
@@ -388,20 +395,30 @@ function* authoredMarginTransactionStages(program, apply, { validateCandidate } 
     context.deferGuideLayoutValidation = program.context.deferGuideLayoutValidation;
   }
   const next = result._clone({ context });
-  // On a Canvas the layout may make room in, what is drawn past its edge
-  // (marks, their labels) is short of room as a guide is: the Canvas adopts
-  // measured layout, which holds all of it, instead of cutting it off.
-  if (canAdoptMeasuredLayout(program)) {
+  // On a Canvas the layout may make room in, what a finished request draws
+  // past its edge (marks, their labels) is short of room as a guide is: the
+  // Canvas adopts measured layout, which holds all of it, instead of cutting
+  // it off. A step inside a request may draw in passing what the request
+  // then places, so only the request as a whole is measured.
+  if (!isNestedRequest() && canAdoptMeasuredLayout(program)) {
     const overflow = drawnInkOverflow(next);
     if (overflow !== undefined) {
       const sides = Object.entries(overflow).filter(([, value]) => value > 0.5)
         .map(([side, value]) => `${side} ${Math.round(value * 100) / 100} px`).join(", ");
-      throw annotateError(new Error(`What the chart draws reaches past the Canvas edge (${sides}).`),
+      const error = annotateError(new Error(`What the chart draws reaches past the Canvas edge (${sides}).`),
         { reason: "canvas-overflow", canvasOverflow: overflow });
+      drawnAsAuthored.set(error, () => validateFinalGuideLayout(next));
+      throw error;
     }
   }
   return validateFinalGuideLayout(next);
 }
+
+// The chart as its author laid it out, for ink past the Canvas that measured
+// layout could not make room for either (marks outside their own scale's
+// range reach past any plot): it is drawn as written, and inspection reports
+// what is cut off (`drawn-outside`).
+const drawnAsAuthored = new WeakMap();
 
 // A request refused for space outside any layout transaction (a mark that
 // needs a larger plot than the Canvas leaves it) is run again inside one, so

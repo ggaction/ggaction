@@ -187,7 +187,10 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   생기면 저자가 준 위치로 돌아온다.
 - 채택된 layout의 text 폴백(저장되는 것은 결과뿐이고 저자의 config는 그대로다):
   - Mark나 mark label처럼 guide가 아닌 ink가 채택 가능한 Canvas 밖으로 그려지면 `canvas-overflow`로 measured layout을
-    채택해 자리를 만든다(fit 뒤 label 추가 포함; `drawnInkOverflow`). 크기를 지키는 Canvas(`layout: "strict"`)에서는
+    채택해 자리를 만든다(fit 뒤 label 추가 포함; `drawnInkOverflow`). 요청 전체가 끝난 뒤에만 측정한다. 채택한
+    layout도 자리를 만들지 못하면(자기 scale 범위 밖의 mark처럼 plot과 함께 커지는 ink) 저자의 layout 그대로 그리고
+    `drawn-outside` finding이 보고한다. Extension primitive(`createGraphics`, `editGraphics`, `editSemantic`) 뒤에는
+    다시 배치하지 않는다. 크기를 지키는 Canvas(`layout: "strict"`)에서는
     잘라내는 대신 `drawn-outside` (`canvas-overflow`) inspection finding이 변마다 넘친 양을 보고한다. Canvas가 없거나
     bounds가 유한하지 않은 경우는 공간 부족이 아니며 `missing-resource`/`bad-value`로 거부한다. Exact plot의 margin이
     16번 자라도 guide를 담지 못하면 `layout-unsatisfied`와 남은 `canvasOverflow`로 거부한다.
