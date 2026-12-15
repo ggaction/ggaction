@@ -41,8 +41,10 @@ For a build without browser verification, run `npm run docs:build` followed by
 
 ## Verification evidence and recovery
 
-`docs:generate` refreshes provenance, canonical program snippets, action/type and
-capability references, images with source hashes, discovery metadata, and LLM files.
+`docs:generate` (`scripts/generate-docs.js`) refreshes provenance, canonical program
+snippets, action/type and capability references, images with source hashes, discovery
+metadata, and LLM files in one process; `docs:check` reports every stale artifact in
+one pass without writing.
 `test:docs` checks sources and executes every registered tutorial/recipe. `docs:build`
 writes fresh HTML into `_site`; `test:docs:built` checks rendered links, assets, and
 metadata; `test:docs:browser` checks exact search, failure recovery, keyboard state,

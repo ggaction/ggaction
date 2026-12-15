@@ -2730,18 +2730,18 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Separate series identity, placement, and color\" on docs/tutorials/area-layout.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/tutorials/density-area.md#complete-density-facade:1",
-    "sha256": "e27f52152fc349a9b943c28e3920b5043d76aa2068df91346d3238e2fb7479f8",
-    "mode": "contextual-fragment",
-    "owner": "docs/tutorials/density-area.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete density facade\" on docs/tutorials/density-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
     "id": "docs/tutorials/density-area.md#move-and-wrap-the-title:1",
     "sha256": "b2845ccfcb1b3f58f285c4837e9f8a2b67e87d03890974a4fb5e9a37c92f0323",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/density-area.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Move and wrap the title\" on docs/tutorials/density-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/tutorials/density-area.md#complete-density-plot:1",
+    "sha256": "e27f52152fc349a9b943c28e3920b5043d76aa2068df91346d3238e2fb7479f8",
+    "mode": "contextual-fragment",
+    "owner": "docs/tutorials/density-area.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete density plot\" on docs/tutorials/density-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/ecdf.md#reuse-the-derived-rows:1",
@@ -2814,18 +2814,18 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"What the actions establish\" on docs/tutorials/histogram.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/tutorials/horizon.md#complete-horizon-facade:1",
-    "sha256": "923fd10a366766a383af576aa139e1deacce0a46f2f9205104f4569f5f220d71",
-    "mode": "contextual-fragment",
-    "owner": "docs/tutorials/horizon.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete Horizon facade\" on docs/tutorials/horizon.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
     "id": "docs/tutorials/horizon.md#revise-without-mutation:1",
     "sha256": "c1cc5339e1315e657d1c84bcfdd01591cbdb507c874fd75dfb9f180115fb451b",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/horizon.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise without mutation\" on docs/tutorials/horizon.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/tutorials/horizon.md#complete-horizon-plot:1",
+    "sha256": "923fd10a366766a383af576aa139e1deacce0a46f2f9205104f4569f5f220d71",
+    "mode": "contextual-fragment",
+    "owner": "docs/tutorials/horizon.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete Horizon plot\" on docs/tutorials/horizon.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/line-chart.md#change-the-curve:1",

@@ -63,7 +63,7 @@ with `missing: "skip"`, as the variations below are.
 
 ## What each stage establishes
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createCanvas` | — | Canvas dimensions and background |
 | `createData` | Immutable named rows | — |

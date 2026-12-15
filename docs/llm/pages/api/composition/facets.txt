@@ -1,5 +1,7 @@
 # Facets and Field Repetition
 
+Draw one chart once per category (a facet) or once per field (a repetition), so the panels can be compared side by side.
+
 [Family overview](../../../../api/composition/) · [Exact action lookup](../../../../reference/actions/)
 
 ## The Canvas size is the whole figure

@@ -1,5 +1,7 @@
 # Canvas
 
+The Canvas is the drawing surface: its size, background, margins, and how the layout makes room for guides. Every chart starts with one; `editCanvas` resizes or restyles it later.
+
 ## At a glance
 
 | Action | Shortest call | Inference/defaults | Result |

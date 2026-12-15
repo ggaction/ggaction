@@ -16,6 +16,36 @@ scatterplot. Each action returns a new chart and leaves the previous one
 unchanged, so you can keep editing, compare versions, and see exactly which
 steps built a chart.
 
+## Try it without installing
+
+To see a chart before setting up a project, save this as `ggaction.html` and open
+it in a browser. It loads the published package from a CDN and the cars dataset
+from the repository, so it needs a network connection and nothing else:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8"><title>ggaction without installing</title></head>
+  <body>
+    <canvas id="chart"></canvas>
+    <script type="module">
+      import { chart, render } from "https://cdn.jsdelivr.net/npm/ggaction/+esm";
+
+      const cars = await fetch("https://raw.githubusercontent.com/ggaction/ggaction/main/data/cars.json")
+        .then(response => response.json());
+      const program = chart()
+        .createCanvas({ width: 640, height: 400 })
+        .createData({ values: cars })
+        .createScatterPlot({ x: "Horsepower", y: "Miles_per_Gallon", color: "Origin" });
+      render(program, document.querySelector("#chart").getContext("2d"));
+    </script>
+  </body>
+</html>
+```
+
+The CDN serves the latest published release, so actions this site marks as
+unreleased are not in it yet; add `@<version>` after `ggaction` to pin one. For your own project, install the package as below.
+
 ## 1. Create a browser project
 
 `ggaction` is an ESM package. This setup uses Vite to serve it in a browser and

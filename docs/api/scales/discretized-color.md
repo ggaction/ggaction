@@ -5,6 +5,8 @@ title: Discretized Color Scales
 
 # Discretized Color Scales
 
+Color quantitative values in a few classes (quantize, quantile, or thresholds) instead of a continuous gradient.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## Discretized quantitative color

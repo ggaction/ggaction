@@ -16,7 +16,7 @@ This complete ES module uses the same data and action flow as the
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Install ggaction and run this ES module in Node.js 20 or later. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Install ggaction and run this ES module in Node.js 20 or later. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

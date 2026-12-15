@@ -5,6 +5,8 @@ title: Coordinates
 
 # Coordinates
 
+Coordinates decide how positions are laid out: Cartesian x and y, polar angle and radius, or parallel dimensions. Position encoders create the coordinate a chart needs, so most charts never name one.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## At a glance

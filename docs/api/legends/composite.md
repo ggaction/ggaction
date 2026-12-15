@@ -5,6 +5,8 @@ title: Composite Legend Symbols
 
 # Composite Legend Symbols
 
+Build legend symbols from lines, points, and swatches, so a legend entry looks like the marks it stands for.
+
 {% include chart-example.html id="regression" lead=true %}
 
 ## Layered symbols

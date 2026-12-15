@@ -282,7 +282,7 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
 
 - Signature: `encodeChannels({ target, channels })`.
 - Availability: Full `ggaction` entry only. Basic에는 등록하거나 선언하지 않는다.
-- `target`: 필수 explicit mark ID다. 한 transaction이 여러 mark나 composition child를 수정하지 않는다.
+- `target`: 선택 mark ID다. 생략하면 다른 encoder와 같은 mark(현재 mark, 또는 chart의 mark가 속한 하나의 mark)를 쓰고, 정할 수 없으면 `ambiguous-resource`(mark id를 `candidates`로)로, mark가 없으면 `missing-resource`로 거부한다. 한 transaction이 여러 mark나 composition child를 수정하지 않는다.
 - `channels`: 최소 한 property가 있는 plain object다. 허용 key는 정확히 `x`, `y`, `x2`, `y2`,
   `theta`, `r`, `xOffset`, `yOffset`, `group`, `pathOrder`, `color`, `stroke`, `size`, `shape`,
   `opacity`, `strokeWidth`, `strokeDash`, `angle`, `text`, `dx`, `dy`다. `radius`, range action, bar width와

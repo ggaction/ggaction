@@ -89,10 +89,11 @@ test("missing generated routes fail closed even when card and route map both omi
     cards: artifact.cards.map(value => value === card ? { ...value, route: undefined } : value),
     actions: context.actions, declarations: context.declarations, routes
   }), /Route drift/);
-  const generation = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"))
-    .scripts["docs:generate"].split(" && ");
-  assert.ok(generation.indexOf("npm run docs:reference") >= 0);
-  assert.ok(generation.indexOf("npm run docs:reference") < generation.indexOf("npm run contracts:cards"));
+  // One generator entry runs the steps in order; cards follow the reference routes.
+  const { DOC_GENERATION_STEPS: generation } = await import("../../scripts/generate-docs.js");
+  assert.equal(JSON.parse(await readFile(path.join(root, "package.json"), "utf8")).scripts["docs:generate"], "node scripts/generate-docs.js");
+  assert.ok(generation.indexOf("docs:reference") >= 0);
+  assert.ok(generation.indexOf("docs:reference") < generation.indexOf("contracts:cards"));
 });
 
 test("compact action cards satisfy the bounded typed public schema projection", async () => {

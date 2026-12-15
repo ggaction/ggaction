@@ -5,6 +5,8 @@ title: Missing Keys and Values
 
 # Missing Keys and Values
 
+Fill in rows a dataset lacks and values it leaves empty, so lines and areas do not skip or join over gaps by accident.
+
 {% include chart-example.html id="repair-missing-observations" lead=true %}
 
 [Family overview](./source-and-derived.md) · [Exact action lookup](./../../reference/actions.md)

@@ -1,5 +1,7 @@
 # Missing Keys and Values
 
+Fill in rows a dataset lacks and values it leaves empty, so lines and areas do not skip or join over gaps by accident.
+
 [Family overview](../../../../api/data/source-and-derived/) · [Exact action lookup](../../../../reference/actions/)
 
 ## `createCompleteData({ id, source?, key, groupBy?, values?, sequence?, calendar?, fill?, members? })` {#createcompletedata-id-source-key-groupby-values-sequence-fill-members}

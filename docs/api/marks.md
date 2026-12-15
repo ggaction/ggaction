@@ -7,7 +7,7 @@ title: Marks
 
 {% include chart-example.html id="scatterplot" lead=true %}
 
-Marks define the semantic form of a layer. Create a mark first, then connect it
+Marks are what a chart draws for its data: points, bars, lines, areas, text, and more. Create a mark first, then connect it
 to data through position, grouping, and appearance encodings. The first mark of
 each type infers its ID and current dataset when those choices are unambiguous.
 

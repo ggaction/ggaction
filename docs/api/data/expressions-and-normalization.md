@@ -5,6 +5,8 @@ title: Expressions and Normalization
 
 # Expressions and Normalization
 
+Add a computed field to every row, or rescale a field, before a chart draws it.
+
 {% include chart-example.html id="regression" lead=true %}
 
 [Family overview](./source-and-derived.md) · [Exact action lookup](./../../reference/actions.md)

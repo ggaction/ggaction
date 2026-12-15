@@ -5,6 +5,8 @@ title: Ordinal Offsets
 
 # Ordinal Offsets
 
+Place grouped marks side by side within a category, as in a grouped bar chart.
+
 {% include chart-example.html id="bar" lead=true %}
 
 ## At a glance

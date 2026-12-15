@@ -5,7 +5,7 @@ title: Horizon Chart Tutorial
 
 # Horizon Chart Tutorial
 
-## Complete Horizon facade
+## Complete Horizon plot
 
 {% include chart-example.html id="horizon-plot" lead=true %}
 
@@ -31,7 +31,7 @@ const program = chart()
 
 X and y are explicit source roles. The defaults use three bands on either side of zero, an automatic
 shared extent, blue for positive values, and red for negative values. Temporal x values accept the
-existing `temporalUnit` option. The folded y scale is `[0, 1]`; the facade shows only the original x
+existing `temporalUnit` option. The folded y scale is `[0, 1]`; the plot shows only the original x
 axis and vertical grid. It does not infer an original-amplitude y axis or a legend from internal band keys.
 
 Use `editHorizon` for bands, baseline, palette, or source revisions and `editAreaMark` for opacity,
@@ -39,7 +39,7 @@ stroke, and curve. An explicit `area.opacity` is applied after the encoding's op
 All-baseline input correctly produces no area paths while retaining the original x domain.
 
 The [runnable example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/horizon-plot) includes
-signed, temporal, and baseline/style variants. The program below exposes the same lower owners on real data.
+signed, temporal, and baseline/style variants. The program below exposes the same lower-level actions on real data.
 
 ![Kenya life expectancy Horizon chart](../assets/images/gapminder-horizon.png){: loading="lazy" fetchpriority="auto" width="1520" height="600" }
 
@@ -90,7 +90,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 The default layout makes room for the guides this chart draws.
 
-## What the atomic encoding owns
+## What the one-call encoding sets
 
 | Decision | Result |
 | --- | --- |

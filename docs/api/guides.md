@@ -5,6 +5,8 @@ title: Guides
 
 # Guides
 
+Guides are the axes, grid, and legends that explain a chart. `createGuides` adds every one the chart's encodings call for in one call.
+
 {% include chart-example.html id="histogram" lead=true %}
 
 ## At a glance

@@ -12,8 +12,7 @@ export function createUsBirthsCalendar(births) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 250,
-      margin: { top: 80, right: 130, bottom: 20, left: 50 }
+      height: 250
     })
     .createData({ id: "births", keyField: "date", values: days })
     .createCalendarLayout({

@@ -38,7 +38,7 @@ export function createIbmCandlesticks(response) {
   const xAxis = { ticksAndLabels: { values: ticks }, title: false };
 
   const prices = chart()
-    .createCanvas({ width: 960, height: 400, margin: { top: 80, right: 40, bottom: 40, left: 70 } })
+    .createCanvas({ width: 960, height: 400 })
     .createData({ id: "sessions", keyField: "date", values: sessions })
     .createOHLCPlot({
       x,
@@ -62,7 +62,7 @@ export function createIbmCandlesticks(response) {
     });
 
   const volume = chart()
-    .createCanvas({ width: 960, height: 160, margin: { top: 10, right: 40, bottom: 50, left: 70 } })
+    .createCanvas({ width: 960, height: 160 })
     .createData({ id: "sessions", keyField: "date", values: sessions })
     .createBarPlot({
       x,
@@ -78,8 +78,6 @@ export function createIbmCandlesticks(response) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:ibm-candlesticks:end -->
 
 ## A small worked example
@@ -88,7 +86,7 @@ This program is copied from its example as written, margins included. A chart of
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares four prices per source observation. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares four prices per source observation. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

@@ -5,6 +5,8 @@ title: Editing Compositions
 
 # Editing Compositions
 
+Change a figure made of several charts: add a chart beside one you have, share scales between them, or edit one view of the figure.
+
 {% include chart-example.html id="composition" lead=true %}
 
 [Family overview](./../composition.md) · [Exact action lookup](./../../reference/actions.md)

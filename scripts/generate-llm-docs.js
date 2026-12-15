@@ -361,7 +361,7 @@ export async function buildSelectiveLlmArtifacts(context) {
   }
   const manifest = { schemaVersion: 1, packageVersion: context.packageVersion,
     contractId: context.provenance.contractId,
-    identityPolicy: "Match contractId and artifact hashes before mixing page, card, type, or MCP resource data. Task packets must come from the same installed card/resource set; packageVersion alone is insufficient.",
+    identityPolicy: "Match contractId (a release fingerprint, or development for a repository checkout) and artifact hashes before mixing page, card, type, or MCP resource data. Task packets must come from the same installed card/resource set; packageVersion alone is insufficient.",
     artifacts,
     catalogs: Object.fromEntries(Object.entries({ pages, actions, types }).map(([kind, entries]) => [kind,
       { count: entries.length, ...add(`llm/${kind}.json`, JSON.stringify(entries) + "\n") }])),

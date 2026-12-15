@@ -5,7 +5,7 @@ Start with a complete chart, then edit its endpoints, grouping, placement, and a
 
 ## Start with a zero baseline
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from 'ggaction';
@@ -40,7 +40,7 @@ const horizontalLog = base.createAreaPlot({ x: { field: 'value', scale: { type: 
 
 Lower and upper identify the two path boundaries; crossing values are preserved. A logarithmic value
 scale needs a positive baseline. Edit an existing baseline with `encodeY2({datum:1})`, or replace both
-bounds atomically with `encodeYRange`.
+bounds in one call with `encodeYRange`.
 
 ## Separate series identity, placement, and color
 
@@ -103,8 +103,8 @@ The wiggle value scale must support zero; logarithmic value scales are rejected.
 
 ### Shared layout policies
 
-Two Area owners can share the same value scale when both use the same stack, fill, center, or wiggle policy.
-The facade checks the complete group, layout and endpoint proposal before creating a mark. Incompatible
+Two area plots can share the same value scale when both use the same stack, fill, center, or wiggle policy.
+`createAreaPlot` checks the complete group, layout and endpoint proposal before creating a mark. Incompatible
 policies, a misaligned group grid, or an explicit domain that excludes resolved bounds fail without creating
 child actions. Direct `layoutSeries` still requires complete positions.
 

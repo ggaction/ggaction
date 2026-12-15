@@ -14,12 +14,6 @@ export const axes = Object.freeze({
 });
 export const grid = Object.freeze({ horizontal: { scale: "y", coordinate: "main", values: [0, 50, 100],
   strokeDash: [2, 2], strokeDashMap: [{ value: 50, strokeDash: [] }] } });
-export const publicCalls = Object.freeze([
-  { op: "createCanvas", args: layout }, { op: "createData", args: { id: "source", values: rows } },
-  { op: "createScatterPlot", args: scatter },
-  { op: "createAxes", args: axes }, { op: "editYAxis", args: { target: "quantity", offset: 20 } },
-  { op: "editYAxisLabels", args: { target: "quantity", align: "right" } }, { op: "createGrid", args: grid }
-]);
 export function createAxisOwners() {
   return chart().createCanvas(layout).createData({ id: "source", values: rows })
     .createScatterPlot(scatter)

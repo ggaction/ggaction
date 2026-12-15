@@ -5,6 +5,8 @@ title: Categorical and Size Legends
 
 # Categorical and Size Legends
 
+Show what each color, shape, size, or stroke width stands for, one entry per category or sampled value.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## `createLegend(options?)`

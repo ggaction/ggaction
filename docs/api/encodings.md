@@ -29,10 +29,10 @@ provided. Compatible label/title styles and placement are retained. Settings
 only the old family has, such as `columns` or `itemGap` on a categorical legend
 or `count` on a gradient, are dropped when the color takes a new field: the new
 legend is laid out as its family is, where you placed the old one. Changing the
-scale type of the same field with `editColorScale({ type })` keeps the legend
-as well. A setting the new family cannot show, such as a gradient's `count` on
-a stepped legend, waits and is back when the gradient is;
-`inspectProgram(program).findings` reports it as `legend-setting-waiting`:
+scale type of the same field with `editColorScale({ type })` does the same: the
+legend that type takes is drawn where you placed the old one, and the settings
+it cannot show wait. `inspectProgram` reports them as `legend-setting-waiting`,
+and they come back when the color has a legend of their family again:
 
 <!-- snippet-context:start -->
 
@@ -42,6 +42,7 @@ a stepped legend, waits and is back when the gradient is;
 
 ```javascript
 import { chart } from "ggaction";
+import { inspectProgram } from "ggaction/inspection";
 
 const rows = [
   { country: "JP", segment: "retail", sales: 10, growth: 0.1 },
@@ -62,18 +63,19 @@ const recolored = base
   .editLegend({ columns: 2 })
   .encodeColor({ field: "growth", fieldType: "quantitative" });
 
-// A new scale type for the same field keeps the legend. The gradient's count,
-// which a stepped legend cannot show, waits and is back with the gradient.
+// A new scale type for the same field draws the legend that type takes;
+// the gradient's count waits for a gradient legend.
 const gradient = base
   .createScatterPlot({ x: "sales", y: "growth", color: "growth" })
   .editLegend({ count: 4 });
 const quantized = gradient.editColorScale({ type: "quantize" });
-const gradientAgain = quantized.editColorScale({ type: "sequential" });
+console.log(inspectProgram(quantized).findings.map(finding => finding.reason)); // ["legend-setting-waiting"]
 ```
 
 Basic still has no public `editScale`, focused scale editors, or legend editors.
-Scale-type transitions require Full, or a new scale ID in Basic. A saved Basic
-program restores as a Basic program. See [Saved programs](../data-updates.md#save-and-restore-snapshots).
+Scale-type transitions require Full, or a new scale ID in Basic. Saving a Basic
+program preserves its internal actions; restoring it returns the existing
+editable Full program. See [Saved programs](../data-updates.md#save-and-restore-snapshots).
 
 ## Choose appearance with conditions
 

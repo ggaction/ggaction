@@ -39,7 +39,6 @@ const rows = cars.filter(
   car =>
     typeof car.Year === "string" &&
     Number.isFinite(Date.parse(car.Year)) &&
-    Number.isFinite(car.Acceleration) &&
     typeof car.Origin === "string" &&
     car.Origin.length > 0
 );
@@ -75,7 +74,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createLinePlot` | Line layer, temporal/aggregate positions, series appearance, scales, and guides | Sorted concrete series paths plus axes, grid, and combined legend |
 | `createTitle` | Chart title and subtitle text | Plot-aligned text graphics |
@@ -86,8 +85,8 @@ field and ordered domain, `createGuides` combines them into one legend.
 
 ## Change the curve
 
-Curve is line appearance rather than a semantic field encoding. It can be set
-inside the facade:
+Curve is line appearance rather than a field encoding. It can be set
+inside `createLinePlot`:
 
 <!-- snippet-context:start -->
 
@@ -153,7 +152,7 @@ const dotted = named.encodeStrokeDash({ value: "dotted" });
 
 The second call removes stroke dash from the categorical legend while keeping
 any remaining color component. It also preserves the old named scale as an
-immutable semantic resource.
+immutable resource of the chart.
 
 ## Key action trace
 

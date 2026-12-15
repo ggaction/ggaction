@@ -7,7 +7,7 @@ title: Rendering
 
 {% include chart-example.html id="scatterplot" lead=true %}
 
-Render one fully materialized `ChartProgram` to Browser Canvas, a browser-safe
+Render a `ChartProgram` to Browser Canvas, a browser-safe
 SVG string, a Node PNG file, or a single-page vector PDF. Choose the target
 based on where the output runs and how it will be consumed.
 

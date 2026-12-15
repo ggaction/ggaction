@@ -12,6 +12,7 @@ import { docInputs, datasetValues } from "../support/docs-inputs.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { repositoryOutputPath } from "../support/test-output.js";
 import { getErrorDetails } from "ggaction/diagnostics";
+import { inspectProgram } from "ggaction/inspection";
 
 // A behavioural sentence beside a snippet is checked here, from the snippet's own results.
 function assertDocumentedClaims(example, results) {
@@ -45,6 +46,11 @@ function assertDocumentedClaims(example, results) {
         }
         return true;
       }, `${example.id}: ${result}.${action} must be refused as the page says`);
+    } else if (check.finding) {
+      // A claimed finding: the page says the call is accepted and reported.
+      const { result, reason } = check.finding;
+      const reasons = inspectProgram(named(result)).findings.map(finding => finding.reason);
+      assert.ok(reasons.includes(reason), `${example.id}: ${result} reports ${reason} (got ${JSON.stringify(reasons)})`);
     } else assert.fail(`${example.id}: unknown documented claim ${JSON.stringify(check)}`);
   }
 }

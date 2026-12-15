@@ -21,12 +21,10 @@ title: Line Chart Recipe
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Acceleration));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createLinePlot({
     x: { field: "Year", fieldType: "temporal" },
     y: { field: "Acceleration", aggregate: "mean" },
@@ -43,7 +41,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 - Whether the line is one series or grouped by a nominal field
 
 For multiple series, add `color: "group"`, `groupBy: "group"`, or
-`strokeDash: { field: "group" }` to the facade call.
+`strokeDash: { field: "group" }` to the `createLinePlot` call.
 
 ## The library infers
 

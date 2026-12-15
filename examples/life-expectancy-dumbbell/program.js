@@ -12,7 +12,7 @@ export function createLifeExpectancyDumbbell(gapminder) {
   })).sort((a, b) => (b.after - b.before) - (a.after - a.before));
 
   return chart()
-    .createCanvas({ width: 900, height: 620, margin: { top: 80, right: 40, bottom: 60, left: 130 } })
+    .createCanvas({ width: 900, height: 620 })
     .createData({ id: "countries", keyField: "country", values: rows })
     .createDumbbellPlot({
       category: { field: "country", scale: { domain: rows.map(row => row.country) } },

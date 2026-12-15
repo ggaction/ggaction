@@ -3,7 +3,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildRuntimeSignatureSection } from "./generate-doc-signatures.js";
-import { authoringRoles } from "./action-card-metadata.js";
 import { explicitActionPages } from "./doc-action-entries.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -233,7 +232,7 @@ export async function buildDocActionReference() {
     .map(([name, url]) => {
       const markdownUrl = url.replace(/^\/reference\//, "./").replace(/\/#/, ".md#");
       const action = actionByName.get(name);
-      return `| [\`${name}\`](${markdownUrl}) | ${authoringRoles(action).join(", ")} | ${action.layer} | ${action.domain} |`;
+      return `| [\`${name}\`](${markdownUrl}) | ${action.layer} | ${action.domain} |`;
     })
     .join("\n");
   outputs.set("reference/actions.md", [
@@ -261,8 +260,8 @@ export async function buildDocActionReference() {
     '  <span class="docs-action-filter__status" aria-live="polite"></span>',
     "</div>",
     "",
-    "| Action | Authoring role | API layer | Domain |",
-    "| --- | --- | --- | --- |",
+    "| Action | API layer | Domain |",
+    "| --- | --- | --- |",
     actionRows,
     ""
   ].join("\n"));

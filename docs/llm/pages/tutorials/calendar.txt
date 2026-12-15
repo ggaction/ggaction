@@ -24,8 +24,7 @@ export function createUsBirthsCalendar(births) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 250,
-      margin: { top: 80, right: 130, bottom: 20, left: 50 }
+      height: 250
     })
     .createData({ id: "births", keyField: "date", values: days })
     .createCalendarLayout({
@@ -52,14 +51,12 @@ export function createUsBirthsCalendar(births) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
 The complete Full program names its time zone, date range, aggregate, week start
 and missing-day policy before creating the plot.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -132,7 +129,7 @@ const program = chart()
 ```
 
 The layout is a stored resource. Creating it does not draw anything;
-createCalendarPlot materializes its cells, month boundaries and labels.
+createCalendarPlot draws its cells, month boundaries and labels.
 Use color options instead of color: false when the daily aggregate should
 control fill, then add a legend explicitly.
 

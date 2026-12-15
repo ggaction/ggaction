@@ -1,5 +1,7 @@
 # Editing Compositions
 
+Change a figure made of several charts: add a chart beside one you have, share scales between them, or edit one view of the figure.
+
 [Family overview](../../../../api/composition/) · [Exact action lookup](../../../../reference/actions/)
 
 ## Add an adjacent chart and share scales

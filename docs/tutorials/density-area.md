@@ -5,7 +5,7 @@ title: Density Area Chart Tutorial
 
 # Density Area Chart Tutorial
 
-## Complete density facade
+## Complete density plot
 
 {% include chart-example.html id="density-plot" lead=true %}
 
@@ -36,14 +36,14 @@ explicit grid options can choose a direction. `editDensity` changes the statisti
 the group and the two generated value/density fields.
 
 The [runnable example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/density-plot) includes all three variants.
-The workflow below shows the same lower-level owners on car data.
+The workflow below shows the same lower-level actions on car data.
 
 
 ![Acceleration density by origin](../assets/images/cars-density-area.png){: loading="lazy" fetchpriority="auto" width="1440" height="1000" }
 
 This chart estimates the distribution of car acceleration separately for each
 Origin. The source rows remain immutable; `encodeDensity` creates a named
-derived dataset and materializes one translucent, zero-baseline area per
+derived dataset and draws one translucent, zero-baseline area per
 group. The complete module below uses the public npm package. The repository
 also contains a
 [runnable browser example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/cars-density-area)
@@ -107,7 +107,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createAreaMark` | Area layer initially bound to `cars` | Empty path collection with opacity `0.5` |
 | `encodeDensity` | KDE transform, derived data, x/y and group encodings | Three sorted, baseline-closed command paths |
@@ -162,7 +162,7 @@ editing, and subtitle removal.
 
 ## Key action trace
 
-The atomic encoding exposes every reusable action it delegates to.
+The one-call encoding exposes every reusable action it delegates to.
 
 ```text
 program

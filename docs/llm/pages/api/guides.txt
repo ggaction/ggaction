@@ -1,5 +1,7 @@
 # Guides
 
+Guides are the axes, grid, and legends that explain a chart. `createGuides` adds every one the chart's encodings call for in one call.
+
 ## At a glance
 
 | Action | Shortest call | Inference/defaults | Result |

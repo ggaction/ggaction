@@ -1,5 +1,7 @@
 # Rectangular 2D Bins
 
+Count rows in a grid of rectangular cells over two quantitative fields, to draw a two-dimensional histogram or heatmap.
+
  source rows finite x/y pairs
  grid edges automatic or explicit
  cell assignment one cell per eligible row

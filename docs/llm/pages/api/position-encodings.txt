@@ -1,8 +1,9 @@
 # Position Encodings
 
-Choose the position family from the semantic mark and field relationship. All
-position actions infer the current mark, use or create a compatible coordinate,
-resolve a channel scale, and explicitly materialize the affected graphics.
+Position encodings place marks by a field: along x and y, around a circle, or
+across parallel axes. Choose the family from the mark and the kind of field; each
+action finds the current mark, makes the coordinate and scale it needs, and
+redraws what moved.
 
 Line aggregation groups exact observed independent-axis values and series.
 Quantitative positions remain continuous and sorted numerically; they do not

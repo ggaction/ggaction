@@ -11,17 +11,31 @@ Use the [Getting Started browser module setup](../../../getting-started/) with a
 
 ## Complete program
 
-Run this entry beside the canonical [program.js](https://github.com/ggaction/ggaction/blob/main/examples/linked-overlay/program.js)
-after installing ggaction and replacing its source import with
-`import { chart } from "ggaction"`.
+The program below is the canonical [linked-overlay example](https://github.com/ggaction/ggaction/blob/main/examples/linked-overlay/program.js), written out.
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart and the linked example support modules.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart; all input rows are included. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
-import { render } from "ggaction";
-import { createLinkedOverlay } from "./program.js";
+import { chart, render } from "ggaction";
 
-const program = createLinkedOverlay();
+const rows = [
+  { month: "Jan", sales: 20 }, { month: "Feb", sales: 45 },
+  { month: "Mar", sales: 30 }, { month: "Apr", sales: 65 }
+];
+
+const program = chart()
+  .createCanvas({ plot: { width: 320, height: 240 },
+    margin: { top: 55, right: 25, bottom: 55, left: 65 } })
+  .createData({ id: "data", values: rows })
+  .createBarMark({ id: "bars", data: "data" })
+  .encodeX({ target: "bars", field: "month", fieldType: "nominal" })
+  .encodeY({ target: "bars", field: "sales", aggregate: "sum", scale: { domain: [0, 80], nice: false } })
+  .encodeColor({ target: "bars", value: "#9dbbd6" })
+  .createGuides()
+  .createOverlay({ id: "trend", source: "bars" })
+  .encodeColor({ target: "trend", value: "#1d344c" })
+  .createTitle({ text: "Line follows the bar endpoints" });
+
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
@@ -30,7 +44,7 @@ creates its guides. `createOverlay({id:"trend",source:"bars"})` follows the fina
 bar endpoints. `encodeColor` gives the line its own appearance while preserving
 the source positions.
 
-## Keep one quantitative Y owner
+## Keep one quantitative Y scale
 
 The line shares the bars' Y scale and guide. It does not add a second vertical
 axis. A series measured in a different unit belongs in a separate panel with

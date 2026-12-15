@@ -5,6 +5,8 @@ title: Label Collision Layout
 
 # Label Collision Layout
 
+Keep labels readable: move labels that overlap each other or their marks, or place them at fixed offsets.
+
 {% include chart-example.html id="gapminder-country-labels" lead=true %}
 
 [Family overview](./text.md) · [Exact action lookup](./../../reference/actions.md)

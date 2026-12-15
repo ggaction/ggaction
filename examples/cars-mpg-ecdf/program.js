@@ -2,11 +2,9 @@ import { chart } from "../../src/index.js";
 
 // Cumulative share of cars at or below each fuel economy, by region of origin.
 export function createCarsMpgEcdf(cars) {
-  const measured = cars.filter(car => Number.isFinite(car.Miles_per_Gallon));
-
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
-    .createData({ id: "cars", values: measured })
+    .createCanvas({ width: 900, height: 460 })
+    .createData({ id: "cars", values: cars })
     .createECDFPlot({
       field: "Miles_per_Gallon",
       groupBy: "Origin",

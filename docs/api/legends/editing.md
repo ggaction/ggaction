@@ -5,6 +5,8 @@ title: Editing Legends
 
 # Editing Legends
 
+Move, restyle, retitle, or remove a legend that a chart already has, including a legend shared by facets.
+
 {% include chart-example.html id="density" lead=true %}
 
 ## Edit a facet parent legend

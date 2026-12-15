@@ -33,12 +33,11 @@ import { chart } from "ggaction";
 
 // Average fuel economy of 1970–1982 cars by cylinder count and region of origin.
 export function createCarsMpgBars(cars) {
-  const common = cars.filter(car =>
-    Number.isFinite(car.Miles_per_Gallon) && [4, 6, 8].includes(car.Cylinders))
+  const common = cars.filter(car => [4, 6, 8].includes(car.Cylinders))
     .map(car => ({ cylinders: `${car.Cylinders} cylinders`, origin: car.Origin, mpg: car.Miles_per_Gallon }));
 
   return chart()
-    .createCanvas({ width: 760, height: 440, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+    .createCanvas({ width: 760, height: 440 })
     .createData({ id: "cars", values: common })
     .createBarPlot({
       id: "bars",
@@ -57,8 +56,6 @@ export function createCarsMpgBars(cars) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:cars-mpg-bars:end -->
 
@@ -79,8 +76,6 @@ const jobs = await response.json();
 
 const rows = jobs.filter(
   row =>
-    Number.isFinite(row.year) &&
-    Number.isFinite(row.perc) &&
     typeof row.sex === "string" &&
     row.sex.length > 0
 );
@@ -111,13 +106,13 @@ The default layout makes room for the axes and the legend by itself.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createBarPlot` | Bar layer, ordinal/aggregate positions, grouped color and guides | Concrete grouped rectangles plus ordinal/linear axes, grid, and legend |
 
-`layout: "group"` is the atomic grouping choice. It keeps y unstacked and
+`layout: "group"` is the one grouping choice. It keeps y unstacked and
 invokes the advanced xOffset encoding for the same field. `encodeBarWidth`
-then has enough stored information to materialize one concrete rectangle for
+then has enough stored information to draw one rectangle for
 each observed year/sex cell. Missing cells are omitted.
 
 ## Width, spacing, and reassignment
@@ -191,7 +186,7 @@ a sequence of them.
 ## Key action trace
 
 Grouped color owns the matching offset encoding. Completed positions and
-group offsets can materialize rectangles with the default width. This example
+group offsets can draw rectangles with the default width. This example
 uses `encodeBarWidth` to record its explicit band width before guide creation.
 
 ```text

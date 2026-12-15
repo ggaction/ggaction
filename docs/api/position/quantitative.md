@@ -5,6 +5,8 @@ title: Quantitative Positions
 
 # Quantitative Positions
 
+Place marks by numbers on a continuous x or y axis, with the domain, zero, and nice ticks you want.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## At a glance

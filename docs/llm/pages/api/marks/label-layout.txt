@@ -1,5 +1,7 @@
 # Label Collision Layout
 
+Keep labels readable: move labels that overlap each other or their marks, or place them at fixed offsets.
+
 [Family overview](../../../../api/marks/text/) · [Exact action lookup](../../../../reference/actions/)
 
 ## `layoutLabels(options?)`

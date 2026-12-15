@@ -1,5 +1,7 @@
 # Bar Positions
 
+Place bars by category: one bar per category, stacked, grouped, horizontal, or along time.
+
 ## At a glance
 
 | Action | Shortest call | Required state | Result |

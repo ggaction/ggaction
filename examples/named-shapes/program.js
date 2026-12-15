@@ -14,15 +14,6 @@ export const size = { field: "area", scale: { domain: [100, 225], range: [100, 2
 export const angle = { field: "angle" };
 export const labelX = { field: "labelX", scale: { id: "x", domain: [0, 480], nice: false } };
 export const labelY = { field: "labelY", scale: { id: "y", domain: [0, 270], nice: false } };
-export const publicCalls = [
-  { op: "createCanvas", args: layout }, { op: "createData", args: { id: "shapes", values: rows } },
-  { op: "createScatterPlot", args: scatter }, { op: "editPointMark", args: { fill: "#4c78a8", opacity: 1 } },
-  { op: "encodeShape", args: shape }, { op: "encodeSize", args: size }, { op: "encodeAngle", args: angle },
-  { op: "createTextMark", args: { id: "labels", data: "shapes" } },
-  { op: "editTextMark", args: { fontFamily: "Arial", fontSize: 12, fill: "#222" } },
-  { op: "editTextMark", args: { align: "left", baseline: "alphabetic" } },
-  { op: "encodeX", args: labelX }, { op: "encodeY", args: labelY }, { op: "encodeText", args: { field: "label" } }
-];
 export function createNamedShapes() {
   return chart().createCanvas(layout).createData({ id: "shapes", values: rows })
     .createScatterPlot(scatter).editPointMark({ fill: "#4c78a8", opacity: 1 })

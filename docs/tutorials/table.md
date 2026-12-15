@@ -41,7 +41,7 @@ export function createGapminderCountryTable(gapminder) {
   });
 
   return chart()
-    .createCanvas({ width: 960, height: 700, margin: { top: 80, right: 30, bottom: 30, left: 30 } })
+    .createCanvas({ width: 960, height: 700 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createTablePlot({
       rowLimit: 12,
@@ -73,8 +73,6 @@ export function createGapminderCountryTable(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:gapminder-country-table:end -->
 
 ## A small worked example
@@ -83,7 +81,7 @@ This program is copied from its example as written, margins included. A chart of
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; the example declares source rows, typed columns and whole-source footer aggregation. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; the example declares source rows, typed columns and whole-source footer aggregation. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

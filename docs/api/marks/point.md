@@ -7,9 +7,8 @@ title: Point Marks
 
 {% include chart-example.html id="scatterplot" lead=true %}
 
-Point marks represent individual observations or derived items. Their semantic
-type is `point`; circle, square, diamond, and other symbols are graphical
-realizations of that meaning.
+Point marks draw one symbol per observation or derived item: a circle, square,
+diamond, or another shape.
 
 ## `createPointMark({ id?, data?, maxItems?, missing?, shape?, fill?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? } = {})`
 

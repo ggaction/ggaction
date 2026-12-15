@@ -5,6 +5,8 @@ title: Canvas
 
 # Canvas
 
+The Canvas is the drawing surface: its size, background, margins, and how the layout makes room for guides. Every chart starts with one; `editCanvas` resizes or restyles it later.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## At a glance

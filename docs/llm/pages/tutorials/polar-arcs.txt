@@ -36,7 +36,7 @@ field, replace the last chart action with
 the totals are then 5 and 5. Add `arc: { innerRadius: 0.55, padAngle: 2 }` to that
 call for the canonical donut variant. The hole and padding do not change those totals.
 
-The facade requires a category even for numeric category labels. It defaults
+`createPiePlot` requires a category even for numeric category labels. It defaults
 to a category color legend without axes or grid. For one fill color, set
 `color: false` and `arc: { fill: "#4c78a8" }`. The full package provides this
 action; it is not part of `ggaction/basic`. The lower actions below remain
@@ -144,7 +144,7 @@ const populationByCluster = chart()
 
 Repeated categories and fractional weights are valid. Every weight must be a
 non-negative finite number, and the total must be positive. Invalid input fails
-before semantic state or trace changes; source rows are never expanded.
+before the chart or its trace changes; source rows are never expanded.
 
 ## Measured rose and radial bar plots
 

@@ -1,5 +1,7 @@
 # Ordinal Offsets
 
+Place grouped marks side by side within a category, as in a grouped bar chart.
+
 ## At a glance
 
 | Action | Shortest call | Required state | Result |

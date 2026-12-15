@@ -5,6 +5,8 @@ title: Point Appearance
 
 # Point Appearance
 
+Set the size of every point to one radius, or let a field decide each point's size.
+
 {% include chart-example.html id="regression" lead=true %}
 
 ## `encodeRadius({ value, target? })`

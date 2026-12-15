@@ -168,7 +168,9 @@ test("keeps every local Markdown link and anchor valid", async () => {
   ];
 
   for (const file of markdownFiles) {
-    const markdown = readFileSync(file, "utf8");
+    // Code is not a link: `program[scale.edit]({ ... })` in a fenced block
+    // matches the link pattern but is a call.
+    const markdown = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "");
     for (const match of markdown.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)) {
       const target = match[1];
       if (/^(https?:|mailto:)/.test(target) || target.startsWith("#")) continue;

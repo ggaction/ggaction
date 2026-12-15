@@ -5,6 +5,8 @@ title: Color Encoding
 
 # Color Encoding
 
+Color marks by a field, so each category or value gets its own color, or give every mark one color.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## `encodeColor(options)`

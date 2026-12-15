@@ -20,7 +20,7 @@ export function createGapminderCountryTable(gapminder) {
   });
 
   return chart()
-    .createCanvas({ width: 960, height: 700, margin: { top: 80, right: 30, bottom: 30, left: 30 } })
+    .createCanvas({ width: 960, height: 700 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createTablePlot({
       rowLimit: 12,

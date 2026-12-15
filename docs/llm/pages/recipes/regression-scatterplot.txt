@@ -11,12 +11,10 @@ bands over a point chart.
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_lbs", "Acceleration", "Displacement", "Cylinders"]
-  .every(field => Number.isFinite(car[field])));
 
 const program = chart()
   .createCanvas({ width: 760, height: 480 })
-  .createData({ values })
+  .createData({ values: cars })
   .createPointMark()
   .encodeX({ field: "Displacement", scale: { nice: true, zero: false } })
   .encodeY({ field: "Acceleration", scale: { nice: true, zero: false } })

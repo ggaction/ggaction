@@ -14,12 +14,6 @@ export const facets = Object.freeze({ field: "panel", columns: 4, spacing: "plot
   guides: { legend: { position: "bottom", direction: "horizontal", columns: 3,
     title: false, itemGap: 87.52, symbol: { layers: [{ type: "point", size: 4 }] },
     border: { color: "#999999", lineWidth: 1, padding: 12, background: "none" } } } });
-export const publicCalls = Object.freeze([
-  { op: "createCanvas", args: layout }, { op: "createData", args: { id: "source", values: rows } },
-  { op: "createScatterPlot", args: scatter },
-  { op: "editCanvas", args: { plotBorder: { color: "#dddddd", lineWidth: 1 } } },
-  { op: "facet", args: facets }, { op: "editLegendLayout", args: { position: "bottom" } }
-]);
 export function createSharedFacetOwner() {
   return chart().createCanvas(layout).createData({ id: "source", values: rows }).createScatterPlot(scatter)
     .editCanvas({ plotBorder: { color: "#dddddd", lineWidth: 1 } })

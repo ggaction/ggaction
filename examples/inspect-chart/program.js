@@ -1,7 +1,7 @@
 import { chart } from "../../src/index.js";
 
 export function createInspectionChart() {
-  return chart().createCanvas({ width: 420, height: 300, margin: 70 })
+  return chart().createCanvas({ width: 420, height: 300 })
     .createData({ id: "observations", keyField: "id", values: [
       { id: "a", x: 2, y: 3 }, { id: "b", x: 8, y: 7 }, { id: "c", x: 2, y: 3 }
     ] })
@@ -19,7 +19,7 @@ export function createSelectionHandleChart() {
 }
 
 export function createCategoryHandleChart() {
-  return chart().createCanvas({ width: 420, height: 300, margin: { left: 70, right: 30, top: 30, bottom: 80 } })
+  return chart().createCanvas({ width: 420, height: 300 })
     .createData({ id: "categories", values: [{ category: "A", value: 2 }, { category: "B", value: 5 }, { category: "C", value: 3 }] })
     .createBarPlot({ id: "bars", x: "category", y: "value" });
 }

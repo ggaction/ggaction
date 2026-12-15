@@ -5,6 +5,8 @@ title: Continuous Color Scales
 
 # Continuous Color Scales
 
+Color quantitative values along a palette, from a named scheme or your own colors.
+
 {% include chart-example.html id="density" lead=true %}
 
 ## Named palettes

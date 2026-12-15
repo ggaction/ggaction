@@ -76,8 +76,7 @@ export function createWorldGdpMap(countries) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 540,
-      margin: { top: 70, right: 30, bottom: 30, left: 30 }
+      height: 540
     })
     .createGeometryData({
       id: "countries",
@@ -140,8 +139,6 @@ export function createWorldGdpMap(countries) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:world-gdp-map:end -->
 
 <!-- showcase-program:world-earthquakes-map:start -->
@@ -173,8 +170,7 @@ export function createWorldEarthquakesMap({ countries, earthquakes }) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 540,
-      margin: { top: 70, right: 30, bottom: 30, left: 30 }
+      height: 540
     })
     .createGeometryData({
       id: "land",
@@ -241,8 +237,6 @@ export function createWorldEarthquakesMap({ countries, earthquakes }) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:world-earthquakes-map:end -->
 

@@ -6,6 +6,8 @@ description: Draw, focus and revise icicles and sunbursts from one typed hierarc
 
 # Partition Plots
 
+Partition plots show a hierarchy as nested arcs (a sunburst) or nested rectangles, sized by a value.
+
 {% include chart-example.html id="partition-layouts" %}
 
 ## Example with real data
@@ -16,6 +18,8 @@ description: Draw, focus and revise icicles and sunbursts from one typed hierarc
 
 `createWorldPopulationSunburst` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
+
+This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -59,7 +63,7 @@ function names(rows, minimumPopulation) {
 export function createWorldPopulationTreemap(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 960, height: 600, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 960, height: 600 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "treemap", method: "treemap", options: { size: [920, 500], padding: 18, method: "squarify" } })
@@ -97,8 +101,6 @@ export function createWorldPopulationSunburst(gapminder) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:world-population-sunburst:end -->
 

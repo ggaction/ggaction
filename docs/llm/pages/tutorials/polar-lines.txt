@@ -34,8 +34,7 @@ const gapminder = await response.json();
 const countries = ["India", "Japan", "South Africa"];
 const rows = gapminder.filter(row =>
   countries.includes(row.country) &&
-  row.year >= 1955 && row.year <= 2005 &&
-  Number.isFinite(row.life_expect)
+  row.year >= 1955 && row.year <= 2005
 );
 
 const program = chart()
@@ -64,7 +63,7 @@ render(program, document.querySelector("canvas").getContext("2d"));
 ```
 
 The theta and radius actions are order-independent. With only one of them, the
-program retains the semantic assignment but does not create a path. Grouping
+program retains the assignment but does not create a path. Grouping
 creates one path per country; color, dash, legends, filtering, selection, and
 highlighting all operate on those final series.
 

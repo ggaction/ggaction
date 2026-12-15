@@ -18,7 +18,7 @@ export function createCountrySimilarityNetwork(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 640, margin: { top: 80, right: 200, bottom: 20, left: 20 } })
+    .createCanvas({ width: 900, height: 640 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createInferredGraphData({
       id: "similar",

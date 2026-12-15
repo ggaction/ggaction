@@ -5,6 +5,8 @@ title: Histogram Positions
 
 # Histogram Positions
 
+Place histogram bars: bin a quantitative field on one axis and count or sum rows on the other.
+
 {% include chart-example.html id="histogram" lead=true %}
 
 ## At a glance

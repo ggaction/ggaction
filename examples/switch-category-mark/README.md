@@ -3,7 +3,7 @@
 The full program includes this action. For aggregate bars, the point
 plot manages its own summary and releases it on the return to bars.
 A summary created explicitly remains available in both views.
-Run the following from this directory using Node in ES module mode.
+`program.js` holds the same calls. Run the following from this directory using Node in ES module mode.
 
 ```js
 import { chart } from "ggaction";

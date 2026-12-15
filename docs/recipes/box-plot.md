@@ -21,12 +21,10 @@ title: Box Plot Recipe
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Miles_per_Gallon));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createBoxPlot({
     x: { field: "Origin", fieldType: "nominal" },
     y: { field: "Miles_per_Gallon" },
@@ -52,7 +50,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 Use `whisker: { type: "minmax" }` for observed minimum and maximum whiskers
 without an outlier layer. Use `editBoxPlot` to revise statistics, width, or
-component appearance through the stable box-plot owner.
+component appearance through the box plot.
 
 ## Continue
 

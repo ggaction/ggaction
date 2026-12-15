@@ -430,13 +430,13 @@ Representative actions: `encodeTheta`, `encodeR`, `encodePointRadius`. [Document
 
 Define explicit source roles, then revise bands, baseline, palette, and appearance.
 
-Representative actions: `createHorizonPlot`. [Documentation](https://ggaction.github.io/ggaction/tutorials/horizon/#complete-horizon-facade).
+Representative actions: `createHorizonPlot`. [Documentation](https://ggaction.github.io/ggaction/tutorials/horizon/#complete-horizon-plot).
 
 ### [Density profile](./density-plot/)
 
 Estimate one variable, then add explicit groups and color.
 
-Representative actions: `createDensityPlot`. [Documentation](https://ggaction.github.io/ggaction/tutorials/density-area/#complete-density-facade).
+Representative actions: `createDensityPlot`. [Documentation](https://ggaction.github.io/ggaction/tutorials/density-area/#complete-density-plot).
 
 ### [Category pie chart](./pie-plot/)
 
@@ -558,9 +558,9 @@ Compare weighted distributions with explicit inputs and immutable program revisi
 
 Representative actions: `createHistogram`, `createDensityPlot`, `createECDFPlot`. [Documentation](https://ggaction.github.io/ggaction/recipes/compare-weighted-distributions/).
 
-### [Switch encoding modes atomically](./switch-encoding-modes/)
+### [Switch encoding modes in one call](./switch-encoding-modes/)
 
-Switch encoding modes atomically with explicit inputs and immutable program revisions.
+Switch encoding modes in one call with explicit inputs and immutable program revisions.
 
 Representative actions: `createScatterPlot`, `encodeChannels`. [Documentation](https://ggaction.github.io/ggaction/recipes/switch-encoding-modes/).
 
@@ -1072,9 +1072,13 @@ Representative actions: `createRectMark createBarMark createRuleMark createMarkL
 
 These folders show one action in a runnable script, without a chart image.
 
+### [Edit a chart by appending calls](./edit-by-appending/README.md)
+
+Each change is one call appended to the chart: turn the bars, change the statistic, switch the mark, and retitle, without reading or rewriting the calls that built it. Run the following from this directory using Node in ES module mode.
+
 ### [Switch the mark on a grouped summary](./switch-category-mark/README.md)
 
-The full program includes this action. For aggregate bars, the point plot manages its own summary and releases it on the return to bars. A summary created explicitly remains available in both views. Run the following from this directory using Node in ES module mode.
+The full program includes this action. For aggregate bars, the point plot manages its own summary and releases it on the return to bars. A summary created explicitly remains available in both views. `program.js` holds the same calls. Run the following from this directory using Node in ES module mode.
 
 ## Development fixtures
 

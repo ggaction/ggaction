@@ -21,12 +21,10 @@ title: Violin Plot Recipe
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Acceleration));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createViolinPlot({ x: "Origin", y: "Acceleration" });
 
 render(program, document.querySelector("#chart").getContext("2d"));

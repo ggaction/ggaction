@@ -12,7 +12,7 @@ import { generateDocChartPicker } from "../../scripts/generate-doc-chart-picker.
 import { generateDocWorkflows } from "../../scripts/generate-doc-workflows.js";
 import { generateDocShowcase } from "../../scripts/generate-doc-showcase.js";
 import { generateDocSnippetContracts } from "../../scripts/generate-doc-snippet-contracts.js";
-import { buildDocProvenance, generateDocProvenance } from "../../scripts/doc-provenance.js";
+import { buildDocProvenance, generateDocProvenance, sourceFingerprint } from "../../scripts/doc-provenance.js";
 import { docsEnvironmentRecommendations, inspectDocsEnvironment } from "../../scripts/check-docs-environment.js";
 import { authoringStages } from "../../examples/hierarchical-authoring/program.js";
 import { createMissingObservationsWorkflow } from "../../examples/repair-missing-observations/program.js";
@@ -82,9 +82,12 @@ test("keeps the chart picker, workflow programs, snippet contracts, and provenan
 
 test("release provenance requires the matching version and exact runtime fingerprint", async () => {
   const current = await buildDocProvenance({ releaseContract: {} });
-  const releaseContract = { tag: `v${current.packageVersion}`, contractId: current.contractId };
+  // A checkout's committed provenance names no fingerprint, so a source commit rewrites none of it.
+  assert.equal(current.contractId, "development");
+  const releaseContract = { tag: `v${current.packageVersion}`, contractId: await sourceFingerprint() };
   const matched = await buildDocProvenance({ releaseContract });
   assert.equal(matched.sourceRef, matched.status === "published-release" ? releaseContract.tag : "main");
+  assert.equal(matched.contractId, matched.status === "published-release" ? releaseContract.contractId : "development");
   for (const entry of Object.values(matched.actionAvailability)) {
     // An action names the oldest release that shipped it, never a later one.
     if (entry.introducedAfter && matched.status === "published-release") {

@@ -5,6 +5,8 @@ title: Continuous Legends
 
 # Continuous Legends
 
+Show a continuous color or other quantitative channel as a gradient bar with ticks, or as sampled values.
+
 {% include chart-example.html id="multi-legend-layout" lead=true %}
 
 ## Match the channel and sample recipe

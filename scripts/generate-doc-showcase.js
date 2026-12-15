@@ -44,10 +44,11 @@ const DATASETS = Object.freeze({
   cars: "the rows of `data/cars.json` (1970–1982 car models)"
 });
 
-// A program copied from an example keeps the example's margins as written.
-// The page says that they are not needed, so nobody copies them as a
-// requirement.
-export const MARGIN_NOTE = "This program is copied from its example as written, margins included. " +
+// Examples pass no margin: the layout makes room for titles, legends, and axes.
+// An example that is also a pixel-comparison fixture keeps the margins its
+// hand-placed baseline was drawn with; the page says so before the program,
+// so nobody copies them as a requirement.
+export const MARGIN_NOTE = "This program is copied from its example, a pixel-comparison fixture, margins included. " +
   "A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.";
 
 /** Whether a displayed program passes a margin to its Canvas. */
@@ -82,11 +83,11 @@ async function section(chart) {
     `\`${name}\` builds this chart from real data. ${dataSentence(chart)}`,
     "Draw the returned program with `render` in a browser or `renderToPNG` in Node.",
     "",
+    ...(passesMargin(code) ? [MARGIN_NOTE, ""] : []),
     "```javascript",
     code,
     "```",
     "",
-    ...(passesMargin(code) ? [MARGIN_NOTE, ""] : []),
     `<!-- showcase-program:${chart.id}:end -->`
   ].join("\n");
 }

@@ -5,6 +5,8 @@ title: Position Scales
 
 # Position Scales
 
+Change how x and y map values to positions: the domain, the range, zero, nice ticks, padding, and the scale type.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 {% include chart-example.html id="line" %}

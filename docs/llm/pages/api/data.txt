@@ -1,7 +1,7 @@
 # Data
 
-Data actions own immutable source rows, explicit derivation provenance, and
-statistical result datasets. Choose the focused page that matches the data
+Data actions put rows into a chart and derive new datasets from them: filters,
+summaries, bins, and statistics. Choose the focused page that matches the data
 operation; marks and renderers never mutate source values.
 
 ## At a glance

@@ -1,5 +1,7 @@
 # Categorical and Size Legends
 
+Show what each color, shape, size, or stroke width stands for, one entry per category or sampled value.
+
 ## `createLegend(options?)`
 
 Creates inferred legend blocks. It supports combined line-series,

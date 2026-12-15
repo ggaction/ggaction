@@ -1,5 +1,7 @@
 # Discretized Color Scales
 
+Color quantitative values in a few classes (quantize, quantile, or thresholds) instead of a continuous gradient.
+
 ## Discretized quantitative color
 
 Quantitative Point, aggregate Bar, and Rect color can create concrete color classes instead of a

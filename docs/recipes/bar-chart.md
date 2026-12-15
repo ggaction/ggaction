@@ -26,8 +26,7 @@ separate chart type: remove `color` for one bar per category, or use
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Miles_per_Gallon) && [4, 6, 8].includes(car.Cylinders));
+const values = cars.filter(car => [4, 6, 8].includes(car.Cylinders));
 
 const program = chart()
   .createCanvas()

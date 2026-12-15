@@ -7,6 +7,8 @@ A hierarchy describes parent-child meaning. A layout computes positions, and a p
 `createWorldPopulationTreemap` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
+This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ```javascript
 import { chart } from "ggaction";
 
@@ -49,7 +51,7 @@ function names(rows, minimumPopulation) {
 export function createWorldPopulationTreemap(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 960, height: 600, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 960, height: 600 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "treemap", method: "treemap", options: { size: [920, 500], padding: 18, method: "squarify" } })
@@ -88,15 +90,13 @@ export function createWorldPopulationSunburst(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Run the examples
 
 In a clone of the repository, serve its root as the [examples index](https://github.com/ggaction/ggaction/tree/main/examples#examples) describes, then open [the tree example](https://github.com/ggaction/ggaction/tree/main/examples/tree-layouts) or [the treemap example](https://github.com/ggaction/ggaction/tree/main/examples/treemap-layouts). Their programs, `examples/tree-layouts/program.js` and `examples/treemap-layouts/program.js`, draw the small figures on this page.
 
 Use the Getting Started browser module setup with a canvas whose id is `chart`. This is the complete vertical tree program:
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";

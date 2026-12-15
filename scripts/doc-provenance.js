@@ -10,13 +10,9 @@ async function contractFiles(directory) {
     ? contractFiles(`${directory}/${entry.name}`)
     : /\.(?:js|ts)$/.test(entry.name) ? [`${directory}/${entry.name}`] : []))).flat().sort();
 }
-export async function buildDocProvenance({ releaseContract } = {}) {
-  const baseline = JSON.parse(await readFile(path.join(root, "docs/_data/release_baseline.json"), "utf8"));
-  releaseContract ??= JSON.parse(await readFile(path.join(root, "docs/_data/release_contract.json"), "utf8"));
+/** The sha256 fingerprint of every runtime and declaration byte and the public package configuration. */
+export async function sourceFingerprint() {
   const packageInfo = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
-  const declaration = await readFile(path.join(root, "types/program.d.ts"), "utf8");
-  const names = [...declaration.split("export class ChartProgram {")[1].matchAll(/^  ([A-Za-z][A-Za-z0-9]*)(?:<[^\n]+>)?\(/gm)]
-    .map(match => match[1]).filter(name => name !== "constructor");
   const hash = createHash("sha256");
   for (const file of [...await contractFiles("src"), ...await contractFiles("types")]) {
     hash.update(file); hash.update(await readFile(path.join(root, file)));
@@ -24,10 +20,20 @@ export async function buildDocProvenance({ releaseContract } = {}) {
   hash.update(JSON.stringify({ version: packageInfo.version, exports: packageInfo.exports,
     dependencies: packageInfo.dependencies, peerDependencies: packageInfo.peerDependencies,
     peerDependenciesMeta: packageInfo.peerDependenciesMeta, engines: packageInfo.engines }));
-  const contractId = `sha256:${hash.digest("hex")}`;
+  return `sha256:${hash.digest("hex")}`;
+}
+
+export async function buildDocProvenance({ releaseContract } = {}) {
+  const baseline = JSON.parse(await readFile(path.join(root, "docs/_data/release_baseline.json"), "utf8"));
+  releaseContract ??= JSON.parse(await readFile(path.join(root, "docs/_data/release_contract.json"), "utf8"));
+  const packageInfo = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+  const declaration = await readFile(path.join(root, "types/program.d.ts"), "utf8");
+  const names = [...declaration.split("export class ChartProgram {")[1].matchAll(/^  ([A-Za-z][A-Za-z0-9]*)(?:<[^\n]+>)?\(/gm)]
+    .map(match => match[1]).filter(name => name !== "constructor");
+  const fingerprint = await sourceFingerprint();
   // The fingerprint covers every runtime and declaration byte, so an edited
   // checkout never matches the recorded release contract.
-  const released = releaseContract.tag === `v${packageInfo.version}` && releaseContract.contractId === contractId;
+  const released = releaseContract.tag === `v${packageInfo.version}` && releaseContract.contractId === fingerprint;
   // Generated pages name a release tag or the main branch, never a commit:
   // a commit identity would rewrite every page that links an example.
   const ref = released ? `v${packageInfo.version}` : "main";
@@ -36,7 +42,9 @@ export async function buildDocProvenance({ releaseContract } = {}) {
     schemaVersion: 1,
     status: released ? "published-release" : "development",
     packageVersion: packageInfo.version,
-    contractId,
+    // Committed files name the release contract, or "development" for a checkout:
+    // a checkout's fingerprint would rewrite them on every source commit.
+    contractId: released ? fingerprint : "development",
     sourceRef: ref,
     exampleSourceRef: ref,
     baseline: { tag: baseline.tag, commit: baseline.commit, actionCount: baseline.actions.length },

@@ -21,12 +21,10 @@ title: Parallel Coordinates Recipe
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_lbs", "Acceleration", "Displacement", "Cylinders"]
-  .every(field => Number.isFinite(car[field])));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createParallelCoordinates({
     dimensions: [
       "Miles_per_Gallon",

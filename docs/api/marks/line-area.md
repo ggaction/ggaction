@@ -7,7 +7,7 @@ title: Line and Area Marks
 
 {% include chart-example.html id="line" lead=true %}
 
-Line and area marks materialize ordered backend-neutral paths. Lines connect
+Line and area marks draw values in order as paths. Lines connect
 values; areas close two edges or one density edge against a baseline.
 
 ## Line marks

@@ -16,7 +16,7 @@ export function createGapminderLifeTrails(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 160, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "trajectories", keyField: "id", values: rows })
     .createTrailPlot({
       x: { field: "year", scale: { zero: false, nice: false } },

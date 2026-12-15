@@ -21,16 +21,15 @@ title: Composition Recipe
 import { chart, hconcat, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon));
 
 const points = chart()
   .createCanvas({ width: 320, height: 240 })
-  .createData({ values })
+  .createData({ values: cars })
   .createScatterPlot({ x: "Horsepower", y: "Miles_per_Gallon" });
 
 const bars = chart()
   .createCanvas({ width: 280, height: 240 })
-  .createData({ values })
+  .createData({ values: cars })
   .createBarPlot({ x: "Origin", y: { field: "Miles_per_Gallon", aggregate: "mean" } });
 
 const dashboard = hconcat({
@@ -45,7 +44,7 @@ render(dashboard, document.querySelector("#chart").getContext("2d"));
 ```
 
 `pointRows` and `barRows` are arrays of plain row objects containing the named
-fields. Every child must already have one complete materialized Canvas.
+fields. Every child must already have one complete drawn Canvas.
 
 ## Follow a chart's results with an overlay
 
@@ -111,7 +110,7 @@ The field edit changes the point colors and legend. Doubling the analytical
 scale domain moves the points and ticks without editing the tree. The revision
 helper then doubles each measurement and calls `reviseData` with both explicit
 child paths in one action. Both sources and their dependent graphics update
-atomically. A source error in either child leaves the earlier program intact.
+as one change. A source error in either child leaves the earlier program intact.
 Equal row keys do not synchronize children automatically; a revision addressed
 to one child changes only that child.
 

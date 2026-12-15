@@ -5,6 +5,8 @@ title: Source and Derived Data
 
 # Source and Derived Data
 
+Put rows into a chart with `createData`, and derive new datasets from them. A chart keeps the rows you give it and never changes them.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## `createData({ id?, values, schema?, keyField?, keyFields?, keys? })` {#createdata-id-values}

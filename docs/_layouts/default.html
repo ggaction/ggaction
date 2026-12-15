@@ -43,9 +43,6 @@
         data-page-toc="{% if page.toc == false %}false{% else %}auto{% endif %}"
       >
         {%- include breadcrumbs.html -%}
-        <p class="docs-release-status">{{ site.data.provenance.status | capitalize }} documentation ·
-          <a href="{{ '/version/' | relative_url }}">release compatibility</a>
-        </p>
         {{ content }}
         {% assign page_meta = site.data.page_metadata[page.url] %}
         {% if page_meta.source %}
@@ -55,9 +52,6 @@
           <a href="{{ site.repository_url }}/issues/new?title=Documentation%3A%20{{ page.title | url_encode }}">Report a documentation issue</a>
         </nav>
         {% endif %}
-        <details><summary>Documentation provenance</summary>
-          <p>{{ site.data.provenance.actionCount }} actions · {{ site.data.provenance.contractId }}</p>
-        </details>
         {%- include page-navigation.html -%}
       </main>
     </div>

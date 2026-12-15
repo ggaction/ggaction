@@ -19,8 +19,7 @@ export function createWorldGdpMap(countries) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 540,
-      margin: { top: 70, right: 30, bottom: 30, left: 30 }
+      height: 540
     })
     .createGeometryData({
       id: "countries",

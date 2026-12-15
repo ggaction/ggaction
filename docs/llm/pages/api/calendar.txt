@@ -26,8 +26,7 @@ export function createUsBirthsCalendar(births) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 250,
-      margin: { top: 80, right: 130, bottom: 20, left: 50 }
+      height: 250
     })
     .createData({ id: "births", keyField: "date", values: days })
     .createCalendarLayout({
@@ -53,8 +52,6 @@ export function createUsBirthsCalendar(births) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createCalendarLayout`
 

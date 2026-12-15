@@ -1,5 +1,7 @@
 # Continuous Legends
 
+Show a continuous color or other quantitative channel as a gradient bar with ticks, or as sampled values.
+
 ## Match the channel and sample recipe
 
 Rule opacity is a supported encoding but does not currently have an opacity legend.

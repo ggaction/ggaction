@@ -2,12 +2,11 @@ import { chart } from "../../src/index.js";
 
 // Average fuel economy of 1970–1982 cars by cylinder count and region of origin.
 export function createCarsMpgBars(cars) {
-  const common = cars.filter(car =>
-    Number.isFinite(car.Miles_per_Gallon) && [4, 6, 8].includes(car.Cylinders))
+  const common = cars.filter(car => [4, 6, 8].includes(car.Cylinders))
     .map(car => ({ cylinders: `${car.Cylinders} cylinders`, origin: car.Origin, mpg: car.Miles_per_Gallon }));
 
   return chart()
-    .createCanvas({ width: 760, height: 440, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+    .createCanvas({ width: 760, height: 440 })
     .createData({ id: "cars", values: common })
     .createBarPlot({
       id: "bars",

@@ -35,7 +35,7 @@ export function createTemperatureWaterfall(temperatures) {
   steps.push({ id: "total", stage: "2022 level", role: "total" });
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 40, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "steps", keyField: "id", values: steps })
     .createWaterfallPlot({
       x: "stage",
@@ -58,8 +58,6 @@ export function createTemperatureWaterfall(temperatures) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:temperature-waterfall:end -->
 
 ## A small worked example
@@ -68,7 +66,7 @@ This program is copied from its example as written, margins included. A chart of
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares each contribution and its explicit role. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares each contribution and its explicit role. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 
