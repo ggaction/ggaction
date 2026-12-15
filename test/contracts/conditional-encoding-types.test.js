@@ -3,13 +3,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { repositoryOutputPath } from "../support/test-output.js";
 
 test("conditional encoder declarations preserve each branch contract and require otherwise", () => {
-  const directory = path.resolve(".artifacts/types/conditional-encoding");
+  const directory = repositoryOutputPath("types-conditional-encoding");
+  // The consumer imports the declarations by a path relative to its folder.
+  const types = path.relative(directory, path.resolve("types")).split(path.sep).join("/");
   mkdirSync(directory, { recursive: true });
   const file = path.join(directory, "consumer.ts");
-  writeFileSync(file, `import { chart, type ComputedExpressionV2, type ConditionalEncodingOptions, type OpacityEncodingOptions } from '../../../types/index.js';
-import { chart as basic } from '../../../types/basic.js';
+  writeFileSync(file, `import { chart, type ComputedExpressionV2, type ConditionalEncodingOptions, type OpacityEncodingOptions } from '${types}/index.js';
+import { chart as basic } from '${types}/basic.js';
 const when: ComputedExpressionV2 = { version: 2, registry: 'standard@1', root: { type: 'literal', value: true } };
 const opacity: ConditionalEncodingOptions<OpacityEncodingOptions> = { conditions: [{ when, value: { value: 0 } }], otherwise: { field: 'value' } };
 const program = chart().encodeOpacity(opacity).encodeColor({ conditions: [{ when: { selection: 'chosen' }, value: { field: 'category' } }], otherwise: { value: 'red' } });

@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright";
 import { startStaticServer } from "../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserContextEvidence } from "../support/browser.js";
+import { repositoryOutputHref, repositoryOutputPath } from "../support/test-output.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const directory = new URL("../../.artifacts/browser/hit-preparation/", import.meta.url);
+const directory = pathToFileURL(`${repositoryOutputPath("hit-preparation")}/`);
 let browser, server;
 test.before(async () => {
   await mkdir(directory, { recursive: true });
@@ -22,7 +23,7 @@ test.after(async () => { await closeBrowserWithEvidence(browser); await server?.
 for (const ratio of [1, 2]) test(`explicit preparation retains all 100000 painted points and nine CSS queries at DPR ${ratio}`, async () => {
   const context = await browser.newContext({ deviceScaleFactor: ratio, viewport: { width: 800, height: 800 } });
   try {
-    const { page, errors } = await openBrowserPage(context, new URL(".artifacts/browser/hit-preparation/", server.baseUrl).href,
+    const { page, errors } = await openBrowserPage(context, repositoryOutputHref(server.baseUrl, fileURLToPath(directory)),
       { waitFor: () => document.querySelector("#status").textContent === "Ready" });
     const result = await page.evaluate(async ratio => {
       const { chart, render, createInteractionSession } = window.native;

@@ -4,15 +4,16 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { PNG_ARTIFACT_ROOT } from "../support/artifact-paths.js";
 import { startStaticServer } from "../support/static-server.js";
 import { closeBrowserWithEvidence, saveBrowserContextEvidence } from "../support/browser.js";
 import { createVariantMetadata } from "../support/artifact-paths.js";
+import { repositoryOutputPath } from "../support/test-output.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 let server, browser, temporary;
 test.before(async () => {
-  await mkdir(path.join(root, ".artifacts"), { recursive: true });
-  temporary = await mkdtemp(path.join(root, ".artifacts/title-label-relative-"));
+  temporary = repositoryOutputPath("title-label-relative");
   await writeFile(path.join(temporary, "index.html"), "<!doctype html><title>Relative axis titles</title>");
   server = await startStaticServer(root, { dependencies: "repository" }); browser = await chromium.launch({ headless: true });
 });
@@ -62,7 +63,7 @@ test("four independent title widths exactly match the numeric public reference i
       assert(record.axes.every(axis => axis.y === 159.5 && axis.plot.width === 200 && axis.plot.height === 200));
     }
     assert(result.records[1].axes.every(axis => axis.offset.from === "labels" && axis.offset.gap === 3.421875));
-    const out = path.join(root, ".artifacts/test/png/charts/guides/axis-title-label-relative-offset/four-independent-label-widths");
+    const out = path.join(PNG_ARTIFACT_ROOT, "charts/guides/axis-title-label-relative-offset/four-independent-label-widths");
     await mkdir(out, { recursive: true });
     for (const [i, name] of ["primitive", "user-facing"].entries()) {
       await writeFile(path.join(out, name + ".png"), Buffer.from(result.records[i].png, "base64"));

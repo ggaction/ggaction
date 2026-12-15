@@ -5,8 +5,9 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
 import { chart } from "../../src/index.js";
 import { documentationCodeBlocks } from "../../scripts/doc-snippets.js";
+import { repositoryOutputPath } from "../support/test-output.js";
 
-const directory = fileURLToPath(new URL("../../.artifacts/test/docs/behavior/", import.meta.url));
+const directory = repositoryOutputPath("docs-behavior");
 await mkdir(directory, { recursive: true });
 async function blocks(file) {
   return documentationCodeBlocks(await readFile(new URL(`../../docs/${file}`, import.meta.url), "utf8"))

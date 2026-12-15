@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { copyDocumentationSupportFiles } from "../../../scripts/doc-snippets.js";
+import { repositoryOutputPath } from "../../support/test-output.js";
 
 test("documentation support maps the canonical public entry while preserving example calls and binary assets", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "ggaction-doc-support-"));
@@ -57,9 +58,7 @@ test("paired documentation HTML is explicit, same-section, bounded and hashed in
 test("Node documentation hosts execute their original worker example and validate semantic output", async () => {
   const { documentationPrograms, documentationHtmlHost } = await import("../../../scripts/doc-snippets.js");
   const { prepareTutorials, testTutorialConsumers } = await import("../../../scripts/tutorial-consumer.js");
-  const parent = new URL("../../../.artifacts/test/doc-host/", import.meta.url);
-  await mkdir(parent, { recursive: true });
-  const directory = await mkdtemp(new URL("node-", parent));
+  const directory = repositoryOutputPath("doc-host-node");
   try {
     const example = (await documentationPrograms()).find(value => value.id === "graph-inference-worker");
     assert.equal(example.host, "node");

@@ -8,7 +8,8 @@ import { render } from "../../../src/index.js";
 import { renderToPNGBuffer } from "../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../src/renderers/pdf.js";
 import { geographicLandProgram, landCanvas, landChecks } from "../../support/geographic-land.js";
-const directory=new URL("../../../.artifacts/test/png/charts/geographic-marks/land-winding/",import.meta.url);
+import { testOutputURL } from "../../support/test-output.js";
+const directory=testOutputURL("png/charts/geographic-marks/land-winding");
 test("explicit clockwise world land keeps literal land and ocean pixels in Canvas PNG and PDF",async()=>{
   const values=JSON.parse(await readFile(new URL("../../../scripts/chart-gallery/data/land-110m.geojson",import.meta.url)));
   const p=geographicLandProgram(values), records={};

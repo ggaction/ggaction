@@ -21,6 +21,7 @@ import { REALISTIC_LIFECYCLE_SCENARIO_RECIPES } from
   "../support/scenarios/lifecycle-recipes.js";
 import { REALISTIC_GUIDE_SCALE_RECIPES } from
   "../support/scenarios/realistic-guide-scale-recipes.js";
+import { testOutputURL } from "../support/test-output.js";
 
 const MAX_RASTER_PIXELS = 16_777_216;
 const CHILD_OLD_SPACE_MIB = 224;
@@ -427,8 +428,7 @@ if (childCases !== undefined) {
     assert.equal(groups.length, 28);
     const results = groups.flatMap(runBoundedCases);
     assert.equal(results.flatMap(result => result.panels ?? [result]).length, 88);
-    await mkdir(new URL("../../.artifacts/test/", import.meta.url), { recursive: true });
-    await writeFile(new URL("../../.artifacts/test/realistic-facet-raster-bounds.json", import.meta.url), JSON.stringify(results, null, 2) + "\n");
+    await writeFile(new URL("realistic-facet-raster-bounds.json", testOutputURL("realistic")), JSON.stringify(results, null, 2) + "\n");
     assert.ok(results.every(value => value.pixels <= MAX_RASTER_PIXELS));
     assert.ok(results.every(value =>
       value.svgBytes > 0 && value.pngBytes > 0 && value.pdfBytes > 0

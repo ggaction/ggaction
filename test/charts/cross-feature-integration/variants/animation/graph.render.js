@@ -9,9 +9,10 @@ import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
 import { renderToSVG } from "../../../../../src/renderers/svgSerialization.js";
 import { sampleTransition } from "../../../../../src/animation/sample.js";
 import { animationGraphFrame } from "../../../../support/animation-graph-frame.js";
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for(const routed of [false,true])for(const rebased of [false,true])test(`renderer-ready ${rebased?"rebased":"initial"} ${routed?"routed":"native"} graph frames preserve endpoints and current node anchors`, async () => {
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/graph-${routed?"routed":"native"}/${rebased?"rebased":"native"}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/graph-${routed?"routed":"native"}/${rebased?"rebased":"native"}`);
   await mkdir(directory, { recursive: true });
   const { from, to, plan, frame, checks } = animationGraphFrame(rebased,routed);
   const png = await renderToPNGBuffer(frame), pdf = await renderToPDFBuffer(frame);
