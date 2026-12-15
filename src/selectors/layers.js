@@ -138,8 +138,8 @@ export function resolveConfiguredOwner(program, requested, {
     // There is none to edit: the action that makes one is named.
     const create = typeof operation === "string" && /^edit[A-Z]/.test(operation) ? `create${operation.slice(4)}` : undefined;
     const use = create !== undefined && hasAction(program, create) ? create : undefined;
-    throw annotateError(new Error((missing ?? `${operation} requires ${article} ${kind} plot.`) +
-      (use === undefined ? "" : ` Make one with ${use}.`)),
+    throw annotateError(advisedError(missing ?? `${operation} requires ${article} ${kind} plot.`,
+      use === undefined ? "" : ` Make one with ${use}.`),
     { code: "missing-resource", reason: "missing-resource", candidates: [], ...(use === undefined ? {} : { use }) });
   }
   throw annotateError(new Error(ambiguous ?? `${operation} target is ambiguous; provide target.`),
