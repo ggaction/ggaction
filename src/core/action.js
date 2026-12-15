@@ -163,16 +163,52 @@ export function registerRequestTargetReader(reader) {
   requestTargetReader = reader;
 }
 
-function closeRequestNode(result, source, metadata, args, restating) {
+// The options a request was written with, as written, when they are plain
+// data of bounded size: the node can then be replayed by calling its action
+// with them. `args` stays the bounded summary every node keeps (an array is
+// its count), so a large dataset is never held twice. A node keeps `request`
+// only where the summary differs from what was written: none when `args` is
+// exactly the request, `null` when the request cannot be replayed from data.
+const MAX_REQUEST_VALUES = 4096;
+export function recordedRequest(written) {
+  if (!isPlainObject(written)) return undefined;
+  let budget = MAX_REQUEST_VALUES;
+  const copy = value => {
+    if (--budget < 0) throw RangeError("request too large");
+    if (value === null || ["string", "boolean"].includes(typeof value)) return value;
+    if (typeof value === "number") { if (!Number.isFinite(value)) throw TypeError("not data"); return value; }
+    if (Array.isArray(value)) return freezeOwned(value.map(copy));
+    if (isPlainObject(value)) {
+      const entries = Object.entries(Object.getOwnPropertyDescriptors(value)).filter(([, descriptor]) => descriptor.enumerable);
+      if (entries.some(([, descriptor]) => !Object.hasOwn(descriptor, "value"))) throw TypeError("not data");
+      return freezeOwned(Object.fromEntries(entries.filter(([, descriptor]) => descriptor.value !== undefined)
+        .map(([key, descriptor]) => [key, copy(descriptor.value)])));
+    }
+    throw TypeError("not data");
+  };
+  try { return copy(written); } catch { return undefined; }
+}
+
+function sameData(a, b) {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && sameData(a[key], b[key]));
+}
+
+function closeRequestNode(result, source, metadata, args, restating, written) {
   const root = result.trace;
   const list = childList(root);
   const node = list.tail?.value;
   if (node === undefined || node.id !== result.actionStack.at(-1)?.id) return result;
   const target = args.target === undefined && args.id === undefined && requestTargetReader !== undefined
     ? requestTargetReader(source, result, metadata.op) : undefined;
-  if (!restating && target === undefined) return result;
+  const recorded = recordedRequest(written);
+  const request = recorded === undefined ? null : sameData(recorded, node.args) ? undefined : recorded;
+  if (!restating && target === undefined && request === undefined) return result;
   const closed = freezeOwned({
     id: node.id, op: node.op, description: node.description, args: node.args,
+    ...(request === undefined ? {} : { request }),
     ...(target === undefined ? {} : { resolved: freezeOwned({ target }) }),
     children: restating ? freezeOwned([]) : node.children
   });
@@ -556,11 +592,20 @@ function defineAction(metadata, implementation, stages) {
     throw new Error(`Unknown action scope "${scope}".`);
   }
 
+  // Options are named, or described as `{ path, kind?, required?, choices? }`
+  // for inspection; the action itself reads only their names.
+  if (Array.isArray(metadata.options) && metadata.options.some(option => typeof option !== "string" &&
+      !(isPlainObject(option) && typeof option.path === "string" && option.path.length > 0))) {
+    throw new TypeError("Action metadata options must be option names or { path } descriptions.");
+  }
+  const described = Array.isArray(metadata.options) && metadata.options.some(option => typeof option !== "string");
   const ownedMetadata = freezeOwned({
     op: metadata.op,
     description: metadata.description,
     scope,
-    ...(Array.isArray(metadata.options) ? { options: [...metadata.options] } : {})
+    ...(Array.isArray(metadata.options) ? { options: metadata.options.map(option => typeof option === "string" ? option : option.path) } : {}),
+    ...(described ? { optionDefinitions: metadata.options.map(option => typeof option === "string" ? option
+      : freezeOwned({ ...option, ...(Array.isArray(option.choices) ? { choices: freezeOwned([...option.choices]) } : {}) })) } : {})
   });
 
   // One invocation generator serves the synchronous wrapper and staged callers;
@@ -682,10 +727,13 @@ function defineAction(metadata, implementation, stages) {
           if (self.actionStack.length === 0) validateActionResult(self.constructor, result);
           if (request) {
             const restating = restatingRequests.has(depth);
-            result = closeRequestNode(result, self, ownedMetadata, summarizedArgs, restating);
+            result = closeRequestNode(result, self, ownedMetadata, summarizedArgs, restating, written);
             // A request carried out by restating one is a restatement too (a
             // facet replaying a plot revision in each of its cells).
             if (restating && depth > 1) restatingRequests.add(depth - 1);
+          } else if (dispatch && self.actionStack.length === 0) {
+            // A call scoped to views is the author's request too: it keeps what was written.
+            result = closeRequestNode(result, self, ownedMetadata, summarizedArgs, false, written);
           }
           return result._exitAction();
         } finally {

@@ -14,7 +14,7 @@ import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { formatAggregateTitle } from "../../grammar/aggregate.js";
 import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
-import { ownedClosure, ownership } from "../../selectors/markOwners.js";
+import { ownedClosure, ownership, registerPlotReader } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/common.js";
 import { requestedDatasetTransform } from "../../grammar/transforms.js";
@@ -1041,11 +1041,13 @@ function admitRevision(program, owner, createAction, options, operation) {
  */
 export function restatedPlotOptions(program, operation, { target, to } = {}) {
   try {
+    const owner = operation === "switchMark" && to !== undefined ? undefined : resolvePlot(program, target, operation);
     const create = operation === "switchMark"
       ? PLOT_KINDS[resolvePlotKind(to)]?.action
-      : currentPlot(program, resolvePlot(program, target, operation), operation).action;
+      : currentPlot(program, owner, operation).action;
     return create === undefined ? undefined
-      : { create, words: [...new Set([...SHARED_WORDS, ...SERIES_OPTIONS, ...roleWordsOf(create)])] };
+      : { create, words: [...new Set([...SHARED_WORDS, ...SERIES_OPTIONS, ...roleWordsOf(create)])],
+        ...(owner === undefined ? {} : { owner: owner.id }) };
   } catch {
     return undefined;
   }
@@ -1066,6 +1068,8 @@ export function readPlot(program, ownerId) {
     return undefined;
   }
 }
+
+registerPlotReader((program, id) => readPlot(program, id));
 
 /**
  * A kind's own plot editor (editBoxPlot, editViolinPlot, editGradientPlot,

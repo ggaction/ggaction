@@ -3,6 +3,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { searchGgaction } from "../../knowledge/task-resolver.js";
+import { deserializeProgram } from "../persistence.js";
+import { listPlots, listResources } from "../inspection.js";
+
+const MAX_PROGRAM_CHARACTERS = 4_000_000;
 
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
 const cardsArtifact = JSON.parse(readFileSync(
@@ -39,6 +43,12 @@ export const SEARCH_TOOL = Object.freeze({
         minLength: 1,
         maxLength: 500,
         description: "The exact user chart-authoring request, including chart, encodings, guides, layout, and output format, or the exact change requested to an existing chart. Do not append dataset contents, code scaffolding, or evaluator instructions."
+      }),
+      program: Object.freeze({
+        type: "string",
+        minLength: 1,
+        maxLength: MAX_PROGRAM_CHARACTERS,
+        description: "Optional, for a change to an existing chart: its editable snapshot (serializeProgram from ggaction/persistence). The packet then lists the chart's plots and resources by id with the calls that edit and remove them, so each step can name its target. The snapshot is validated and read, never executed."
       })
     })
   }),
@@ -91,8 +101,23 @@ function parseResourceUri(uri) {
   return { owner: parsed.hostname, segments };
 }
 
-export function searchGgactionText(query) {
-  return JSON.stringify(searchGgaction(query));
+// The chart a change is written against, as inspection reads it: each plot
+// and resource by id with the calls that edit and remove it.
+function chartOf(snapshot) {
+  const program = deserializeProgram(snapshot);
+  return {
+    plots: listPlots(program).map(plot => ({ id: plot.id, ...(plot.kind === undefined ? {} : { kind: plot.kind }),
+      ...(plot.childPath === undefined ? {} : { childPath: plot.childPath }), roles: plot.roles, edit: plot.edit })),
+    resources: listResources(program).filter(entry => entry.kind !== "plot").map(entry => ({ kind: entry.kind, id: entry.id,
+      ...(entry.childPath === undefined ? {} : { childPath: entry.childPath }),
+      ...(entry.edit === undefined ? {} : { edit: entry.edit }), ...(entry.remove === undefined ? {} : { remove: entry.remove }),
+      address: entry.address }))
+  };
+}
+
+export function searchGgactionText(query, { program } = {}) {
+  const packet = searchGgaction(query);
+  return JSON.stringify(program === undefined ? packet : { ...packet, chart: chartOf(program) });
 }
 
 export function docsFallbackResources(packet) {

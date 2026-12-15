@@ -289,6 +289,34 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   `{ severity: "info", code: "unused-resource", reason: "unread-data", resource: { kind: "dataset", id }, message }`를 낸다.
   Message는 그 dataset을 그리는 `data` 또는 `removeData({ id })`를 안내한다. Evidence:
   `test/unit/actions/charts/missing-values-draw.test.js`, `test/unit/inspection-unread-data.test.js`.
+- `inspectProgram().findings`는 편집이 잠시 치운 것에 대해 기다리는 저자의 결정(`materializationConfigs.dormant`,
+  `src/actions/marks/dormantDecisions.js`)마다 `{ severity: "info", code: "authored-state-kept", reason, resource: { kind:
+  "mark", id: plot }, use, message }`를 낸다. `reason`은 `order-waiting`(어느 position도 보이지 않는 field의 category
+  순서), `legend-title-waiting`(더는 encode되지 않은 field의 legend 제목), `part-paint-waiting`(꺼졌거나 다른 mark type으로
+  그려진 part의 paint), `binding-waiting`(part에 묶은 data)이다. `use`는 그 결정을 되돌리는 call이다: plot의 `editPlot`,
+  part를 만든 record의 편집기(`["pts", "regression"]` → `editRegression`), 또는 `bindMarkData`. 축 제목의
+  `axis-title-kept`와 같은 code이며 finding의 이름은 code와 reason의 쌍이다.
+- `inspectProgram().findings`는 그리기 전에 요청대로 그려지지 않을 것을 말한다: item이 없는 mark마다 `{ code: "empty-mark",
+  reason: "no-items" }`, plot 밖에 놓여 잘리는 item이 있는 mark마다 `{ code: "clipped-items", reason: "outside-clip", use:
+  "editScale" }`, 그리고 graphicSpec에 image, font를 가진 text, shadow가 있으면 종류마다 `{ code: "preparation-required",
+  reason: "image-preparation" | "font-preparation" | "shadow-preparation", use: "prepareImageRendering" |
+  "prepareFontRendering" | "prepareShadowRendering" }`. Canvas `render`(shadow는 SVG renderer도)는 그 준비 뒤에만 그린다.
+  PNG/PDF renderer는 스스로 준비한다. Evidence: `test/unit/inspection-resources.test.js`.
+- `listResources(program, { childPath? })`는 plot, plot이 아닌 mark(part는 `plot`), dataset(chart가 파생한 것은 `owner`),
+  scale, coordinate, guide(`axis.x`, `grid.horizontal`, `legend.color`, `title`), stored resource를 저자가 쓴 id로 내고,
+  각각 `edit`, `remove`, 그 call에서 그것을 가리키는 option `address`(제거가 다르게 가리키면 `removeOptions`), 아직
+  읽는 것 `usedBy`를 붙인다. Composition은 view마다 `childPath`와 함께 이어서 낸다. `listPlots`도 composition에서
+  view의 plot을 `childPath`와 함께 낸다. 조립한 mark를 `editPlot`이 plot으로 읽으면 편집기는 `editPlot`이다
+  (`registerPlotReader`, `src/selectors/markOwners.js`).
+- `comparePrograms`의 `modify` change는 `differences: [{ path, before?, after? }]`를 가진다. Mark의 그려진 item은 다른
+  것이 바뀌지 않았을 때만 비교한다. 16개보다 긴 배열은 `{ length }`, 24개를 넘으면 `truncated: true`.
+- 저자가 부른 top-level request node(view에 scope된 call 포함)는 `args`(배열은 `<key>Count`로 줄인 요약)가 저자가 쓴
+  option과 다를 때 그 option을 그대로 `request`로 가진다. 같으면 `request`가 없다. 쓴 값이 plain data(문자열, 유한한
+  수, boolean, null, 배열, plain object)가 아니거나 4096개를 넘으면(큰 dataset, program, 함수) `request: null`이다.
+  `recordedCalls(program)`(`ggaction/persistence`)는 `{ action, options }`(`request ?? args`)를 순서대로,
+  `request: null`인 call은 `{ action, replayable: false, summary }`를 낸다. 모두 replayable이면 새 `chart()`에서 차례로 부른 결과는 `sameChart`로 같다. 편집 가능한
+  snapshot은 `request`를 저장·검증한다. Evidence: `test/unit/persistence/recorded-calls.test.js`.
+- `describeAction`의 정적 기술은 action card의 `editableVia`(그것이 만든 것을 바꾸거나 지우는 action)를 낸다.
 - 저자가 쓰지 않은 다른 모든 자동 layout 결정도 같은 경로로 `severity: "info"` finding이 되며 `resource`는 그 guide다
   (`src/materialization/guides/layoutAdaptations.js`):
   - `labels-adapted`(`reason: "label-overlap"`): axis label config의 `responsiveResult.stage`가 `native`가 아님.

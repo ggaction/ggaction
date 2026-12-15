@@ -51,7 +51,7 @@ const PUBLIC_ENTRIES = Object.freeze({
   "./persistence": Object.freeze({
     runtime: "./src/persistence.js",
     types: "./types/persistence.d.ts",
-    values: Object.freeze(["deserializeGraphic", "deserializeProgram", "loadProgramInSlices", "serializeGraphic", "serializeProgram"])
+    values: Object.freeze(["deserializeGraphic", "deserializeProgram", "loadProgramInSlices", "recordedCalls", "serializeGraphic", "serializeProgram"])
   }),
   "./accessibility": Object.freeze({
     runtime: "./src/accessibility.js",
@@ -67,7 +67,7 @@ const PUBLIC_ENTRIES = Object.freeze({
     runtime: "./src/inspection.js",
     types: "./types/inspection.d.ts",
     values: Object.freeze([
-      "comparePrograms", "describeAction", "getDatasetSchema", "getExpressionFunctions", "getMarkItems", "getPlotComposition", "getProjectionView", "inspectProgram", "listPlots", "programMeaning", "sameChart"
+      "comparePrograms", "describeAction", "getDatasetSchema", "getExpressionFunctions", "getMarkItems", "getPlotComposition", "getProjectionView", "inspectProgram", "listPlots", "listResources", "programMeaning", "sameChart"
     ])
   }),
   "./svg": Object.freeze({

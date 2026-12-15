@@ -72,7 +72,8 @@ listed under their plot, never as plots of their own. Each entry has:
 
 - `id`, `kind` and `mark` — the plot, its kind (`bar`, `dot`, `box`, …) and its
   mark type. `recorded: false` marks a mark built with encoders, which has no
-  record; its `edit.plot` is that mark's editor.
+  record; `editPlot` revises it as it revises a recorded plot, so its
+  `edit.plot` is `editPlot` too.
 - `action` and `request` — the create action and the request it holds now,
   after every `editPlot` and `switchMark`.
 - `roles` — one role map for every kind: `category` (or `x`/`y` for a
@@ -80,12 +81,42 @@ listed under their plot, never as plots of their own. Each entry has:
 - `parts` — `{ role, id, of? }` for each owned mark, and `data`, `ownedData`
   and `scales` — the dataset it reads, the datasets it made, and its scales.
 - `edit` — the actions that revise it: `plot`, `switch` and `remove`.
+- `childPath` — on a composition (`hconcat`, `vconcat`), the plots of every
+  view are listed after the program's own, each with the path of its view.
+  Name such a plot with `target: { childPath, id }`. A facet draws its source
+  in every cell, so its plots are the source's.
 
 `getPlotComposition(program, { target })` returns the same entry as `plot`,
 the datasets the plot made as `ownedData`, and, on a channel read from a
 summary, `summary: { data, owner, use }`. `owner: "chart"` means the plot made
 the summary; change it with `editPlot`. `owner: "user"` means you made it with
 `createSummaryData`; change it with `editSummaryData`.
+
+## List every resource with its editor
+
+```javascript
+import { chart } from "ggaction";
+import { listResources } from "ggaction/inspection";
+const program = chart().createCanvas()
+  .createData({ id: "sales", values: [{ region: "A", sales: 3 }, { region: "B", sales: 5 }] })
+  .createBarPlot({ id: "bars", x: "region", y: "sales" });
+const scale = listResources(program).find(entry => entry.kind === "scale" && entry.id === "y");
+console.log(scale.edit, scale.address); // "editScale" { target: "y" }
+const next = program[scale.edit]({ ...scale.address, domain: [0, 10] });
+```
+
+`listResources(program, { childPath? })` lists everything the program draws
+from, by the id you wrote: plots (`kind: "plot"`, with `plotKind` and
+`switch`), marks that are no plot of their own (parts with the `plot` they
+belong to, overlays, notes), datasets (`owner` names the plot that derived
+one), scales, coordinates, guides (`axis.x`, `grid.horizontal`,
+`legend.color`, `title`) and stored resources. Each entry names the call that
+edits it (`edit`), the call that removes it (`remove`) and the options that
+name it in those calls (`address`; `removeOptions` when removal names it
+otherwise, as `removeLegend({ channels })` does). A part is edited and removed
+through its plot. `usedBy` lists what still reads a dataset, scale or
+coordinate: its removal is refused until nothing does. A composition lists
+each view's resources with their `childPath`.
 
 ## Read a dataset contract
 
@@ -151,6 +182,20 @@ runs the call. A program is immutable, so the run changes nothing either way.
 reads `unverified`, never `supported`, since it was not run. Registered extension
 actions with no built-in descriptor return `unverified`.
 
+Each definition's `kind` follows the option's declared type: a field name
+(`field`), an id of a resource the chart has (`resource`; the `id` a create
+action takes is a `string`), or `object` when the type takes values of several
+kinds (`margin: number | { top, … }`, `responsive: false | { … }`), with the
+literal values it takes as `choices`. For a plot's editors (`editPlot`,
+`switchMark`, `editEndpointPlot`, `editBoxPlot`, …) the options follow the
+action that made the target plot: `active: false` marks an option that plot
+does not take (`start` and `end` on a dot plot), and `current` is the value
+its request holds now. An extension states its options in
+`action({ op, description, options })` by name or as
+`{ path, kind, required, choices }`, and `describeAction` reports them so.
+`editableVia` names the actions that change or remove what a built-in action
+makes (`["editRegression", "removeRegression"]` for `createRegression`).
+
 ```javascript
 const check = describeAction(program, {
   action: "editXAxisTicks",
@@ -193,6 +238,20 @@ even when the title text is unchanged. It ignores trace-only IDs, current select
 and cache identity. Changes are classified as `data`, `binding`, `structure`,
 `scale`, `guide`, or `style`. A targeted comparison also includes changed
 downstream consumers and sets `completeProgramComparison: false`.
+
+Each modified resource lists `differences`: every changed path with its value
+`before` and `after` (`{ path: "config.barAppearance.fill", after: "red" }`
+for `editBarMark({ fill: "red" })`). A mark's drawn items are listed only when
+nothing else about it changed; an array longer than 16 items is shown as
+`{ length }`, and `truncated: true` says more than 24 paths changed.
+
+Each call you wrote is kept on the program's trace with the options as you wrote
+them, when they are plain data of no more than 4096 values. `recordedCalls(program)`
+from `ggaction/persistence` returns them in order as `{ action, options }`;
+calling each on a new `chart()` gives a chart that `sameChart` finds equal. A
+call that took a large dataset, a program or a function is
+`{ action, replayable: false, summary }`, with the bounded summary the trace
+keeps for it.
 
 ## Compare chart meaning
 
@@ -245,10 +304,27 @@ exact font ink bounds; those checks remain `not_run` and make
 reported as a valid partial result.
 
 `findings` also reports decisions the chart kept that you may want to revisit:
-`canvas-grown` when the Canvas grew past the size you asked for, and
-`axis-title-kept` (code `authored-state-kept`) when an axis title you wrote
-stayed through a plot edit that changed the variable the axis shows. Its `use`
-names `editXAxisTitle` or `editYAxisTitle`.
+`canvas-grown` when the Canvas grew past the size you asked for, and the
+`authored-state-kept` findings. Reason `axis-title-kept` is an axis title you
+wrote that stayed through a plot edit that changed the variable the axis
+shows; its `use` names `editXAxisTitle` or `editYAxisTitle`. A decision about
+something an edit took away for now waits and applies again when that thing
+is back: `order-waiting` (a category order whose field no position shows),
+`legend-title-waiting` (a legend title whose field is no longer encoded),
+`part-paint-waiting` (paint of a part turned off or drawn as another mark
+type) and `binding-waiting` (data bound to a part). Each names the plot in
+`resource` and the call that brings the decision back in `use`.
+
+Before anything is rendered, `findings` says what will not draw as asked:
+`empty-mark` (reason `no-items`) for a mark that draws nothing,
+`clipped-items` (reason `outside-clip`) for items outside the plot, with
+`use: "editScale"`, `missing-input` (reason `missing-skipped`) for rows left
+out for a missing value, `unused-resource` (reason `unread-data`) for derived
+data no mark reads, the layout findings below for labels thinned, turned or
+wrapped, and `preparation-required` (reasons `image-preparation`,
+`font-preparation`, `shadow-preparation`) for graphics that `render`, and for
+shadows the SVG renderer, draw only after the `prepare…Rendering` call that
+`use` names. The PNG and PDF renderers prepare them themselves.
 
 It also reports each choice a call made for you (`code: "resolved-target"`,
 severity `info`). A call that named no `target` while the chart had more than

@@ -52,10 +52,13 @@ test("one role map names the fields of every plot kind", () => {
   assert.equal(scatter.roles.color, "g");
 });
 
-test("a mark built from encoders is listed without a plot record and with its mark editor", () => {
-  const [plot] = listPlots(base().createPointMark({ id: "p" }).encodeX({ field: "u" }).encodeY({ field: "v" }));
+test("a mark built from encoders is listed without a plot record and with the plot editor that revises it", () => {
+  const program = base().createPointMark({ id: "p" }).encodeX({ field: "u" }).encodeY({ field: "v" });
+  const [plot] = listPlots(program);
   assert.equal(plot.recorded, false);
-  assert.equal(plot.edit.plot, "editPointMark");
+  assert.equal(plot.edit.plot, "editPlot");
+  const edited = program[plot.edit.plot]({ target: "p", color: "g" });
+  assert.equal(edited.semanticSpec.layers.find(layer => layer.id === "p").encoding.color.field, "g");
 });
 
 test("getPlotComposition tells a user summary from one the chart owns", () => {

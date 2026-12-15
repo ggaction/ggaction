@@ -264,6 +264,10 @@ before a call runs, and [`inspectProgram`](./inspection.md) findings:
 | `overlay-source` | `describeAction` for `createOverlay`, `editOverlay` | The mark cannot carry an overlay, or carries none to edit |
 | `facet-partition` | `describeAction` for `facet`, `facetGrid` | The field cannot partition the chart; the message says why |
 | `axis-title-kept` | `inspectProgram(program).findings` (`authored-state-kept`) | An axis title you wrote was kept although the field it names changed |
+| `order-waiting`, `legend-title-waiting`, `part-paint-waiting`, `binding-waiting` | `inspectProgram(program).findings` (`authored-state-kept`) | A category order, legend title, part paint or part data you wrote waits for the field, legend or part an edit took away; `use` names the call that brings it back |
+| `outside-clip` | `inspectProgram(program).findings` (`clipped-items`) | Items of a mark fall outside the plot and are not drawn; `use` is `editScale` |
+| `no-items` | `inspectProgram(program).findings` (`empty-mark`) | A mark draws nothing: its data has no rows, or no row makes an item |
+| `image-preparation`, `font-preparation`, `shadow-preparation` | `inspectProgram(program).findings` (`preparation-required`) | `render` (and, for shadows, the SVG renderer) draws these graphics only after the `prepare…Rendering` call that `use` names |
 | `missing-node` | `inspectProgram(program).findings` (`orphan-style`) | A style names a graph or hierarchy node that the data no longer has |
 | `opacity-zero`, `zero-size`, `outside-clip`, `missing-skipped` | `inspectProgram(program).views[].flags` | How many items of a mark are invisible, empty, clipped away, or skipped for a missing value |
 | `unread-data` | `inspectProgram(program).findings`, code `unused-resource` | A dataset derived from another that no mark reads, so it changes nothing drawn; the message names `data:` and `removeData` |

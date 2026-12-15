@@ -2044,7 +2044,12 @@ function applyRequestedOptions(entries, query, revising = false) {
     ]
   });
   const appliedFieldChannels = new Set();
-  for (const channel of ["x", "y"]) {
+  // "a plot of A versus B" names both positions at once: its words are its
+  // operands, never a channel's field ("x versus y" binds no x to "versus").
+  const versus = query.match(
+    /\b(?:plot|chart)\s+of\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))\s+(?:vs\.?|versus|against)\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))/i
+  );
+  for (const channel of versus ? [] : ["x", "y"]) {
     const request = fieldRequest(query, channel);
     if (!request || /^(?:bins?|axis|encoding|field)$/i.test(request.value)) continue;
     const direct = apply(fieldOwners[channel], new Map([
@@ -2055,10 +2060,7 @@ function applyRequestedOptions(entries, query, revising = false) {
     ]), request.source);
     if (encoded) appliedFieldChannels.add(channel);
   }
-  const versus = query.match(
-    /\b(?:plot|chart)\s+of\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))\s+(?:vs\.?|versus|against)\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))/i
-  );
-  if (versus && appliedFieldChannels.size === 0) {
+  if (versus) {
     const y = requestedText(versus, 1, 2, 3);
     const x = requestedText(versus, 4, 5, 6);
     for (const [channel, value] of [["x", x], ["y", y]]) {
