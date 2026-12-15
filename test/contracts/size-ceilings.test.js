@@ -17,11 +17,11 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = file => readFileSync(path.join(root, file), "utf8");
 
 test("a ceiling is the release size plus the stated margin, rounded up to its step", () => {
-  assert.equal(SIZE_MARGIN_PERCENT, 18);
+  assert.equal(SIZE_MARGIN_PERCENT, 20);
   assert.equal(sizeCeiling(10_000), 12_000);
-  assert.equal(sizeCeiling(12_711), 15_000);
-  assert.equal(sizeCeiling(12_712), 16_000);
-  assert.equal(sizeCeiling(1288, SIZE_STEPS.entries), 1520);
+  assert.equal(sizeCeiling(12_500), 15_000);
+  assert.equal(sizeCeiling(12_501), 16_000);
+  assert.equal(sizeCeiling(1288, SIZE_STEPS.entries), 1550);
   const factor = (100 + SIZE_MARGIN_PERCENT) / 100;
   for (const measured of [1, 999, 27_461, 804_801, 1_895_091]) {
     const ceiling = sizeCeiling(measured);

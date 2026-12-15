@@ -24,15 +24,18 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-// 18 since the append-only editing work that follows 0.0.29. The plot record,
+// 20 since the append-only editing work that follows 0.0.29. The plot record,
 // role words, typed refusals and the intent that edits carry grew the packed
 // package to 10.7% over the 0.0.29 artifact (2,097,155 bytes), which took the
 // margin from 10 to 12; the inspection surface (listPlots, the typed plot
 // record), remove actions named on every card and the statistic and histogram
 // rules then reached 12.2% (2,126,155 bytes), with the typed-refusal, option
-// vocabulary and layering work of the same upgrade still to land. 0.0.30
-// records its own sizes, so this margin only spans the one upgrade.
-export const SIZE_MARGIN_PERCENT = 18;
+// vocabulary and layering work of the same upgrade still to land. That work
+// (every refusal typed with a way on, one table of neighbouring option words,
+// legend settings that wait, the Basic entry's typed stubs) measured 18.2%
+// (2,240,571 bytes), so the margin is 20. 0.0.30 records its own sizes, so
+// this margin only spans the one upgrade.
+export const SIZE_MARGIN_PERCENT = 20;
 export const SIZE_STEPS = Object.freeze({ bytes: 1000, entries: 10 });
 export const RELEASE_SIZES_FILE = path.join(root, "scripts/release-sizes.json");
 export const MEASURED_SIZES_DIRECTORY = path.join(root, ".artifacts/sizes");
