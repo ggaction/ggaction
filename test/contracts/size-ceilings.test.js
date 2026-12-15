@@ -18,10 +18,10 @@ const read = file => readFileSync(path.join(root, file), "utf8");
 
 test("a ceiling is the release size plus the stated margin, rounded up to its step", () => {
   assert.equal(SIZE_MARGIN_PERCENT, 22);
-  assert.equal(sizeCeiling(10_000), 12_000);
-  assert.equal(sizeCeiling(12_500), 15_000);
-  assert.equal(sizeCeiling(12_501), 16_000);
-  assert.equal(sizeCeiling(1288, SIZE_STEPS.entries), 1550);
+  assert.equal(sizeCeiling(10_000), 13_000);
+  assert.equal(sizeCeiling(50_000), 61_000);
+  assert.equal(sizeCeiling(50_001), 62_000);
+  assert.equal(sizeCeiling(1288, SIZE_STEPS.entries), 1580);
   const factor = (100 + SIZE_MARGIN_PERCENT) / 100;
   for (const measured of [1, 999, 27_461, 804_801, 1_895_091]) {
     const ceiling = sizeCeiling(measured);
