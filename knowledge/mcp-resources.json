@@ -53,6 +53,18 @@
       "title": "Horizontal chart composition as SVG",
       "summary": "Composes complete programs horizontally before serializing the parent program to SVG.",
       "query": "put charts side by side and export svg"
+    },
+    {
+      "id": "revise-bar-chart",
+      "title": "Change an existing bar chart",
+      "summary": "Appends edits to the caller's program: editPlot turns the bars, orderCategories sorts them and removeLegend takes the legend away. Pass the chart's snapshot as program to learn its plot ids.",
+      "query": "make the chart horizontal, sort the bars descending and remove the legend"
+    },
+    {
+      "id": "revise-scatter-chart",
+      "title": "Switch the mark of an existing chart",
+      "summary": "Appends edits to the caller's program: switchMark changes the mark, encodeColor adds a color variable and removeRegression removes a fitted line.",
+      "query": "switch the bars to points, color them by region and remove the regression line"
     }
   ],
   "docs": [

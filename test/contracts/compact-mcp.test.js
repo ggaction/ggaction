@@ -126,7 +126,7 @@ test("keeps resource discovery bounded and reads exact cards and recipes", async
   );
   const resources = listKnowledgeResources();
   const templates = listKnowledgeResourceTemplates();
-  assert.equal(resources.length, 9);
+  assert.equal(resources.length, 11);
   assert.deepEqual(templates.map(template => template.uriTemplate), [
     "ggaction://actions/{name}",
     "ggaction://docs/{section}"

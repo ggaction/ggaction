@@ -20,6 +20,16 @@
     "candidates"
   ],
   "properties": {
+    "chart": {
+      "type": "object",
+      "description": "Present when the request named a program: its plots and resources by id with the calls that edit and remove them.",
+      "additionalProperties": false,
+      "required": ["plots", "resources"],
+      "properties": {
+        "plots": { "type": "array", "items": { "type": "object" } },
+        "resources": { "type": "array", "items": { "type": "object" } }
+      }
+    },
     "schemaVersion": { "const": 5 },
     "packageVersion": {
       "type": "string",
