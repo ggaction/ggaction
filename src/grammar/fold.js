@@ -1,3 +1,4 @@
+import { outputFieldRoles } from "./outputFields.js";
 import { rejectUnknownProperties as rejectUnknownKeys } from "../core/validation.js";
 import { requireStringValue as requireField } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
@@ -10,7 +11,7 @@ const MAX_OUTPUT_ROWS = 10_000;
 
 
 function normalizeAs(value) {
-  const requested = value ?? {};
+  const requested = outputFieldRoles(value, AS_KEYS) ?? {};
   if (!isPlainObject(requested)) return requested;
   return {
     ...requested,

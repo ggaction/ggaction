@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { plotMissing } from './missing.js';
 import { normalizeBin2DTransform } from "../../grammar/bin2d.js";
 import { assertFacadePositionFrame, assertFacadeBindingFrame } from "./frame.js";
@@ -44,10 +45,25 @@ function normalizeBin(value) {
   if (!isPlainObject(value)) {
     throw new TypeError(`${OPERATION} bin must be a plain object.`);
   }
-  validateOptionObject(value, BIN_OPTIONS, `${OPERATION} bin`);
+  // The bin words every binning action reads: a count of bins per axis is
+  // `bins` here and `maxBins` on a histogram; a heatmap's cells are counted,
+  // so a step or boundaries is refused with the count to write instead.
+  const { maxBins, step, boundaries, ...rest } = value;
+  for (const [word, given] of [["step", step], ["boundaries", boundaries]]) {
+    if (given !== undefined) {
+      throw annotateError(new TypeError(`${OPERATION} bins its cells by count: write bin: { bins } (or maxBins), not ${word}.`),
+        { code: "invalid-option", reason: "bad-option", optionPath: `bin.${word}`, candidates: ["bins", "maxBins"], use: OPERATION });
+    }
+  }
+  if (maxBins !== undefined && rest.bins !== undefined && JSON.stringify(maxBins) !== JSON.stringify(rest.bins)) {
+    throw annotateError(new TypeError(`${OPERATION} bin.maxBins and bin.bins are one word: write one.`),
+      { code: "invalid-option", reason: "bad-option", optionPath: "bin.maxBins", candidates: ["bins"] });
+  }
+  validateOptionObject(rest, BIN_OPTIONS, `${OPERATION} bin`);
   return {
-    ...value,
-    includeEmpty: value.includeEmpty ?? true
+    ...rest,
+    ...(maxBins === undefined ? {} : { bins: maxBins }),
+    includeEmpty: rest.includeEmpty ?? true
   };
 }
 

@@ -4236,7 +4236,8 @@ export interface DensityDataOptions {
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
   missing?: "error" | "drop";
-  as?: readonly [string, string];
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
 }
 
 type DensityEncodingBase = Omit<DensityDataOptions, "id" | "groupBy"> & {
@@ -4424,7 +4425,8 @@ export interface FlattenDataOptions {
   id: string;
   source?: string;
   fields: readonly string[];
-  as?: readonly string[];
+  /** One output name per field, as a list in field order or by field: { [field]: name }. */
+  as?: readonly string[] | Readonly<Record<string, string>>;
 }
 export interface LookupDataOptions {
   id: string;
@@ -5496,7 +5498,8 @@ export interface RadarWideOptions {
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
   fields: readonly [string, string, ...string[]];
-  as?: { key?: string; value?: string };
+  /** Output fields by role; a [key, value] list is read in that order. */
+  as?: { key?: string; value?: string } | readonly [string, string];
 }
 /** `createRadarPlot` options, in its own words or in the shared role words. */
 export type CreateRadarPlotOptions = WithRoleWords<CreateRadarPlotOwnOptions & PlotSeriesRoleWords<"split"> & PlotSummaryRoleWords, "category" | "value",
@@ -5990,7 +5993,8 @@ export interface CreateDensityPlotOwnOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  as?: readonly [string, string];
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   densityScale?: NonPointZeroSupportingPositionScaleOptions;
@@ -6116,6 +6120,8 @@ export interface BinnedHeatmapColorOptions {
 
 export interface HeatmapBinOptions {
   bins?: number | Bin2DCounts;
+  /** The bin count as a histogram names it: read as `bins`. */
+  maxBins?: number | Bin2DCounts;
   extent?: Bin2DExtent;
   assignment?: "edges" | "step";
   includeEmpty?: boolean;
