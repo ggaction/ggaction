@@ -66,9 +66,12 @@ export async function prepareImageRendering(program, options) {
   }
   assertAssetActive(signal);
   const handle = Object.freeze({ kind: "image-rendering", imageCount: decoded.size });
-  preparedImages.set(handle, { graphicSpec, decoded, signal });
-  // Recheck mutable foreign graphic inputs after asynchronous callbacks.
-  readPreparedImages(scene === undefined ? graphicSpec : canvasSceneProgram(scene).graphicSpec, handle);
+  preparedImages.set(handle, { decoded, signal });
+  // Recheck mutable foreign graphic inputs after asynchronous callbacks: the
+  // graphic must still draw exactly the images that were decoded.
+  const current = scene === undefined ? graphicSpec : canvasSceneProgram(scene).graphicSpec;
+  readPreparedImages(current, handle);
+  if (imageValues(current).size !== decoded.size) throw assetError("stale-result", "Prepared image inputs changed.");
   return handle;
 }
 
@@ -80,9 +83,11 @@ export function readPreparedImages(graphicSpec, handle) {
   }
   const prepared = preparedImages.get(handle);
   if (prepared === undefined) throw new TypeError("Expected an authentic prepared image rendering handle.");
-  if (prepared.graphicSpec !== graphicSpec) throw assetError("stale-result", "Prepared images belong to a different graphicSpec.");
+  // Prepared images are the decoded content of each image, keyed by its content
+  // hash and dimensions: a later program drawing the same images (an edit that
+  // changed something else) reads them; one drawing an image not prepared is
+  // stale.
   assertAssetActive(prepared.signal);
-  if (values.size !== prepared.decoded.size) throw assetError("stale-result", "Prepared image inputs changed.");
   for (const image of values.values()) {
     const entry = prepared.decoded.get(image.contentHash);
     if (entry === undefined || entry.width !== image.width || entry.height !== image.height) throw assetError("stale-result", "Prepared image inputs changed.");

@@ -265,6 +265,7 @@ for (const count of [100, 1000]) test(`${count} player interruptions keep sessio
   }
   const accepted = s.getState(), canvas = createCanvas(240, 180);
   render(accepted.animationFrame, canvas.getContext("2d"), accepted.frameAssets);
-  assert.throws(() => render(accepted.animationFrame, canvas.getContext("2d"), accepted.assets), /stale|different|match/);
+  // Prepared images are keyed by content: the committed handle draws the frame's same (here no) images too.
+  render(accepted.animationFrame, canvas.getContext("2d"), accepted.assets);
   player.dispose(); s.destroy(); assert.equal(prepared, released);
 });

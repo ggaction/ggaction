@@ -116,7 +116,8 @@ test("animated previews prepare exact frame assets atomically and release stale 
   await finish(2); const accepted = s.getState(), context = createCanvas(1, 1).getContext("2d");
   assert.equal(accepted.animationFrame, frame); assert.equal(accepted.frameAssets, initial.frameAssets); assert.equal(accepted.assets, initial.assets);
   render(accepted.previewFrame, context, accepted.previewAssets); assert.deepEqual([...context.getImageData(80, 120, 1, 1).data], [255, 0, 0, 255]);
-  assert.throws(() => render(accepted.previewFrame, context, accepted.frameAssets), /different|changed/);
+  // Prepared images are keyed by content: the frame's handle draws the preview's same (here no) images too.
+  render(accepted.previewFrame, context, accepted.frameAssets);
   host.fire("pointermove", 90, 130); host.flush(); await tick(); const stale = s.whenSettled();
   host.fire("pointermove", 100, 140); host.flush(); await tick(); assert.equal((await stale).status, "cancelled"); assert.equal(calls[3].q.signal.aborted, true);
   await finish(4); calls[3].resolve({ dispose() { disposed.push(3); } }); await tick(); assert.deepEqual(disposed, [2, 3]);
