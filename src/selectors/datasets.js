@@ -220,9 +220,15 @@ export function resolveDatasetReference(program, id, label = "Dataset") {
     const kind = label.toLowerCase().includes("source")
       ? "source dataset"
       : "dataset";
-    throw annotateError(new Error(`Unknown ${kind} "${id}" does not exist.`), { code: "missing-resource", resourceId: id });
+    throw annotateError(new Error(`Unknown ${kind} "${id}" does not exist.`),
+      { code: "missing-resource", resourceId: id, candidates: datasetCandidates(program) });
   }
   return dataset;
+}
+
+// The datasets a request can name, as the author named them.
+function datasetCandidates(program) {
+  return [...new Set((program.semanticSpec?.datasets ?? []).map(dataset => datasetName(program, dataset.id)))];
 }
 
 export function hasDataset(program, id) {
@@ -275,7 +281,9 @@ export function findDatasetConsumer(program, source) {
 
 export function requireDataset(program, id, label = `Dataset "${id}"`) {
   const dataset = findDataset(program, id);
-  if (dataset === undefined) throw annotateError(new Error(`${label} does not exist.`), { code: "missing-resource", resourceId: id });
+  if (dataset === undefined) {
+    throw annotateError(new Error(`${label} does not exist.`), { code: "missing-resource", resourceId: id, candidates: datasetCandidates(program) });
+  }
   return dataset;
 }
 
