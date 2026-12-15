@@ -634,8 +634,9 @@ import {
       .switchCategoryMark({ target: "teams", to: "bar" });
     // @ts-expect-error A bar has no point radius.
     program.switchCategoryMark({ to: "bar", radius: 5 });
-    // @ts-expect-error The switch only accepts grouped bars and points.
     program.switchCategoryMark({ to: "line" });
+    // @ts-expect-error The switch names a plot kind.
+    program.switchCategoryMark({ to: "sparkle" });
     // @ts-expect-error The grouped summary action requires the full program.
     basicChart().switchCategoryMark({ to: "point" });
     const plotEdit: EditPlotOptions = { y: { aggregate: "mean" }, orientation: "horizontal" };
