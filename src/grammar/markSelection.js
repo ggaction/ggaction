@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { normalizeOrderedRange, orderedRangeContains } from "./orderedRange.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { validateWorkLimit } from "../core/validation.js";
@@ -129,9 +130,7 @@ export function normalizeMarkSelector(selector) {
     Object.hasOwn(selector, key)
   );
   if (sources.length !== 1) {
-    throw new Error(
-      "Mark selector requires exactly one of field, channel, or property."
-    );
+    throw exactlyOneOf("Mark selector requires exactly one of field, channel, or property.", ["field", "channel", "property"]);
   }
   const source = sources[0];
   const sourceValue = source === "field"

@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../../core/diagnostics.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { MAX_GENERATED_ITEMS, rejectUnknownProperties, validateGeneratedItemLimit,
   validateNonNegativeFinite, validatePositiveFinite } from "../../core/validation.js";
@@ -10,7 +11,7 @@ export function animationFrameTimes(durationMs, options) {
   rejectUnknownProperties(options, ["timesMs", "fps"], "animation frame export");
   const explicit = Object.hasOwn(options, "timesMs");
   if (explicit === Object.hasOwn(options, "fps")) {
-    throw new TypeError("Animation frame export requires exactly one of timesMs or fps.");
+    throw exactlyOneOf("Animation frame export requires exactly one of timesMs or fps.", ["timesMs", "fps"], TypeError);
   }
   if (explicit) {
     const times = options.timesMs;

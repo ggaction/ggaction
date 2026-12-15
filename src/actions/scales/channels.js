@@ -1,4 +1,4 @@
-import { annotateError, nothingStated, unresolvedResource } from "../../core/diagnostics.js";
+import { annotateError, nothingStated, unresolvedResource, offerAlternatives } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -111,7 +111,12 @@ function channelScaleIds(program, channel) {
 function requireSingleScale(ids, operation, scope) {
   if (ids.length === 1) return ids[0];
   if (ids.length === 0) {
-    throw annotateError(new Error(`${operation} could not find a ${scope} scale.`), { code: "missing-resource" });
+    // A scale is made by encoding a field on its channel; a chart drawn on
+    // other axes is redrawn as a plot that has them.
+    const channel = scope.replace(/^target /, "");
+    throw offerAlternatives(annotateError(new Error(`${operation} could not find a ${scope} scale.`),
+      { code: "missing-resource", reason: "missing-resource", candidates: [] }),
+    [`encode${channel[0].toUpperCase()}${channel.slice(1)}`, "switchMark"]);
   }
   throw annotateError(new Error(`${operation} ${scope} scale is ambiguous; provide id or target.`),
     { code: "ambiguous-resource", optionPath: "id", candidates: ids });

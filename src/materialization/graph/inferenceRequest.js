@@ -1,6 +1,6 @@
 import { graphRecomputeOwners } from "../../selectors/graphFilters.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
-import { annotateError, stepRequired } from "../../core/diagnostics.js";
+import { annotateError, stepRequired, nothingStated } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties } from "../../core/validation.js";
@@ -23,7 +23,7 @@ export function normalizeInferenceRequest(program, input, editing) {
   }
   const previous = resolveGraphResource(program, args.target, "inferred"), patch = Object.hasOwn(args, "definition") ? args.definition : {};
   ownRecord(patch, "Graph inference definition patch");
-  if (!Object.keys(patch).length && !Object.hasOwn(args, "data") && !Object.hasOwn(args, "candidateGraph")) throw new TypeError("Graph inference edits require a nonempty patch.");
+  if (!Object.keys(patch).length && !Object.hasOwn(args, "data") && !Object.hasOwn(args, "candidateGraph")) throw nothingStated(new TypeError("Graph inference edits require a nonempty patch."));
   if (previous.revision === Number.MAX_SAFE_INTEGER) throw new RangeError("Graph inference revision limit exceeded.");
   for (const owner of graphRecomputeOwners(program, previous.id)) {
     const view = program.markConfigs[owner.id].graphPlot.view.recompute;

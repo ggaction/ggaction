@@ -53,7 +53,7 @@ export function resolveFacadeId(program, requested, {
 export function normalizeFieldEncoding(value, label) {
   if (typeof value === "string") return { field: value };
   if (!isPlainObject(value)) {
-    throw new TypeError(`${label} must be a field string or a plain object.`);
+    throw annotateError(new TypeError(`${label} must be a field string or a plain object.`), { expected: "field name or object" });
   }
   if (Object.hasOwn(value, "target") || Object.hasOwn(value, "coordinate")) {
     throw new Error(

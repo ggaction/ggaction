@@ -1,3 +1,4 @@
+import { unknownCoordinate } from "../../../selectors/coordinates.js";
 import { assertAxisFrame, previewCreateAxisFrame, resolveCreateAxisBinding } from "./frame.js";
 import { axisWords } from "./words.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
@@ -153,7 +154,7 @@ function makeCreateAxis(channel) {
         );
 
         if (!exists) {
-          throw new Error(`Unknown coordinate "${coordinate}".`);
+          throw unknownCoordinate(this, coordinate);
         }
         const standalone = !hasConsumer;
         if (standalone && (!Object.hasOwn(args, "scale") ||

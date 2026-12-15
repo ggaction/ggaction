@@ -664,7 +664,7 @@ function readCartesianCategory({ entry, operation, given, out, foreign, rows, ed
         `${operation} cannot tell its category from its value: x and y are both ${measures ? "measures" : "categories"}. ` +
         `Name them: ${operation}({ category, ${entry.measures === undefined ? "value" : entry.measures.join(", ")} }).`
       ), { code: "invalid-option", reason: "role-missing", role: measures ? "along" : "value",
-        optionPath: measures ? "category" : "value" });
+        optionPath: measures ? "category" : "value", candidates: ["category", ...(entry.measures ?? ["value"])] });
     }
   } else {
     const channel = x !== undefined ? "x" : "y";

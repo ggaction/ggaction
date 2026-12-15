@@ -1,4 +1,4 @@
-import { stepRequired } from "../../core/diagnostics.js";
+import { stepRequired, annotateError } from "../../core/diagnostics.js";
 import { encodedProperty, releaseEncoding } from "./encodedProperty.js";
 import { conditionalBranchRequest } from "./conditionalRequest.js";
 import { clearPlotPositionChannel } from "./position/apply.js";
@@ -61,7 +61,8 @@ function topology(layer, channel) {
 
 function encodeConditional(program, original, channel, args) {
   validateOptionObject(args, ["target", "conditions", "otherwise"], method(channel));
-  if (!Object.hasOwn(args, "otherwise") || args.otherwise === undefined) throw new TypeError("Conditional encoding requires otherwise.");
+  if (!Object.hasOwn(args, "otherwise") || args.otherwise === undefined) throw annotateError(new TypeError("Conditional encoding requires otherwise."),
+    { code: "invalid-option", reason: "required-option", optionPath: "otherwise", candidates: ["otherwise"] });
   const types = markTypes(channel);
   const { id: target, layer, dataset } = resolveTarget(program, args.target, types, "conditional mark");
   // A conditional radius is the later statement about point size: it replaces a size encoding.
@@ -181,7 +182,8 @@ export function registerConditionalEncodingActions(ProgramClass) {
     if (original === undefined) continue;
     ProgramClass.prototype[name] = action(getWrappedActionMetadata(original), function (args = {}) {
       if (this.semanticSpec.layers.some(layer => layer.conditionals !== undefined)) {
-        const layer = resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === kind.toLowerCase(), label: `${kind} mark` });
+        const layer = resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === kind.toLowerCase(), label: `${kind} mark`,
+          makes: [`create${kind}Mark`] });
         for (const channel of Object.keys(layer.conditionals ?? {})) {
           if (["text", "dx", "dy"].includes(channel)) continue;
           const property = channel === "color" ? (kind === "Line" || kind === "Tick" ? "stroke" : "fill") : channel === "pointRadius" ? "radius" : channel;

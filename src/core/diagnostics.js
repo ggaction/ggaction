@@ -37,6 +37,34 @@ export function stepRequired(message, details = {}) {
 // action wrapper answers such a request with the program unchanged, so the
 // call reads the same whatever an earlier step did.
 
+// A refusal whose last sentence advises a call keeps its sentence apart, so
+// the boundary that finds another call the way out replaces the advice
+// instead of contradicting it.
+const unadvised = new WeakMap();
+export function advisedError(message, advice) {
+  const error = new Error(`${message}${advice}`);
+  unadvised.set(error, message);
+  return error;
+}
+
+// Calls a refusal offers besides the one in `use`, for a chart on which that
+// one does not run; the action boundary names the first that does.
+const alternatives = new WeakMap();
+export function offerAlternatives(error, uses) {
+  alternatives.set(error, [...uses]);
+  return error;
+}
+
+/** The calls a refusal offered besides its `use`. */
+export function alternativeUses(error) {
+  return alternatives.get(error) ?? [];
+}
+
+/** The refusal's own sentence, without the call it advised. */
+export function withoutAdvice(error) {
+  return unadvised.get(error) ?? duplicateSentences.get(error);
+}
+
 /** The same refusal, with the call that clears it appended for the caller. */
 export function withGuidance(error, guidance, details = {}) {
   if (!(error instanceof Error)) return error;
@@ -90,6 +118,11 @@ export function chartOwned(message, id, owner, use) {
   });
 }
 
+/** A request that must state exactly one of a few options stated none or several: those options are the way out. */
+export function exactlyOneOf(message, options, ErrorClass = Error) {
+  return annotateError(new ErrorClass(message), { code: "invalid-option", reason: "bad-option", candidates: [...options] });
+}
+
 /** An encoder told neither or both of value and field. */
 export function valueOrField(operation) {
   return annotateError(new Error(`${operation} requires exactly one of value or field.`),
@@ -113,7 +146,7 @@ export function unavailableField(message, rows, field) {
  */
 export function unresolvedResource(message, candidates, { make, optionPath } = {}) {
   const none = candidates.length === 0;
-  return annotateError(new Error(none && make !== undefined ? `${message} ${make} makes one.` : message), {
+  return annotateError(advisedError(message, none && make !== undefined ? ` ${make} makes one.` : ""), {
     code: none ? "missing-resource" : "ambiguous-resource", reason: none ? "missing-resource" : "ambiguous-target",
     candidates, ...(optionPath === undefined ? {} : { optionPath }), ...(none && make !== undefined ? { use: make } : {})
   });

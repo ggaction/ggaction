@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { validateGeoGraphicCapacity } from "../../grammar/geo/capacity.js";
 import { validateGraphicIdentity, graphicIdentityId } from "../../grammar/schemas/graphicIdentity.js";
 import { validateGraphicClip } from "../../grammar/schemas/graphicClip.js";
@@ -199,7 +200,8 @@ const editGraphics = /* @__PURE__ */ stagedClosedAction(
     const { target, property, value, remove = false } = args;
     const targets = Array.isArray(target) ? target : [target];
     if (!targets.length || targets.some(id => typeof id !== "string" || id.length === 0) || Array.isArray(target) && !remove) {
-      throw new TypeError("editGraphics requires a non-empty target string.");
+      throw annotateError(new TypeError("editGraphics requires a non-empty target string."),
+        { optionPath: "target", expected: "graphic object id", candidates: Object.keys(this.graphicSpec.objects) });
     }
     if (typeof remove !== "boolean") throw new TypeError("editGraphics remove must be a boolean.");
     if (remove && (property !== undefined || value !== undefined)) {

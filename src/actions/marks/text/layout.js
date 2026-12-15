@@ -1,10 +1,11 @@
+import { annotateError } from "../../../core/diagnostics.js";
 import { materializeFillItems } from "../../../materialization/fillPaint.js";
 import { isPatternPaint } from "../../../grammar/paint.js";
 import { action, closedAction } from "../../../core/action.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { validateOptionObject } from "../../../core/validation.js";
 import { DEFAULT_TEXT_MARK } from "../../../grammar/text.js";
-import { isSourceOwnedText } from "../../../grammar/text.js";
+import { implicitAttachedLabel, unknownAttachedLabel, isSourceOwnedText } from "../../../grammar/text.js";
 import { findGraphicParent } from "../../../grammar/schemas/graphicTree.js";
 import { validateConcreteGraphicValue } from
   "../../../grammar/schemas/concreteGraphic.js";
@@ -81,7 +82,8 @@ function requireCompleteText(program, requested, operation) {
   return resolveEligibleLayer(program, {
     predicate: layer =>
       layer.mark?.type === "text" && canMaterializeText(program, layer),
-    label: `${operation} text mark`
+    label: `${operation} text mark`,
+    makes: ["createMarkLabels"]
   });
 }
 
@@ -251,9 +253,7 @@ const materializeMarkLabelPlacement = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const id = validateUserId(args.id, "Attached label id");
     const layer = findLayer(this, id);
-    if (!isSourceOwnedText(layer)) {
-      throw new Error(`Unknown attached label target "${id}".`);
-    }
+    if (!isSourceOwnedText(layer)) throw unknownAttachedLabel(this, id);
     const leaderId = markLabelPlacementLeaderId(id);
     const placement = this.markConfigs[id]?.labelAuthoring?.placement;
     if (placement?.leader === undefined || placement.leader === false) {
@@ -386,14 +386,14 @@ const editMarkLabelPlacement = /* @__PURE__ */ action(
       allowEmpty: false,
       emptyError: Error
     });
-    if (!Object.hasOwn(args, "target") || !Object.hasOwn(args, "placement")) {
-      throw new Error("editMarkLabelPlacement requires target and placement.");
+    if (!Object.hasOwn(args, "placement")) {
+      throw annotateError(new Error("editMarkLabelPlacement requires target and placement."),
+        { code: "invalid-option", reason: "required-option", optionPath: "placement", candidates: ["placement"] });
     }
+    if (!Object.hasOwn(args, "target")) args = { ...args, target: implicitAttachedLabel(this, "editMarkLabelPlacement") };
     const id = validateUserId(args.target, "Attached label id");
     const layer = findLayer(this, id);
-    if (!isSourceOwnedText(layer)) {
-      throw new Error(`Unknown attached label target "${id}".`);
-    }
+    if (!isSourceOwnedText(layer)) throw unknownAttachedLabel(this, id);
     let placement;
     if (args.placement !== "auto") {
       placement = validateSourceMarkLabelPlacement(this, layer.source, args.placement);

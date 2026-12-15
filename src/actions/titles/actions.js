@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { materializeTextFont } from "../../materialization/textFont.js";
 import { paintedTitleComponent, titleTextProperties } from "../../layout/title.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
@@ -166,8 +167,8 @@ export const editTitle = /* @__PURE__ */ action(
     if (this.semanticSpec.title.text === undefined) {
       // No title yet: this edit is the request to make one.
       if (args.text === undefined) {
-        throw missingGuide("editTitle needs text because the chart has no title yet: editTitle({ text }).",
-          { resource: "title", use: "editTitle" });
+        throw annotateError(new Error("editTitle needs text because the chart has no title yet: editTitle({ text })."),
+          { code: "invalid-option", reason: "required-option", optionPath: "text", candidates: ["text"] });
       }
       const { subtitle, ...rest } = args;
       return this.createTitle(subtitle === false ? rest : args);

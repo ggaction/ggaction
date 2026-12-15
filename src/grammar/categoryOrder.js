@@ -1,6 +1,6 @@
 import { requireStringValue as nonEmptyField } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, exactlyOneOf } from "../core/diagnostics.js";
 import { isNominalValue, readNominalField } from "./scales/fields.js";
 import { aggregateScalarValues } from "./aggregate.js";
 
@@ -21,7 +21,7 @@ export function normalizeCategoryOrder({ values, by, direction } = {}) {
   const hasValues = values !== undefined;
   const hasBy = by !== undefined;
   if (hasValues === hasBy) {
-    throw new Error("Category order requires exactly one of values or by.");
+    throw exactlyOneOf("Category order requires exactly one of values or by.", ["values", "by"]);
   }
   if (hasValues) {
     if (direction !== undefined) {
@@ -150,7 +150,7 @@ export function normalizeLegendOrder(order) {
   }
   const keys = Object.keys(order);
   if (keys.length !== 1 || !["values", "channel"].includes(keys[0])) {
-    throw new Error("Legend order requires exactly one of values or channel.");
+    throw exactlyOneOf("Legend order requires exactly one of values or channel.", ["values", "channel"]);
   }
   if (keys[0] === "values") return normalizeCategoryOrder({ values: order.values });
   if (!CATEGORY_ORDER_CHANNELS.includes(order.channel)) {

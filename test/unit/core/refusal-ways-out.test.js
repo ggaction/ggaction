@@ -117,8 +117,10 @@ test("a refusal whose fix is another call names that call with its target", () =
   assert.equal(refusal(() => coloured.orderCategories({ channel: "color", values: ["z", "y", "x"] })).details.use, "editColorScale");
   const gradient = start().createGradientPlot({ id: "m", x: "c", y: "v" });
   assert.equal(refusal(() => gradient.filterMarks({ target: "m", field: "c", op: "eq", value: "a" })).details.use, "filterData");
-  const removal = refusal(() => scatter().removeResource({ kind: "dataset", id: "d" })).details;
+  // removeData is named where it runs: on a dataset no mark reads.
+  const removal = refusal(() => start().removeResource({ kind: "dataset", id: "d" })).details;
   assert.equal(removal.use, "removeData");
+  assert.equal(refusal(() => scatter().removeResource({ kind: "dataset", id: "d" })).details.use, undefined);
   assert.equal(refusal(() => scatter().switchMark({ to: "dumbbell" })).details.use, "createDumbbellPlot");
   const swapped = refusal(() => scatter().switchCategoryMark({ to: "bar" })).details;
   assert.equal(swapped.use, "switchMark");

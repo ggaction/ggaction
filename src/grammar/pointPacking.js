@@ -1,5 +1,5 @@
 import { positionBindings } from "../core/encodingBindings.js";
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, exactlyOneOf } from "../core/diagnostics.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { validateNonEmptyString } from "../core/validation.js";
 import { resolveJitterSlotWidth } from "./jitter.js";
@@ -28,7 +28,7 @@ export function normalizePointPackingPolicy(options = {}) {
     }
     const keys = Object.keys(options.maxOffset);
     if (keys.length !== 1 || !["pixels", "band"].includes(keys[0])) {
-      throw new Error("Point packing maxOffset requires exactly one of pixels or band.");
+      throw exactlyOneOf("Point packing maxOffset requires exactly one of pixels or band.", ["pixels", "band"]);
     }
     const value = options.maxOffset[keys[0]];
     if (!Number.isFinite(value) || value <= 0) {

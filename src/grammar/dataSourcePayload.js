@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { canonicalJSON, contentDigest } from "../core/contentDigest.js";
 import { ownRecord } from "../core/ownData.js";
 import { encodeValue } from "../core/valueEncoding.js";
@@ -40,7 +41,7 @@ export function decodeDataPayload(response, format) {
     throw new TypeError("Data source MIME type or charset does not match its declared format.");
   }
   if (Object.hasOwn(response, "text") === Object.hasOwn(response, "bytes")) {
-    throw new TypeError("Data source response requires exactly one of text or bytes.");
+    throw exactlyOneOf("Data source response requires exactly one of text or bytes.", ["text", "bytes"], TypeError);
   }
   let decoded;
   if (Object.hasOwn(response, "text")) decoded = utf8DataText(response.text);

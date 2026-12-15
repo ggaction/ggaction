@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../../core/diagnostics.js";
 import { applyPlotAnchor } from "../encodings/position/apply.js";
 import { drawsGridUnasked } from "./gridDefaults.js";
 import { placesOnly } from "../guides/facade.js";
@@ -95,7 +96,7 @@ export const createRugPlot = /* @__PURE__ */ action(
     const hasX = args.x !== undefined;
     const hasY = args.y !== undefined;
     if (hasX === hasY) {
-      throw new Error(`${operation} requires exactly one of x or y.`);
+      throw exactlyOneOf(`${operation} requires exactly one of x or y.`, ["x", "y"]);
     }
     const measure = hasX ? "x" : "y";
     const edge = args.edge;

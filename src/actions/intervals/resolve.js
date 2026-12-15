@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import {
   resolveOptionalUserId,
@@ -78,7 +79,7 @@ function resolveIntervalChannel(channels, sourceLayer, {
       hasAny(channels[channel], hints)
     );
     if (hinted.length > 1) {
-      throw new Error(`${operation} requires exactly one interval channel.`);
+      throw exactlyOneOf(`${operation} requires exactly one interval channel.`, hinted);
     }
     if (hinted.length === 1) return hinted[0];
   }
@@ -104,7 +105,7 @@ function resolveIntervalChannel(channels, sourceLayer, {
     return positional[0] === "x" ? "y" : "x";
   }
   if (sourceLayer !== undefined) {
-    throw new Error(ambiguousMessage);
+    throw exactlyOneOf(ambiguousMessage, ["x", "y"]);
   }
   return defaultIntervalChannel;
 }

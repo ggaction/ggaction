@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { validateUserId } from "../core/identifiers.js";
 import { normalizeMarkSelector } from "./markSelection.js";
@@ -42,9 +43,7 @@ export function normalizeLabelSelectionEdit(options) {
     hasOwn(options, key)
   );
   if (requested.length !== 1) {
-    throw new Error(
-      "editMarkLabelSelection requires exactly one of select, selection, or all."
-    );
+    throw exactlyOneOf("editMarkLabelSelection requires exactly one of select, selection, or all.", ["select", "selection", "all"]);
   }
   if (requested[0] === "select") return normalizeInlineSelection(options.select);
   if (requested[0] === "selection") {

@@ -1,3 +1,4 @@
+import { annotateError, unresolvedResource } from "../core/diagnostics.js";
 function layerScaleIds(layer, channel) {
   const conditional = layer.conditionals?.[channel];
   return conditional === undefined ? [layer.encoding?.[channel]?.scale]
@@ -49,12 +50,13 @@ export function selectCartesianAxis(program, channel, args = {}, { create = fals
     const target = args.target;
     owner = owners.find(candidate => candidate.id === target);
     if (owner === undefined || owner.channel !== channel) {
-      throw new Error(`Unknown ${channel}-axis target "${target}".`);
+      throw annotateError(new Error(`Unknown ${channel}-axis target "${target}".`), { code: "missing-resource", reason: "missing-resource",
+        optionPath: "target", resourceId: String(target), candidates: candidates.map(candidate => candidate.id) });
     }
   } else {
     owner = candidates.find(candidate => candidate.id === channel);
     if (owner === undefined) {
-      if (candidates.length > 1) throw new Error(`Multiple ${channel}-axes require an explicit target.`);
+      if (candidates.length > 1) throw unresolvedResource(`Multiple ${channel}-axes require an explicit target.`, candidates.map(candidate => candidate.id), { optionPath: "target" });
       owner = candidates[0];
     }
   }

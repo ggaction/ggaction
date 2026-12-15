@@ -1,7 +1,7 @@
 import { action } from "../../core/action.js";
 import { plotKindEditor } from "./plots.js";
 import { plotRecord } from "./plotRecord.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, exactlyOneOf } from "../../core/diagnostics.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateNonEmptyString, validateOptionObject } from
@@ -250,9 +250,7 @@ export const createRadarPlot = /* @__PURE__ */ action(
       (hasWide && (hasCategory || hasValue)) ||
       (!hasWide && (!hasCategory || !hasValue))
     ) {
-      throw new Error(
-        `${operation} requires category and value, or wide, but not both.`
-      );
+      throw exactlyOneOf(`${operation} requires category and value, or wide, but not both.`, hasWide ? ["wide"] : ["category", "value", "wide"]);
     }
     const longForm = !hasWide;
     const id = resolveFacadeId(this, args.id, {

@@ -4,7 +4,7 @@ import { validateUserId } from "../../../core/identifiers.js";
 
 import { normalizeLabelSelectionEdit } from
   "../../../grammar/markLabelSelection.js";
-import { isSourceOwnedText } from "../../../grammar/text.js";
+import { implicitAttachedLabel, unknownAttachedLabel, isSourceOwnedText } from "../../../grammar/text.js";
 import { isTextSource } from "../../../materialization/marks/index.js";
 import { resolveMarkSelection } from
   "../../../materialization/selection/state.js";
@@ -18,7 +18,7 @@ function requireAttachedLabel(program, target) {
   const id = validateUserId(target, "Attached label id");
   const layer = findLayer(program, id);
   if (!isSourceOwnedText(layer) || !isTextSource(findLayer(program, layer.source))) {
-    throw new Error(`Unknown attached label target "${id}".`);
+    throw unknownAttachedLabel(program, id);
   }
   return layer;
 }
@@ -47,9 +47,7 @@ const editMarkLabelSelection = /* @__PURE__ */ closedAction(
     description: "Replace the final-item membership requested by an attached label."
   }, OPTIONS,
   function (args = {}) {
-    if (!Object.hasOwn(args, "target")) {
-      throw new Error("editMarkLabelSelection requires target.");
-    }
+    if (!Object.hasOwn(args, "target")) args = { ...args, target: implicitAttachedLabel(this, "editMarkLabelSelection") };
     const layer = requireAttachedLabel(this, args.target);
     const selection = normalizeLabelSelectionEdit(args);
     validateSelectionSource(this, layer.source, selection);

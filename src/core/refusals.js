@@ -1,4 +1,4 @@
-import { getErrorDetails, restateErrorDetails } from "./diagnostics.js";
+import { alternativeUses, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
 import { ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
 
@@ -178,34 +178,48 @@ function trial(program, action, options) {
   catch (error) {
     const details = getErrorDetails(error) ?? {};
     const asks = ["invalid-option", "invalid-value"].includes(details.code) && details.reason !== "unknown-option" &&
-      details.optionPath !== "target" && Object.keys(options).every(key => key === "target");
+      !Object.hasOwn(options, details.optionPath ?? "") && Object.keys(options).every(key => ADDRESS.has(key) || key === "source");
     return asks ? "asks" : details;
   }
   finally { trials -= 1; }
 }
 
-// An edit that found nothing to edit names the call that makes it, one that
-// runs on this chart: the call the refusal named when it takes the request
-// as written, else the first call that makes what the edit needs and runs
-// here (or asks only for its options), else the call that one names.
-function nothingToEdit(operation, args, details, program) {
+// A refusal names in `use` a call that runs on this chart, called with the
+// resource the refusal names, or asks only for options the caller has to
+// give. The call the thrower named is tried first (an edit in the request's
+// place with the request as written), then the calls it offered besides, and
+// for an edit that found nothing to edit the calls that make what it needs;
+// a call none of which runs is not named. The first that runs is the one.
+// The option an action names the resource it acts on with: `target`, or for
+// an action without one its `id` (`removeData`) or `source` (`reviseData`).
+function addressOf(action) {
+  const names = (Object.hasOwn(ACTION_OPTIONS, action) ? ACTION_OPTIONS[action] : []).map(([name]) => name);
+  return ["target", "id", "source"].find(name => names.includes(name)) ?? "target";
+}
+
+function verifiedUse(operation, args, details, program, error) {
   if (trials > 0 || program === undefined) return undefined;
-  if (details.code !== "missing-resource" && details.reason !== "missing-resource") return undefined;
+  const missing = details.code === "missing-resource" || details.reason === "missing-resource";
   const request = isPlainObject(args) ? args : {};
-  // Only the resource the request is about: a refusal over another one it reads stands.
-  if (details.optionPath !== undefined && !ADDRESS.has(details.optionPath)) return undefined;
+  if (missing && details.optionPath !== undefined && !ADDRESS.has(details.optionPath) && details.use === undefined) return undefined;
   // An absent resource among others: the others are the way out.
-  if ((details.resourceId !== undefined || typeof request.target === "string") && (details.candidates?.length ?? 0) > 0) return undefined;
-  if (typeof details.use === "string" && typeof program[details.use] === "function") {
-    const options = Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key)));
-    const verdict = trial(program, details.use, { ...(details.target === undefined ? {} : { target: details.target }), ...options });
-    if (verdict === "runs" || verdict === "asks" || verdict.reason !== "unknown-option") return undefined;
+  if (missing && details.use === undefined && (details.resourceId !== undefined || typeof request.target === "string") &&
+    (details.candidates?.length ?? 0) > 0) return undefined;
+  const callable = use => typeof use === "string" && typeof program[use] === "function";
+  if (callable(details.use)) {
+    // A call that edits in the request's place takes the request as written;
+    // a call that makes the missing resource takes only what it names.
+    const options = missing && details.use.startsWith("edit")
+      ? Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key))) : {};
+    const verdict = trial(program, details.use, { ...(details.target === undefined ? {} : { [addressOf(details.use)]: details.target }), ...options });
+    if (verdict === "runs" || verdict === "asks") return undefined;
   }
-  for (const maker of Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : []) {
-    if (typeof program[maker] !== "function") continue;
+  const offered = [...alternativeUses(error), ...(missing && Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])];
+  for (const maker of offered) {
+    if (!callable(maker) || maker === details.use) continue;
     const verdict = trial(program, maker, {});
     if (verdict === "runs" || verdict === "asks") return { use: maker };
-    if (typeof verdict.use === "string" && typeof program[verdict.use] === "function") return { use: verdict.use };
+    if (missing && callable(verdict.use) && ["runs", "asks"].includes(trial(program, verdict.use, {}))) return { use: verdict.use };
   }
   return details.use === undefined ? undefined : { use: undefined };
 }
@@ -247,7 +261,7 @@ export function stateRefusal(error, { program, args } = {}) {
   const operation = stated.action ?? stated.operation;
   const path = stated.optionPath === undefined ? undefined : machinePath(stated.optionPath, args);
   const found = declaredWayOut(operation, args, { ...stated, optionPath: path, code: untyped ? undefined : stated.code }, program);
-  const made = found === undefined ? nothingToEdit(operation, args, { ...stated, code: untyped ? undefined : stated.code }, program) : undefined;
+  const made = verifiedUse(operation, args, { ...stated, ...found, code: untyped ? found?.code : stated.code }, program, error);
   const given = { ...stated, ...found, ...made };
   if (made !== undefined && made.use !== stated.use) {
     delete given.target;
@@ -269,8 +283,13 @@ export function stateRefusal(error, { program, args } = {}) {
     else if (code !== "resource-limit") delete details.optionPath;
   }
   let refusal = error;
-  if (made?.use !== undefined && made.use !== stated.use) {
-    refusal = new error.constructor(`${error.message} ${made.use}(...) makes it.`, { cause: error });
+  if (made !== undefined && made.use !== stated.use) {
+    // The call found replaces the one the thrower advised; a call that does
+    // not run here is not advised.
+    const own = stated.use === undefined ? error.message : withoutAdvice(error) ?? error.message;
+    const missing = code === "missing-resource" || reason === "missing-resource";
+    const advice = made.use === undefined ? "" : missing ? ` ${made.use}(...) makes it.` : ` ${made.use}(...) is the call that runs here.`;
+    if (own !== error.message || advice !== "") refusal = new error.constructor(`${own}${advice}`, { cause: error });
   }
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
     typeof program.editCanvas === "function") {

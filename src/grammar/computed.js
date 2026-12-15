@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { validateExpressionParameterInputs } from "./expressionInputs.js";
 import { inspectExpressionV2, normalizeExpressionV2 } from "./expressionAst.js";
 import { evaluateExpressionV2 } from "./expressionEvaluate.js";
@@ -68,7 +69,7 @@ function inspectExpression(expression, depth, state, optionalPathRoot = false) {
   try {
     const kinds = ["field", "constant", "op"].filter(key => Object.hasOwn(expression, key));
     if (kinds.length !== 1) {
-      throw new Error("Computed expression requires exactly one of field, constant, or op.");
+      throw exactlyOneOf("Computed expression requires exactly one of field, constant, or op.", ["field", "constant", "op"]);
     }
     if (kinds[0] === "field") {
       rejectUnknownKeys(expression, ["field"], "computed field expression");

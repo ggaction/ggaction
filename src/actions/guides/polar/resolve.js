@@ -1,3 +1,4 @@
+import { offerAlternatives, unresolvedResource } from "../../../core/diagnostics.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
@@ -108,7 +109,10 @@ export function resolvePolarGuideResources(program, kind, args, operation) {
     );
   }
   if (layers.length === 0) {
-    throw new Error(`${operation} requires a stored ${channel} encoding.`);
+    // A chart drawn on x and y has no angle or radius to encode: its plot is
+    // redrawn on polar axes instead.
+    throw offerAlternatives(unresolvedResource(`${operation} requires a stored ${channel} encoding.`, [],
+      { make: channel === "theta" ? "encodeTheta" : "encodeR" }), ["switchMark"]);
   }
   if (layers.some(layer => layer.coordinate === undefined)) {
     throw new Error(`${operation} requires a stored Polar coordinate.`);

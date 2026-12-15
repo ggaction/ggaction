@@ -1,6 +1,6 @@
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { normalizeMarkSelector, selectMarkItemKeys } from "./markSelection.js";
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, exactlyOneOf } from "../core/diagnostics.js";
 import { retainLineGapBoundaries } from "./lineMissing.js";
 import { normalizeMarkVisibility } from "./markVisibility.js";
 
@@ -12,9 +12,7 @@ export function markFilterSelectors(transform) {
   const hasSelector = Object.hasOwn(transform, "selector");
   const hasSelectors = Object.hasOwn(transform, "selectors");
   if (hasSelector === hasSelectors) {
-    throw new Error(
-      "Mark filter transform requires exactly one of selector or selectors."
-    );
+    throw exactlyOneOf("Mark filter transform requires exactly one of selector or selectors.", ["selector", "selectors"]);
   }
   const selectors = hasSelector ? [transform.selector] : transform.selectors;
   if (!Array.isArray(selectors) || selectors.length === 0) {

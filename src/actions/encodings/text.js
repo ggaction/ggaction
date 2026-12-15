@@ -51,7 +51,8 @@ export const encodeText = /* @__PURE__ */ action(
     if (Object.hasOwn(args, "normalizeBy") && (!hasContent || args.content !== "share")) {
       throw new Error("Text normalizeBy is only supported with share content.");
     }
-    const selected = resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark?.type === "text", label: "text mark" });
+    const selected = resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark?.type === "text", label: "text mark",
+      makes: ["createMarkLabels", "createTextMark"] });
     if (isScreenAnnotation(selected) && !hasValue) throw new TypeError("Screen annotation requires constant Text content.");
     const { id: target, dataset: sourceDataset, layer } = isScreenAnnotation(selected)
       ? { id: selected.id, layer: selected }

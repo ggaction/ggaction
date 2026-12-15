@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { interactionOptions as options } from "./input.js";
 import { resolveInteractionSelection, scopeSelectionKeys } from "./selection.js";
 import { normalizeNearestSelection, nearestDataKey, nearestSelectionBudget } from "../grammar/nearestSelection.js";
@@ -7,7 +8,7 @@ import { validateUserId } from "../core/identifiers.js";
 export function prepareNearestSelection(program, command, bridge) {
   if (command.type !== "select") return command;
   const payload = options(command.payload, ["id"], ["select", "nearest", "mode"], "Selection command payload");
-  if (Object.hasOwn(payload, "select") === Object.hasOwn(payload, "nearest")) throw new TypeError("Selection command requires exactly one of select or nearest.");
+  if (Object.hasOwn(payload, "select") === Object.hasOwn(payload, "nearest")) throw exactlyOneOf("Selection command requires exactly one of select or nearest.", ["select", "nearest"], TypeError);
   if (Object.hasOwn(payload, "select")) return command;
   const query = normalizeNearestSelection(payload.nearest), id = validateUserId(payload.id, "Selection id");
   const { target, resolved } = resolveInteractionSelection(program, command.target, id);
