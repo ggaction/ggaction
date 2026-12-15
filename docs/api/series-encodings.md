@@ -5,6 +5,8 @@ title: Series Encodings
 
 # Series Encodings
 
+Tell series apart by color, stroke color, dash pattern, stroke width, or opacity. Each page below covers one of them.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## At a glance

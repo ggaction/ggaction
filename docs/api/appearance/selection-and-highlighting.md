@@ -5,6 +5,8 @@ title: Selection and Highlighting
 
 # Selection and Highlighting
 
+Pick out some marks of a chart and draw them differently: highlight the selected ones, dim the rest, or keep a named selection that later edits reuse.
+
 {% include chart-example.html id="selection" lead=true %}
 
 ## Mark selection and highlighting

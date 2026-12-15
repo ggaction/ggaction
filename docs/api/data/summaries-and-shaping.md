@@ -5,6 +5,8 @@ title: Summaries, Bins, and Data Shaping
 
 # Summaries, Bins, and Data Shaping
 
+Summarize rows by group (counts, sums, means), bin values, and reshape tables between wide and long form.
+
 {% include chart-example.html id="histogram" lead=true %}
 
 [Family overview](./source-and-derived.md) · [Exact action lookup](./../../reference/actions.md)

@@ -5,6 +5,8 @@ title: Temporal Line Positions
 
 # Temporal Line Positions
 
+Place lines and points along time, from dates or timestamps in your rows.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## At a glance

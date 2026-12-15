@@ -5,6 +5,10 @@ title: Legends
 
 # Legends
 
+A legend explains what color, size, shape, stroke width, or opacity means in the
+chart. Plots add one when a channel shows a field; `createLegend` adds one,
+`editLegend` moves or restyles it, and `removeLegend` takes it away.
+
 {% include chart-example.html id="density" lead=true %}
 
 <div class="docs-concept-flow" role="img" aria-label="Legend creation reads resolved encodings and scales, chooses a symbol recipe, and writes concrete guide graphics">
@@ -25,9 +29,8 @@ title: Legends
 | Focused edits | `editLegendLabels({ fontSize: 11 })` | Same target inference as `editLegend` | One legend component rematerialized |
 | `removeLegend` | `removeLegend({ channels: ["size"] })` | Existing legend owner; omitted channels remove all | Selected complete blocks removed |
 
-Legends are inferred from final mark encodings and materialized as concrete
-graphics. Start with the family that matches the encoded channel and use the
-editing page when changing an existing guide.
+A legend follows the channels its marks encode. Start with the family that matches
+the encoded channel and use the editing page when changing an existing guide.
 
 Right and left legends start at the top of the actual plot, excluding the chart title.
 The complete legend includes its visible title, symbols, labels, and optional border.

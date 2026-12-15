@@ -6,6 +6,8 @@ description: Draw, focus and revise icicles and sunbursts from one typed hierarc
 
 # Partition Plots
 
+Partition plots show a hierarchy as nested arcs (a sunburst) or nested rectangles, sized by a value.
+
 {% include chart-example.html id="partition-layouts" %}
 
 ## Example with real data

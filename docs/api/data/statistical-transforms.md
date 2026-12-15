@@ -5,6 +5,8 @@ title: Statistical Data Transforms
 
 # Statistical Data Transforms
 
+Compute regression fits, densities, and other statistics from a dataset, as new rows a chart can draw.
+
 {% include chart-example.html id="regression" lead=true %}
 
 ## `createRegressionData({ id, source?, x, y, groupBy?, method?, degree?, span?, confidenceMethod?, level?, confidence?, interval?, predict?, missing? })`

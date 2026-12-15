@@ -5,6 +5,8 @@ title: Rectangular 2D Bins
 
 # Rectangular 2D Bins
 
+Count rows in a grid of rectangular cells over two quantitative fields, to draw a two-dimensional histogram or heatmap.
+
 <div class="docs-concept-flow" role="img" aria-label="Finite x and y pairs are assigned to rectangular cells, counted, and stored as a new immutable dataset">
   <span>source rows<strong>finite x/y pairs</strong></span>
   <span>grid edges<strong>automatic or explicit</strong></span>

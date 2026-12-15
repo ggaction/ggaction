@@ -5,6 +5,8 @@ title: Titles
 
 # Titles
 
+Give a chart a title and a subtitle, and move or restyle them.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## At a glance

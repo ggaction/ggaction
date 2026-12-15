@@ -5,6 +5,8 @@ title: Attached Mark Labels
 
 # Attached Mark Labels
 
+Write a label beside each bar, point, line end, or sector, from a field or a fixed text.
+
 {% include chart-example.html id="edit-selected-labels" lead=true %}
 
 [Family overview](./text.md) · [Exact action lookup](./../../reference/actions.md)

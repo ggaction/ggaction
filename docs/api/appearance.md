@@ -5,6 +5,8 @@ title: Appearance Encodings
 
 # Appearance Encodings
 
+Appearance actions change how marks look (color, size, shape, opacity, stroke, and fill) without moving them. Start here to find the action for the property you want to change.
+
 {% include chart-example.html id="regression" lead=true %}
 
 ## Canonical appearance compatibility

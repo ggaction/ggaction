@@ -5,6 +5,8 @@ title: Facets and Field Repetition
 
 # Facets and Field Repetition
 
+Draw one chart once per category (a facet) or once per field (a repetition), so the panels can be compared side by side.
+
 {% include chart-example.html id="facet-grid" lead=true %}
 
 [Family overview](./../composition.md) · [Exact action lookup](./../../reference/actions.md)

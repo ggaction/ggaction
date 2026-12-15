@@ -5,6 +5,8 @@ title: Complete Axes and Labels
 
 # Complete Axes and Labels
 
+Draw a whole axis in one call and style its line, ticks, labels, and title together, or paint it under the marks.
+
 {% include chart-example.html id="line" lead=true %}
 
 [Axis family overview](../axes.md)

@@ -5,6 +5,8 @@ title: Stroke Dash Encoding
 
 # Stroke Dash Encoding
 
+Dash lines and rules by a field, so each series gets its own pattern, or give every series one pattern.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## `encodeStrokeDash(options)`

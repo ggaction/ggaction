@@ -5,6 +5,8 @@ title: Axes
 
 # Axes
 
+Axes show what each position means: a line, ticks, labels, and a title for x, y, or a polar or parallel dimension. Plots add them; these actions add, restyle, or remove one axis part at a time.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## At a glance

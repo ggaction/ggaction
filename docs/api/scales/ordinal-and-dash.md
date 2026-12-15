@@ -5,6 +5,8 @@ title: Ordinal and Stroke Dash Scales
 
 # Ordinal and Stroke Dash Scales
 
+Set the order and the values of categories: which categories a band, point, color, or dash scale shows, in which order, and what each one gets.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## Discrete and ordinal scales

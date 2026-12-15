@@ -5,6 +5,8 @@ title: Mark Style
 
 # Mark Style
 
+Give marks a stroke, a dash pattern, or a pattern or gradient fill. These options style every mark of a layer the same way, or follow a field.
+
 {% include chart-example.html id="bar" lead=true %}
 
 ## Canonical stroke compatibility

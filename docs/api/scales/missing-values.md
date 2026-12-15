@@ -5,6 +5,8 @@ title: Scale Missing Values
 
 # Scale Missing Values
 
+Decide what a scale shows for a value it cannot place: a missing value, or a category outside its domain.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## Missing and invalid values

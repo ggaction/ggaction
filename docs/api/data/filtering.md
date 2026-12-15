@@ -5,6 +5,8 @@ title: Data and Mark Filtering
 
 # Data and Mark Filtering
 
+Keep only the rows or marks you want to show: filter a dataset into a new one, or filter the marks a chart draws.
+
 {% include chart-example.html id="selection" lead=true %}
 
 {% include chart-example.html id="regression" %}

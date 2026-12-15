@@ -5,6 +5,8 @@ title: Bar Positions
 
 # Bar Positions
 
+Place bars by category: one bar per category, stacked, grouped, horizontal, or along time.
+
 {% include chart-example.html id="bar" lead=true %}
 
 ## At a glance

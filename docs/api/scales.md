@@ -7,7 +7,7 @@ title: Scale Options
 
 {% include chart-example.html id="density" lead=true %}
 
-Scales map semantic field or datum values into concrete positions and
+Scales turn data values into positions, colors, sizes, and other
 appearance values. Encodings create compatible scales automatically; use
 `editScale` when the inferred mapping needs a documented revision.
 
