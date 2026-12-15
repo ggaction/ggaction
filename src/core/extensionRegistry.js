@@ -1,5 +1,6 @@
 import { unknownOption } from "./validation.js";
-import { getWrappedActionMetadata } from "./action.js";
+import { markLibraryProgram } from "./programActions.js";
+import { getWrappedActionMetadata, recordBuiltInOperations } from "./action.js";
 import { isPlainObject } from "./immutable.js";
 
 const ACTION_NAME_PATTERN = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
@@ -9,12 +10,15 @@ const extensionByAction = new Map();
 const builtinOpsByClass = new WeakMap();
 
 export function recordBuiltinActions(ProgramClass, additional = []) {
-  builtinOpsByClass.set(ProgramClass, new Set([
+  const operations = new Set([
     ...Object.getOwnPropertyNames(ProgramClass.prototype).flatMap(name => {
       const metadata = getWrappedActionMetadata(ProgramClass.prototype[name]);
       return metadata ? [metadata.op] : [];
     }), ...additional
-  ]));
+  ]);
+  builtinOpsByClass.set(ProgramClass, operations);
+  markLibraryProgram(ProgramClass);
+  recordBuiltInOperations(operations);
 }
 
 export function isBuiltinProgramClass(ProgramClass) {

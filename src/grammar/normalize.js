@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { scalarKey, normalizeSortBy, validateSortBy } from "./transformKeys.js";
 import { rejectUnknownProperties as rejectUnknownKeys } from "../core/validation.js";
 import { requireStringValue as requireField } from "../core/validation.js";
@@ -49,7 +50,7 @@ function validateBaseline(baseline, sortBy) {
   rejectUnknownKeys(baseline, BASELINE_KEYS, "normalize baseline");
   const modes = BASELINE_KEYS.filter(key => Object.hasOwn(baseline, key));
   if (modes.length !== 1) {
-    throw new Error("Normalize baseline requires exactly one of position or value.");
+    throw exactlyOneOf("Normalize baseline requires exactly one of position or value.", ["position", "value"]);
   }
   if (modes[0] === "value") {
     if (!Number.isFinite(baseline.value)) {

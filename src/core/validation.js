@@ -104,7 +104,7 @@ export function sameOrderedValues(left, right) {
 
 export function validateNonEmptyString(value, label) {
   if (typeof value !== "string" || value.length === 0) {
-    throw annotateError(new TypeError(`${label} must be a non-empty string.`), { code: "invalid-value", optionPath: label });
+    throw annotateError(new TypeError(`${label} must be a non-empty string.`), { code: "invalid-value", optionPath: label, expected: "non-empty string" });
   }
   return value;
 }
@@ -113,28 +113,28 @@ export function validateUnitInterval(value, label) {
   if (!Number.isFinite(value) || value < 0 || value > 1) {
     throw annotateError(new RangeError(
       `${label} must be between 0 and 1 (values from 0 to 1).`
-    ), { code: "invalid-value", optionPath: label });
+    ), { code: "invalid-value", optionPath: label, expected: "number from 0 to 1" });
   }
   return value;
 }
 
 export function validatePositiveFinite(value, label) {
   if (!Number.isFinite(value) || value <= 0) {
-    throw annotateError(new RangeError(`${label} must be a positive finite number.`), { code: "invalid-value", optionPath: label });
+    throw annotateError(new RangeError(`${label} must be a positive finite number.`), { code: "invalid-value", optionPath: label, expected: "positive finite number" });
   }
   return value;
 }
 
 export function validateNonNegativeFinite(value, label) {
   if (!Number.isFinite(value) || value < 0) {
-    throw annotateError(new RangeError(`${label} must be a non-negative finite number.`), { code: "invalid-value", optionPath: label });
+    throw annotateError(new RangeError(`${label} must be a non-negative finite number.`), { code: "invalid-value", optionPath: label, expected: "non-negative finite number" });
   }
   return value;
 }
 
 export function requireStringValue(value, label) {
   if (typeof value !== "string" || value.length === 0) {
-    throw new TypeError(`${label} must be a non-empty string.`);
+    throw annotateError(new TypeError(`${label} must be a non-empty string.`), { code: "invalid-value", optionPath: label, expected: "non-empty string" });
   }
   return value;
 }
@@ -156,14 +156,14 @@ export function unknownOption(error, key, supported) {
 
 export function validateFontWeight(value, label, numberType = "number") {
   if (typeof value !== "string" && !Number.isFinite(value)) {
-    throw new TypeError(`${label} must be a string or ${numberType}.`);
+    throw annotateError(new TypeError(`${label} must be a string or ${numberType}.`), { code: "invalid-value", optionPath: label, expected: `string or ${numberType}` });
   }
   return value;
 }
 
 export function validateTextAlignment(style, label) {
   if (Object.hasOwn(style, "align") && !["left", "center", "right"].includes(style.align)) {
-    throw new TypeError(`${label} align requires left, center or right.`);
+    throw annotateError(new TypeError(`${label} align requires left, center or right.`), { code: "invalid-value", optionPath: `${label} align`, candidates: ["left", "center", "right"] });
   }
 }
 
@@ -175,6 +175,8 @@ export function validateTextStyle(config, label) {
   validateFontWeight(config.fontWeight, `${label} fontWeight`);
 }
 export function validateBoolean(value, label) {
-  if (typeof value !== "boolean") throw new TypeError(`${label} must be a boolean.`);
+  if (typeof value !== "boolean") {
+    throw annotateError(new TypeError(`${label} must be a boolean.`), { code: "invalid-value", optionPath: label, expected: "boolean" });
+  }
   return value;
 }

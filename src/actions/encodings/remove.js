@@ -329,7 +329,9 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
     if (constant !== undefined) return this[constant.method]({ target: constant.id, [constant.property]: "auto" });
     const layer = resolveTarget(this, args.target, args.channel);
     if (layer.derivedBindings?.overlay && ["x", "y", "x2", "y2", "xOffset", "yOffset", "group", "pathOrder"].includes(args.channel)) {
-      throw stepRequired("Overlay geometry follows its source; edit the source or detach the overlay first.");
+      const source = layer.derivedBindings.overlay.source;
+      throw stepRequired(`Overlay geometry follows its source; edit the source, or detach the overlay first: editOverlay({ target: "${layer.id}", follow: false }).`,
+        { use: "editOverlay", target: layer.id, resourceId: source });
     }
     if (args.channel === "group" && layer.layout?.mode !== undefined && layer.layout.mode !== "overlay") {
       throw annotateError(new Error(

@@ -292,7 +292,8 @@ const createAnnotation = /* @__PURE__ */ action(
       args = { ...args, space: "plot", x: 0.5, y: 0.5, align: "center", baseline: "middle" };
     }
     if (!Object.hasOwn(args, "text")) {
-      throw new Error("createAnnotation requires text.");
+      throw annotateError(new Error("createAnnotation requires text."),
+        { code: "invalid-option", reason: "required-option", optionPath: "text", candidates: ["text"] });
     }
     const id = resolveFacadeId(this, args.id, {
       defaultId: "annotation",

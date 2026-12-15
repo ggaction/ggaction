@@ -23,13 +23,15 @@ export function normalizeInferenceRequest(program, input, editing) {
   }
   const previous = resolveGraphResource(program, args.target, "inferred"), patch = Object.hasOwn(args, "definition") ? args.definition : {};
   ownRecord(patch, "Graph inference definition patch");
-  if (!Object.keys(patch).length && !Object.hasOwn(args, "data") && !Object.hasOwn(args, "candidateGraph")) throw new TypeError("Graph inference edits require a nonempty patch.");
+  if (!Object.keys(patch).length && !Object.hasOwn(args, "data") && !Object.hasOwn(args, "candidateGraph")) throw annotateError(new TypeError("Graph inference edits require a nonempty patch."),
+    { code: "invalid-option", reason: "required-option", candidates: ["definition", "data", "candidateGraph"] });
   if (previous.revision === Number.MAX_SAFE_INTEGER) throw new RangeError("Graph inference revision limit exceeded.");
   for (const owner of graphRecomputeOwners(program, previous.id)) {
     const view = program.markConfigs[owner.id].graphPlot.view.recompute;
     if ((args.data !== undefined && args.data !== view.dataset) ||
         (Object.hasOwn(patch, "nodeKey") && canonicalJSON(patch.nodeKey) !== canonicalJSON(previous.options.definition.nodeKey))) {
-      throw stepRequired("Remove the graph recompute filter before changing its source or nodeKey.");
+      throw stepRequired(`Remove the graph recompute filter before changing its source or nodeKey: removeMarkFilter({ target: "${owner.id}" }).`,
+        { use: "removeMarkFilter", target: owner.id, resourceId: previous.id });
     }
   }
   const data = args.data === undefined ? resolveInputReference(program, previous.inputs[0]) : resolveGraphSourceData(program, args.data);

@@ -127,6 +127,7 @@ const editHorizon = /* @__PURE__ */ closedAction(
     const layer = resolveEligibleLayer(this, {
       target: args.target,
       label: "Horizon area",
+      makes: ["createHorizonPlot"],
       predicate: candidate => {
         const dataset = findDataset(this, candidate.data);
         return candidate.mark?.type === "area" &&

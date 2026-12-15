@@ -411,6 +411,13 @@ export const selectMarks = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const layer = resolveTarget(this, args.target);
     const resolved = resolveMarkSelection(this, layer.id, selectorFrom(args));
+    // A selection restated as it stands changes nothing, as a restated
+    // highlight or parameter does.
+    const restated = this.materializationConfigs.selections?.[args.id ?? `${layer.id}Selection`];
+    if (restated !== undefined && restated.target === layer.id &&
+        sameValue(storedSelectionSelector(this, restated), resolved.selector)) {
+      throw noChange(`Selection "${args.id ?? `${layer.id}Selection`}" already selects these marks this way.`);
+    }
     const id = resolveSelectionCreationId(this, args.id, layer.id);
     return writeSelectionState(this, id, layer.id, resolved.selector)
       ._withContext({ currentSelection: id });

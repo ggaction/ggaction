@@ -1,5 +1,5 @@
 import { hasAction } from "./programActions.js";
-import { annotateError } from "../core/diagnostics.js";
+import { advisedError, annotateError, offerAlternatives } from "../core/diagnostics.js";
 import { markEditAction, ownership, plotOwner } from "./markOwners.js";
 
 export function findLayer(program, id) {
@@ -73,7 +73,8 @@ export function resolveEligibleLayer(program, {
   predicate,
   label,
   targetOption = "target",
-  current = program.context.currentMark
+  current = program.context.currentMark,
+  makes = []
 }) {
   const candidates = program.semanticSpec.layers.filter(predicate);
   if (target !== undefined) {
@@ -82,11 +83,11 @@ export function resolveEligibleLayer(program, {
       const existing = findLayer(program, target);
       // A target that exists but is another kind of mark says what it is.
       const actual = existing?.mark?.type === undefined ? "" : ` "${target}" is ${/^[aeiou]/.test(existing.mark.type) ? "an" : "a"} ${existing.mark.type} mark.`;
-      throw annotateError(new Error(`Unknown ${label} ${targetOption} "${target}".${actual}`), {
+      throw offerAlternatives(annotateError(new Error(`Unknown ${label} ${targetOption} "${target}".${actual}`), {
         code: existing ? "incompatible-resource" : "missing-resource", resourceId: target, optionPath: targetOption,
         ...(existing?.mark?.type === undefined ? {} : { reason: "mark-type" }),
         ...(existing ? {} : { candidates: candidates.map(layer => layer.id) })
-      });
+      }), candidates.length === 0 ? makes : []);
     }
     return selected;
   }
@@ -99,10 +100,12 @@ export function resolveEligibleLayer(program, {
     const typed = mark?.mark?.type === undefined ? undefined : `edit${mark.mark.type[0].toUpperCase()}${mark.mark.type.slice(1)}Mark`;
     const other = mark === undefined ? undefined : hasAction(program, typed) ? current : plotOwner(program, current) ?? current;
     const use = other === undefined ? undefined : hasAction(program, typed) ? typed : markEditAction(program, other);
-    throw annotateError(new Error(`${label} requires an eligible layer, and this chart has none.` +
-      (use === undefined ? "" : ` Its mark "${other}" is edited with ${use}({ target: "${other}", ... }).`)),
+    // The actions that make a mark of an eligible type are offered besides,
+    // for a request the mark's own editor does not take.
+    throw offerAlternatives(annotateError(advisedError(`${label} requires an eligible layer, and this chart has none.`,
+      use === undefined ? "" : ` Its mark "${other}" is edited with ${use}({ target: "${other}", ... }).`),
     { code: "missing-resource", reason: "missing-resource", optionPath: targetOption, candidates: [],
-      ...(use === undefined ? {} : { use, target: other }) });
+      ...(use === undefined ? {} : { use, target: other }) }), makes);
   }
   throw annotateError(new Error(`${label} ${targetOption} is ambiguous; provide ${targetOption}.`), { code: "ambiguous-resource", optionPath: targetOption, candidates: candidates.map(layer => layer.id) });
 }
@@ -125,8 +128,8 @@ export function resolveConfiguredOwner(program, requested, {
     // A mark of another kind is named with the call that edits it.
     const other = findLayer(program, id) === undefined ? undefined : plotOwner(program, id);
     const use = other === undefined ? undefined : markEditAction(program, other);
-    throw annotateError(new Error(`Unknown ${kind}-plot owner "${id}".` +
-      (use === undefined || use === operation ? "" : ` "${other}" is edited with ${use}({ target: "${other}", ... }).`)),
+    throw annotateError(advisedError(`Unknown ${kind}-plot owner "${id}".`,
+      use === undefined || use === operation ? "" : ` "${other}" is edited with ${use}({ target: "${other}", ... }).`),
     { code: other === undefined ? "missing-resource" : "incompatible-resource", optionPath: "target", resourceId: id, candidates,
       ...(use === undefined || use === operation ? {} : { use, target: other }) });
   }

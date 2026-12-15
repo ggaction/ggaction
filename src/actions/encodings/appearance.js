@@ -1,6 +1,6 @@
 import { encodedProperty } from "./encodedProperty.js";
 import { restateEncodedField } from "./shared.js";
-import { valueOrField } from "../../core/diagnostics.js";
+import { valueOrField, annotateError } from "../../core/diagnostics.js";
 import { validateGeoEncodingChannel } from "../../grammar/geo/encoding.js";
 import { validatePointShape } from "../../grammar/pointShapes.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
@@ -107,9 +107,8 @@ const encodeRadius = /* @__PURE__ */ action(
     );
 
     if (!Number.isFinite(args.value) || args.value < 0) {
-      throw new RangeError(
-        "encodeRadius requires a non-negative finite value."
-      );
+      throw annotateError(new RangeError("encodeRadius requires a non-negative finite value."),
+        { optionPath: "value", expected: "non-negative finite number" });
     }
 
     const layer = findLayer(this, target);

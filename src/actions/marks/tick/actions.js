@@ -1,6 +1,6 @@
 import { currentDataId } from "../../../selectors/datasets.js";
 import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
-import { nothingStated } from "../../../core/diagnostics.js";
+import { nothingStated, unresolvedResource } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
@@ -77,10 +77,8 @@ function resolveTick(program, requested, operation) {
   const current = findLayer(program, program.context.currentMark);
   if (current?.mark?.type === "tick") return current;
   if (candidates.length === 1) return candidates[0];
-  if (candidates.length === 0) {
-    throw new Error(`${operation} requires an existing tick mark.`);
-  }
-  throw new Error(`${operation} target is ambiguous; provide target.`);
+  throw unresolvedResource(candidates.length === 0 ? `${operation} requires an existing tick mark.` : `${operation} target is ambiguous; provide target.`,
+    candidates.map(layer => layer.id), { optionPath: "target", make: "createTickMark" });
 }
 
 function validateTickConfig(args, current = DEFAULT_TICK_CONFIG) {

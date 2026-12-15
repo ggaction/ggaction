@@ -1,4 +1,5 @@
 import { currentDataId } from "../../../selectors/datasets.js";
+import { unresolvedResource } from "../../../core/diagnostics.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { isPlainObject } from "../../../core/immutable.js";
 import { validateOptionObject } from "../../../core/validation.js";
@@ -22,7 +23,8 @@ export function findHorizonArea(program, requested) {
   return resolveEligibleLayer(program, {
     target,
     label: "Horizon area",
-    predicate: layer => layer.mark?.type === "area"
+    predicate: layer => layer.mark?.type === "area",
+    makes: ["createHorizonPlot", "createAreaMark"]
   });
 }
 
@@ -89,7 +91,8 @@ function uniqueStoredEncoding(program, dataset, role) {
     encoding
   ]));
   if (unique.size > 1) {
-    throw new Error(`Horizon ${role} inference is ambiguous; provide ${role}.`);
+    throw unresolvedResource(`Horizon ${role} inference is ambiguous; provide ${role}.`,
+      [...new Set(candidates.map(encoding => encoding.field))], { optionPath: role });
   }
   return [...unique.values()][0];
 }

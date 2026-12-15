@@ -1,4 +1,4 @@
-import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { annotateError, duplicateIdError, nothingStated } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { normalizeCompositionLegends } from "../../core/compositionState.js";
 import { normalizeCompositionShares } from "../../core/compositionScales.js";
@@ -111,7 +111,8 @@ function normalizeCompositionInput(args, direction) {
     direction === "horizontal" ? "hconcat" : "vconcat"
   );
   if (!Array.isArray(args.programs) || args.programs.length < 2) {
-    throw new TypeError("Composition requires at least two programs.");
+    throw annotateError(new TypeError("Composition requires at least two programs: hconcat(a, b) or hconcat({ programs: [a, b] })."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "programs", expected: "an array of two or more programs" });
   }
   const entries = slotIds(args.programs.map(normalizeChildEntry));
   const ids = entries.map(entry => entry.id);
@@ -340,7 +341,7 @@ const insertCompositionChild = /* @__PURE__ */ closedAction(
     }
     const id = held ?? validateUserId(args.id, "Composition child ID");
     if (Object.hasOwn(this.children, id)) {
-      throw new Error(`Composition child "${id}" already exists.`);
+      throw duplicateIdError(`Composition child "${id}" already exists.`, id, "replaceCompositionChild");
     }
     if (args.before !== undefined && args.after !== undefined) {
       throw new Error("insertCompositionChild before and after are mutually exclusive.");
@@ -355,7 +356,10 @@ const insertCompositionChild = /* @__PURE__ */ closedAction(
       const property = args.before !== undefined ? "before" : "after";
       const anchor = validateUserId(args[property], `Composition child ${property}`);
       const index = order.indexOf(anchor);
-      if (index < 0) throw new Error(`Unknown composition child "${anchor}".`);
+      if (index < 0) {
+        throw annotateError(new Error(`Unknown composition child "${anchor}".`),
+          { code: "missing-resource", reason: "missing-resource", resourceId: anchor, optionPath: property, candidates: order });
+      }
       order.splice(index + (property === "after" ? 1 : 0), 0, id);
     } else {
       order.push(id);

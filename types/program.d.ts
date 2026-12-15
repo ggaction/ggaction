@@ -3056,7 +3056,8 @@ export interface ResponsiveCanvasOptions {
 }
 export interface ResponsiveLabelOptions {
   /** The declared fallback order. Defaults to wrap, skip, rotate. */
-  sequence?: readonly ["wrap", "skip", "rotate"];
+  /** The fallback steps; all three, tried as wrap, skip, rotate in whatever order they are written. */
+  sequence?: readonly ("wrap" | "skip" | "rotate")[];
   /** Maximum physical lines per retained label; never truncates text. Defaults to 2. */
   maxLines?: number;
   /** Retain source indices 0, stride, 2*stride. Defaults to 2. */
@@ -7135,8 +7136,10 @@ export interface LegendBlockSymbolPatch {
 export interface EditLegendBlockOptions {
   /** Reset only the sample window with auto. */
   clipHeight?: number | "auto";
-  target: string;
-  channel: LegendChannel;
+  /** The legend's target mark; may be left out when the chart has one legend. */
+  target?: string;
+  /** The block's channel; may be left out when the legend has one block. */
+  channel?: LegendChannel;
   /** Block-local anchor; inherit removes only this override. */
   position?: "right" | "left" | "bottom" | "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right" | "inherit";
   title?: string;

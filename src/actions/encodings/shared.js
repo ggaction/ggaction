@@ -301,7 +301,8 @@ export function resolveTarget(
   const layer = resolveEligibleLayer(program, {
     target: requested,
     predicate: candidate => supportedTypes.includes(candidate.mark?.type),
-    label
+    label,
+    makes: supportedTypes.map(type => `create${type[0].toUpperCase()}${type.slice(1)}Mark`)
   });
   const id = layer.id;
 

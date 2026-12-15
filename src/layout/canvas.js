@@ -193,6 +193,11 @@ export function layoutSpaceError(error, plotShortfall) {
   } }) });
 }
 
+// Two guides drawn over each other: the layout lacks the room to part them.
+export function guideCollisionError(error) {
+  return annotateError(error, { reason: "guide-collision" });
+}
+
 // Exact inner dimensions opt in to domain-owned automatic guide margins.
 export function resolveCanvasPlot(args, previous) {
   const plot = Object.hasOwn(args, "plot") ? args.plot : previous;

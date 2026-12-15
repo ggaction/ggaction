@@ -1,4 +1,4 @@
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, unresolvedResource } from "../core/diagnostics.js";
 import { requireStoredResource } from "./resources.js";
 
 export function resolveContourResource(program, target) {
@@ -11,8 +11,7 @@ export function resolveContourResource(program, target) {
   const resources = program.semanticSpec.resources.filter(eligible);
   const current = resources.find(resource => resource.id === program.context.currentResources?.geometry);
   if (current !== undefined) return current;
-  if (resources.length !== 1) throw annotateError(new Error("An explicit contour id is required unless one eligible resource exists."), {
-    code: resources.length ? "ambiguous-resource" : "missing-resource", candidates: resources.map(resource => resource.id)
-  });
+  if (resources.length !== 1) throw unresolvedResource("An explicit contour id is required unless one eligible resource exists.",
+    resources.map(resource => resource.id), { make: "createContourData" });
   return resources[0];
 }

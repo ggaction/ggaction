@@ -1,3 +1,4 @@
+import { annotateError } from "./diagnostics.js";
 import { isOwned, isPlainObject } from "./immutable.js";
 
 // An owned value is frozen, so its prototype and descriptors cannot change and a
@@ -46,7 +47,7 @@ export function ownDataProperties(value, label) {
 
 export function ownRecord(value, label) {
   if (isOwned(value) && RecordMark.has(value)) return value;
-  if (!isPlainObject(value)) throw new TypeError(`${label} must be a plain object.`);
+  if (!isPlainObject(value)) throw annotateError(new TypeError(`${label} must be a plain object.`), { expected: "object" });
   ownDataProperties(value, label);
   remember(RecordMark, value);
   return value;
@@ -55,7 +56,7 @@ export function ownRecord(value, label) {
 export function ownArray(value, label, dense = true) {
   if (isOwned(value) && (DenseArrayMark.has(value) || !dense && ArrayMark.has(value))) return value;
   if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
-    throw new TypeError(`${label} must be an ordinary array.`);
+    throw annotateError(new TypeError(`${label} must be an ordinary array.`), { expected: "array" });
   }
   const descriptors = ownDataProperties(value, label);
   for (const key of Object.keys(descriptors)) {

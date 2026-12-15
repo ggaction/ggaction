@@ -1,6 +1,7 @@
-import { hasAction } from "./programActions.js";
-import { getErrorDetails, restateErrorDetails } from "./diagnostics.js";
+import { hasAction, isLibraryProgram } from "./programActions.js";
+import { alternativeUses, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
+import { ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
 
 // What a refusal says when it leaves a public action.
 //
@@ -119,6 +120,183 @@ export function strictRoomRefusal(program, error) {
   return strictCanvas(program) && ROOM_REASONS.includes(getErrorDetails(error)?.reason);
 }
 
+// --- The way out a refusal names -------------------------------------------
+//
+// A refusal says how to go on: `use`, a call that runs on this chart, or
+// `candidates`, the values or names to choose from, or for a value of an
+// open kind (a number, a text) `expected`, the kind it must be. A thrower
+// that said none of these is completed from the action's declared options
+// (actionContract.js, generated from the action cards): the cause is the
+// one option of the request whose value its declared type does not admit,
+// or a required option the request left out; and an edit that found
+// nothing to edit names the one call that makes it.
+
+const ADDRESS = new Set(["target", "id"]);
+
+function admits(types, value) {
+  if (types === null) return true;
+  const [kinds, literals] = types;
+  if (literals.some(literal => Object.is(literal, value))) return true;
+  if (value === null) return false;
+  if (Array.isArray(value)) return kinds.includes("array");
+  if (typeof value === "object") return kinds.includes("object");
+  return kinds.includes(typeof value);
+}
+
+// The values a type admits, in words: `number or "auto"`.
+function described([kinds, literals]) {
+  return [...kinds, ...literals.map(literal => JSON.stringify(literal))].join(" or ");
+}
+
+// What a closed set of values, or an open kind, says about one option.
+function optionDomain(types) {
+  if (types === null) return {};
+  const [kinds, literals] = types;
+  if (kinds.length === 0 && literals.length > 0) return { candidates: literals };
+  return { expected: described(types) };
+}
+
+function declaredOptions(operation) {
+  return Object.hasOwn(ACTION_OPTIONS, operation) ? ACTION_OPTIONS[operation] : undefined;
+}
+
+const wayOut = details => details.use !== undefined || (details.candidates?.length ?? 0) > 0 || details.expected !== undefined;
+
+// The detail a refusal lacks, from what the action declares, or undefined.
+function declaredWayOut(operation, args, details, program) {
+  const options = declaredOptions(operation);
+  if (options === undefined || wayOut(details)) return undefined;
+  const request = isPlainObject(args) ? args : {};
+  const top = typeof details.optionPath === "string" ? details.optionPath : undefined;
+  const named = top === undefined ? undefined : options.find(([name]) => name === top);
+  if (details.code === "invalid-option" && (top === undefined || named === undefined) && !top?.includes(".")) {
+    // An option it does not take, or options it cannot read together: the options it takes.
+    const missing = options.filter(([name, required]) => required && !ADDRESS.has(name) && request[name] === undefined).map(([name]) => name);
+    if (top === undefined && missing.length > 0 && details.reason === undefined) {
+      return { reason: "required-option", optionPath: missing[0], candidates: missing };
+    }
+    return { candidates: options.map(([name]) => name) };
+  }
+  if (named !== undefined) {
+    return details.code === "invalid-value" || details.code === undefined ? optionDomain(named[2]) : undefined;
+  }
+  if (top !== undefined) return undefined;
+  // Which option of the request its declared type does not admit.
+  const misfits = options.filter(([name, , types]) => !ADDRESS.has(name) && request[name] !== undefined && !admits(types, request[name]));
+  const value = details.code === undefined || details.code === "invalid-value" || details.reason === "unsupported-request";
+  if (misfits.length === 1 && value) {
+    const [name, , types] = misfits[0];
+    return { code: "invalid-value", reason: "bad-value", optionPath: name, ...optionDomain(types) };
+  }
+  // A required option left out of a request that states none, or of one refused for its options.
+  const missing = options.filter(([name, required]) => required && !ADDRESS.has(name) && request[name] === undefined).map(([name]) => name);
+  const states = Object.keys(request).some(name => !ADDRESS.has(name) && request[name] !== undefined);
+  if (misfits.length === 0 && missing.length > 0 && (details.code === "invalid-option" || (!states && (details.code === undefined || details.code === "invalid-value")))) {
+    return { code: "invalid-option", reason: "required-option", optionPath: missing[0], candidates: missing };
+  }
+  return undefined;
+}
+
+// How a call fares on a copy of the chart: "runs"; "asks" when it refuses
+// only for an option the caller still has to give; or its refusal's details.
+// A trial's own refusal is not completed by another trial.
+let trials = 0;
+// A trial asks whether the library's action runs on this chart: it runs on
+// the class that defines the action, never through an author's subclass
+// overrides, whose calls are the author's own.
+function libraryProgram(program) {
+  let proto = Object.getPrototypeOf(program);
+  while (proto !== null && !isLibraryProgram(proto.constructor)) proto = Object.getPrototypeOf(proto);
+  return proto === null || proto === Object.getPrototypeOf(program) ? program : new proto.constructor({ ...program });
+}
+
+function trial(program, action, options) {
+  trials += 1;
+  try { libraryProgram(program)[action](options); return "runs"; }
+  catch (error) {
+    const details = getErrorDetails(error) ?? {};
+    // A call that asks for an option, or to choose one of its candidates
+    // between parts the chart has, is a call the caller can complete.
+    const choice = details.code === "ambiguous-resource" && (details.candidates?.length ?? 0) > 0;
+    const asks = (["invalid-option", "invalid-value"].includes(details.code) || choice) && details.reason !== "unknown-option" &&
+      !Object.hasOwn(options, details.optionPath ?? "") && Object.keys(options).every(key => ADDRESS.has(key) || key === "source");
+    return asks ? "asks" : details;
+  }
+  finally { trials -= 1; }
+}
+
+// A refusal names in `use` a call that runs on this chart, called with the
+// resource the refusal names, or asks only for options the caller has to
+// give. The call the thrower named is tried first (an edit in the request's
+// place with the request as written), then the calls it offered besides, and
+// for an edit that found nothing to edit the calls that make what it needs;
+// a call none of which runs is not named. The first that runs is the one.
+// The option an action names the resource it acts on with: `target`, or for
+// an action without one its `id` (`removeData`) or `source` (`reviseData`).
+function addressOf(action) {
+  const names = (Object.hasOwn(ACTION_OPTIONS, action) ? ACTION_OPTIONS[action] : []).map(([name]) => name);
+  return ["target", "id", "source"].find(name => names.includes(name)) ?? "target";
+}
+
+function verifiedUse(operation, args, details, program, error) {
+  if (trials > 0 || program === undefined) return undefined;
+  const missing = details.code === "missing-resource" || details.reason === "missing-resource";
+  const request = isPlainObject(args) ? args : {};
+  if (missing && details.optionPath !== undefined && !ADDRESS.has(details.optionPath) && details.use === undefined) return undefined;
+  // An absent resource among others: the others are the way out.
+  if (missing && details.use === undefined && (details.resourceId !== undefined || typeof request.target === "string") &&
+    (details.candidates?.length ?? 0) > 0) return undefined;
+  const callable = use => typeof use === "string" && hasAction(program, use);
+  if (callable(details.use)) {
+    // A call that edits in the request's place takes the request as written;
+    // a call that makes the missing resource takes only what it names.
+    // A taken id is revised by the request restated with that id.
+    const restated = (missing && details.use.startsWith("edit")) || (details.code === "duplicate-id" && details.use === operation);
+    const options = restated ? Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key))) : {};
+    // The resource a use acts on: the one the request named, or the one whose
+    // id the request takes.
+    const address = details.target ?? (details.code === "duplicate-id" ? details.resourceId : undefined);
+    const at = key => address === undefined ? {} : { [key]: address };
+    // A taken id: the request restated under that id, or the call that
+    // revises the resource the id names.
+    const calls = restated && details.code === "duplicate-id"
+      ? [{ ...options, ...at("id") }, at(addressOf(details.use))]
+      : [{ ...at(addressOf(details.use)), ...options }];
+    for (const call of calls) {
+      const verdict = trial(program, details.use, call);
+      if (verdict === "runs" || verdict === "asks") return undefined;
+    }
+  }
+  const offered = [...alternativeUses(error), ...(missing && Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])];
+  for (const maker of offered) {
+    if (!callable(maker) || maker === details.use) continue;
+    const verdict = trial(program, maker, {});
+    if (verdict === "runs" || verdict === "asks") return { use: maker };
+    if (missing && callable(verdict.use) && ["runs", "asks"].includes(trial(program, verdict.use, {}))) return { use: verdict.use };
+  }
+  return details.use === undefined ? undefined : { use: undefined };
+}
+
+// How far past which edges the drawing reaches, and the Canvas that holds it:
+// past the top or left a wider margin moves the drawing in; past the right or
+// bottom the Canvas grows by the amount.
+function roomNeeded(program, overflow) {
+  if (!isPlainObject(overflow)) return "";
+  const sides = ["top", "right", "bottom", "left"].filter(side => Number.isFinite(overflow[side]) && overflow[side] > 1e-9);
+  if (sides.length === 0) return "";
+  const px = side => Math.ceil(overflow[side]);
+  const margin = program.materializationConfigs?.canvas?.margin ?? {};
+  const size = program.graphicSpec?.objects?.canvas?.properties ?? {};
+  const inward = sides.filter(side => (side === "top" || side === "left") && Number.isFinite(margin[side]));
+  const grown = [
+    ...(inward.length === 0 ? [] : [`margin: { ${inward.map(side => `${side}: ${margin[side] + px(side)}`).join(", ")} }`]),
+    ...[["right", "width"], ["bottom", "height"]].filter(([side, key]) => sides.includes(side) && Number.isFinite(size[key]))
+      .map(([side, key]) => `${key}: ${size[key] + px(side)}`)
+  ];
+  const reach = ` It reaches ${sides.map(side => `${px(side)}px past the ${side}`).join(" and ")}`;
+  return grown.length === 0 ? `${reach}.` : `${reach}; editCanvas({ ${grown.join(", ")} }) holds it, or`;
+}
+
 // A strict layout measures text with the prepared metrics when the chart has
 // them; without them each width is an estimate from character classes, and a
 // refusal that widths decide (past a left or right edge, or text on text) says
@@ -143,9 +321,31 @@ function strictCanvas(program) {
  * declared details, and for a strict layout that lacks room the call that
  * makes it. Returns the error to throw.
  */
-export function stateRefusal(error, { program, args } = {}) {
+// The request as data: an accessor the request carries is never called here,
+// as the validators that refused it never call one.
+function dataOf(value, depth = 0) {
+  if (!isPlainObject(value) || depth > 3) return value;
+  const out = {};
+  for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(value))) {
+    if (Object.hasOwn(descriptor, "value")) out[key] = dataOf(descriptor.value, depth + 1);
+  }
+  return out;
+}
+
+export function stateRefusal(error, { program, args: request } = {}) {
   if (!(error instanceof Error)) return error;
-  const given = getErrorDetails(error) ?? {};
+  const args = dataOf(request);
+  const stated = getErrorDetails(error) ?? {};
+  const untyped = stated.code === undefined || stated.code === "action-failed";
+  const operation = stated.action ?? stated.operation;
+  const path = stated.optionPath === undefined ? undefined : machinePath(stated.optionPath, args);
+  const found = declaredWayOut(operation, args, { ...stated, optionPath: path, code: untyped ? undefined : stated.code }, program);
+  const made = verifiedUse(operation, args, { ...stated, ...found, code: untyped ? found?.code : stated.code }, program, error);
+  const given = { ...stated, ...found, ...made };
+  if (made !== undefined && made.use !== stated.use) {
+    delete given.target;
+    if (made.use === undefined) delete given.use;
+  }
   const typed = given.code !== undefined && given.code !== "action-failed";
   const classOf = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
     ? "bad-value" : "unsupported-request";
@@ -167,10 +367,19 @@ export function stateRefusal(error, { program, args } = {}) {
     else if (code !== "resource-limit") delete details.optionPath;
   }
   let refusal = error;
+  if (made !== undefined && made.use !== stated.use) {
+    // The call found replaces the one the thrower advised; a call that does
+    // not run here is not advised.
+    const own = stated.use === undefined ? error.message : withoutAdvice(error) ?? error.message;
+    const missing = code === "missing-resource" || reason === "missing-resource";
+    const advice = made.use === undefined ? "" : missing ? ` ${made.use}(...) makes it.` : ` ${made.use}(...) is the call that runs here.`;
+    if (own !== error.message || advice !== "") refusal = new error.constructor(`${own}${advice}`, { cause: error });
+  }
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
     hasAction(program, "editCanvas")) {
     details.use = "editCanvas";
-    refusal = new error.constructor(`${error.message}${estimatedTextNote(program, details)} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
+    refusal = new error.constructor(`${error.message}${estimatedTextNote(program, details)}` +
+      `${roomNeeded(program, getErrorDetails(error)?.canvasOverflow)} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
   }
   return restateErrorDetails(refusal, details);
 }

@@ -1,4 +1,4 @@
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, unresolvedResource } from "../core/diagnostics.js";
 import { requireStoredResource } from "./resources.js";
 
 export function isGeographicGeometry(resource) {
@@ -20,8 +20,7 @@ export function resolveGeometryResource(program, target, { method } = {}) {
   const candidates = program.semanticSpec.resources.filter(eligible);
   const current = candidates.find(resource => resource.id === program.context.currentResources?.geometry);
   if (current !== undefined) return current;
-  if (candidates.length !== 1) throw annotateError(new Error("An explicit geometry id is required unless one eligible source exists."), {
-    code: candidates.length ? "ambiguous-resource" : "missing-resource", candidates: candidates.map(resource => resource.id)
-  });
+  if (candidates.length !== 1) throw unresolvedResource("An explicit geometry id is required unless one eligible source exists.",
+    candidates.map(resource => resource.id), { make: "createGeometryData" });
   return candidates[0];
 }

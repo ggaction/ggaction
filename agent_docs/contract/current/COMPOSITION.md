@@ -822,7 +822,8 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 
 ### Value coverage — `insertCompositionChild`
 
-- ✅ Covered: before/after/tail insertion, duplicate ID, unknown anchor, incomplete child, concat-only scope,
+- ✅ Covered: before/after/tail insertion, an omitted ID (`view-N`), duplicate ID (`duplicate-id`, `use:
+  "replaceCompositionChild"`), unknown anchor (`candidates`), incomplete child, concat-only scope,
   preserved sibling identity, complete rematerialization and immutable failure.
 - Evidence: `test/unit/actions/composition/named-child-editing.test.js`,
   `test/contracts/composition-family-matrix.test.js`.

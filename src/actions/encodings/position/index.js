@@ -70,7 +70,11 @@ function encodePosition(program, channel, args, operation) {
     companion,
     clearRadialMapping
   } = resolved;
-  if (layer.derivedBindings?.overlay) throw stepRequired("Overlay position follows its source; edit the source or detach the overlay first.", { target: layer.id });
+  if (layer.derivedBindings?.overlay) {
+    const source = layer.derivedBindings.overlay.source;
+    throw stepRequired(`Overlay position follows its source; edit the source, or detach the overlay first: editOverlay({ target: "${layer.id}", follow: false }).`,
+      { use: "editOverlay", target: layer.id, resourceId: source });
+  }
 
   // A scale this mark alone reads follows the mark to another kind of field.
   // The scale, the encoding and the axes then change as one assignment, so

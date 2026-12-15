@@ -7,7 +7,7 @@ export function validateUserId(id, label = "ID") {
   if (typeof id !== "string" || !USER_ID_PATTERN.test(id)) {
     throw annotateError(new TypeError(
       `${label} must contain only letters, numbers, _ or - and must not be empty.`
-    ), { code: "invalid-value", optionPath: label });
+    ), { code: "invalid-value", optionPath: label, expected: "id of letters, numbers, _ or -" });
   }
 
   return id;

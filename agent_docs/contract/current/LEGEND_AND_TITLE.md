@@ -529,9 +529,11 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 
 ## `editLegendBlock`
 
-- Signature: `editLegendBlock({ target, channel, title?, values?, count?, order?, gap?, text?, symbol?, labelMap? })`.
-- Full 전용 H3 action이다. `target` mark ID와 현재 범례에 실제 존재하는 `channel`을 모두 명시해야 하며,
-  두 selector 외 최소 한 change가 필요하다. Basic에는 이 method가 없다.
+- Signature: `editLegendBlock({ target?, channel?, title?, values?, count?, order?, gap?, text?, symbol?, labelMap? })`.
+- Full 전용 H3 action이다. `target`을 생략하면 `editLegend`처럼 차트의 유일한 범례를 고르고(없으면 `missing-resource`,
+  여럿이면 `ambiguous-target`과 `candidates`), `channel`을 생략하면 그 범례의 유일한 block을 고른다(여럿이면
+  `ambiguous-target`과 channel `candidates`). 범례에 없는 channel은 `missing-resource`와 그 범례의 channel
+  `candidates`로 거절한다. 두 selector 외 최소 한 change가 필요하다. Basic에는 이 method가 없다.
 - Block identity는 graphic ID나 배열 위치가 아니라 정렬된 channel 집합이다. 따라서 merged
   color+shape block은 color와 shape 어느 channel로 선택해도 같은 title/text/symbol/gap state를 편집하고,
   순차 호출은 마지막 명시 객체로 교체한다. 별도 size/opacity/strokeWidth block은 sibling categorical
@@ -585,7 +587,7 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 
 ### Formal values — `editLegendBlock`
 
-- Implemented: `editLegendBlock({ target: UserId; channel: LegendChannel; title?: string; values?: readonly [number, ...number[]] | "auto"; count?: IntegerIn[2,10_000]; order?: readonly CategoryValue[]; gap?: NonNegativeFinite; text?: { fontSize?: PositiveFinite; fontFamily?: NonEmptyString; fontWeight?: FontWeight; color?: NonEmptyString }; symbol?: { size?: NonNegativeFinite; fill?: NonEmptyString; stroke?: NonEmptyString; strokeWidth?: NonNegativeFinite; opacity?: UnitInterval }; labelMap?: DisplayLabelMap | "auto" }): ChartProgram`.
+- Implemented: `editLegendBlock({ target?: UserId; channel?: LegendChannel; title?: string; values?: readonly [number, ...number[]] | "auto"; count?: IntegerIn[2,10_000]; order?: readonly CategoryValue[]; gap?: NonNegativeFinite; text?: { fontSize?: PositiveFinite; fontFamily?: NonEmptyString; fontWeight?: FontWeight; color?: NonEmptyString }; symbol?: { size?: NonNegativeFinite; fill?: NonEmptyString; stroke?: NonEmptyString; strokeWidth?: NonNegativeFinite; opacity?: UnitInterval }; labelMap?: DisplayLabelMap | "auto" }): ChartProgram`.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `editLegendBlock`

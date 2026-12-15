@@ -15,9 +15,13 @@ export function findStoredResource(program, kind, id) {
 
 export function requireStoredResource(program, ref) {
   const resource = findStoredResource(program, ref.kind, ref.id);
-  if (resource === undefined) throw annotateError(new Error("Referenced resource does not exist."), {
-    code: "missing-resource", resourceId: ref.id
-  });
+  if (resource === undefined) {
+    const candidates = (program.semanticSpec.resources ?? []).filter(resource => resource.kind === ref.kind).map(resource => resource.id);
+    throw annotateError(new Error(`Referenced ${ref.kind === undefined ? "resource" : `${ref.kind} resource`} "${ref.id}" does not exist.` +
+      (candidates.length === 0 ? "" : ` This chart has ${candidates.map(id => `"${id}"`).join(", ")}.`)), {
+      code: "missing-resource", resourceId: ref.id, candidates
+    });
+  }
   if (ref.revision !== undefined && resource.revision !== ref.revision) throw annotateError(new Error("Resource reference is stale."), {
     code: "stale-result", resourceId: ref.id, expected: resource.revision, actual: ref.revision
   });

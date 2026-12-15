@@ -1,3 +1,4 @@
+import { unknownCoordinate } from "../../../selectors/coordinates.js";
 import { nothingStated } from "../../../core/diagnostics.js";
 import { assertAxisFrame, previewCreateAxisFrame, previewEditAxisFrame } from "./frame.js";
 import { positionBindings } from "../../../core/encodingBindings.js";
@@ -113,7 +114,7 @@ function resolveCoordinate(program, descriptor, cartesianLayers) {
   const existing = findCoordinate(program, id);
 
   if (existing === undefined) {
-    throw new Error(`Unknown coordinate "${id}".`);
+    throw unknownCoordinate(program, id);
   }
 
   if (
@@ -239,7 +240,7 @@ const createAxes = /* @__PURE__ */ action(
       : findCoordinate(this, coordinateDescriptor.id)?.type;
     if (coordinateDescriptor.id !== undefined) {
       if (requestedCoordinateType === undefined) {
-        throw new Error(`Unknown coordinate "${coordinateDescriptor.id}".`);
+        throw unknownCoordinate(this, coordinateDescriptor.id);
       }
       if (coordinateDescriptor.type !== undefined &&
           coordinateDescriptor.type !== "auto" &&

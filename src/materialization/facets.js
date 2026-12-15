@@ -8,7 +8,7 @@ export { measureFacetContentChildren } from "./facetContentBounds.js";
 import { resolveFacetContentFlow, resolveFacetContentFooters } from "../layout/facetContentFlow.js";
 import { resolveConcreteGraphicBounds } from "../grammar/schemas/graphicBounds.js";
 import { textBoundsIntersect, resolveTextBounds } from "../core/textMetrics.js";
-import { resolveGraphicBounds, wholePixels } from "../layout/canvas.js";
+import { guideCollisionError, layoutSpaceError, resolveGraphicBounds, wholePixels } from "../layout/canvas.js";
 import { resolvePlacedPlotBounds } from "../layout/composition.js";
 import { resolveFacetLayout } from "../layout/facets.js";
 import { assertFacetTopLane } from "./facetTopLane.js";
@@ -234,7 +234,7 @@ function assertPlotSpacingGuides(program, layout, plots) {
     if (item.properties.text !== "") occupied.push({ owner: "headers", bounds: resolveTextBounds(item.properties, program.materializationConfigs.textMetrics) });
   }
   if (plotSpacingCollides(plotRegions(layout, plots), occupied)) {
-    throw new Error("Plot spacing gap is too small for the retained facet guides or headers.");
+    throw layoutSpaceError(new Error("Plot spacing gap is too small for the retained facet guides or headers."));
   }
 }
 
@@ -251,7 +251,7 @@ function assertFacetFieldTitles(program, prepared) {
     if (type !== "text" || properties?.text === "" || properties?.opacity === 0) return;
     const bounds = resolveConcreteGraphicBounds(program.graphicSpec, entry.id, profile);
     if (bounds !== undefined && titles.some(title => textBoundsIntersect(title, bounds))) {
-      throw new Error("Facet field title overlaps retained chart text.");
+      throw guideCollisionError(new Error("Facet field title overlaps retained chart text."));
     }
   };
   walkGraphicTreeEvents(program.graphicSpec, { enter: collect, item: collect });

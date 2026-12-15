@@ -1,3 +1,4 @@
+import { unknownCoordinate } from "../selectors/coordinates.js";
 import { positionBindings } from "../core/encodingBindings.js";
 import { cartesianAxisOwners } from "../selectors/axes.js";
 import { isSourceOwnedText } from "../grammar/text.js";
@@ -200,7 +201,7 @@ export function resolveGuideCoordinateBounds(program, {
     target = candidates.values().next().value;
   }
   if (target !== undefined && findCoordinate(program, target) === undefined) {
-    throw new Error(`Unknown coordinate "${target}".`);
+    throw unknownCoordinate(program, target);
   }
   return resolveCoordinateBounds(program, target, { resolvedScales });
 }

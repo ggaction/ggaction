@@ -168,7 +168,7 @@ export function findRegressionPoint(program, requested) {
     throw annotateError(new Error(
       "createRegression requires an eligible quantitative point mark: a regression is fitted to points with two " +
       "quantitative positions, and this chart has none. createRegressionPlot draws the points with their fit."
-    ), { code: "missing-resource", reason: "missing-resource", candidates: [] });
+    ), { code: "missing-resource", reason: "missing-resource", candidates: [], use: "createRegressionPlot" });
   }
   throw annotateError(new Error("createRegression target is ambiguous; provide target."),
     { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(layer => layer.id) });

@@ -346,7 +346,8 @@ function normalizeCreate(program, args, operation) {
   const orientation = normalizeOrientation(args.orientation);
   if (args.category === undefined || args.value === undefined) {
     throw annotateError(new Error(`${operation} requires category and value.`),
-      { code: "invalid-option", reason: "role-missing", optionPath: args.category === undefined ? "category" : "value" });
+      { code: "invalid-option", reason: "role-missing", optionPath: args.category === undefined ? "category" : "value",
+        candidates: ["category", "value"].filter(role => args[role] === undefined) });
   }
   const raw = orientation === "vertical"
     ? resolveViolinRoles(dataset, args.category, args.value, operation)

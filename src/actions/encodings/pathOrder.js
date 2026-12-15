@@ -1,6 +1,6 @@
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
 import { closedAction } from "../../core/action.js";
-import { nothingThere } from "../../core/diagnostics.js";
+import { nothingThere, unresolvedResource } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateNonEmptyString } from "../../core/validation.js";
 import { readQuantitativeField } from "../../grammar/scales/index.js";
@@ -53,7 +53,7 @@ function resolvePathOrderLayer(program, target, { active = false } = {}) {
   if (current !== undefined) return current;
   if (candidates.length === 1) return candidates[0];
   if (candidates.length > 1) {
-    throw new Error("path order target is ambiguous; provide target.");
+    throw unresolvedResource("path order target is ambiguous; provide target.", candidates.map(layer => layer.id), { optionPath: "target" });
   }
   if (!active && pathLayers.length === 1) {
     assertPathOrderCompatible(program, pathLayers[0], "encodePathOrder");

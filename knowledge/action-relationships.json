@@ -1906,15 +1906,6 @@
     {
       "name": "editFacetSource",
       "wraps": [
-        "editGraphics",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle",
         "editCanvas",
         "facet",
         "createTitle",

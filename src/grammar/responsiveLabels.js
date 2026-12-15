@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { cloneAndFreeze } from "../core/immutable.js";
 import { canonicalJSON } from "../core/contentDigest.js";
 import { ownArray, ownRecord } from "../core/ownData.js";
@@ -25,8 +26,10 @@ export function normalizeResponsiveLabels(value) {
   record(value, ["sequence", "maxLines", "skipStride", "rotationCandidates"], "Responsive labels");
   const sequence = Object.hasOwn(value, "sequence") ? value.sequence : SEQUENCE;
   ownArray(sequence, "Responsive label sequence");
-  if (sequence.length !== SEQUENCE.length || sequence.some((stage, index) => stage !== SEQUENCE[index])) {
-    throw new Error("Responsive label sequence must be wrap, skip, rotate in that order.");
+  // The steps are tried in one order, wrap, skip, rotate, whatever order they are written in.
+  if (sequence.length !== SEQUENCE.length || SEQUENCE.some(stage => !sequence.includes(stage))) {
+    throw annotateError(new Error("Responsive label sequence must name wrap, skip and rotate, which are tried in that order."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "responsive.sequence", candidates: [...SEQUENCE] });
   }
   const maxLines = positiveInteger(Object.hasOwn(value, "maxLines") ? value.maxLines : 2, "Responsive maxLines");
   const skipStride = positiveInteger(Object.hasOwn(value, "skipStride") ? value.skipStride : 2, "Responsive skipStride", 2);

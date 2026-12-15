@@ -1,4 +1,4 @@
-import { nothingStated } from "../../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../../core/diagnostics.js";
 import { resolveEffectiveLegendBlockConfig } from "../../../materialization/guides/legendConfig.js";
 import {validateColorSizeShapeSamples} from "../../../grammar/colorSizeLegend.js";
 import { editFacetParentLegend } from "../../../materialization/facetGuides/edit.js";
@@ -23,8 +23,10 @@ import {
 } from "../../../materialization/graphicHierarchy.js";
 import { normalizeLegendSampling, validateSamplingAgainstScale } from "../../../grammar/legendSampling.js";
 import {
+  legendBlockDescriptors,
   legendBlockKey,
-  resolveLegendBlock
+  resolveLegendBlock,
+  resolveLegendTarget
 } from "./target.js";
 import { validateFontWeight } from "./categorical/validation.js";
 import { normalizeLegendDisplayLabelMap } from "../../../grammar/displayLabels.js";
@@ -294,11 +296,16 @@ export const editLegendBlock = /* @__PURE__ */ action(
   withGuideLayoutValidation(function (args = {}) {
     if (this.compositionSpec !== undefined) return editFacetParentLegend(this, "editLegendBlock", args);
     validateOptionObject(args, OPTIONS, "editLegendBlock");
-    if (!Object.hasOwn(args, "target") || typeof args.target !== "string") {
-      throw new TypeError("editLegendBlock target must be an explicit legend target id.");
-    }
-    if (!Object.hasOwn(args, "channel") || typeof args.channel !== "string") {
-      throw new TypeError("editLegendBlock channel must be explicit.");
+    // An untargeted block edit finds its legend as editLegend does, and the
+    // block by its channel, or the legend's one block.
+    args = { ...args, target: resolveLegendTarget(this, args.target, "editLegendBlock") };
+    if (args.channel === undefined) {
+      const channels = [...new Set(legendBlockDescriptors(this, args.target).flatMap(block => block.channels))];
+      if (channels.length !== 1) {
+        throw annotateError(new Error(`editLegendBlock requires channel: the legend of "${args.target}" has blocks for ${channels.join(", ")}.`),
+          { code: "ambiguous-resource", reason: "ambiguous-target", optionPath: "channel", candidates: channels });
+      }
+      args = { ...args, channel: channels[0] };
     }
     if (!Object.keys(args).some(key => !["target", "channel"].includes(key))) {
       throw nothingStated(new Error("editLegendBlock requires at least one change."));

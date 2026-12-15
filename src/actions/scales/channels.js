@@ -1,4 +1,4 @@
-import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated, unresolvedResource, offerAlternatives } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -111,7 +111,12 @@ function channelScaleIds(program, channel) {
 function requireSingleScale(ids, operation, scope) {
   if (ids.length === 1) return ids[0];
   if (ids.length === 0) {
-    throw annotateError(new Error(`${operation} could not find a ${scope} scale.`), { code: "missing-resource" });
+    // A scale is made by encoding a field on its channel; a chart drawn on
+    // other axes is redrawn as a plot that has them.
+    const channel = scope.replace(/^target /, "");
+    throw offerAlternatives(annotateError(new Error(`${operation} could not find a ${scope} scale.`),
+      { code: "missing-resource", reason: "missing-resource", candidates: [] }),
+    [`encode${channel[0].toUpperCase()}${channel.slice(1)}`, "switchMark"]);
   }
   throw annotateError(new Error(`${operation} ${scope} scale is ambiguous; provide id or target.`),
     { code: "ambiguous-resource", optionPath: "id", candidates: ids });
@@ -165,7 +170,7 @@ function resolveScaleId(program, args, channel, operation) {
   const current = findLayer(program, program.context.currentMark);
   const currentIds = scaleIdsForLayer(program, current, channel);
   if (currentIds.length > 1) {
-    throw new Error(`${operation} current-mark ${channel} scale is ambiguous; provide id or target.`);
+    throw unresolvedResource(`${operation} current-mark ${channel} scale is ambiguous; provide id or target.`, currentIds, { optionPath: "id" });
   }
   if (currentIds.length === 1) {
     return validateScaleChannel(program, currentIds[0], channel, operation);
@@ -191,7 +196,7 @@ function createChannelScaleEditor(operation, definition) {
         operation
       );
       if (definition.targetOnly === true && args.target === undefined) {
-        throw new Error(`${operation} requires target.`);
+        throw unresolvedResource(`${operation} requires target.`, this.semanticSpec.layers.map(layer => layer.id), { optionPath: "target" });
       }
       if (!definition.options.some(property => Object.hasOwn(args, property))) {
         throw nothingStated(new Error(`${operation} requires at least one editable property.`));

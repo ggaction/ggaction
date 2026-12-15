@@ -76,7 +76,7 @@ test("pivot validates public and generic options atomically, including explicit 
   assert.throws(() => generic.materializePivotData({ id: "generic" }), /already materialized/);
   assert.throws(() => source.createDerivedData({ id: "bad", source: "raw", transform: [{ ...definition, columns: undefined }] }), /array/);
   assert.throws(() => source.createPivotData({ id: "bad", field: "absent", op: "count", columns: [{ value: "x", as: "x" }] }),
-    error => getErrorDetails(error).code === "missing-resource");
+    error => getErrorDetails(error).reason === "field-unavailable" && getErrorDetails(error).candidates.includes("key"));
 });
 
 test("nested pivot creation leaves ownership to its aggregate caller", () => {

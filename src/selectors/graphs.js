@@ -1,5 +1,5 @@
 import { currentDataId } from "./datasets.js";
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, unresolvedResource } from "../core/diagnostics.js";
 import { resolveInputReference, requireStoredResource } from "./resources.js";
 import { resolveLayoutResource } from "./layouts.js";
 import { requireMaterializedDataset } from "./datasets.js";
@@ -20,9 +20,8 @@ export function resolveGraphResource(program, target, origin, flow) {
   const resources = program.semanticSpec.resources.filter(eligible);
   const current = resources.find(resource => resource.id === program.context.currentResources?.graph);
   if (current !== undefined) return current;
-  if (resources.length !== 1) throw annotateError(new Error("An explicit graph id is required unless one eligible graph exists."), {
-    code: resources.length ? "ambiguous-resource" : "missing-resource", candidates: resources.map(resource => resource.id)
-  });
+  if (resources.length !== 1) throw unresolvedResource("An explicit graph id is required unless one eligible graph exists.",
+    resources.map(resource => resource.id), { make: "createGraphData" });
   return resources[0];
 }
 

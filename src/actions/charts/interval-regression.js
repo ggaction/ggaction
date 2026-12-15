@@ -1,3 +1,5 @@
+import { isPlainObject } from "../../core/immutable.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { assertFacadeBindingFrame, assertFacadePositionFrame } from "./frame.js";
 import { framePositionScaleId } from "../encodings/position/frameScale.js";
 import { resolveErrorBar } from "../errorBars/create.js";
@@ -92,6 +94,22 @@ function applyIntervalPointPositions(program, id, config) {
   return next;
 }
 
+// A colour field the author's rows have but the interval's summary does not
+// (it summarizes by its category alone) is said as such: the summary keeps a
+// field it groups by, which `groupBy` names.
+function assertColourSummarized(program, color, summary, source, operation) {
+  if (typeof color?.field !== "string" || summary === source) return;
+  const columns = rows => [...new Set((rows ?? []).slice(0, 64).flatMap(row => isPlainObject(row) ? Object.keys(row) : []))];
+  const kept = columns(findDataset(program, summary)?.values).filter(name => !name.startsWith("__"));
+  if (kept.length === 0 || kept.includes(color.field) || !columns(findDataset(program, source)?.values).includes(color.field)) return;
+  const grouped = kept.filter(name => columns(findDataset(program, source)?.values).includes(name));
+  throw annotateError(new Error(`${operation} color "${color.field}" is a column of "${source}", but the interval summarizes ` +
+    `its rows by ${grouped.map(name => `"${name}"`).join(", ") || "its position"} alone, so no interval has one "${color.field}". ` +
+    `groupBy: "${color.field}" summarizes by it as well.`), {
+    code: "invalid-value", reason: "field-unavailable", optionPath: "color", field: color.field, candidates: grouped
+  });
+}
+
 export const createIntervalPlot = /* @__PURE__ */ action(
   {
     op: "createIntervalPlot",
@@ -138,7 +156,10 @@ export const createIntervalPlot = /* @__PURE__ */ action(
     next = next.createPointMark({ id, data: config.data, ...pointAppearance });
     next = applyIntervalPointPositions(next, id, config);
     if (radius !== undefined) next = next.encodePointRadius({ target: id, value: radius });
-    if (color !== undefined) next = next.encodeColor(targetArgs(color, id));
+    if (color !== undefined) {
+      assertColourSummarized(next, color, config.data, data, operation);
+      next = next.encodeColor(targetArgs(color, id));
+    }
     next = next._withMarkConfig(id, {
       ...next.markConfigs[id],
       intervalPlot: { intervalId, materialized: true }

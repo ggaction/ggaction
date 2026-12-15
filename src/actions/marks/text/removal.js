@@ -1,8 +1,8 @@
 import { action } from "../../../core/action.js";
-import { annotateError, nothingThere } from "../../../core/diagnostics.js";
+import { annotateError, nothingThere, exactlyOneOf } from "../../../core/diagnostics.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { validateOptionObject } from "../../../core/validation.js";
-import { isSourceOwnedText } from "../../../grammar/text.js";
+import { unknownAttachedLabel, isSourceOwnedText } from "../../../grammar/text.js";
 import { isTextSource } from "../../../materialization/marks/index.js";
 import { findLayer, selectImplicitLayer } from "../../../selectors/layers.js";
 import { markLabelPlacementLeaderId } from "../../../layout/labels.js";
@@ -39,7 +39,7 @@ function resolveAttachedLabelTargets(program, args) {
   const hasTarget = Object.hasOwn(args, "target");
   const hasSource = Object.hasOwn(args, "source");
   if (hasTarget && hasSource) {
-    throw new Error("removeMarkLabels requires exactly one of target or source.");
+    throw exactlyOneOf("removeMarkLabels requires exactly one of target or source.", ["target", "source"]);
   }
   if (!hasTarget && !hasSource) return attachedLabels(program, labelledSource(program));
   if (hasTarget) {
@@ -50,7 +50,7 @@ function resolveAttachedLabelTargets(program, args) {
       return attachedLabels(program, target);
     }
     if (!isSourceOwnedText(layer) || !isTextSource(findLayer(program, layer.source))) {
-      throw new Error(`Unknown attached label target "${target}".`);
+      throw unknownAttachedLabel(program, target);
     }
     return [layer];
   }

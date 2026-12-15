@@ -327,10 +327,11 @@ export const editRegression = /* @__PURE__ */ closedAction(
     const changesParameters = JSON.stringify(parameters) !==
       JSON.stringify(current.parameters);
     const changesStatistics = changesProvenance || changesParameters;
-    const hasStatistics = this.semanticSpec.datasets.some(dataset =>
+    const statistics = this.semanticSpec.datasets.filter(dataset =>
       dataset.source === current.dataId && dataset.transform?.[0]?.type === "regressionStatistics");
-    if (hasStatistics && parameters.method !== "linear") {
-      throw stepRequired("Remove dependent regression statistics before changing the linear fit method.");
+    if (statistics.length > 0 && parameters.method !== "linear") {
+      throw stepRequired(`Remove dependent regression statistics before changing the linear fit method: removeData({ id: "${statistics[0].id}" }).`,
+        { use: "removeData", target: statistics[0].id, resourceId: statistics[0].id });
     }
     const bandPatch = Object.hasOwn(args, "band")
       ? validateBandPatch(args.band)
@@ -360,7 +361,7 @@ export const editRegression = /* @__PURE__ */ closedAction(
           ]
         })
       : undefined;
-    const statisticsRevision = changesStatistics && hasStatistics
+    const statisticsRevision = changesStatistics && statistics.length > 0
       ? buildSourceRevisionPlan(this, current.dataId, revision.id) : undefined;
 
     const applyEdit = program => {

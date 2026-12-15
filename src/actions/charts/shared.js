@@ -1,7 +1,7 @@
 import { currentDataId } from "../../selectors/datasets.js";
 import { hasAction } from "../../core/programActions.js";
 import { NAMED_DASH_PATTERNS } from "../../grammar/scales/appearance.js";
-import { annotateError, getErrorDetails, unavailableField } from "../../core/diagnostics.js";
+import { annotateError, getErrorDetails, unavailableField, unresolvedResource } from "../../core/diagnostics.js";
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
@@ -34,12 +34,8 @@ export function resolveFacadeData(program, requested, operation) {
   if (datasets.length === 1) {
     return requireMaterializedDataset(program, datasets[0].id).id;
   }
-  if (datasets.length > 1) {
-    throw new Error(
-      `${operation} requires data when multiple datasets are available.`
-    );
-  }
-  throw new Error(`${operation} requires data or one inferable dataset.`);
+  throw unresolvedResource(datasets.length > 1 ? `${operation} requires data when multiple datasets are available.`
+    : `${operation} requires data or one inferable dataset.`, datasets.map(dataset => dataset.id), { optionPath: "data", make: "createData" });
 }
 
 export function resolveFacadeId(program, requested, {
@@ -59,7 +55,7 @@ export function resolveFacadeId(program, requested, {
 export function normalizeFieldEncoding(value, label) {
   if (typeof value === "string") return { field: value };
   if (!isPlainObject(value)) {
-    throw new TypeError(`${label} must be a field string or a plain object.`);
+    throw annotateError(new TypeError(`${label} must be a field string or a plain object.`), { expected: "field name or object" });
   }
   if (Object.hasOwn(value, "target") || Object.hasOwn(value, "coordinate")) {
     throw new Error(

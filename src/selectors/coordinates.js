@@ -1,4 +1,4 @@
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, unresolvedResource } from "../core/diagnostics.js";
 
 export function findCoordinate(program, id) {
   return program.semanticSpec.coordinates.find(coordinate => coordinate.id === id);
@@ -10,7 +10,7 @@ export function hasCoordinate(program, id) {
 
 export function requireCoordinate(program, id) {
   const coordinate = findCoordinate(program, id);
-  if (coordinate === undefined) throw annotateError(new Error(`Unknown coordinate "${id}".`), { code: "missing-resource", resourceId: id });
+  if (coordinate === undefined) throw unknownCoordinate(program, id);
   return coordinate;
 }
 
@@ -45,8 +45,14 @@ export function resolveGeoCoordinate(program, requested) {
   const eligible = program.semanticSpec.coordinates.filter(coordinate => coordinate.type === "geo");
   const current = eligible.find(coordinate => coordinate.id === program.context.currentCoordinate);
   if (current !== undefined) return current;
-  if (eligible.length !== 1) throw annotateError(new Error("An explicit Geo coordinate is required unless one exists."), {
-    code: eligible.length ? "ambiguous-resource" : "missing-resource", candidates: eligible.map(coordinate => coordinate.id)
-  });
+  if (eligible.length !== 1) throw unresolvedResource("An explicit Geo coordinate is required unless one exists.",
+    eligible.map(coordinate => coordinate.id), { make: "createCoordinate" });
   return eligible[0];
+}
+
+/** A coordinate id the chart does not have, answered with the ones it has. */
+export function unknownCoordinate(program, id) {
+  const candidates = (program.semanticSpec.coordinates ?? []).map(coordinate => coordinate.id);
+  return annotateError(new Error(`Unknown coordinate "${id}".`), { code: "missing-resource", reason: "missing-resource",
+    optionPath: "coordinate", resourceId: String(id), candidates, ...(candidates.length === 0 ? { use: "createCoordinate" } : {}) });
 }

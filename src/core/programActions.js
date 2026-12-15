@@ -8,6 +8,20 @@ import { annotateError } from "./diagnostics.js";
 // import core (selectors) asks the same question in src/selectors/programActions.js.
 export const ENTRY_ACTION = Symbol.for("ggaction.entryAction");
 
+// A program class whose actions are the library's own (an entry), as against
+// an author's subclass of one.
+const LIBRARY_PROGRAM = Symbol.for("ggaction.libraryProgram");
+
+/** Mark `ProgramClass` as one of the library's own program classes. */
+export function markLibraryProgram(ProgramClass) {
+  Object.defineProperty(ProgramClass, LIBRARY_PROGRAM, { value: true });
+}
+
+/** Whether `ProgramClass` itself (not a subclass of it) is a library program class. */
+export function isLibraryProgram(ProgramClass) {
+  return typeof ProgramClass === "function" && Object.hasOwn(ProgramClass, LIBRARY_PROGRAM);
+}
+
 /** Whether `program` runs the action `name` (a refusing full-entry stand-in does not). */
 export function hasAction(program, name) {
   const value = program?.[name];

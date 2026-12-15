@@ -556,7 +556,8 @@ function resolveRawLegendCreationPlan(program, args = {}, layers = program.seman
       }
       if (existing !== undefined && count !== undefined &&
         readLegendSampling(existing).count !== count) {
-        throw stepRequired("Existing size legend count must be edited before recreating the categorical block.");
+        throw stepRequired(`Existing size legend count must be edited before recreating the categorical block: editLegend({ target: "${existing.target}", channel: "size", count: ${count} }).`,
+          { use: "editLegend", target: existing.target });
       }
     }
     return { steps, combined, finish: combined ? "always" : "auto" };

@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { unknownOption } from "../core/validation.js";
 import { normalizeOrderedRange, orderedRangeContains } from "./orderedRange.js";
 import { inspectPredicateExpression, normalizePredicateExpression } from "./expressionAst.js";
@@ -83,9 +84,7 @@ export function validateFilterTransform(transform) {
     key => Object.hasOwn(transform, key)
   );
   if (modes.length !== 1) {
-    throw new Error(
-      "Filter transform requires exactly one of oneOf, noneOf, predicate, or range."
-    );
+    throw exactlyOneOf("Filter transform requires exactly one of oneOf, noneOf, predicate, or range.", ["oneOf", "noneOf", "predicate", "range"]);
   }
   if (modes[0] === "predicate") {
     validatePredicate(transform.predicate);
@@ -129,9 +128,7 @@ export function normalizeFilterTransform({
     ...(nulls === undefined ? {} : { nulls })
   };
   if (selected.length !== 1) {
-    throw new Error(
-      "filterData requires exactly one of oneOf, noneOf, predicate, or range."
-    );
+    throw exactlyOneOf("filterData requires exactly one of oneOf, noneOf, predicate, or range.", ["oneOf", "noneOf", "predicate", "range"]);
   }
   validateFilterTransform(transform);
   return cloneAndFreeze(transform);

@@ -1,6 +1,6 @@
 import { currentDataId } from "../../selectors/datasets.js";
 import { hasAction } from "../../core/programActions.js";
-import { annotateError, chartOwned, getErrorDetails, nothingStated } from "../../core/diagnostics.js";
+import { annotateError, chartOwned, getErrorDetails, nothingStated, unresolvedResource } from "../../core/diagnostics.js";
 import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
 import { findLayer } from "../../selectors/layers.js";
 import { chartOwnedDatasets, markEditAction } from "../../selectors/markOwners.js";
@@ -485,7 +485,8 @@ export const editDerivedData = /* @__PURE__ */ closedAction(
   }, GENERIC_OPTIONS,
   function (args = {}) {
     if (!Object.hasOwn(args, "target")) {
-      throw new TypeError("editDerivedData requires target.");
+      throw unresolvedResource("editDerivedData requires target.",
+        this.semanticSpec.datasets.filter(dataset => dataset.source !== undefined).map(dataset => dataset.id), { optionPath: "target" });
     }
     if (!isPlainObject(args.definition)) {
       throw new TypeError("editDerivedData definition must be a plain object.");

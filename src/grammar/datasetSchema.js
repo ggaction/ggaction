@@ -198,13 +198,19 @@ export function assertFieldsAvailable(schema, fields, { data, operation } = {}) 
   const unique = [...new Set(fields.filter(field => typeof field === "string" && field.length > 0))];
   for (const field of unique) {
     if (normalized.completeness !== "known" || schemaField(normalized, field) === undefined) {
+      // A field the rows lack is a value of the request, answered with the columns they have.
+      const columns = normalized.fields.map(entry => entry.name).filter(name => !name.startsWith("__"));
       throw annotateError(new Error(
-        `Dataset "${data ?? "unknown"}" does not contain field "${field}".`
+        `Dataset "${data ?? "unknown"}" does not contain field "${field}".` +
+        (columns.length === 0 ? "" : ` Its columns are ${columns.map(name => `"${name}"`).join(", ")}.`)
       ), {
-        code: "missing-resource",
+        code: "invalid-value",
+        reason: "field-unavailable",
         operation,
         optionPath: "field",
-        resourceId: data
+        resourceId: data,
+        field,
+        candidates: columns
       });
     }
   }

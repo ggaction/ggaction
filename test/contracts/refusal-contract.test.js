@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
@@ -258,3 +258,104 @@ for (const [kind, build] of Object.entries(CHARTS)) {
     assert.deepEqual(breaches, []);
   });
 }
+
+// The sweep: every public action the action cards list, called on a bar chart
+// with no request, an empty one, an unknown option, a
+// value of a kind each documented option does not take, and a target the
+// chart does not have. Whatever it refuses carries a code, a reason, and a
+// way on: a `use` that runs on the same chart (or asks only for more),
+// `candidates`, or for a value of an open domain `expected`.
+const cards = JSON.parse(readFileSync(new URL("../../knowledge/action-cards.json", import.meta.url), "utf8")).cards;
+const SWEPT = Object.freeze({ bar: CHART_KINDS.bar });
+
+// Actions some of whose refusals in the sweep still give no way on (typed, with
+// a reason, but with neither a `use` that runs, `candidates` nor `expected`).
+// Each is a refusal still to be given one; the list only shrinks.
+const NO_WAY_ON_YET = new Set([
+  "applyGraphEdgeRoutesUpdate", "applyTextMetrics", "createArcMark", "createBoxPlot", "createCalendarLayout",
+  "createCalendarPlot", "createContourMark", "createErrorBand", "createFlowLinks", "createFlowNodes", "createGradientPlot",
+  "createGraphPlot", "createLegend", "createParallelAxes", "createParameter", "createPartitionPlot", "createReferenceLine",
+  "createRegression", "createTreePlot", "createTreemapPlot", "editColorScale", "editErrorBand", "editErrorBandBoundary",
+  "editGradientPlot", "editGraphics", "editImageMark", "editLegend", "editLegendLabels", "editLegendSymbols", "editParameter",
+  "editRegressionStatisticsData", "editScale", "editSemantic", "editXAxisLabels", "editYAxisLabels", "encodeHistogram",
+  "encodeX", "encodeXOffset", "encodeY", "encodeYOffset", "facet", "facetGrid", "highlightMarks", "jitterPoints",
+  "layoutLabels", "navigateProjection", "orderCategories", "removeAxes", "removeFacet", "removeMarkVisibility",
+  "removeParallelAxes", "removePathOrder", "removeTextMetrics", "removeTheme", "removeTitle", "repeatCharts",
+  "setMarkVisibility"
+]);
+
+function wrongValue(type) {
+  const text = String(type);
+  if (/\bnumber\b/.test(text) && !/\bstring\b/.test(text)) return "not-a-number";
+  if (/\bboolean\b/.test(text) && !/\bstring\b/.test(text)) return "not-a-boolean";
+  return 12345;
+}
+
+function sweptRequests(card) {
+  const requests = [["no request", undefined], ["empty", {}], ["unknown option", { zzUnknown: 1 }]];
+  for (const option of card.options ?? []) {
+    requests.push(option.name === "target" ? ["absent target", { target: "zzAbsent" }]
+      : [`wrong ${option.name}`, { [option.name]: wrongValue(option.type) }]);
+  }
+  return requests;
+}
+
+function sweepBreaches(program, action, label, options) {
+  let error;
+  try { program[action](options); return []; } catch (caught) { error = caught; }
+  const details = getErrorDetails(error) ?? {};
+  const name = `${action} (${label})`;
+  const breaches = [];
+  if (details.code === undefined || details.code === "action-failed") breaches.push(`${name}: untyped: ${error.message}`);
+  if (details.reason === undefined) breaches.push(`${name}: no reason: ${error.message}`);
+  if (details.use === undefined && details.expected === undefined && !(details.candidates?.length > 0) && !NO_WAY_ON_YET.has(action)) {
+    breaches.push(`${name}: ${details.reason} with no way on: ${error.message}`);
+  }
+  if (details.use !== undefined) {
+    const option = USE_OPTION[details.use] ?? "target";
+    const followed = typeof program[details.use] === "function"
+      ? call(program, { action: details.use, options: details.target === undefined ? {} : { [option]: details.target } })
+      : { error: new Error("not on this program"), details: {} };
+    if (!asksOnlyForMore(followed, option)) breaches.push(`${name}: use ${details.use} fails: ${followed.error.message}`);
+  }
+  return breaches;
+}
+
+for (const [kind, build] of Object.entries(SWEPT)) {
+  test(`${kind}: every action refuses a wrong request with a reason and a way on`, () => {
+    const program = build();
+    const breaches = cards.filter(card => typeof program[card.name] === "function")
+      .flatMap(card => sweptRequests(card).flatMap(([label, options]) => sweepBreaches(program, card.name, label, options)));
+    assert.deepEqual(breaches, []);
+  });
+}
+
+// Where a refusal is made: an ambiguous or missing target is said with the
+// resources there are, and a step a refusal requires names its call.
+const sourceFiles = dir => readdirSync(new URL(`../../src/${dir}/`, import.meta.url), { recursive: true })
+  .filter(file => file.endsWith(".js")).map(file => [`src/${dir}/${file}`,
+    readFileSync(new URL(`../../src/${dir}/${file}`, import.meta.url), "utf8")]);
+
+test("an ambiguous or missing target is never refused bare", () => {
+  const bare = /throw new (?:Type|Range)?Error\([^;]*(?:is ambiguous; provide|requires target\b|requires an explicit target|unambiguous target)/;
+  const found = ["actions", "selectors"].flatMap(sourceFiles)
+    .flatMap(([file, text]) => text.split("\n").map((line, index) => [file, index + 1, line]))
+    .filter(([, , line]) => bare.test(line)).map(([file, line]) => `${file}:${line}`);
+  assert.deepEqual(found, []);
+});
+
+test("a step a refusal requires names the call that makes it", () => {
+  const unnamed = [];
+  for (const [file, text] of ["actions", "selectors", "grammar", "materialization", "core"].flatMap(sourceFiles)) {
+    for (const match of text.matchAll(/stepRequired\(/g)) {
+      if (/function stepRequired/.test(text.slice(Math.max(0, match.index - 16), match.index + 12))) continue;
+      let depth = 0, end = match.index + "stepRequired".length;
+      for (; end < text.length; end += 1) {
+        if (text[end] === "(") depth += 1;
+        else if (text[end] === ")" && --depth === 0) break;
+      }
+      if (!/\buse\b/.test(text.slice(match.index, end))) unnamed.push(`${file}:${text.slice(0, match.index).split("\n").length}`);
+    }
+  }
+  assert.deepEqual(unnamed, []);
+});

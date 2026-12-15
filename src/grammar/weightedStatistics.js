@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { requireStringValue as requireField, unknownOption } from "../core/validation.js";
 import { isPlainObject } from "../core/immutable.js";
 import {
@@ -23,7 +24,7 @@ export const WEIGHTED_AGGREGATE_OPERATIONS = Object.freeze([
 export function normalizeStatisticalWeight(value, label = "Statistical weight") {
   if (typeof value === "string" && value.length > 0) value = { field: value };
   if (!isPlainObject(value)) {
-    throw new TypeError(`${label} must be a field string or a plain object.`);
+    throw annotateError(new TypeError(`${label} must be a field string or a plain object.`), { expected: "field name or object" });
   }
   if (value.kind === undefined) value = { ...value, kind: "reliability" };
   const unknown = Object.keys(value).find(key => !WEIGHT_KEYS.includes(key));

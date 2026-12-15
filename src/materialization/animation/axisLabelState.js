@@ -90,11 +90,11 @@ function geometryList(layout) {
   if (geometries.has(layout)) return geometries.get(layout);
   const native = nativeInput(layout), result = resolvePreparedAxisLabelLayout(native);
   const { resolved, labelBounds, orderedBounds, rotatedOverlap } = result;
-  if (!labelBounds.every(bounds => textBoundsFitCanvas(bounds, layout.canvas))) throw new RangeError("Prepared axis labels do not fit the Canvas.");
+  if (!labelBounds.every(bounds => textBoundsFitCanvas(bounds, layout.canvas))) throw annotateError(new RangeError("Prepared axis labels do not fit the Canvas."), { reason: "canvas-overflow" });
   if (layout.config.overlap === "error") {
     validateWorkLimit(rotatedOverlap ? orderedBounds.length ** 2 : orderedBounds.length, "Prepared axis collision work");
     if (orderedBounds.some((item, index) => rotatedOverlap ? orderedBounds.slice(0, index).some(previous => textBoundsIntersect(previous, item))
-      : index > 0 && textBoundsIntersect(orderedBounds[index - 1], item))) throw new RangeError("Prepared axis labels overlap.");
+      : index > 0 && textBoundsIntersect(orderedBounds[index - 1], item))) throw annotateError(new RangeError("Prepared axis labels overlap."), { reason: "label-overlap" });
   }
   const lines = new Map();
   const entries = resolved.text.map((text, index) => {
@@ -204,7 +204,7 @@ export function sampleAxisAnimationLayout(from, to, progress) {
     sampledLayouts.get(a).set(b, { progress, layout });
     return cloneAndFreeze({ kind: "label-layout", layout });
   } catch (error) {
-    if (!(error instanceof RangeError) && !GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
+    if (!GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
     return fade("guide-layout");
   }
 }

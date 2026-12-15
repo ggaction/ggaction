@@ -1,4 +1,4 @@
-import { nothingStated } from "../../core/diagnostics.js";
+import { nothingStated, annotateError } from "../../core/diagnostics.js";
 import { validateMarkBlend } from "../../grammar/markBlend.js";
 import { closedAction } from "../../core/action.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
@@ -47,7 +47,10 @@ function facade(editing) {
       const positions = polar ? ["theta", "radius"] : ["x", "y"], encoding = { ...previous?.encoding }, definitions = [];
       for (const channel of positions) {
         const input = args[channel] === undefined ? previous?.encoding[channel] : fieldInput(args[channel], `Trail ${channel}`, ["field", "fieldType", "scale", "temporalUnit"]);
-        if (input === undefined) throw new TypeError(`Trail requires ${channel}.`);
+        if (input === undefined) {
+          throw annotateError(new TypeError(`Trail requires ${channel}.`),
+            { code: "invalid-option", reason: "required-option", optionPath: channel, candidates: [channel] });
+        }
         const fieldType = inferFacadeFieldType(this, data, input, `Trail ${channel}`);
         const options = { id: previous?.encoding[channel]?.scale ?? `${id}-${channel}`, ...(args[channel] === undefined ? {} : input.scale) };
         const definition = resolvePositionScaleDefinition(this, channel, fieldType, options, fieldType === "quantitative" ? { zero: false, nice: false } : fieldType === "temporal" ? { nice: false } : {});

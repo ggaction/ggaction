@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { validateWorkLimit } from "../core/validation.js";
 
 const BASIC_COLORS = Object.freeze({
@@ -40,7 +41,8 @@ export function parseContinuousColor(value) {
     throw new TypeError("Continuous color range requires non-empty color strings.");
   }
   const name = value.toLowerCase();
-  const normalized = Object.hasOwn(BASIC_COLORS, name) ? BASIC_COLORS[name] : name;
+  // Every named color a paint takes is a color a ramp takes.
+  const normalized = Object.hasOwn(BASIC_COLORS, name) ? BASIC_COLORS[name] : Object.hasOwn(NAMED_COLORS, name) ? NAMED_COLORS[name] : name;
   let match = normalized.match(/^#([0-9a-f]{3})$/i);
   if (match) {
     return Object.fromEntries(["r", "g", "b"].map((channel, index) => [
@@ -78,7 +80,8 @@ export function parseContinuousColor(value) {
       return hslToRgb({ h, s, l });
     }
   }
-  throw new Error(`Unsupported continuous color "${value}".`);
+  throw annotateError(new Error(`Unsupported continuous color "${value}". A color is a CSS color name, #rgb, #rrggbb, rgb(...) or hsl(...).`),
+    { code: "invalid-value", reason: "bad-value", expected: "CSS color name, #rgb, #rrggbb, rgb(...) or hsl(...)" });
 }
 
 // Standard CSS named-color values, independent of host style resolution.

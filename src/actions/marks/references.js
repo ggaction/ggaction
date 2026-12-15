@@ -1,7 +1,7 @@
 import { requireStatisticalSource, statisticalRows, resolveBoundPopulation } from "../../materialization/statisticalPopulation.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { action, closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, exactlyOneOf } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import { findCoordinate } from "../../selectors/coordinates.js";
@@ -101,7 +101,7 @@ function createLiteralReference(program, args, band) {
   validateFacadeOptions(args, [...COMMON_OPTIONS, ...styleOptions], operation);
   const axes = ["x", "y"].filter(axis => Object.hasOwn(args, axis));
   if (axes.length !== 1) {
-    throw new Error(`${operation} requires exactly one of x or y.`);
+    throw exactlyOneOf(`${operation} requires exactly one of x or y.`, ["x", "y"]);
   }
   const axis = axes[0];
   const values = band ? args[axis] : [args[axis]];

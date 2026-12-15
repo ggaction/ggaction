@@ -159,7 +159,7 @@ function validateConfig(channel, config) {
     }
   } else if (config.lineHeight !== undefined) {
     throw annotateError(new Error("Axis label lineHeight requires wrap or maxWidth."),
-      { code: "invalid-option", reason: "role-missing", optionPath: "lineHeight" });
+      { code: "invalid-option", reason: "role-missing", optionPath: "lineHeight", candidates: ["wrap", "maxWidth"] });
   }
   if (config.lineHeight !== undefined && (
     !Number.isFinite(config.lineHeight) || config.lineHeight < config.fontSize
