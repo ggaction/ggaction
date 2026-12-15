@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+// First: recording starts when it loads, before the scenario modules build charts.
+import { witnessedOperations } from "../support/kept-effects.js";
 import { assertEquivalentMeaning } from "../support/identity-equivalence.js";
 import { directProgramTrace, programTraceOwners } from "../support/program-traces.js";
 
 import { renderToSVG } from "../../src/renderers/svg.js";
+import { sameChart } from "../../src/inspection.js";
+import { chart } from "../../src/index.js";
 import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import {
   buildScenario,
@@ -26,36 +30,6 @@ function directTraceOperations(program, operations = new Set()) {
   for (const child of directProgramTrace(program)) operations.add(child.op);
   return operations;
 }
-
-const namedResources = args => [args?.id, args?.target].filter(value => typeof value === "string");
-
-// Calls whose effect the final chart still shows: a call on a resource that a
-// later call of the same chart removes leaves nothing drawn, so it is not
-// evidence that the action works (a removal itself is: the resource is gone).
-function renderedTraceOperations(program, operations = new Set()) {
-  for (const owner of programTraceOwners(program)) {
-    const children = owner.trace?.children ?? [];
-    children.forEach((child, index) => {
-      const names = namedResources(child.args);
-      const removedLater = !child.op.startsWith("remove") && names.length > 0 &&
-        children.slice(index + 1).some(later => later.op.startsWith("remove") &&
-          namedResources(later.args).some(name => names.includes(name)));
-      if (!removedLater) operations.add(child.op);
-    });
-  }
-  return operations;
-}
-
-// Actions whose only scenario call is on a resource removed later in the same
-// chart. Each needs a scenario whose final chart keeps it; the list may only
-// shrink, so no new action is claimed covered by a create-then-remove fixture.
-const COVERED_ONLY_BEFORE_REMOVAL = Object.freeze([
-  "bindMarkData", "createImageMark", "createPartitionPlot", "createScatterPlot", "createStripPlot",
-  "createTickMark", "editColorScale", "editImageMark", "editLegend", "editLegendBlock", "editLegendBorder",
-  "editLegendLabels", "editLegendLayout", "editLegendSymbols", "editLegendTitle", "editPartitionPlot",
-  "editRadarPlot", "editShapeScale", "editSizeScale", "editTickMark", "editXScale", "editYScale",
-  "encodePathOrder", "insertCompositionChild", "jitterPoints", "orderCategories", "packPoints"
-]);
 
 function buildLifecycleRecipe(id, overrides = {}) {
   const recipe = LIFECYCLE_SCENARIO_RECIPES.find(candidate => candidate.id === id);
@@ -137,6 +111,22 @@ test("executes deterministic lifecycle recipes through integrity and SVG oracles
   );
 });
 
+test("every value of every lifecycle factor draws a different final chart", () => {
+  // A factor whose value only reaches a call a later call removes or replaces
+  // is not a factor of the chart: its evidence must be the final chart.
+  const unchanged = [];
+  for (const recipe of LIFECYCLE_SCENARIO_RECIPES) {
+    const baseline = { dataset: recipe.datasets[0], ...edgeFactors(recipe, 0) };
+    const first = recipe.build(baseline);
+    for (const [factor, values] of Object.entries(recipe.factors)) {
+      for (const value of values.slice(1)) {
+        if (sameChart(first, recipe.build({ ...baseline, [factor]: value }))) unchanged.push(`${recipe.id}/${factor}=${JSON.stringify(value)}`);
+      }
+    }
+  }
+  assert.deepEqual(unchanged, []);
+});
+
 test("calls every user-facing action directly from a generated scenario root", () => {
   const cards = JSON.parse(readFileSync(
     new URL("../../knowledge/action-cards.json", import.meta.url),
@@ -150,15 +140,23 @@ test("calls every user-facing action directly from a generated scenario root", (
     includeTidyTuesday: false
   });
   const directOperations = new Set();
-  const renderedOperations = new Set();
+  // An action counts as covered where the final chart still shows what its
+  // call did (test/support/kept-effects.js), not where a later call removed,
+  // reverted or never needed it.
+  const witnessed = new Set();
+  const unseen = new Set();
 
   for (const descriptor of descriptors) {
     const program = buildScenario(descriptor);
     directTraceOperations(program, directOperations);
-    renderedTraceOperations(program, renderedOperations);
+    for (const op of witnessedOperations(program, witnessed).unseen) unseen.add(op);
   }
 
-  assert.equal(publicActions.length, 382);
+  // Derived, not pinned: each user-facing card names one action of the chart.
+  const actionPrototype = Object.getPrototypeOf(chart());
+  assert.equal(new Set(publicActions).size, publicActions.length, "each user-facing card names one action");
+  assert.deepEqual(publicActions.filter(name => typeof actionPrototype[name] !== "function"), [],
+    "user-facing cards name actions of the chart");
   for (const operation of [
     "switchCategoryMark", "editPlot", "switchMark", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot",
     "bundleGraphEdges", "editEdgeRoute", "applyGraphEdgeRoutesUpdate",
@@ -182,11 +180,9 @@ test("calls every user-facing action directly from a generated scenario root", (
     publicActions.filter(operation => !directOperations.has(operation)),
     []
   );
-  const unrendered = publicActions.filter(operation => !renderedOperations.has(operation)).sort();
-  assert.deepEqual(unrendered.filter(operation => !COVERED_ONLY_BEFORE_REMOVAL.includes(operation)), [],
-    "an action is covered by a chart that keeps its effect, not by a call on a resource removed later");
-  assert.deepEqual(COVERED_ONLY_BEFORE_REMOVAL.filter(operation => !unrendered.includes(operation)), [],
-    "these actions are now covered by a chart that keeps them: remove them from COVERED_ONLY_BEFORE_REMOVAL");
+  assert.deepEqual([...unseen], [], "every scenario call is recorded with the program it returned");
+  assert.deepEqual(publicActions.filter(operation => !witnessed.has(operation)).sort(), [],
+    "an action is covered by a chart that keeps its effect, not by a call a later call removes or reverts, or one that changes nothing");
 });
 
 test("retains direct action effects in final semantic and graphic state", () => {

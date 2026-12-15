@@ -5,11 +5,12 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 // The realistic lifecycle recipes reach some actions only through fixtures they
-// create and remove again (`unused*` IDs) or through a factor whose only
-// evidence is the call's own arguments in the trace ("trace-only:"). Neither
-// draws anything a reader sees, so neither is a test of the action. This file
-// derives both lists from the recipes as they are written and requires every
-// such action to have a direct test of its own outside the realistic suites.
+// create and remove again (`unused*` IDs). Such a fixture draws nothing a reader
+// sees, so it is not a test of the action. This file derives that list from the
+// recipes as they are written and requires every such action to have a direct
+// test of its own outside the realistic suites. A factor's evidence is never
+// the call's own arguments in the trace ("trace-only:"): every factor changes
+// the final chart (generated-lifecycle-scenarios.test.js).
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const recipes = readFileSync(path.join(root, "test/support/scenarios/lifecycle-recipes.js"), "utf8");
@@ -40,7 +41,8 @@ function directTestSources() {
 
 test("actions the realistic lifecycle recipes reach only through removed fixtures or trace arguments have direct tests", () => {
   const fixtureOnly = fixtureOnlyActions(), traceOnly = traceOnlyActions();
-  assert.ok(fixtureOnly.length > 0 && traceOnly.length > 0, "the derivation still finds the fixture and trace-only calls");
+  assert.ok(fixtureOnly.length > 0, "the derivation still finds the fixture calls");
+  assert.deepEqual(traceOnly, [], "no factor is evidenced by its call's trace arguments alone");
   const sources = directTestSources();
   const untested = [...new Set([...fixtureOnly, ...traceOnly])]
     .filter(action => !sources.some(source => new RegExp(`[.\\s]${action}\\(`).test(source)));

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
+import { MARK_GRAPHIC_TYPES } from "../../src/core/vocabulary.js";
 
 const NON_NEGATIVE_PROPERTIES = new Set([
   "width", "height", "radius", "innerRadius", "outerRadius",
   "strokeWidth", "fontSize", "lineHeight"
 ]);
-const GRAPHIC_TYPES = new Set([
-  "canvas", "collection", "circle", "rect", "line", "text", "path"
-]);
+// Every type a mark may draw (the library's own list), plus the canvas root.
+const GRAPHIC_TYPES = new Set(["canvas", ...Object.values(MARK_GRAPHIC_TYPES).flat()]);
 const CONTAINER_TYPES = new Set(["canvas", "collection"]);
 const REQUIRED_PROPERTIES = Object.freeze({
   canvas: Object.freeze(["width", "height"]),
@@ -14,7 +14,8 @@ const REQUIRED_PROPERTIES = Object.freeze({
   rect: Object.freeze(["x", "y", "width", "height"]),
   line: Object.freeze(["x1", "y1", "x2", "y2"]),
   text: Object.freeze(["x", "y", "text", "fontSize"]),
-  path: Object.freeze(["commands"])
+  path: Object.freeze(["commands"]),
+  image: Object.freeze(["image", "x", "y", "width", "height"])
 });
 
 function plainObject(value) {
@@ -81,7 +82,7 @@ function validatePrimitive(type, properties, path, issues) {
     return;
   }
   for (const property of required) {
-    if (!["text", "commands"].includes(property) &&
+    if (!["text", "commands", "image"].includes(property) &&
         properties[property] !== undefined && !Number.isFinite(properties[property])) {
       issues.push(`${path}.properties.${property} must be finite.`);
     }

@@ -64,7 +64,7 @@ test("schedules every two-way chart-family lifecycle at five TT witnesses per fa
   }
 });
 
-test("every realistic lifecycle factor has a final or explicit transient effect", () => {
+test("every realistic lifecycle factor changes the final chart", () => {
   assert.equal(REALISTIC_LIFECYCLE_SCENARIO_RECIPES.length, 31);
   for (const recipe of REALISTIC_LIFECYCLE_SCENARIO_RECIPES) {
     assert.equal(recipe.enforceFactorEffects, true, recipe.id);
@@ -82,7 +82,6 @@ test("every realistic lifecycle factor has a final or explicit transient effect"
         const baseline = factorsAtBaseline(dataset, domains);
         for (const [factor, values] of Object.entries(domains)) {
           const finals = new Set();
-          const traces = new Set();
           const evidence = [];
           for (const value of values) {
             const factors = Object.freeze({ ...baseline, [factor]: value });
@@ -92,7 +91,6 @@ test("every realistic lifecycle factor has a final or explicit transient effect"
               [...recipe.observe(program, factors)].sort(), `${label} claimed and observed features`);
             assertGraphicIntegrity(program, label);
             finals.add(finalFingerprint(program));
-            traces.add(fingerprint(program.trace));
             const effects = recipe.observeFactors(program, factors);
             assert.deepEqual(
               new Set(effects.map(effect => effect.factor)),
@@ -102,19 +100,13 @@ test("every realistic lifecycle factor has a final or explicit transient effect"
             assert.ok(effects.length > 0, `${label} factorEffects`);
             evidence.push(effects.find(effect => effect.factor === factor).evidence);
           }
-          if (finals.size === values.length) {
-            assert.ok(
-              evidence.every(value => value.startsWith("final-semantic-or-graphic:")),
-              `${recipe.id}/${dataset}/${factor} final evidence`
-            );
-          } else {
-            assert.equal(finals.size, 1, `${recipe.id}/${dataset}/${factor} final states`);
-            assert.equal(traces.size, values.length, `${recipe.id}/${dataset}/${factor} traces`);
-            assert.ok(
-              evidence.every(value => value.startsWith("trace-only:")),
-              `${recipe.id}/${dataset}/${factor} transient evidence`
-            );
-          }
+          // Every value of every factor draws a different final chart; no
+          // factor is evidenced only by the arguments its call left in the trace.
+          assert.equal(finals.size, values.length, `${recipe.id}/${dataset}/${factor} final states`);
+          assert.ok(
+            evidence.every(value => value.startsWith("final-semantic-or-graphic:")),
+            `${recipe.id}/${dataset}/${factor} final evidence`
+          );
         }
 
         if (recipe.id === "realistic-action-interval-lifecycle") {

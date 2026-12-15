@@ -1,6 +1,7 @@
 import { chart, hconcat, vconcat } from "../../../src/index.js";
 
 import { duplicateRows, shuffleRows } from "../datasets/mutations.js";
+import { EFFECT_WITNESS_RECIPES } from "./effect-witness-recipes.js";
 import {
   LIFECYCLE_SCENARIO_RECIPES,
   REALISTIC_LIFECYCLE_REQUIRED_FEATURES,
@@ -1081,6 +1082,7 @@ export const SCENARIO_RECIPES = Object.freeze([
     direction: ["horizontal", "vertical"], gap: [0, 8, 20], padding: [0, 8],
     align: ["start", "center", "end"], edit: [false, true]
   }, buildComposition),
+  ...EFFECT_WITNESS_RECIPES,
   ...LIFECYCLE_SCENARIO_RECIPES
 ]);
 

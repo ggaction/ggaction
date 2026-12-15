@@ -1704,7 +1704,10 @@ function observeFactorEffects(config, program, factors) {
         "labelAxis", "labelBounds", "labelPadding", "maxDisplacement", "leader"
       ].includes(factor)
         ? `applied-layout-policy:layoutLabels.${factor}`
-        : `final-semantic-or-graphic:${config.id}:${factor}`
+        // factorIsObserved reads the calls the factor chose (several factors
+        // choose between authoring paths meant to draw the same chart), so
+        // the evidence names the call, not a final-chart difference.
+        : `applied-call:${config.id}:${factor}`
     })));
 }
 

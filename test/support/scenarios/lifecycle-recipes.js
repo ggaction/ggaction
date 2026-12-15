@@ -1,5 +1,6 @@
 import { directProgramOperations } from "../program-traces.js";
 import { chart, hconcat, vconcat, prepareDataUpdate, prepareImageResource, prepareFontResource, prepareTextMetrics } from "../../../src/index.js";
+import { sameChart } from "../../../src/inspection.js";
 import { readFileSync } from "node:fs";
 import { prepareGraphEdgeRoutes, createGraphRouteExecutor, computeGraphEdgeRoutesAsync } from "../../../src/graph.js";
 import { ROUTE_EXECUTION_MAXIMA } from "../../../src/grammar/graph/routes/execution.js";
@@ -333,8 +334,9 @@ function buildScatterFacade(factors) {
     .editYScale({ target: "scatterFacade", nice: true })
     .editColorScale({ target: "scatterFacade", palette: factors.palette })
     .editShapeScale({ target: "scatterFacade", range: "auto" })
-    .encodePointRadius({ target: "scatterFacade", value: factors.radius })
+    .encodePointRadius({ target: "scatterFacade", value: factors.radius + 2 })
     .removePointRadius({ target: "scatterFacade" })
+    .encodePointRadius({ target: "scatterFacade", value: factors.radius })
     .encodeAngle({ target: "scatterFacade", field: "angle" })
     .removeEncoding({ target: "scatterFacade", channel: "shape" })
     .createTextPlot({
@@ -479,7 +481,10 @@ function buildMarkLifecycle(factors) {
     .encodeAngle({ target: "ticks", field: "angle" })
     .editTickMark({ target: "ticks", length: factors.length, stroke: "#dc2626" })
     .removeEncoding({ target: "ticks", channel: "angle" })
-    .removeMark({ target: "ticks" })
+    .createTickMark({ id: "removedTicks", data: "paths", length: 16 })
+    .encodeX({ target: "removedTicks", field: "position", scale: { id: "x" } })
+    .encodeY({ target: "removedTicks", field: "value", scale: { id: "y" } })
+    .removeMark({ target: "removedTicks" })
     .createGuides({ legend: false })
     .createTitle({ text: lifecycleTitle(factors, "Ranged observations") });
 }
@@ -519,7 +524,7 @@ function buildHorizonLifecycle(factors) {
       target: "horizon",
       bands: factors.bands === 2 ? 3 : 2,
       baseline: realistic
-        ? ordered[Math.floor((ordered.length - 1) * 0.5)]
+        ? ordered[Math.floor((ordered.length - 1) * (factors.baseline === 2 ? 0.45 : 0.55))]
         : factors.baseline + 0.5,
       palette: { positive: "greens", negative: "oranges" }
     })
@@ -841,9 +846,12 @@ function buildCartesianGuideLifecycle(factors) {
   program = program
     .removeXAxis()
     .removeYAxis()
-    .removeLegend({ target: "guidePoints" })
+    .removeLegend({ target: "guidePoints", channels: ["size"] })
     .removeTitle()
-    .createTitle({ text: lifecycleTitle(factors, "Guide-rich relationship") });
+    .createTitle({
+      text: lifecycleTitle(factors, "Guide-rich relationship"),
+      ...(factors.subtitle ? { subtitle: "Focused and aggregate guide edits" } : {})
+    });
   return program;
 }
 
@@ -2492,65 +2500,38 @@ function observeLifecycleFeatures(base, program, factors) {
   return Object.freeze(features);
 }
 
-const TRACE_ONLY_LIFECYCLE_FACTORS = Object.freeze({
-  "action-scatter-facade": Object.freeze(["radius"]),
-  "action-mark-lifecycle": Object.freeze(["length"]),
-  "action-horizon-lifecycle": Object.freeze(["baseline"]),
-  "action-cartesian-guides": Object.freeze(["align", "subtitle"]),
-});
-
 function directTraceNode(program, operation) {
   return program.trace?.children?.find(node => node.op === operation)?.args;
 }
 
-function traceOnlyFactorEvidence(base, program, factors, factor) {
-  if (base.id === "action-scatter-facade" && factor === "radius") {
-    return directTraceNode(program, "encodePointRadius")?.value === factors.radius
-      ? "trace-only:encodePointRadius.value-before-removePointRadius"
-      : undefined;
+// Whether a factor shows in the final chart is a predicate on final programs:
+// the chart built with the factor's other value is not the same chart
+// (sameChart compares meaning and drawn output). It is decided once per recipe,
+// dataset and factor, on the first build that asks; the realistic factor
+// contract checks every value on several datasets.
+const finalFactorEffects = new Map();
+function finalFactorEvidence(base, program, factors, factor) {
+  const key = `${base.id}\u0000${factors.dataset}\u0000${factor}`;
+  if (!finalFactorEffects.has(key)) {
+    const current = JSON.stringify(factors[factor]);
+    const other = base.factors[factor]?.find(value => JSON.stringify(value) !== current);
+    finalFactorEffects.set(key, other !== undefined &&
+      !sameChart(program, base.build({ ...factors, [factor]: other }))
+      ? `final-semantic-or-graphic:${base.id}:${factor}:differs-from-${JSON.stringify(other)}`
+      : undefined);
   }
-  if (base.id === "action-mark-lifecycle" && factor === "length") {
-    return directTraceNode(program, "editTickMark")?.length === factors.length
-      ? "trace-only:editTickMark.length-before-removeMark"
-      : undefined;
-  }
-  if (base.id === "action-horizon-lifecycle" && factor === "baseline") {
-    const rows = lifecycleSourceRows(factors.dataset, "path", "zoo-path-order")
-      .filter(row => Number.isFinite(row.value));
-    const ordered = rows.map(row => row.value).sort((left, right) => left - right);
-    const expected = factors.dataset.startsWith("tt-")
-      ? ordered[Math.floor((ordered.length - 1) * (factors.baseline === 2 ? 0.4 : 0.6))]
-      : factors.baseline;
-    return directTraceNode(program, "encodeHorizon")?.baseline === expected
-      ? "trace-only:encodeHorizon.baseline-before-editHorizon"
-      : undefined;
-  }
-  if (base.id === "action-cartesian-guides" && factor === "align") {
-    return directTraceNode(program, "editLegendLayout")?.align === factors.align
-      ? "trace-only:editLegendLayout.align-before-removeLegend"
-      : undefined;
-  }
-  if (base.id === "action-cartesian-guides" && factor === "subtitle") {
-    const expected = factors.subtitle ? "Focused and aggregate guide edits" : false;
-    return directTraceNode(program, "editTitle")?.subtitle === expected
-      ? "trace-only:editTitle.subtitle-before-removeTitle"
-      : undefined;
-  }
-  return undefined;
+  return finalFactorEffects.get(key);
 }
 
 function observeLifecycleFactorEffects(base, program, factors) {
-  const traceOnly = new Set(TRACE_ONLY_LIFECYCLE_FACTORS[base.id] ?? []);
   return Object.freeze(Object.keys(factors)
     .filter(factor => factor !== "dataset")
     .flatMap(factor => {
-      const evidence = traceOnly.has(factor)
-        ? traceOnlyFactorEvidence(base, program, factors, factor)
-        : base.id === "action-selection-lifecycle" && factor === "count"
-          ? selectionCountEvidence(program, factors)
+      const evidence = base.id === "action-selection-lifecycle" && factor === "count"
+        ? selectionCountEvidence(program, factors)
         : base.id === "action-facet-scale-lifecycle" && factor === "columns"
           ? facetColumnEvidence(program, factors)
-          : `final-semantic-or-graphic:${base.id}:${factor}`;
+          : finalFactorEvidence(base, program, factors, factor);
       return evidence === undefined
         ? []
         : [Object.freeze({ factor, value: factors[factor], evidence })];
