@@ -152,8 +152,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `profile` | Required in some forms | `TextMetricsProfile \| undefined` |
-| `prepared` | Required in some forms | `PreparedTextMetrics \| undefined` |
-| `requestToken` | Required in some forms | `string \| undefined` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedTextMetrics \| undefined` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -370,8 +370,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedDataUpdate<"create" \| "parameter" \| "revise">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedDataUpdate<"create" \| "parameter" \| "revise">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 </details>
 
@@ -729,8 +729,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required in some forms | `PreparedInferredGraphData \| undefined` |
-| `requestToken` | Required in some forms | `string \| undefined` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedInferredGraphData \| undefined` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional | `string \| undefined` |
 | `candidateGraph` | Optional | `string \| null \| undefined` |
@@ -768,8 +768,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required in some forms | `PreparedInferredGraphData \| undefined` |
-| `requestToken` | Required in some forms | `string \| undefined` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedInferredGraphData \| undefined` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string \| undefined` |
 | `attributes` | Optional | `readonly string[] \| undefined` |
 | `candidateGraph` | Required in some forms | `string \| undefined` |
 | `data` | Optional | `string \| undefined` |
@@ -1209,7 +1209,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `includeEmpty` | Optional | `boolean \| undefined` |
 | `members` | Optional | `boolean \| undefined` |
 | `as` | Optional | `DatasetBin2DOutputFields \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 
 </details>
 
@@ -1249,7 +1249,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
 | `definition` | Required | `RequestedDatasetTransform` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 
 </details>
 
@@ -1284,7 +1284,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `predicate` | Required in some forms | `FilterComparison \| undefined` |
 | `range` | Required in some forms | `FilterRangePatch \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 
 </details>
 
@@ -1312,7 +1312,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `missing` | Optional | `"empty" \| "error" \| "null" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
@@ -1348,7 +1348,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `partitionBy` | Optional | `string \| readonly string[] \| undefined` |
 | `sortBy` | Optional | `readonly WindowSort[] \| undefined` |
 | `operations` | Optional | `readonly WindowOperation[] \| undefined` |
@@ -1380,7 +1380,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `bandwidth` | Optional | `number \| "auto" \| undefined` |
@@ -1418,7 +1418,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `method` | Optional | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
 | `degree` | Optional | `number \| undefined` |
@@ -3497,7 +3497,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `placement` | Optional | `"plot-last" \| "source" \| undefined` |
 | `groupBy` | Optional | `string \| boolean \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
-| `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
+| `sourceBinding` | Optional (advanced: whether the regression refits when its points change (default from the stated options)) | `"fixed" \| "follow" \| undefined` |
 | `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `band` | Optional | `false \| RegressionBandOptions \| undefined` |
 | `value` | Optional | `PlotMeasureRole \| undefined` |
@@ -4781,8 +4781,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedImageResource<"create">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedImageResource<"create">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 </details>
 
@@ -4816,8 +4816,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedImageResource<"replace">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedImageResource<"replace">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 </details>
 
@@ -5323,8 +5323,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedFontResource<"create">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedFontResource<"create">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 </details>
 
@@ -5359,8 +5359,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedFontResource<"replace">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedFontResource<"replace">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 </details>
 
@@ -5771,8 +5771,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required in some forms | `PreparedGraphEdgeRoutes` |
-| `requestToken` | Required in some forms | `string` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedGraphEdgeRoutes` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string` |
 | `method` | Required in some forms | `"hierarchical"` |
 | `options` | Required in some forms | `HierarchicalEdgeRouteOptions` |
 | `id` | Required in some forms | `string` |
@@ -5811,8 +5811,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required in some forms | `PreparedGraphEdgeRoutes` |
-| `requestToken` | Required in some forms | `string` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedGraphEdgeRoutes` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string` |
 | `target` | Required in some forms | `string \| undefined` |
 | `graph` | Optional | `string \| undefined` |
 | `layout` | Optional | `string \| undefined` |
@@ -5850,8 +5850,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedGraphEdgeRoutesUpdate` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedGraphEdgeRoutesUpdate` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 </details>
 

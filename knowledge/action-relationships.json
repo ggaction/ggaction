@@ -838,7 +838,11 @@
     {
       "name": "orderCategories",
       "wraps": [
-        "editSemantic"
+        "editSemantic",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle"
       ]
     },
     {
@@ -1254,6 +1258,14 @@
       "name": "editAxes",
       "wraps": [
         "editXAxis",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle",
         "editYAxis"
       ]
     },
@@ -1261,16 +1273,25 @@
       "name": "editXAxis",
       "wraps": [
         "editXAxisLabels",
+        "editXAxisTitle",
         "editXAxisLine",
         "editXAxisTicks",
-        "editXAxisTitle"
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
       "name": "editYAxis",
       "wraps": [
-        "editYAxisLabels",
         "editYAxisLine",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisTicks",
+        "editYAxisLabels",
         "editYAxisTitle"
       ]
     },
@@ -1353,8 +1374,9 @@
     {
       "name": "editLegend",
       "wraps": [
-        "createGraphics",
-        "editSemantic"
+        "editSemantic",
+        "editGraphics",
+        "createGraphics"
       ]
     },
     {
@@ -2177,11 +2199,11 @@
       "name": "createBarPlot",
       "wraps": [
         "createBarMark",
-        "encodeY",
         "encodeX",
+        "encodeY",
+        "createGuides",
         "encodeColor",
         "encodeBarWidth",
-        "createGuides",
         "encodeYRange",
         "encodeXRange"
       ]
@@ -2214,9 +2236,9 @@
         "createCoordinate",
         "createLineMark",
         "encodeParallelCoordinates",
+        "createGuides",
         "encodeColor",
-        "encodeStrokeDash",
-        "createGuides"
+        "encodeStrokeDash"
       ]
     },
     {
@@ -2452,8 +2474,8 @@
     {
       "name": "createPartitionPlot",
       "wraps": [
-        "editSemantic",
-        "createCoordinate"
+        "createCoordinate",
+        "editSemantic"
       ]
     },
     {

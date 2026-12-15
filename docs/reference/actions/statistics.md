@@ -521,7 +521,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `as` | Optional | `string \| undefined` |
 | `expression` | Optional | `ComputedExpression \| undefined` |
 
@@ -551,7 +551,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `lookup` | Optional | `{ data: string; key: string; fields: readonly string[]; as?: readonly string[] \| undefined; } \| undefined` |
 
@@ -581,7 +581,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `fields` | Optional | `readonly string[] \| undefined` |
 | `as` | Optional | `Readonly<Record<string, string>> \| readonly string[] \| undefined` |
 
@@ -611,7 +611,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `fields` | Optional | `readonly string[] \| undefined` |
 | `as` | Optional | `FoldDataOutputFields \| undefined` |
 
@@ -641,7 +641,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `columns` | Optional | `readonly PivotColumn[] \| undefined` |
@@ -675,7 +675,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `aggregates` | Optional | `readonly SummaryAggregateOptions[] \| undefined` |
 | `members` | Optional | `string \| undefined` |
@@ -709,7 +709,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `maxBins` | Optional | `number \| undefined` |
 | `step` | Optional | `number \| undefined` |
 | `boundaries` | Optional | `readonly [number, number, ...number[]] \| undefined` |
@@ -749,7 +749,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `category` | Optional | `string \| undefined` |
 | `group` | Optional | `string \| undefined` |
 | `value` | Optional | `string \| undefined` |
@@ -782,7 +782,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `center` | Optional | `IntervalCenter \| undefined` |
@@ -818,7 +818,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
@@ -851,7 +851,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `as` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
@@ -888,7 +888,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `sortBy` | Required | `readonly [SortKey, ...SortKey[]]` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 
 </details>
 
@@ -916,7 +916,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `key` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `fill` | Optional | `Readonly<Record<string, DatasetScalar>> \| undefined` |
@@ -951,7 +951,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `fields` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `edges` | Optional | `"error" \| "keep" \| undefined` |
@@ -1079,7 +1079,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `y` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| boolean \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
-| `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
+| `sourceBinding` | Optional (advanced: whether the regression refits when its points change (default from the stated options)) | `"fixed" \| "follow" \| undefined` |
 | `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `method` | Required in some forms | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
@@ -1153,7 +1153,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `predict` | Optional | `false \| RegressionPredictOptions \| undefined` |
 | `band` | Optional | `false \| RegressionBandOptions \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
-| `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
+| `sourceBinding` | Optional (advanced: whether the regression refits when its points change (default from the stated options)) | `"fixed" \| "follow" \| undefined` |
 
 </details>
 
