@@ -337,7 +337,10 @@ logs; do not log sensitive row contents by default.
   `createCanvas({ layout: "strict" })` rejects the call (`guide-space`,
   `canvas-overflow`, `guide-collision`, `label-overlap`); there, increase the
   margin or the Canvas by the reported `plotShortfall` or `canvasOverflow`, or
-  return to the default layout. An exact placement you wrote (a legend `at`, a
+  return to the default layout. Strict measures text with the chart's prepared
+  text metrics (`applyTextMetrics`); without them text widths are estimated, and
+  a refusal that a width decides (past the left or right edge, or text on text)
+  says so in its message. An exact placement you wrote (a legend `at`, a
   negative title `offset`) is rejected on either layout, and so is an in-plot
   legend or table that does not fit an exact `plot`; that refusal names a plot
   that holds it and `editCanvas({ plot: false })`. CSS overflow does not fix graphic

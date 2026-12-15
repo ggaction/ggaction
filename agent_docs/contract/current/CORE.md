@@ -15,7 +15,10 @@ Current direct-action contracts for this domain. Shared notation and lifecycle r
 - Details는 `types/diagnostics.d.ts`의 `ErrorDetails` key만 남긴다. `optionPath`는 요청 안의 경로(`margin.top`)이며,
   validator가 말로 쓴 이름("Canvas plot width")은 요청의 경로로 읽고 읽을 수 없으면 뺀다(`resource-limit`은 측정량 이름 유지).
 - `layout: "strict"` Canvas에서 공간 reason(`guide-space`, `canvas-overflow`, `guide-collision`, `label-overlap`)에 `use`가
-  없으면 `use: "editCanvas"`와 `editCanvas({ layout: "auto" })` 문장을 덧붙인다.
+  없으면 `use: "editCanvas"`와 `editCanvas({ layout: "auto" })` 문장을 덧붙인다. 폭이 결정하는 거부(왼쪽·오른쪽
+  `canvasOverflow`, 또는 `guide-collision`/`label-overlap`)에서 prepared text metrics(schemaVersion 2)가 없으면 폭이
+  추정값이라는 문장과 `applyTextMetrics({ profile })`를 덧붙인다. Strict는 metrics가 있으면 그 측정 폭으로 판단한다
+  (`test/unit/layout/strict-measured-text.test.js`).
 - Extension action(`action()`으로 등록)은 계속 `action-failed`를 받는다.
 - Evidence: `test/contracts/refusal-contract.test.js`, `test/contracts/diagnostics.test.js`.
 
