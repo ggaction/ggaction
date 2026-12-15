@@ -15,3 +15,5 @@ export interface ViolinPlotOptions {
   area?: ViolinPlotAreaOptions;
   guides?: false | CartesianCategoricalGuideOptions;
 }
+
+/** `editViolinPlot` is `editPlot` under the violin plot's name: the options of `createViolinPlot` (not `id`). */

@@ -1,4 +1,5 @@
-export interface EditBoxPlotOptions {
+export interface EditBoxPlotOptions extends Omit<Partial<BoxPlotOptions>, "id" | "summary" | "color" | "target" | "data" | "x" | "y" | "whisker" | "width" | "outliers" | "box" | "median" | "outlier"> {
+  color?: BoxPlotOptions["color"] | false;
   summary?: BoxPlotSummaryFields | false;
   target?: string;
   data?: string;

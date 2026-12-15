@@ -67,6 +67,10 @@
     {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
     }
   ],
   "completionRequirements": {
@@ -86,7 +90,7 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "align",
@@ -152,7 +156,7 @@
   "callPatterns": [
     "editYAxisTitle({ target?, alongOffset?, align?, overlap?, baseline?, text?, position?, at? })"
   ],
-  "snippet": "program.editYAxisTitle({ alongOffset: 1 })",
+  "snippet": "program.editYAxisTitle({ alongOffset: \"auto\" })",
   "errors": [],
   "route": "/reference/actions/guides/#edityaxistitle"
 }

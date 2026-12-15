@@ -38,9 +38,12 @@
     "createRectMark",
     "encodeX",
     "encodeX2",
+    "encodeY",
+    "encodeY2",
     "createDerivedData"
   ],
   "editableVia": [
+    "removeReferenceBand",
     "editRuleMark",
     "editRectMark",
     "editScale",
@@ -188,7 +191,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "fill",
@@ -218,7 +221,7 @@
     {
       "name": "axis",
       "required": false,
-      "type": "\"x\" | \"y\""
+      "type": "\"x\" | \"y\" | undefined"
     },
     {
       "name": "population",

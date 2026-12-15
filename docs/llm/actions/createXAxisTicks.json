@@ -76,6 +76,10 @@
       "strategy": "documented-auto"
     },
     {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "omitted optional options",
       "strategy": "documented-default"
     }
@@ -146,7 +150,7 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     }
   ],
   "callPatterns": [

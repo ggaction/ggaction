@@ -56,6 +56,10 @@
   ],
   "inference": [
     {
+      "input": "offset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "scale",
       "strategy": "explicit-current-unique-or-error"
     },
@@ -93,7 +97,7 @@
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "scale",

@@ -165,7 +165,10 @@ The `text` option is constant-content shorthand.
 an explicit unit object: `{ value: 90, unit: "degrees" }` and
 `{ value: Math.PI / 2, unit: "radians" }` are equivalent. Structured values
 must contain exactly `value` and `unit`; the unit is either `"degrees"` or
-`"radians"`. The public boundary normalizes both forms to radians, so later
+`"radians"` (`"deg"` and `"rad"` are short spellings). A bare number may not
+exceed one full turn: `rotation: 45` is rejected (`reason: "rotation-unit"`)
+with `{ value: 45, unit: "degrees" }` to write instead, so degrees are never
+drawn as radians. The public boundary normalizes both forms to radians, so later
 Canvas, scale, source, and layout replay preserve one concrete meaning.
 `editTextMark`, `createMarkLabels`, and `createAnnotation` use the same rule.
 

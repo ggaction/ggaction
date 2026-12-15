@@ -1,6 +1,6 @@
 export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
   CreateDumbbellPlotOwnOptions,
-  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
+  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing" | "guides"
 >> & {
   value?: EndpointValueChannel;
   color?: EndpointSeriesChannel | false;

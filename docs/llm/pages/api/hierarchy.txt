@@ -198,7 +198,7 @@ createTreemapPlot(options?: TargetedOptions<TreemapPlotOptions>): ChartProgram
 
 Chart authoring. Draw nested rectangles from a stored treemap layout.
 
-The omitted first ID is `treemapPlot`; another owner needs an explicit ID. The layout must use method treemap. Cells default to fill #3b82f6, stroke #ffffff, width 1 and opacity 1. Origin and clipping match tree plots. Internal labels are hidden when padding leaves no label band; zero-value rectangles retain finite zero-area geometry.
+The omitted first ID is `treemapPlot`; another owner needs an explicit ID. The layout must use method treemap. With no layout in the chart, the plot lays out its hierarchy itself as `layoutHierarchy({ id: "<id>Layout", method: "treemap" })`; a treemap layout whose options omit `size`, `padding` or `method` fills the Canvas plot area in pixels, with padding 0 and `"squarify"`, and stores those values. Cells default to fill #3b82f6, stroke #ffffff, width 1 and opacity 1. Origin and clipping match tree plots. Internal labels are hidden when padding leaves no label band; zero-value rectangles retain finite zero-area geometry.
 
 ## editTreemapPlot
 

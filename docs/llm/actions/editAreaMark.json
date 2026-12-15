@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "marks",
   "summary": "Edit constant area appearance.",
-  "signature": "editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: \"error\" | \"break\"; }>): ChartProgram;",
+  "signature": "editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;",
   "intents": [
     "edit area mark",
     "edit",
@@ -128,7 +128,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"break\" | \"error\" | undefined"
+      "type": "PathMissingPolicy | undefined"
     }
   ],
   "callPatterns": [

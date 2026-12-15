@@ -40,11 +40,11 @@ Choose at most one ordering mode:
 
 | Mode | Value | Result |
 | --- | --- | --- |
-| Own measure | neither `values` nor `by` | The summary the plot draws for each category: the aggregate on the opposite position (`sum`, `mean`, `median`, `min`, `max`, or `count`), or the sector weight of a pie |
+| Own measure | neither `values` nor `by`, or `by: "value"` | The summary the plot draws for each category: the aggregate on the opposite position (`sum`, `mean`, `median`, `min`, `max`, or `count`), or the sector weight of a pie |
 | Explicit | `values: readonly (string | number | boolean)[]` | Listed categories first; omitted observed categories appended in first-appearance order |
 | Category | `by: "category"` | Numeric, boolean, or code-point lexical category order |
 | Frequency | `by: "count"` | Row count per category |
-| Summary | `by: { field, aggregate }` | `sum`, `mean`, `median`, `min`, or `max` of a finite quantitative field per category |
+| Summary | `by: { field, aggregate }` | `sum`, `mean`, `median`, `min`, or `max` of a finite quantitative field per category; `aggregate: "count"` is the row count, as `by: "count"` |
 
 Computed modes accept `direction: "ascending" | "descending"`; the default is
 `"ascending"`. Ties preserve the categories' source first-appearance order.

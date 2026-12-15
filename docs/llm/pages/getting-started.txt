@@ -189,6 +189,13 @@ await renderToPNG(program, { output: "cars.png", pixelRatio: 2 });
 | `ggaction/live` | Browsers | Stateful chart with tooltips, brushing, zoom and animated updates |
 | `ggaction/graph` | Modern ESM browsers and Node.js 20+ | Worker-side graph inference and edge-route preparation |
 
+A `ggaction/basic` program has only the Basic actions; calling another one,
+such as `editPlot` or `createTitle`, is a `TypeError` from JavaScript itself.
+Continue the same program with every action by passing it to the full entry's
+`chart`: `chart(program)` from `ggaction` returns a program with the same state,
+trace and history, so `chart(basicProgram).createTitle({ text: "Sales" })`
+draws the Basic chart with a title.
+
 All entries include TypeScript declarations. The package does not publish
 CommonJS entry points. Import `ggaction/png` and `ggaction/pdf` only from Node
 code; the browser-safe entries, including `ggaction/svg`, do not load filesystem

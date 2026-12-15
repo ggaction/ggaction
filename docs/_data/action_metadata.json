@@ -706,6 +706,38 @@
     "layer": "user-facing",
     "domain": "marks"
   },
+  "removeReferenceLine": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "removeReferenceBand": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "removeStatisticalReference": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "removeAnnotation": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
   "createLineMark": {
     "operation": "create",
     "authoringRoles": [
@@ -1589,6 +1621,22 @@
   },
   "createGuides": {
     "operation": "create",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "legend_and_title"
+  },
+  "removeAxes": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "legend_and_title"
+  },
+  "removeGuides": {
+    "operation": "remove",
     "authoringRoles": [
       "H3"
     ],

@@ -3,3 +3,10 @@ export interface EditTitleOptions
   text?: string;
   subtitle?: string | false;
 }
+
+/**
+ * Composition from a program: the hconcat and vconcat functions with this
+ * program first. They are not actions of the program (the composition is a
+ * new program whose trace starts at the composition), so they sit outside
+ * the action class.
+ */

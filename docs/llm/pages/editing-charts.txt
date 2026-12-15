@@ -187,7 +187,14 @@ after `editPlot({ aggregate: "mean" })` the categories are ordered by their
 means. An order that names its statistic, as in the example below, keeps it.
 An order given as a list of `values` belongs to the category field it lists:
 `editPlot({ category })` to another field draws the new categories in their
-default order. Labels on a part the new kind does not have (a box plot's
+default order, and the listed order comes back when the field does, whether
+the field returns through `editPlot`, `switchMark` or `encodeX`. A later order
+for that field replaces it. In the same way a part you turn off keeps the
+paint you gave it (error-bar caps, a gradient plot's centre, a regression
+band), a legend title you wrote comes back with its field, and data you bound
+to one part of a plot (`bindMarkData({ target: "rcPoints", data })`) stays
+bound through the plot's later revisions. `bindMarkData` on the plot itself is
+`editPlot({ data })`. Labels on a part the new kind does not have (a box plot's
 median) move to the new mark and show its value; labels you created without
 naming content show what the new mark stands for. An axis you removed stays
 removed for the role it showed, also after the plot turns. Editing one part of
@@ -221,9 +228,14 @@ The [role-word table](../../api/basic-charts/) lists them for each kind.
 `editPlot` also takes any option of the action that created the plot, under
 the same name: `y` for a bar plot, `summary` for a dot or lollipop plot, `field`
 and `maxBins` for a histogram. An object option keeps the keys you do not
-name, so `{ y: { aggregate: "mean" } }` keeps the field. A kind's own editor,
-such as `editRaincloudPlot` or `editECDFPlot`, takes the same options and
-makes the same revision.
+name, so `{ y: { aggregate: "mean" } }` keeps the field; naming another
+field drops a `fieldType` stated for the old one, so the new field's type is
+inferred unless you state it. A kind's own editor (`editBoxPlot`,
+`editViolinPlot`, `editGradientPlot`, `editRadarPlot`, `editEndpointPlot`,
+`editECDFPlot`, `editRaincloudPlot`) is `editPlot` under the kind's name: it
+takes the options of the kind's create action, makes the same revision and
+draws the same chart. A field the data does not have is refused before the plot
+changes, with `reason: "field-unavailable"`.
 
 `switchMark` accepts `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`,
 `rose`, `radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`,
@@ -512,7 +524,15 @@ const appended = base.createBarPlot({ x: "region", y: { field: "sales", aggregat
  by side. `createDotPlot`, `createLollipopPlot`, `createBoxPlot` and
  `createViolinPlot` take the same request as `color`. Removing that color with
  `removeEncoding({ target, channel: "color" })` draws the plot without the
- series again.
+ series again, on every kind (a bar's stacked segments included), as
+ `editPlot({ color: false })` does.
+- **An inferred type follows the field.** `encodeX({ field })` and the other
+ position encoders infer the type of a new field, as `editPlot` does: after
+ `encodeX({ field: "country" })`, `encodeX({ field: "units" })` draws units
+ as quantitative. A `fieldType` you stated stays for the next field until you
+ state another. Labels made without naming their content
+ (`createMarkLabels()`) show what the mark stands for after the encoding
+ changes, through either door.
 - **A kind without a series says so.** A gradient or raincloud plot is refused
  with `reason: "no-series"`; a column that exists nowhere is refused with
  `reason: "field-unavailable"` and the columns there are.

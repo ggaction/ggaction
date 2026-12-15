@@ -46,7 +46,8 @@
     "createScale"
   ],
   "editableVia": [
-    "editAnnotation"
+    "editAnnotation",
+    "removeAnnotation"
   ],
   "supports": {
     "entryPoints": [
@@ -153,7 +154,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "fill",

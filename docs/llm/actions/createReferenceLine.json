@@ -40,6 +40,7 @@
     "createDerivedData"
   ],
   "editableVia": [
+    "removeReferenceLine",
     "editRuleMark",
     "editRectMark",
     "editScale",
@@ -182,7 +183,7 @@
     {
       "name": "axis",
       "required": false,
-      "type": "\"x\" | \"y\""
+      "type": "\"x\" | \"y\" | undefined"
     },
     {
       "name": "population",

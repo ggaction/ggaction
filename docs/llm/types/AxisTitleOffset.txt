@@ -1,1 +1,1 @@
-export type AxisTitleOffset = number | Readonly<{ from: "labels"; gap: number }>;
+export type AxisTitleOffset = number | Readonly<{ from: "labels"; gap: number }> | GuideOffsetReset;

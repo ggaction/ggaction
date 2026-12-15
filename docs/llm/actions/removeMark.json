@@ -30,17 +30,17 @@
   "wraps": [
     "editSemantic",
     "editGraphics",
-    "editXAxisLine",
-    "editXAxisTicks",
-    "editXAxisLabels",
-    "editXAxisTitle",
     "editYAxisLine",
     "editYAxisTicks",
     "editYAxisLabels",
     "editYAxisTitle",
     "removeXAxis",
     "removeYAxis",
-    "removeGrid"
+    "removeGrid",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle"
   ],
   "editableVia": [],
   "supports": {

@@ -65,6 +65,10 @@
       "strategy": "documented-auto"
     },
     {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
     }
@@ -106,7 +110,7 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "target",

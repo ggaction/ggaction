@@ -107,12 +107,17 @@
     {
       "name": "strokeDash",
       "required": false,
-      "type": "Omit<{ field: string; value?: undefined; target?: string | undefined; fieldType?: \"nominal\" | \"ordinal\" | undefined; scale?: DashScaleOptions | undefined; }, \"target\"> | Omit<...> | undefined"
+      "type": "string | Omit<{ field: string; value?: undefined; target?: string | undefined; fieldType?: \"nominal\" | \"ordinal\" | undefined; scale?: DashScaleOptions | undefined; }, \"target\"> | Omit<...> | undefined"
+    },
+    {
+      "name": "missing",
+      "required": false,
+      "type": "PathMissingPolicy | undefined"
     },
     {
       "name": "line",
       "required": false,
-      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; missing?: \"break\" | \"error\" | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }) | undefined"
+      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; missing?: PathMissingPolicy | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }) | undefined"
     },
     {
       "name": "x",

@@ -1,1 +1,6 @@
 export type YAxisPosition = "left" | "right";
+/**
+ * One unit rule for every rotation option: a bare number is radians, and
+ * `{ value, unit }` states the unit (`"deg"` and `"rad"` are short spellings).
+ * A bare number past one full turn is refused with the degrees form to write.
+ */

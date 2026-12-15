@@ -55,6 +55,10 @@
   ],
   "inference": [
     {
+      "input": "offset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "labelMap",
       "strategy": "documented-auto"
     },
@@ -90,7 +94,7 @@
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "format",

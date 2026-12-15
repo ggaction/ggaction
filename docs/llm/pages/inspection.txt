@@ -139,13 +139,12 @@ contract as the public reference. Required options, unknown options, an
 explicit target mismatch, known missing fields, and supported mark-family
 constraints use the same appearance-channel policy as the actual encoding actions
 (including Rect opacity and stroke width) and appear in `requirements`, `checks`, and structured `findings`.
-`applicability: "supported"` means the static checks passed; numerical fitting,
-allocation, and rendering remain `not_run`. Registered extension actions with
-no built-in descriptor return `unverified`.
-
-Static checks cannot see what layout, data and earlier steps decide. Add
-`execute: true` to run the call as well. A program is immutable, so the run
-changes nothing either way:
+`applicability: "supported"` means the call runs on this program: static checks
+cannot see what layout, data and earlier steps decide, so `describeAction` also
+runs the call. A program is immutable, so the run changes nothing either way.
+`execute: false` asks for the static checks alone; a call that passes them then
+reads `unverified`, never `supported`, since it was not run. Registered extension
+actions with no built-in descriptor return `unverified`.
 
 ```javascript
 const check = describeAction(program, {
@@ -165,8 +164,9 @@ the library knows it, the action to `use` instead and its `candidates`. A
 passing call that names no `target` adds a `target` check naming each mark it
 changed (`code: "resolved-target"`, the mark in `resource`): `reason:
 "current-mark"` when that is the mark made last, `"only-candidate"` when it is
-the one mark the action applies to. Without `execute: true` only the static
-checks run, so a call that would be rejected can still read `supported`.
+the one mark the action applies to; on a chart with several plots
+`candidates` lists them. With `execute: false` only the static
+checks run, and the `execution` check stays `not_run`.
 
 Literal comparison values in `filterMarks`, `selectMarks`, and `editMarkSelection`
 are not field references. Their `field` option selects the column; a string
@@ -188,6 +188,35 @@ even when the title text is unchanged. It ignores trace-only IDs, current select
 and cache identity. Changes are classified as `data`, `binding`, `structure`,
 `scale`, `guide`, or `style`. A targeted comparison also includes changed
 downstream consumers and sets `completeProgramComparison: false`.
+
+## Compare chart meaning
+
+Two programs built by the same calls, a replayed program, or a saved program
+loaded again allocate their own dataset lineage, generated row keys and the
+graphic IDs derived from them. `sameChart` ignores that identity and compares
+what the programs say and draw.
+
+```javascript
+import { chart } from "ggaction";
+import { programMeaning, sameChart } from "ggaction/inspection";
+
+const rows = [{ month: "Jan", sales: 12 }, { month: "Feb", sales: 18 }];
+const build = () => chart()
+  .createCanvas({ width: 480, height: 300 })
+  .createData({ values: rows })
+  .createBarPlot({ x: "month", y: "sales" });
+
+const first = build();
+const second = build();
+const same = sameChart(first, second);
+const titled = sameChart(first, second.createTitle({ text: "Sales" }));
+const meaning = programMeaning(first);
+```
+
+`same` is `true` and `titled` is `false`. `programMeaning` returns the frozen
+`semanticSpec`, `graphicSpec`, `compositionSpec` and `children` with allocated
+identity removed; trace, current selection context, settings and caches are not
+part of it.
 
 ## Inspect concrete results
 
@@ -215,6 +244,15 @@ reported as a valid partial result.
 `axis-title-kept` (code `authored-state-kept`) when an axis title you wrote
 stayed through a plot edit that changed the variable the axis shows. Its `use`
 names `editXAxisTitle` or `editYAxisTitle`.
+
+It also reports each choice a call made for you (`code: "resolved-target"`,
+severity `info`). A call that named no `target` while the chart had more than
+one plot reports the mark it changed (`reason: "current-mark"` or
+`"only-candidate"`, the mark in `resource`, the plots in `candidates`). A plot
+made without `data` while the chart had more than one dataset reports the
+dataset it read (`reason: "current-data"` or `"only-candidate"`, the dataset
+in `resource`, the datasets in `candidates`). A chart with one plot and one
+dataset reports none.
 
 Targets use `{ kind, id, childPath? }`, where `kind` is `data`, `mark`, `scale`,
 `coordinate`, `guide`, or a `StoredResourceKind` such as `image` or `parameter`.

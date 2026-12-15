@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 3,
+  "name": "removeReferenceBand",
+  "layer": "user-facing",
+  "domain": "marks",
+  "summary": "Remove one note of the kind the matching create action made, through removeMark.",
+  "signature": "removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;",
+  "intents": [
+    "remove reference band",
+    "remove",
+    "delete",
+    "graphical mark",
+    "mark appearance",
+    "reference band",
+    "target interval"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing reference band"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark"
+  ],
+  "editableVia": [],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing reference band"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    }
+  ],
+  "callPatterns": [
+    "removeReferenceBand({ target? })"
+  ],
+  "snippet": "program.removeReferenceBand({})",
+  "errors": [],
+  "route": "/reference/actions/marks/#removereferenceband"
+}

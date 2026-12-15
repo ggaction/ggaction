@@ -102,7 +102,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"break\" | \"error\" | undefined"
+      "type": "PathMissingPolicy | undefined"
     },
     {
       "name": "color",

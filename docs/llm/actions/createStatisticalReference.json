@@ -36,7 +36,9 @@
     "createReferenceLine",
     "createReferenceBand"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "removeStatisticalReference"
+  ],
   "supports": {
     "entryPoints": [
       "default"
@@ -55,7 +57,7 @@
   "inference": [
     {
       "input": "source",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "target",
@@ -81,13 +83,13 @@
     },
     {
       "name": "source",
-      "required": true,
-      "type": "string"
+      "required": false,
+      "type": "string | undefined"
     },
     {
       "name": "axis",
-      "required": true,
-      "type": "\"x\" | \"y\""
+      "required": false,
+      "type": "\"x\" | \"y\" | undefined"
     },
     {
       "name": "population",

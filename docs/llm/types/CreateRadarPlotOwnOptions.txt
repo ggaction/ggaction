@@ -19,3 +19,8 @@ export type CreateRadarPlotOwnOptions = {
   | { category: RadarCategoryChannel; value: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }
   | { wide: RadarWideOptions; category?: never; value?: never }
 );
+/**
+ * `editRadarPlot` is `editPlot` under the radar's name: the options of
+ * `createRadarPlot` (not `id`). `wide` revises the dimensions: unstated parts
+ * (fields, summary, normalize) stay as they were.
+ */

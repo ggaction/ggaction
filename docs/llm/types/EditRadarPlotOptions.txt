@@ -1,4 +1,3 @@
-export interface EditRadarPlotOptions {
-  target?: string;
-  wide: { fields: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
-}
+export type EditRadarPlotOptions = { target?: string } & Omit<Partial<CreateRadarPlotOwnOptions>, "id" | "wide"> & {
+  wide?: { fields?: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
+};

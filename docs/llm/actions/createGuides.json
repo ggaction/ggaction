@@ -34,7 +34,9 @@
     "createGrid",
     "createLegend"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "removeGuides"
+  ],
   "supports": {
     "entryPoints": [
       "default",

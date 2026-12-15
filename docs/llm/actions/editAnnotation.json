@@ -40,7 +40,8 @@
     "editSemantic"
   ],
   "editableVia": [
-    "editAnnotation"
+    "editAnnotation",
+    "removeAnnotation"
   ],
   "supports": {
     "entryPoints": [

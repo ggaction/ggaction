@@ -1,6 +1,6 @@
 export type CreateBarPlotOwnOptions = {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;

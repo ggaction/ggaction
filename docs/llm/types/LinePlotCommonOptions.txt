@@ -4,10 +4,12 @@ interface LinePlotCommonOptions {
   coordinate?: string;
   color?: LineCategoricalColorChannel<CategoricalColorScaleOptions>;
   groupBy?: string | readonly [string, ...string[]];
-  strokeDash?: BasicStrokeDashChannel;
+  strokeDash?: BasicStrokeDashChannel | string;
+  /** Rows with a missing position: left out and the line breaks there (default where positions allow), or refused. */
+  missing?: PathMissingPolicy;
   line?: StrokeStyleDetails & {
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     strokeWidth?: number;
     curve?: CurveInterpolation;
     tension?: number;

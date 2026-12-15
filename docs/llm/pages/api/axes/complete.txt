@@ -116,8 +116,27 @@ Title alignment (`left`, `center`, `right`) and baseline (`top`, `hanging`, `mid
 `alphabetic`, `ideographic`, `bottom`) apply before rotation. Defaults remain center/middle.
 Multiline titles keep their text and 1.2×font-size spacing; top/hanging/alphabetic
 anchor the first line, bottom/ideographic the last, and middle centers the block.
-Omitted edits retain explicit settings. Explicit defaults restore alignment/baseline;
-remove and recreate a title without `offset` to restore automatic title clearance.
+Omitted edits retain explicit settings. Explicit defaults restore alignment/baseline.
+
+`"auto"` gives an offset back to the layout. It is the one reset word for
+every guide offset an edit can set: the axis title's `offset` and
+`alongOffset`, the labels' `offset` and `alongOffset`, the ticks'
+`alongOffset`, the complete axis `offset`, a legend's `offset`
+(`editLegend`), a chart title's `offset` and `alongOffset` (`editTitle`), and
+a facet header's `offset` (`editFacetHeaders`). The guide then stands where it
+does when no offset is stated, so setting an offset and then saying `"auto"`
+draws the chart as it was before both. A legend that `alongOffset` made a
+group stays a group, with the offset back at zero.
+
+An offset you state is a minimum: labels that grow past a title's offset move
+the title outward, exactly as they move a title with no stated offset, and the
+stated number is kept. A title measured from its labels
+(`offset: { from: "labels", gap }`) is measured from the label ink on its own
+side of the axis. It stays when that side shows none (the labels are removed,
+all empty, or drawn on the other side): it is then measured from the end of
+the ticks there, or from the axis line when there are no ticks, and from the
+labels again when they return. An animated transition changes such a title
+with the layout (`reason: "guide-layout"`) instead of along a label path.
 
 Explicit label `align` changes text anchoring before rotation while keeping existing
 resolved label positions. It takes precedence over inferred side/flush anchoring.
@@ -271,9 +290,14 @@ the margin must already be large enough, and the call is rejected otherwise
 
 Cartesian label styles accept `rotation`, `maxWidth`, `wrap`, `lineHeight`, and
 `overlap` in focused label actions, ticks-and-labels groups, and complete axis
-facades. Numeric rotations are radians; `{ value, unit }` accepts radians or
-degrees. Setting a positive `maxWidth` stores deterministic word or character
-wrapping as concrete text lines. Word wrapping is the default, and an oversized
+facades. A bare number is radians in every rotation option, and
+`{ value, unit }` states `"degrees"` or `"radians"` (`"deg"` and `"rad"` are
+short spellings). A bare number larger than one full turn is rejected
+(`reason: "rotation-unit"`) with the degrees form to write, so `rotation: 45`
+is never drawn as 45 radians. Setting a positive `maxWidth` stores deterministic word or character
+wrapping as concrete text lines. `wrap` without `maxWidth` wraps each label at
+the room it has along the axis (its band, or the gap to its neighbour); no
+width is stored, so the lines follow the Canvas. Word wrapping is the default, and an oversized
 word is split only between Unicode grapheme clusters using `Intl.Segmenter`.
 Combining marks, Hangul sequences, and emoji clusters stay intact, even when a
 single cluster exceeds `maxWidth`. LF, CRLF, and CR breaks preserve separate
@@ -342,7 +366,10 @@ for line spacing, blank lines and bounds checks.
 
 Cartesian title `rotation` accepts a finite legacy number in radians or an
 explicit `{ value, unit: "degrees" | "radians" }` object. Both forms normalize
-to radians before materialization. This does not change the degree-valued
+to radians before materialization. A bare number is radians in every rotation
+option and may not exceed one full turn: a larger one is rejected
+(`reason: "rotation-unit"`) with the degrees form to write. `"deg"` and `"rad"`
+are short spellings of the units. This does not change the degree-valued
 `angle` used to place radial-axis components.
 
 Use axis-only `format: "ticks"` to infer fixed decimal precision from each axis's

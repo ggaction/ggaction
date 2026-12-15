@@ -1,5 +1,9 @@
 export interface FitCanvasOptions {
-  /** Exact inner plot mode: distribute spare outer space around visible content. */
+  /**
+   * `"center"` centres the plot. Around an exact inner plot the spare outer
+   * space is shared out evenly; on a Canvas of a fixed size opposite margins
+   * are made equal, each the larger of the two its guides need.
+   */
   align?: "preserve" | "center";
   /** Minimum fitted margin on every Canvas edge. Defaults to 0. */
   padding?: number;
@@ -9,6 +13,11 @@ export interface FitCanvasOptions {
   minPlotHeight?: number;
   /** Maximum binary-search probes per edge. Defaults to 32; maximum 64. */
   iterationLimit?: number;
-  /** Reject an unsatisfied fit or preserve it with a structured overflow result. */
+  /**
+   * Reject an unsatisfied fit or preserve it with a structured overflow result.
+   * The stored result's `status` is `"fit"`, `"overflow"`, or `"unfitted"`: a
+   * side whose present margin does not hold the guides exactly is left as it
+   * is and listed in `unfitted` with the layout's message and reason.
+   */
   overflow?: "error" | "report";
 }

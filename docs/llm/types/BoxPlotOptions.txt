@@ -40,3 +40,8 @@ export interface BoxPlotOptions {
   };
   guides?: false | BoxPlotGuideOptions;
 }
+
+/**
+ * `editBoxPlot` is `editPlot` under the box plot's name: it takes the options
+ * of `createBoxPlot` (not `id`), and `false` puts a colour or summary down.
+ */

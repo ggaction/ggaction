@@ -363,6 +363,8 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`navigateProjection`](../../../reference/actions/charts-data/#navigateprojection) | H3 | user-facing | core |
 | [`orderCategories`](../../../reference/actions/encodings/#ordercategories) | H2 | user-facing | encodings |
 | [`packPoints`](../../../reference/actions/marks/#packpoints) | H3 | user-facing | marks |
+| [`removeAnnotation`](../../../reference/actions/marks/#removeannotation) | H3 | user-facing | marks |
+| [`removeAxes`](../../../reference/actions/guides/#removeaxes) | H3 | user-facing | legend_and_title |
 | [`removeCategoryOrder`](../../../reference/actions/encodings/#removecategoryorder) | H2, H3 | user-facing | encodings |
 | [`removeCompositionChild`](../../../reference/actions/charts-data/#removecompositionchild) | H3 | user-facing | composition |
 | [`removeCoordinate`](../../../reference/actions/charts-data/#removecoordinate) | H3 | user-facing | core |
@@ -370,6 +372,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`removeEncoding`](../../../reference/actions/encodings/#removeencoding) | H2, H3 | user-facing | encodings |
 | [`removeFacet`](../../../reference/actions/charts-data/#removefacet) | H3 | user-facing | composition |
 | [`removeGrid`](../../../reference/actions/guides/#removegrid) | H3 | user-facing | grid |
+| [`removeGuides`](../../../reference/actions/guides/#removeguides) | H3 | user-facing | legend_and_title |
 | [`removeJitter`](../../../reference/actions/marks/#removejitter) | H3 | user-facing | marks |
 | [`removeLabelLayout`](../../../reference/actions/marks/#removelabellayout) | H3 | user-facing | marks |
 | [`removeLegend`](../../../reference/actions/guides/#removelegend) | H3 | user-facing | legend_and_title |
@@ -386,9 +389,12 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`removePointPacking`](../../../reference/actions/marks/#removepointpacking) | H3 | user-facing | marks |
 | [`removePointRadius`](../../../reference/actions/encodings/#removepointradius) | H2, H3 | user-facing | encodings |
 | [`removeRadialAxis`](../../../reference/actions/guides/#removeradialaxis) | H3 | user-facing | axes |
+| [`removeReferenceBand`](../../../reference/actions/marks/#removereferenceband) | H3 | user-facing | marks |
+| [`removeReferenceLine`](../../../reference/actions/marks/#removereferenceline) | H3 | user-facing | marks |
 | [`removeRegression`](../../../reference/actions/statistics/#removeregression) | H1, H3 | user-facing | statistics |
 | [`removeResource`](../../../reference/actions/charts-data/#removeresource) | H3 | user-facing | core |
 | [`removeScale`](../../../reference/actions/charts-data/#removescale) | H3 | user-facing | core |
+| [`removeStatisticalReference`](../../../reference/actions/marks/#removestatisticalreference) | H3 | user-facing | marks |
 | [`removeTextMetrics`](../../../reference/actions/charts-data/#removetextmetrics) | H3 | user-facing | core |
 | [`removeTheme`](../../../reference/actions/charts-data/#removetheme) | H3 | user-facing | core |
 | [`removeThetaAxis`](../../../reference/actions/guides/#removethetaaxis) | H3 | user-facing | axes |

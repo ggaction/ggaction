@@ -1,5 +1,5 @@
 export interface EditRaincloudPlotOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   target?: string;
   data?: string;
   coordinate?: string;

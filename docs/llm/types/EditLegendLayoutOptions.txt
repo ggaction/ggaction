@@ -16,9 +16,9 @@ export interface EditLegendLayoutOptions {
   /** Categorical legends accept a positive column count on every supported position. */
   columns?: number;
   /** Signed logical pixels along the edge: right for top/bottom and in-plot corners, down for left/right. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   /** Single top/bottom edge: gap from the plot to the nearest occupied legend edge. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** bottom is gradient-only; left retains the existing categorical/opacity rules. */
   titlePosition?: "top" | "left" | "bottom";
   /** Explicit spacing override; vertical creation defaults to 18 logical pixels. */

@@ -4,7 +4,7 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:084e32bca44a5c683b5eb903c093479ffeff94d4f49e23425d1d58faf0d78ca0",
+    "contractId": "sha256:35d6704b4706855f1b2ce1e20010910bca2218fb0d0bd0540a1e96d8f531eec8",
     "sourceRef": "main",
     "baseline": {
       "tag": "v0.0.13",
@@ -49,8 +49,8 @@
         "package-entries-and-compatibility",
         "runnable-repository-examples"
       ],
-      "bytes": 8153,
-      "sha256": "a6e5343d95e8cdddacababec96229ef2da7c0c7cbbd0c71cb8f3b8203c755187"
+      "bytes": 8578,
+      "sha256": "23021992eaac6952e9c3f815fb9fe85c3838ac4523ae9a9d25c766c737357835"
     },
     {
       "order": 3,
@@ -71,8 +71,8 @@
         "layout-on-a-fixed-canvas",
         "when-a-call-is-rejected"
       ],
-      "bytes": 34429,
-      "sha256": "e6f42352682f0e1e79ecd201c4812e70d90262a20c766538d281492adeb69a7c"
+      "bytes": 35919,
+      "sha256": "c2eece2dd937d4e695efe9114d4b9c7d47225a0d515439a6ea58a65da559c814"
     },
     {
       "order": 4,
@@ -863,8 +863,8 @@
         "advanced-authoring",
         "createtextplot"
       ],
-      "bytes": 32899,
-      "sha256": "a77e759ce883566428b7a4a51734fe2360802eb87f559abf4274aab354093336"
+      "bytes": 34854,
+      "sha256": "9bd3b9bc21ca128c5fecd099b1f8854b801548e2167ddd14c47ce959dc20ef67"
     },
     {
       "order": 53,
@@ -903,8 +903,8 @@
         "keep-the-outer-canvas-fixed",
         "related"
       ],
-      "bytes": 16111,
-      "sha256": "66339a719ab67dabf7ffe45050eb171534e6cf6d945387d9368b570fafdb79ba"
+      "bytes": 16876,
+      "sha256": "f8e1d8f08bf135ec017e289209309aa294790dcbef779f251513d7a6eb0fdd16"
     },
     {
       "order": 55,
@@ -1042,8 +1042,8 @@
         "tick-marks",
         "related"
       ],
-      "bytes": 8708,
-      "sha256": "45ce8215a881d2132cc02ec145f183ec50b2a452268be31aa07ff835b42ac31d"
+      "bytes": 9741,
+      "sha256": "3f06039f3ca2e033ab54ce4ad53fed9e0d63c5899061aae2b01c12aaeb33e44b"
     },
     {
       "order": 63,
@@ -1141,8 +1141,8 @@
         "numeric-pixel-offsets",
         "related"
       ],
-      "bytes": 18209,
-      "sha256": "cef88e1d1b01dd185d27dedda75939c4fe23697a6cb89cad11046c5c6b0b791d"
+      "bytes": 18445,
+      "sha256": "46e15877bf7662e685d0806ecbe4edda3ae5c6dfa67ddc25a56a94a8350619ce"
     },
     {
       "order": 68,
@@ -1329,8 +1329,8 @@
         "errors-and-limitations",
         "related"
       ],
-      "bytes": 9140,
-      "sha256": "f3eff4547128b9ec50c5e41f49a85523509eb513fac83ef298540acb883ce8ba"
+      "bytes": 9641,
+      "sha256": "32041ebe90df1bb2cdafe3ef2bc8f54707b18cbf484b850d283dcdadc07bcd3a"
     },
     {
       "order": 78,
@@ -1383,8 +1383,8 @@
         "weighted-concrete-blends",
         "related"
       ],
-      "bytes": 43667,
-      "sha256": "92ffe09a7c01d456fc51a5f6a0748e14eb32e19bc675dfc51ac9d762f767f456"
+      "bytes": 43887,
+      "sha256": "32c3425d47f4043d27d610d5637e2157e9629f5a230d3b6d44415f99f513a5c0"
     },
     {
       "order": 80,
@@ -1511,8 +1511,8 @@
         "shared-color-legends",
         "nested-responsive-panels"
       ],
-      "bytes": 13188,
-      "sha256": "f3f651d8e7d4ddb5abff6ea85f5a1c0def53c123dbaf40404e6aaefe1d62fb6d"
+      "bytes": 13537,
+      "sha256": "67de4e4d33870d6642f4fe3b10f8a24259f0bfd36cf72975e9b82a2b0e8a5e21"
     },
     {
       "order": 85,
@@ -1596,8 +1596,8 @@
         "polar-categories-and-legend-order",
         "related"
       ],
-      "bytes": 5519,
-      "sha256": "70ea7de9b0d503eef1bc9573653f5446da1f34c2f564412fd8a280b3815ba578"
+      "bytes": 5594,
+      "sha256": "6444e7e497d57e240cf5151cb4d8dd1999e39592a2da74ce875787fe09bbb5a2"
     },
     {
       "order": 90,
@@ -2001,8 +2001,8 @@
         "dashed-frames",
         "related"
       ],
-      "bytes": 30093,
-      "sha256": "2eedec001eb957ac2bc308448eefc847438ae98d1d389951e886d803560b906d"
+      "bytes": 30643,
+      "sha256": "9c2334a9c254eba7100b326c486626334c73c7d246188f7b94a85a63e31cd805"
     },
     {
       "order": 113,
@@ -2131,8 +2131,8 @@
         "snapshot-formats",
         "related"
       ],
-      "bytes": 22033,
-      "sha256": "3bb174324d581c39d5bb7f76a903473b1313169e3a6b2086404f13237fa715f6"
+      "bytes": 21941,
+      "sha256": "ace026aa4a68b9e4bc422a037602af1258e4a926857cdc1b79d63e19ebfeea8f"
     },
     {
       "order": 121,
@@ -2148,13 +2148,14 @@
         "expression-functions",
         "preflight-an-action",
         "compare-immutable-revisions",
+        "compare-chart-meaning",
         "inspect-concrete-results",
         "appearance-provenance",
         "responsive-layout-decisions",
         "related"
       ],
-      "bytes": 14197,
-      "sha256": "c12235e175837f9636d508b6a2e24008c4efccaa0871c6c1d975abe5e9edafbd"
+      "bytes": 15939,
+      "sha256": "7709ba82f8e38cf71e3e6c0ee35c23b30abac7fe1a4270223f926c47473dc18b"
     },
     {
       "order": 122,
@@ -2173,8 +2174,8 @@
         "diagnosis-order",
         "related"
       ],
-      "bytes": 44431,
-      "sha256": "2904b6643f676764feedfc362b9636a5e6b9e6bd307a975b62c2f658ae27e6ec"
+      "bytes": 51419,
+      "sha256": "e5607849954c14575d54498b272554a579de6ea793b572f5c482660ae2d4c4cb"
     },
     {
       "order": 123,
@@ -2272,8 +2273,8 @@
         "action-reference",
         "exact-action-lookup"
       ],
-      "bytes": 40848,
-      "sha256": "e70b32882889a3948623ffaef5d632fff35e1fbe224ec2bdcd33f35ac768be36"
+      "bytes": 41466,
+      "sha256": "bcd4df37b1ed99d8c738825fd79120c2452ecb404cd8d79dd6886700f7fd8fab"
     },
     {
       "order": 129,
@@ -2433,8 +2434,8 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 280013,
-      "sha256": "92903d5f7ebeb7b2cc937f2e08ec034363fa2c786315ca1fdd3aaad4d9321d3f"
+      "bytes": 281411,
+      "sha256": "4cae57d302748f686e73be6d076655ab832955629a888f2e3ea23d45b4b8c15e"
     },
     {
       "order": 130,
@@ -2466,6 +2467,10 @@
         "packpoints",
         "removepointpacking",
         "removemark",
+        "removereferenceline",
+        "removereferenceband",
+        "removestatisticalreference",
+        "removeannotation",
         "createlinemark",
         "editlinemark",
         "createbarmark",
@@ -2510,10 +2515,11 @@
         "edittrailplot",
         "createtableplot",
         "edittableplot",
+        "removereferenceline-removereferenceband-removestatisticalreference-removeannotation",
         "related"
       ],
-      "bytes": 156541,
-      "sha256": "1dd2e281c53e0e8661daf2b35932f1782436799e76db57415ef23b049033cd6a"
+      "bytes": 162141,
+      "sha256": "c78fe881171153b88881ecdff5104771d567dba956004efb4119a59eaae47f1f"
     },
     {
       "order": 131,
@@ -2564,8 +2570,8 @@
         "encodechannels",
         "related"
       ],
-      "bytes": 84495,
-      "sha256": "a41f1fa729b931fdd2733242b4d3b2c6de6e192f699e24cabadc61aef12d1569"
+      "bytes": 84506,
+      "sha256": "e3b0c21ee6c0f4f39f679681469e994976fa4c535e81b6955483ce290d526797"
     },
     {
       "order": 132,
@@ -2627,8 +2633,8 @@
         "semantic-resources-and-regression-layers",
         "related"
       ],
-      "bytes": 94307,
-      "sha256": "36620744febc0789617f612a60dd1092828e19e68dbd03cb46ce0f8b207c9899"
+      "bytes": 95143,
+      "sha256": "889021c44f9df58ba4263208d9606162f9603b31c39b5882ffe4567278518c8c"
     },
     {
       "order": 133,
@@ -2686,6 +2692,8 @@
         "editlegendsymbols",
         "editlegendborder",
         "createguides",
+        "removeaxes",
+        "removeguides",
         "removelegend",
         "createtitle",
         "edittitle",
@@ -2723,10 +2731,11 @@
         "complete-axis-removal",
         "directional-grids",
         "focused-legend-edits",
+        "removeaxes-removeguides",
         "related"
       ],
-      "bytes": 149352,
-      "sha256": "752946dcb0becc0e248ac7a32b28cc4e86aca6b7aac810520a3f39abc6969e73"
+      "bytes": 152282,
+      "sha256": "d3b6cc89905a56fa426046cfb621d3c1415eb4b4e90c107963c8862922b99e8d"
     },
     {
       "order": 134,
@@ -2798,8 +2807,8 @@
         "rendering-functions",
         "internal-trace-operations"
       ],
-      "bytes": 114539,
-      "sha256": "16e32b38802655587f29c273a6d8e8dbd5366e6a7705d6c22a12048a20963c4f"
+      "bytes": 120818,
+      "sha256": "b8acab253dea76560f911df7331988dc3685676358a8d8d54bac97d183daeabb"
     },
     {
       "order": 137,
@@ -3379,6 +3388,7 @@
         "type-graticuleoptions",
         "type-griddirectionoptions",
         "type-groupencodingoptions",
+        "type-guideoffsetreset",
         "type-guidevisibilityoptions",
         "type-heatmapbaseoptions",
         "type-heatmapbinoptions",
@@ -3468,6 +3478,7 @@
         "type-meanconfidenceintervalmethod",
         "type-measuredradialguideoptions",
         "type-measuredradiusscaleoptions",
+        "type-missingpolicy",
         "type-mixedroleown",
         "type-mixedrolewords",
         "type-namedcompleteaxis",
@@ -3529,6 +3540,7 @@
         "type-partitionplotoptions",
         "type-pathfillrule",
         "type-pathlegendoptions",
+        "type-pathmissingpolicy",
         "type-pathorderencodingoptions",
         "type-patternpaint",
         "type-piecategory",
@@ -3638,9 +3650,11 @@
         "type-regressionstatisticsdataoptions",
         "type-removeaxisoptions",
         "type-removecategoryorderoptions",
+        "type-removechartnoteoptions",
         "type-removecompositionchildoptions",
         "type-removefacetoptions",
         "type-removegridoptions",
+        "type-removeguidesoptions",
         "type-removejitteroptions",
         "type-removelabellayoutoptions",
         "type-removelegendoptions",
@@ -3797,8 +3811,8 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 561933,
-      "sha256": "6013a51ff7b1bc542e1aa59faa0735c735acf6ef507e08d7081d07a35bc0a75e"
+      "bytes": 569130,
+      "sha256": "9b35743d0220eb88b3e8eadfd8a0ef11ffd2d96b93b9ea4ea59673bbb286eac1"
     },
     {
       "order": 138,
@@ -4183,7 +4197,7 @@
         "migration-from-v0013"
       ],
       "bytes": 5627,
-      "sha256": "181ac7f0c0ad2955a5c973d116553e5a950f9e83ed1a815a3d120cc949c18fc2"
+      "sha256": "267af105219a4df5855faa68f5b5b7b1a129113f6144bd312dc1a10d7fb18949"
     },
     {
       "order": 161,
@@ -4200,8 +4214,8 @@
         "intentional-title-label-overlap",
         "responsive-labels"
       ],
-      "bytes": 27580,
-      "sha256": "7aefa36491770164330aa1c37784f55f20b899e36504c206fdd53302c3213930"
+      "bytes": 29424,
+      "sha256": "b9808d158884d35a120ecf75af1491d69bbfb2d493342ed933df76c40bf02153"
     },
     {
       "order": 162,
@@ -4255,8 +4269,8 @@
         "revising-and-restoring",
         "outlines-and-shadows"
       ],
-      "bytes": 14676,
-      "sha256": "05401ced730ad595d7157ff49ea485c8779947b1487abae25a5ef2375512cb97"
+      "bytes": 14969,
+      "sha256": "3deef5ec1b30811b1797c8abb2a2094422e6f29f677d2b717b7f111d2b78ed8c"
     },
     {
       "order": 165,

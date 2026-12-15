@@ -208,7 +208,10 @@ authoring or Canvas drawing off the JavaScript thread.
 
 ## PDF output
 
-The Node-only PDF entry writes one completed chart as one vector PDF page:
+The Node-only PDF entry writes one completed chart as one vector PDF page. A
+page is whole points: a Canvas of a fractional size (640.5 × 400) is drawn on
+the smallest whole page that holds it (641 × 400), as the raster renderers draw
+it on whole pixels, and the result reports the page size:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 

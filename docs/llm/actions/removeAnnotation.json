@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 3,
+  "name": "removeAnnotation",
+  "layer": "user-facing",
+  "domain": "marks",
+  "summary": "Remove one note of the kind the matching create action made, through removeMark.",
+  "signature": "removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;",
+  "intents": [
+    "remove annotation",
+    "remove",
+    "delete",
+    "graphical mark",
+    "mark appearance",
+    "annotation",
+    "anchored note"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing annotation"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark"
+  ],
+  "editableVia": [],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing annotation"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    }
+  ],
+  "callPatterns": [
+    "removeAnnotation({ target? })"
+  ],
+  "snippet": "program.removeAnnotation({})",
+  "errors": [],
+  "route": "/reference/actions/marks/#removeannotation"
+}

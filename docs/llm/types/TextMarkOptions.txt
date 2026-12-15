@@ -13,7 +13,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   /** Explicit source mark. Mutually exclusive with data; may be incomplete. */
   source?: string;
   text?: unknown;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;

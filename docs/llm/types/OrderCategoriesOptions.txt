@@ -4,6 +4,6 @@ export type OrderCategoriesOptions = {
   channel?: "x" | "y" | "theta";
 } & (
   | CategoryOrder
-  /** Neither `values` nor `by`: order by the summary the plot draws for each category. */
-  | { values?: never; by?: never; direction?: "ascending" | "descending" }
+  /** Neither `values` nor `by`, or `by: "value"`: order by the summary the plot draws for each category. */
+  | { values?: never; by?: "value"; direction?: "ascending" | "descending" }
 );

@@ -160,19 +160,19 @@ interface ChartProgramActions {
   editCompleteData(options: TargetedOptions<EditCompleteDataOptions>): ChartProgram;
   editImputedData(options: TargetedOptions<EditImputedDataOptions>): ChartProgram;
   editBin2DData(options: TargetedOptions<EditBin2DDataOptions>): ChartProgram;
-  createPointMark(options?: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: "error" | "skip"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
-  editPointMark(options: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
-  createTickMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: "error" | "skip"; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
-  editTickMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
+  createPointMark(options?: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+  editPointMark(options: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+  createTickMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: MissingPolicy; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
+  editTickMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
   jitterPoints(options: TargetedOptions<JitterPointsOptions>): ChartProgram;
   removeJitter(options?: TargetedOptions<RemoveJitterOptions>): ChartProgram;
   packPoints(options: TargetedOptions<PackPointsOptions>): ChartProgram;
   removePointPacking(options?: TargetedOptions<RemovePointPackingOptions>): ChartProgram;
-  createLineMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: "error" | "break"; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
-  editLineMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: "error" | "break"; target?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
-  createBarMark(options?: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; orientation?: "vertical" | "horizontal"; missing?: "error" | "skip"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
-  editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
-  createAreaMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation; missing?: "error" | "break"; }>): ChartProgram;
+  createLineMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: PathMissingPolicy; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
+  editLineMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: PathMissingPolicy; target?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
+  createBarMark(options?: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; orientation?: "vertical" | "horizontal"; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+  editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+  createAreaMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;
   createArcMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; id?: string; data?: string; innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; }>): ChartProgram;
   editArcMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; target?: string; innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; }>): ChartProgram;
   createRectMark(options?: TargetedOptions<RectMarkOptions>): ChartProgram;
@@ -195,10 +195,14 @@ interface ChartProgramActions {
   editOverlay(options: TargetedOptions<EditOverlayOptions>): ChartProgram;
   createReferenceLine(options: TargetedOptions<CreateReferenceLineOptions>): ChartProgram;
   createReferenceBand(options: TargetedOptions<CreateReferenceBandOptions>): ChartProgram;
+  removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
   editTextMark(options: TargetedOptions<EditTextMarkOptions>): ChartProgram;
   layoutLabels(options?: TargetedOptions<LabelLayoutOptions>): ChartProgram;
   removeLabelLayout(options?: TargetedOptions<RemoveLabelLayoutOptions>): ChartProgram;
-  editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: "error" | "break"; }>): ChartProgram;
+  editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;
   encodeX(options: TargetedOptions<PositionEncodingOptions | DatumPositionEncodingOptions | ConditionalEncodingOptions<PositionEncodingOptions | DatumPositionEncodingOptions>>): ChartProgram;
   encodeY(options: TargetedOptions<YPositionEncodingOptions | DatumPositionEncodingOptions | ConditionalEncodingOptions<YPositionEncodingOptions | DatumPositionEncodingOptions>>): ChartProgram;
   encodeTheta(options: TargetedOptions<ThetaEncodingOptions | ConditionalEncodingOptions<ThetaEncodingOptions>>): ChartProgram;
@@ -361,6 +365,8 @@ interface ChartProgramActions {
   editLegendBorder(options: TargetedOptions<EditLegendBorderOptions>): ChartProgram;
   removeLegend(options?: TargetedOptions<RemoveLegendOptions>): ChartProgram;
   createGuides(options?: TargetedOptions<CreateGuidesOptions>): ChartProgram;
+  removeAxes(options?: TargetedOptions<{}>): ChartProgram;
+  removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;
   createTitle(options: TargetedOptions<TitleOptions>): ChartProgram;
   editTitle(options: TargetedOptions<EditTitleOptions>): ChartProgram;
   removeTitle(): ChartProgram;
@@ -805,11 +811,15 @@ Related types: [`ValueFormat`](#type-valueformat).
 
 ```typescript
 export interface AxisLabelLayoutOptions {
-  /** Legacy numbers are radians; structured values make radians or degrees explicit. */
+  /** A bare number is radians (at most one full turn); `{ value, unit }` states radians or degrees. */
   rotation?: RotationInput;
   /** Wrap each label to this measured width; false removes an existing wrap policy. */
   maxWidth?: number | false;
-  /** Both modes keep grapheme clusters intact; hard breaks preserve line spacing. */
+  /**
+   * Both modes keep grapheme clusters intact; hard breaks preserve line spacing.
+   * Without `maxWidth`, each label wraps at the room it has along the axis: its
+   * band, or the gap to its neighbour.
+   */
   wrap?: "word" | "character";
   lineHeight?: number;
   /** Defaults to error; allow stores an intentional label-label overlap policy. */
@@ -852,7 +862,7 @@ Related types: [`CartesianAxisLabelStyleOptions`](#type-cartesianaxislabelstyleo
 export interface AxisLabelStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
   align?: "left" | "center" | "right";
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   format?: AxisFormat;
   color?: string;
   fontSize?: number;
@@ -863,7 +873,7 @@ export interface AxisLabelStyleOptions {
 
 </details>
 
-Related types: [`AxisFormat`](#type-axisformat).
+Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`AxisFormat`](#type-axisformat).
 
 ### `AxisLineStyleOptions` {#type-axislinestyleoptions}
 
@@ -957,10 +967,12 @@ Related types: [`AxisTickRounding`](#type-axistickrounding) · [`AxisValue`](#ty
 <summary>Expand AxisTitleOffset</summary>
 
 ```typescript
-export type AxisTitleOffset = number | Readonly<{ from: "labels"; gap: number }>;
+export type AxisTitleOffset = number | Readonly<{ from: "labels"; gap: number }> | GuideOffsetReset;
 ```
 
 </details>
+
+Related types: [`GuideOffsetReset`](#type-guideoffsetreset).
 
 ### `AxisTitleOptions` {#type-axistitleoptions}
 
@@ -972,7 +984,7 @@ export interface AxisTitleOptions<P extends string> {
   /** Axis resource identity; omission prefers canonical, then a unique named owner. */
   target?: string;
   /** Signed logical pixels: positive right for x, down for y, independent of scale reversal. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   align?: "left" | "center" | "right";
   /** Defaults to error; allow permits only this title to intersect its own axis labels. */
   overlap?: "error" | "allow";
@@ -994,7 +1006,7 @@ export interface AxisTitleOptions<P extends string> {
 
 </details>
 
-Related types: [`AxisTitleOffset`](#type-axistitleoffset) · [`RotationInput`](#type-rotationinput).
+Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`AxisTitleOffset`](#type-axistitleoffset) · [`RotationInput`](#type-rotationinput).
 
 ### `AxisValue` {#type-axisvalue}
 
@@ -1635,6 +1647,11 @@ export interface BoxPlotOptions {
   };
   guides?: false | BoxPlotGuideOptions;
 }
+
+/**
+ * `editBoxPlot` is `editPlot` under the box plot's name: it takes the options
+ * of `createBoxPlot` (not `id`), and `false` puts a colour or summary down.
+ */
 ```
 
 </details>
@@ -2025,13 +2042,13 @@ export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
   /** Only flush mapped ticks within this non-negative distance of a range edge. Auto restores all-label containment. */
   flushThreshold?: number | "auto";
   /** Signed displacement from the mapped tick position, independent of outward offset. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
 }
 ```
 
 </details>
 
-Related types: [`AxisLabelStyleOptions`](#type-axislabelstyleoptions) · [`ResponsiveLabelOptions`](#type-responsivelabeloptions) · [`CartesianAxisLabelColorMap`](#type-cartesianaxislabelcolormap).
+Related types: [`AxisLabelStyleOptions`](#type-axislabelstyleoptions) · [`ResponsiveLabelOptions`](#type-responsivelabeloptions) · [`CartesianAxisLabelColorMap`](#type-cartesianaxislabelcolormap) · [`GuideOffsetReset`](#type-guideoffsetreset).
 
 ### `CartesianAxisTickStyleOptions` {#type-cartesianaxistickstyleoptions}
 
@@ -2044,13 +2061,13 @@ export interface CartesianAxisTickStyleOptions extends AxisTickStyleOptions {
   /** Typed raw-value overrides. Empty arrays and auto clear only the map. */
   strokeDashMap?: CartesianGuideDashMap | "auto";
   /** Signed logical pixels along the axis: positive right for x, down for y. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
 }
 ```
 
 </details>
 
-Related types: [`AxisTickStyleOptions`](#type-axistickstyleoptions) · [`CartesianGuideDashMap`](#type-cartesianguidedashmap).
+Related types: [`AxisTickStyleOptions`](#type-axistickstyleoptions) · [`CartesianGuideDashMap`](#type-cartesianguidedashmap) · [`GuideOffsetReset`](#type-guideoffsetreset).
 
 ### `CartesianCategoricalGuideOptions` {#type-cartesiancategoricalguideoptions}
 
@@ -2424,7 +2441,8 @@ Related types: [`CategoryValue`](#type-categoryvalue) · [`CategoryOrderSummary`
 ```typescript
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "median" | "min" | "max";
+  /** `"count"` counts each category's rows, as `by: "count"` does. */
+  aggregate: "sum" | "mean" | "median" | "min" | "max" | "count";
 };
 ```
 
@@ -2575,7 +2593,7 @@ export interface CompleteAxisOptions<P extends string> {
   /** Omission retains the canonical x/y identity. */
   id?: string;
   /** Non-negative outward displacement of the complete axis frame in logical pixels. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   scale?: string;
   coordinate?: string;
   position?: P;
@@ -2588,7 +2606,7 @@ export interface CompleteAxisOptions<P extends string> {
 
 </details>
 
-Related types: [`AxisLineStyleOptions`](#type-axislinestyleoptions) · [`AxisTicksAndLabelsOptions`](#type-axisticksandlabelsoptions) · [`AxisTitleOptions`](#type-axistitleoptions).
+Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`AxisLineStyleOptions`](#type-axislinestyleoptions) · [`AxisTicksAndLabelsOptions`](#type-axisticksandlabelsoptions) · [`AxisTitleOptions`](#type-axistitleoptions).
 
 ### `CompleteDataBaseOptions` {#type-completedatabaseoptions}
 
@@ -3135,7 +3153,7 @@ Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateAreaPlotOwnOpti
 export type CreateAreaPlotOwnOptions = {
   id?: string; data?: string; coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
-  missing?: "error" | "break";
+  missing?: PathMissingPolicy;
   color?: string | { field: string; fieldType?: "nominal" | "ordinal"; scale?: NonPointCategoricalColorScaleOptions; palette?: Palette };
   area?: StrokeStyleDetails & { clip?: boolean; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation };
   guides?: false | (Omit<DensityPlotGuideOptions, "grid"> & { grid?: false | CartesianGridOptions });
@@ -3158,7 +3176,7 @@ export type CreateAreaPlotOwnOptions = {
 
 </details>
 
-Related types: [`NonPointCategoricalColorScaleOptions`](#type-nonpointcategoricalcolorscaleoptions) · [`Palette`](#type-palette) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`FillPaint`](#type-fillpaint) · [`CurveInterpolation`](#type-curveinterpolation) · [`DensityPlotGuideOptions`](#type-densityplotguideoptions) · [`CartesianGridOptions`](#type-cartesiangridoptions) · [`ColorLayout`](#type-colorlayout) · [`AreaPlotIndependentChannel`](#type-areaplotindependentchannel) · [`AreaPlotMeasureChannel`](#type-areaplotmeasurechannel) · [`NonPointZeroSupportingPositionScaleOptions`](#type-nonpointzerosupportingpositionscaleoptions).
+Related types: [`PathMissingPolicy`](#type-pathmissingpolicy) · [`NonPointCategoricalColorScaleOptions`](#type-nonpointcategoricalcolorscaleoptions) · [`Palette`](#type-palette) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`FillPaint`](#type-fillpaint) · [`CurveInterpolation`](#type-curveinterpolation) · [`DensityPlotGuideOptions`](#type-densityplotguideoptions) · [`CartesianGridOptions`](#type-cartesiangridoptions) · [`ColorLayout`](#type-colorlayout) · [`AreaPlotIndependentChannel`](#type-areaplotindependentchannel) · [`AreaPlotMeasureChannel`](#type-areaplotmeasurechannel) · [`NonPointZeroSupportingPositionScaleOptions`](#type-nonpointzerosupportingpositionscaleoptions).
 
 ### `CreateAxesOptions` {#type-createaxesoptions}
 
@@ -3204,7 +3222,7 @@ Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateBarPlotOwnOptio
 ```typescript
 export type CreateBarPlotOwnOptions = {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3230,7 +3248,7 @@ export type CreateBarPlotOwnOptions = {
 
 </details>
 
-Related types: [`BarColorChannel`](#type-barcolorchannel) · [`BarWidthOptions`](#type-barwidthoptions) · [`RectStyleDetails`](#type-rectstyledetails) · [`FillPaint`](#type-fillpaint) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`ColorGuides`](#type-colorguides) · [`BarFieldPosition`](#type-barfieldposition) · [`BandPositionChannel`](#type-bandpositionchannel) · [`BarYPositionChannel`](#type-barypositionchannel) · [`BarRangePositionChannel`](#type-barrangepositionchannel) · [`BarRangeOppositePositionChannel`](#type-barrangeoppositepositionchannel).
+Related types: [`MissingPolicy`](#type-missingpolicy) · [`BarColorChannel`](#type-barcolorchannel) · [`BarWidthOptions`](#type-barwidthoptions) · [`RectStyleDetails`](#type-rectstyledetails) · [`FillPaint`](#type-fillpaint) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`ColorGuides`](#type-colorguides) · [`BarFieldPosition`](#type-barfieldposition) · [`BandPositionChannel`](#type-bandpositionchannel) · [`BarYPositionChannel`](#type-barypositionchannel) · [`BarRangePositionChannel`](#type-barrangepositionchannel) · [`BarRangeOppositePositionChannel`](#type-barrangeoppositepositionchannel).
 
 ### `CreateBeeswarmPlotOptions` {#type-createbeeswarmplotoptions}
 
@@ -3252,7 +3270,7 @@ Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateBeeswarmPlotOwn
 
 ```typescript
 export type CreateBeeswarmPlotOwnOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3279,7 +3297,7 @@ export type CreateBeeswarmPlotOwnOptions = {
 
 </details>
 
-Related types: [`BasicColorChannel`](#type-basiccolorchannel) · [`BasicSizeChannel`](#type-basicsizechannel) · [`BasicShapeChannel`](#type-basicshapechannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`BeeswarmPackingOptions`](#type-beeswarmpackingoptions) · [`ColorMappedPointGuideOptions`](#type-colormappedpointguideoptions) · [`RugMeasureChannel`](#type-rugmeasurechannel) · [`StripCategoryChannel`](#type-stripcategorychannel).
+Related types: [`MissingPolicy`](#type-missingpolicy) · [`BasicColorChannel`](#type-basiccolorchannel) · [`BasicSizeChannel`](#type-basicsizechannel) · [`BasicShapeChannel`](#type-basicshapechannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`BeeswarmPackingOptions`](#type-beeswarmpackingoptions) · [`ColorMappedPointGuideOptions`](#type-colormappedpointguideoptions) · [`RugMeasureChannel`](#type-rugmeasurechannel) · [`StripCategoryChannel`](#type-stripcategorychannel).
 
 ### `CreateBoxPlotOptions` {#type-createboxplotoptions}
 
@@ -3510,6 +3528,14 @@ export interface CreateDumbbellPlotOwnOptions extends EndpointPlotBaseOptions {
   connector?: RuleStyleOptions & { clip?: boolean };
   labels?: false | (EndpointLabelOptions & { endpoint?: "start" | "end" | "both" });
 }
+/**
+ * `editEndpointPlot` is `editPlot` under the endpoint plots' name: the options
+ * of the plot's create action (`createDotPlot`, `createLollipopPlot` or
+ * `createDumbbellPlot`, not `id`); an option the plot's kind does not take is
+ * refused typed (`invalid-option`). The roles and guides are typed here; the
+ * kind's appearance options (`point`, `stem`, `connector`, `labels`) are
+ * accepted as `editPlot` accepts them.
+ */
 ```
 
 </details>
@@ -4330,6 +4356,11 @@ export type CreateRadarPlotOwnOptions = {
   | { category: RadarCategoryChannel; value: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }
   | { wide: RadarWideOptions; category?: never; value?: never }
 );
+/**
+ * `editRadarPlot` is `editPlot` under the radar's name: the options of
+ * `createRadarPlot` (not `id`). `wide` revises the dimensions: unstated parts
+ * (fields, summary, normalize) stay as they were.
+ */
 ```
 
 </details>
@@ -4424,7 +4455,7 @@ Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateRaincloudPlotOw
 
 ```typescript
 export interface CreateRaincloudPlotOwnOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4442,7 +4473,7 @@ export interface CreateRaincloudPlotOwnOptions {
 
 </details>
 
-Related types: [`RaincloudCategoryChannel`](#type-raincloudcategorychannel) · [`RaincloudValueChannel`](#type-raincloudvaluechannel) · [`RaincloudDensityOptions`](#type-rainclouddensityoptions) · [`RaincloudSummaryOptions`](#type-raincloudsummaryoptions) · [`RaincloudPointsOptions`](#type-raincloudpointsoptions) · [`RaincloudColorChannel`](#type-raincloudcolorchannel) · [`CartesianCategoricalPointGuideOptions`](#type-cartesiancategoricalpointguideoptions).
+Related types: [`MissingPolicy`](#type-missingpolicy) · [`RaincloudCategoryChannel`](#type-raincloudcategorychannel) · [`RaincloudValueChannel`](#type-raincloudvaluechannel) · [`RaincloudDensityOptions`](#type-rainclouddensityoptions) · [`RaincloudSummaryOptions`](#type-raincloudsummaryoptions) · [`RaincloudPointsOptions`](#type-raincloudpointsoptions) · [`RaincloudColorChannel`](#type-raincloudcolorchannel) · [`CartesianCategoricalPointGuideOptions`](#type-cartesiancategoricalpointguideoptions).
 
 ### `CreateReferenceBandOptions` {#type-createreferencebandoptions}
 
@@ -4663,7 +4694,7 @@ Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateScatterPlotOwnO
 ```typescript
 export interface CreateScatterPlotOwnOptions {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4690,7 +4721,7 @@ export interface CreateScatterPlotOwnOptions {
 
 </details>
 
-Related types: [`PointFacadePositionChannel`](#type-pointfacadepositionchannel) · [`BasicColorChannel`](#type-basiccolorchannel) · [`WithoutEncodingTarget`](#type-withoutencodingtarget) · [`StrokeEncodingOptions`](#type-strokeencodingoptions) · [`BasicSizeChannel`](#type-basicsizechannel) · [`BasicShapeChannel`](#type-basicshapechannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`CartesianGuideOptions`](#type-cartesianguideoptions).
+Related types: [`MissingPolicy`](#type-missingpolicy) · [`PointFacadePositionChannel`](#type-pointfacadepositionchannel) · [`BasicColorChannel`](#type-basiccolorchannel) · [`WithoutEncodingTarget`](#type-withoutencodingtarget) · [`StrokeEncodingOptions`](#type-strokeencodingoptions) · [`BasicSizeChannel`](#type-basicsizechannel) · [`BasicShapeChannel`](#type-basicshapechannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`CartesianGuideOptions`](#type-cartesianguideoptions).
 
 ### `CreateStatisticalReferenceOptions` {#type-createstatisticalreferenceoptions}
 
@@ -4730,7 +4761,7 @@ Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateStripPlotOwnOpt
 
 ```typescript
 export type CreateStripPlotOwnOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4757,7 +4788,7 @@ export type CreateStripPlotOwnOptions = {
 
 </details>
 
-Related types: [`BasicColorChannel`](#type-basiccolorchannel) · [`BasicSizeChannel`](#type-basicsizechannel) · [`BasicShapeChannel`](#type-basicshapechannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`ColorMappedPointGuideOptions`](#type-colormappedpointguideoptions) · [`RugMeasureChannel`](#type-rugmeasurechannel) · [`StripPixelJitterOptions`](#type-strippixeljitteroptions) · [`StripCategoryChannel`](#type-stripcategorychannel) · [`StripBandJitterOptions`](#type-stripbandjitteroptions).
+Related types: [`MissingPolicy`](#type-missingpolicy) · [`BasicColorChannel`](#type-basiccolorchannel) · [`BasicSizeChannel`](#type-basicsizechannel) · [`BasicShapeChannel`](#type-basicshapechannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`ColorMappedPointGuideOptions`](#type-colormappedpointguideoptions) · [`RugMeasureChannel`](#type-rugmeasurechannel) · [`StripPixelJitterOptions`](#type-strippixeljitteroptions) · [`StripCategoryChannel`](#type-stripcategorychannel) · [`StripBandJitterOptions`](#type-stripbandjitteroptions).
 
 ### `CreateTablePlotOptions` {#type-createtableplotoptions}
 
@@ -6422,8 +6453,9 @@ export type DurationWindowUnit = "millisecond" | "second" | "minute" | "hour" | 
 ```typescript
 type DynamicReferenceBinding = {
   readonly id?: string;
-  readonly source: string;
-  readonly axis: "x" | "y";
+  /** Default: the current mark, and the one axis it measures along. */
+  readonly source?: string;
+  readonly axis?: "x" | "y";
   /** Distribution/endpoint measurement axes and quantitative Horizon X use original bound observations, retaining multiplicity. Horizon folded Y is unsupported. */
   readonly population?: "boundData" | "visibleItems";
   readonly field?: string;
@@ -6616,7 +6648,7 @@ export interface EditAxisOptions<P extends string> {
   underlay?: boolean;
   target?: string;
   /** Omitted edits preserve the frame; zero restores the plot-edge frame. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   position?: P;
   line?: false | VisibleGuide<AxisLineStyleOptions>;
   ticks?: false | VisibleGuide<Omit<AxisTickOptions<P>, "scale" | "position" | "target">>;
@@ -6629,7 +6661,7 @@ export interface EditAxisOptions<P extends string> {
 
 </details>
 
-Related types: [`VisibleGuide`](#type-visibleguide) · [`AxisLineStyleOptions`](#type-axislinestyleoptions) · [`AxisTickOptions`](#type-axistickoptions) · [`AxisLabelOptions`](#type-axislabeloptions) · [`VisibleTickGroup`](#type-visibletickgroup) · [`AxisTicksAndLabelsOptions`](#type-axisticksandlabelsoptions) · [`AxisTitleOptions`](#type-axistitleoptions).
+Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`VisibleGuide`](#type-visibleguide) · [`AxisLineStyleOptions`](#type-axislinestyleoptions) · [`AxisTickOptions`](#type-axistickoptions) · [`AxisLabelOptions`](#type-axislabeloptions) · [`VisibleTickGroup`](#type-visibletickgroup) · [`AxisTicksAndLabelsOptions`](#type-axisticksandlabelsoptions) · [`AxisTitleOptions`](#type-axistitleoptions).
 
 ### `EditBin2DDataOptions` {#type-editbin2ddataoptions}
 
@@ -6678,7 +6710,8 @@ Related types: [`FocusedWeightedDerivedDataEdit`](#type-focusedweightedderivedda
 <summary>Expand EditBoxPlotOptions</summary>
 
 ```typescript
-export interface EditBoxPlotOptions {
+export interface EditBoxPlotOptions extends Omit<Partial<BoxPlotOptions>, "id" | "summary" | "color" | "target" | "data" | "x" | "y" | "whisker" | "width" | "outliers" | "box" | "median" | "outlier"> {
+  color?: BoxPlotOptions["color"] | false;
   summary?: BoxPlotSummaryFields | false;
   target?: string;
   data?: string;
@@ -6709,7 +6742,7 @@ export interface EditBoxPlotOptions {
 
 </details>
 
-Related types: [`BoxPlotSummaryFields`](#type-boxplotsummaryfields) · [`BoxPlotPositionChannel`](#type-boxplotpositionchannel) · [`BoxPlotWhisker`](#type-boxplotwhisker) · [`BoxPlotWidth`](#type-boxplotwidth) · [`RectStyleDetails`](#type-rectstyledetails) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape).
+Related types: [`BoxPlotOptions`](#type-boxplotoptions) · [`BoxPlotSummaryFields`](#type-boxplotsummaryfields) · [`BoxPlotPositionChannel`](#type-boxplotpositionchannel) · [`BoxPlotWhisker`](#type-boxplotwhisker) · [`BoxPlotWidth`](#type-boxplotwidth) · [`RectStyleDetails`](#type-rectstyledetails) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape).
 
 ### `EditCalendarPlotOptions` {#type-editcalendarplotoptions}
 
@@ -6984,7 +7017,7 @@ Related types: [`EdgeRouteMethod`](#type-edgeroutemethod) · [`HierarchicalEdgeR
 ```typescript
 export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
   CreateDumbbellPlotOwnOptions,
-  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
+  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing" | "guides"
 >> & {
   value?: EndpointValueChannel;
   color?: EndpointSeriesChannel | false;
@@ -7098,7 +7131,7 @@ export interface EditFacetHeadersOptions {
   fontFamily?: string;
   fontWeight?: string | number;
   color?: string;
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** Content follows concrete mark bounds with plot spacing; plot preserves existing placement. */
   anchor?: "plot" | "content" | "view";
   role?: FacetHeaderRole;
@@ -7114,7 +7147,7 @@ export interface EditFacetHeadersOptions {
 
 </details>
 
-Related types: [`FacetHeaderRole`](#type-facetheaderrole) · [`DisplayLabelMap`](#type-displaylabelmap) · [`FacetHeaderSide`](#type-facetheaderside) · [`FacetHeaderAlign`](#type-facetheaderalign) · [`RotationInput`](#type-rotationinput) · [`FacetHeaderTitleOptions`](#type-facetheadertitleoptions).
+Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`FacetHeaderRole`](#type-facetheaderrole) · [`DisplayLabelMap`](#type-displaylabelmap) · [`FacetHeaderSide`](#type-facetheaderside) · [`FacetHeaderAlign`](#type-facetheaderalign) · [`RotationInput`](#type-rotationinput) · [`FacetHeaderTitleOptions`](#type-facetheadertitleoptions).
 
 ### `EditFacetSourceOptions` {#type-editfacetsourceoptions}
 
@@ -7335,7 +7368,8 @@ Related types: [`GeoJSONInput`](#type-geojsoninput) · [`TopoJSONInput`](#type-t
 <summary>Expand EditGradientPlotOptions</summary>
 
 ```typescript
-export interface EditGradientPlotOptions {
+export interface EditGradientPlotOptions extends Omit<Partial<GradientPlotOptions>, "id" | "target" | "data" | "x" | "y" | "density" | "width" | "gradient" | "center" | "color"> {
+  color?: GradientPlotOptions["color"] | false;
   target?: string;
   data?: string;
   x?: string | GradientPlotPositionChannel;
@@ -7349,7 +7383,7 @@ export interface EditGradientPlotOptions {
 
 </details>
 
-Related types: [`GradientPlotPositionChannel`](#type-gradientplotpositionchannel) · [`GradientPlotDensityOptions`](#type-gradientplotdensityoptions) · [`GradientPlotAppearanceOptions`](#type-gradientplotappearanceoptions) · [`GradientPlotCenterOptions`](#type-gradientplotcenteroptions).
+Related types: [`GradientPlotOptions`](#type-gradientplotoptions) · [`GradientPlotPositionChannel`](#type-gradientplotpositionchannel) · [`GradientPlotDensityOptions`](#type-gradientplotdensityoptions) · [`GradientPlotAppearanceOptions`](#type-gradientplotappearanceoptions) · [`GradientPlotCenterOptions`](#type-gradientplotcenteroptions).
 
 ### `EditGraphDataOptions` {#type-editgraphdataoptions}
 
@@ -7644,9 +7678,9 @@ export interface EditLegendLayoutOptions {
   /** Categorical legends accept a positive column count on every supported position. */
   columns?: number;
   /** Signed logical pixels along the edge: right for top/bottom and in-plot corners, down for left/right. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   /** Single top/bottom edge: gap from the plot to the nearest occupied legend edge. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** bottom is gradient-only; left retains the existing categorical/opacity rules. */
   titlePosition?: "top" | "left" | "bottom";
   /** Explicit spacing override; vertical creation defaults to 18 logical pixels. */
@@ -7660,7 +7694,7 @@ export interface EditLegendLayoutOptions {
 
 </details>
 
-Related types: [`LegendChannel`](#type-legendchannel).
+Related types: [`LegendChannel`](#type-legendchannel) · [`GuideOffsetReset`](#type-guideoffsetreset).
 
 ### `EditLegendOptions` {#type-editlegendoptions}
 
@@ -8049,13 +8083,14 @@ Related types: [`FocusedScaleSelection`](#type-focusedscaleselection) · [`Witho
 <summary>Expand EditRadarPlotOptions</summary>
 
 ```typescript
-export interface EditRadarPlotOptions {
-  target?: string;
-  wide: { fields: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
-}
+export type EditRadarPlotOptions = { target?: string } & Omit<Partial<CreateRadarPlotOwnOptions>, "id" | "wide"> & {
+  wide?: { fields?: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
+};
 ```
 
 </details>
+
+Related types: [`CreateRadarPlotOwnOptions`](#type-createradarplotownoptions).
 
 ### `EditRadialAxisOptions` {#type-editradialaxisoptions}
 
@@ -8080,7 +8115,7 @@ Related types: [`EditPolarAxisOptions`](#type-editpolaraxisoptions) · [`Visible
 
 ```typescript
 export interface EditRaincloudPlotOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   target?: string;
   data?: string;
   coordinate?: string;
@@ -8098,7 +8133,7 @@ export interface EditRaincloudPlotOptions {
 
 </details>
 
-Related types: [`RaincloudCategoryChannel`](#type-raincloudcategorychannel) · [`RaincloudValueChannel`](#type-raincloudvaluechannel) · [`RaincloudDensityOptions`](#type-rainclouddensityoptions) · [`RaincloudSummaryOptions`](#type-raincloudsummaryoptions) · [`RaincloudPointsOptions`](#type-raincloudpointsoptions) · [`RaincloudColorChannel`](#type-raincloudcolorchannel) · [`CartesianCategoricalPointGuideOptions`](#type-cartesiancategoricalpointguideoptions).
+Related types: [`MissingPolicy`](#type-missingpolicy) · [`RaincloudCategoryChannel`](#type-raincloudcategorychannel) · [`RaincloudValueChannel`](#type-raincloudvaluechannel) · [`RaincloudDensityOptions`](#type-rainclouddensityoptions) · [`RaincloudSummaryOptions`](#type-raincloudsummaryoptions) · [`RaincloudPointsOptions`](#type-raincloudpointsoptions) · [`RaincloudColorChannel`](#type-raincloudcolorchannel) · [`CartesianCategoricalPointGuideOptions`](#type-cartesiancategoricalpointguideoptions).
 
 ### `EditRectMarkOptions` {#type-editrectmarkoptions}
 
@@ -8430,6 +8465,13 @@ export interface EditTitleOptions
   text?: string;
   subtitle?: string | false;
 }
+
+/**
+ * Composition from a program: the hconcat and vconcat functions with this
+ * program first. They are not actions of the program (the composition is a
+ * new program whose trace starts at the composition), so they sit outside
+ * the action class.
+ */
 ```
 
 </details>
@@ -8481,7 +8523,8 @@ Related types: [`TreemapPlotOptions`](#type-treemapplotoptions).
 <summary>Expand EditViolinPlotOptions</summary>
 
 ```typescript
-export interface EditViolinPlotOptions {
+export interface EditViolinPlotOptions extends Omit<Partial<ViolinPlotOptions>, "id" | "target" | "data" | "x" | "y" | "split" | "density" | "color"> {
+  color?: ViolinPlotOptions["color"] | false;
   target?: string;
   data?: string;
   x?: ViolinPlotPositionChannel;
@@ -8491,11 +8534,13 @@ export interface EditViolinPlotOptions {
     weight?: StatisticalWeight | false;
   };
 }
+
+/** `editGradientPlot` is `editPlot` under the gradient plot's name: the options of `createGradientPlot` (not `id`). */
 ```
 
 </details>
 
-Related types: [`ViolinPlotPositionChannel`](#type-violinplotpositionchannel) · [`ViolinPlotSplitOptions`](#type-violinplotsplitoptions) · [`ViolinPlotDensityOptions`](#type-violinplotdensityoptions) · [`StatisticalWeight`](#type-statisticalweight).
+Related types: [`ViolinPlotOptions`](#type-violinplotoptions) · [`ViolinPlotPositionChannel`](#type-violinplotpositionchannel) · [`ViolinPlotSplitOptions`](#type-violinplotsplitoptions) · [`ViolinPlotDensityOptions`](#type-violinplotdensityoptions) · [`StatisticalWeight`](#type-statisticalweight).
 
 ### `EditWaterfallPlotOptions` {#type-editwaterfallplotoptions}
 
@@ -8675,7 +8720,7 @@ Related types: [`TextMarkOptions`](#type-textmarkoptions) · [`TextFormat`](#typ
 
 ```typescript
 type EndpointPlotBaseOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -8689,7 +8734,7 @@ type EndpointPlotBaseOptions = {
 
 </details>
 
-Related types: [`EndpointCategoryChannel`](#type-endpointcategorychannel) · [`EndpointPlotSummary`](#type-endpointplotsummary) · [`CartesianSeparateGuideOptions`](#type-cartesianseparateguideoptions).
+Related types: [`MissingPolicy`](#type-missingpolicy) · [`EndpointCategoryChannel`](#type-endpointcategorychannel) · [`EndpointPlotSummary`](#type-endpointplotsummary) · [`CartesianSeparateGuideOptions`](#type-cartesianseparateguideoptions).
 
 ### `EndpointPlotSummary` {#type-endpointplotsummary}
 
@@ -9540,7 +9585,11 @@ Related types: [`FilterRangeClosure`](#type-filterrangeclosure) · [`FilterBound
 
 ```typescript
 export interface FitCanvasOptions {
-  /** Exact inner plot mode: distribute spare outer space around visible content. */
+  /**
+   * `"center"` centres the plot. Around an exact inner plot the spare outer
+   * space is shared out evenly; on a Canvas of a fixed size opposite margins
+   * are made equal, each the larger of the two its guides need.
+   */
   align?: "preserve" | "center";
   /** Minimum fitted margin on every Canvas edge. Defaults to 0. */
   padding?: number;
@@ -9550,7 +9599,12 @@ export interface FitCanvasOptions {
   minPlotHeight?: number;
   /** Maximum binary-search probes per edge. Defaults to 32; maximum 64. */
   iterationLimit?: number;
-  /** Reject an unsatisfied fit or preserve it with a structured overflow result. */
+  /**
+   * Reject an unsatisfied fit or preserve it with a structured overflow result.
+   * The stored result's `status` is `"fit"`, `"overflow"`, or `"unfitted"`: a
+   * side whose present margin does not hold the guides exactly is left as it
+   * is and listed in `unfitted` with the layout's message and reason.
+   */
   overflow?: "error" | "report";
 }
 ```
@@ -10621,6 +10675,17 @@ export type GroupEncodingOptions = { target?: string; fieldType?: "nominal" } & 
   | { field: string; fields?: never }
   | { fields: readonly [string, ...string[]]; field?: never }
 );
+```
+
+</details>
+
+### `GuideOffsetReset` {#type-guideoffsetreset}
+
+<details markdown="1">
+<summary>Expand GuideOffsetReset</summary>
+
+```typescript
+export type GuideOffsetReset = "auto";
 ```
 
 </details>
@@ -11846,10 +11911,12 @@ interface LinePlotCommonOptions {
   coordinate?: string;
   color?: LineCategoricalColorChannel<CategoricalColorScaleOptions>;
   groupBy?: string | readonly [string, ...string[]];
-  strokeDash?: BasicStrokeDashChannel;
+  strokeDash?: BasicStrokeDashChannel | string;
+  /** Rows with a missing position: left out and the line breaks there (default where positions allow), or refused. */
+  missing?: PathMissingPolicy;
   line?: StrokeStyleDetails & {
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     strokeWidth?: number;
     curve?: CurveInterpolation;
     tension?: number;
@@ -11862,7 +11929,7 @@ interface LinePlotCommonOptions {
 
 </details>
 
-Related types: [`LineCategoricalColorChannel`](#type-linecategoricalcolorchannel) · [`CategoricalColorScaleOptions`](#type-categoricalcolorscaleoptions) · [`BasicStrokeDashChannel`](#type-basicstrokedashchannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`CurveInterpolation`](#type-curveinterpolation).
+Related types: [`LineCategoricalColorChannel`](#type-linecategoricalcolorchannel) · [`CategoricalColorScaleOptions`](#type-categoricalcolorscaleoptions) · [`BasicStrokeDashChannel`](#type-basicstrokedashchannel) · [`PathMissingPolicy`](#type-pathmissingpolicy) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`CurveInterpolation`](#type-curveinterpolation).
 
 ### `LinePlotGuides` {#type-lineplotguides}
 
@@ -12258,6 +12325,18 @@ export type MeasuredRadiusScaleOptions = Pick<RadiusScaleOptions, "id" | "domain
 </details>
 
 Related types: [`RadiusScaleOptions`](#type-radiusscaleoptions).
+
+### `MissingPolicy` {#type-missingpolicy}
+
+<details markdown="1">
+<summary>Expand MissingPolicy</summary>
+
+```typescript
+export type MissingPolicy = "skip" | "error" | "drop";
+/** A path leaves the row out and breaks there: `"skip"` is stored as `"break"`. */
+```
+
+</details>
 
 ### `MixedRoleOwn` {#type-mixedroleown}
 
@@ -12882,8 +12961,8 @@ export type OrderCategoriesOptions = {
   channel?: "x" | "y" | "theta";
 } & (
   | CategoryOrder
-  /** Neither `values` nor `by`: order by the summary the plot draws for each category. */
-  | { values?: never; by?: never; direction?: "ascending" | "descending" }
+  /** Neither `values` nor `by`, or `by: "value"`: order by the summary the plot draws for each category. */
+  | { values?: never; by?: "value"; direction?: "ascending" | "descending" }
 );
 ```
 
@@ -13331,6 +13410,19 @@ type PathLegendOptions = Omit<
 </details>
 
 Related types: [`LegendOptions`](#type-legendoptions) · [`LegendSymbolLayer`](#type-legendsymbollayer) · [`CategoricalLegendTextOptions`](#type-categoricallegendtextoptions).
+
+### `PathMissingPolicy` {#type-pathmissingpolicy}
+
+<details markdown="1">
+<summary>Expand PathMissingPolicy</summary>
+
+```typescript
+export type PathMissingPolicy = MissingPolicy | "break";
+```
+
+</details>
+
+Related types: [`MissingPolicy`](#type-missingpolicy).
 
 ### `PathOrderEncodingOptions` {#type-pathorderencodingoptions}
 
@@ -14092,6 +14184,8 @@ export interface PreGriddedHeatmapOptions extends HeatmapBaseOptions {
   x: HeatmapCategoryPositionChannel;
   y: HeatmapCategoryPositionChannel;
   bin?: never;
+  /** Rows with a missing value: left out (`"skip"`, the default when some are) or refused (`"error"`). */
+  missing?: MissingPolicy;
   /** A colour stated with `aggregate` is drawn from its rows summarized per cell first. */
   color?: RectColorChannel | { field: string; fieldType?: "quantitative"; aggregate: AggregateOperation };
 }
@@ -14099,7 +14193,7 @@ export interface PreGriddedHeatmapOptions extends HeatmapBaseOptions {
 
 </details>
 
-Related types: [`HeatmapBaseOptions`](#type-heatmapbaseoptions) · [`HeatmapCategoryPositionChannel`](#type-heatmapcategorypositionchannel) · [`RectColorChannel`](#type-rectcolorchannel) · [`AggregateOperation`](#type-aggregateoperation).
+Related types: [`HeatmapBaseOptions`](#type-heatmapbaseoptions) · [`HeatmapCategoryPositionChannel`](#type-heatmapcategorypositionchannel) · [`MissingPolicy`](#type-missingpolicy) · [`RectColorChannel`](#type-rectcolorchannel) · [`AggregateOperation`](#type-aggregateoperation).
 
 ### `PreparedDataUpdate` {#type-prepareddataupdate}
 
@@ -14878,7 +14972,7 @@ export interface RectMarkOptions extends RectStyleDetails {
   clip?: boolean;
   id?: string;
   data?: string;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;
@@ -14889,7 +14983,7 @@ export interface RectMarkOptions extends RectStyleDetails {
 
 </details>
 
-Related types: [`RectStyleDetails`](#type-rectstyledetails) · [`BlendMode`](#type-blendmode) · [`MarkShadow`](#type-markshadow) · [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutline).
+Related types: [`RectStyleDetails`](#type-rectstyledetails) · [`BlendMode`](#type-blendmode) · [`MarkShadow`](#type-markshadow) · [`MissingPolicy`](#type-missingpolicy) · [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutline).
 
 ### `RectStyleDetails` {#type-rectstyledetails}
 
@@ -15243,6 +15337,21 @@ export interface RemoveCategoryOrderOptions {
 
 </details>
 
+### `RemoveChartNoteOptions` {#type-removechartnoteoptions}
+
+<details markdown="1">
+<summary>Expand RemoveChartNoteOptions</summary>
+
+```typescript
+export interface RemoveChartNoteOptions {
+  target?: string;
+}
+
+/** Guide kinds to remove. No option removes every kind; a kind named `true` selects only the kinds named so. */
+```
+
+</details>
+
 ### `RemoveCompositionChildOptions` {#type-removecompositionchildoptions}
 
 <details markdown="1">
@@ -15276,6 +15385,21 @@ export interface RemoveGridOptions {
   vertical?: boolean;
   theta?: boolean;
   radial?: boolean;
+}
+```
+
+</details>
+
+### `RemoveGuidesOptions` {#type-removeguidesoptions}
+
+<details markdown="1">
+<summary>Expand RemoveGuidesOptions</summary>
+
+```typescript
+export interface RemoveGuidesOptions {
+  axes?: boolean;
+  grid?: boolean;
+  legend?: boolean;
 }
 ```
 
@@ -15320,6 +15444,8 @@ export interface RemoveLegendOptions {
   /** Keep removed channels out of automatic guides until explicit createLegend restores them. Default false. */
   suppress?: boolean;
 }
+
+/** A row with a missing value: `"skip"` (default; `"drop"` is the same word) leaves it out, `"error"` refuses it. */
 ```
 
 </details>
@@ -15359,6 +15485,8 @@ export type RemoveMarkLabelsOptions =
 export interface RemoveMarkOptions {
   target?: string;
 }
+
+/** Selects one note of the remover's kind; omission removes the one made last, or the only one. */
 ```
 
 </details>
@@ -15671,7 +15799,11 @@ Related types: [`RotationUnit`](#type-rotationunit).
 <summary>Expand RotationUnit</summary>
 
 ```typescript
-export type RotationUnit = "radians" | "degrees";
+export type RotationUnit = "radians" | "degrees" | "rad" | "deg";
+/**
+ * Gives a guide offset back to the layout: the guide stands where it does
+ * when no offset is stated. Accepted by every guide offset an edit can set.
+ */
 ```
 
 </details>
@@ -16622,13 +16754,15 @@ export type SwitchCategoryMarkOptions = {
 } & (
   | { to: "point"; radius?: number }
   | { to: "bar"; radius?: never }
+  /** Any other kind is redrawn as `switchMark({ to })` redraws it. */
+  | { to: Exclude<PlotKind, "point" | "bar">; radius?: number }
 );
 /** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */
 ```
 
 </details>
 
-Related types: [`FillPaint`](#type-fillpaint).
+Related types: [`FillPaint`](#type-fillpaint) · [`PlotKind`](#type-plotkind).
 
 ### `SwitchMarkOptions` {#type-switchmarkoptions}
 
@@ -16878,7 +17012,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   /** Explicit source mark. Mutually exclusive with data; may be incomplete. */
   source?: string;
   text?: unknown;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;
@@ -16895,7 +17029,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
 
 </details>
 
-Related types: [`StrokeStyleDetails`](#type-strokestyledetails) · [`BlendMode`](#type-blendmode) · [`MarkShadow`](#type-markshadow) · [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutline) · [`RotationInput`](#type-rotationinput).
+Related types: [`StrokeStyleDetails`](#type-strokestyledetails) · [`BlendMode`](#type-blendmode) · [`MarkShadow`](#type-markshadow) · [`MissingPolicy`](#type-missingpolicy) · [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutline) · [`RotationInput`](#type-rotationinput).
 
 ### `TextMeasurement` {#type-textmeasurement}
 
@@ -17259,9 +17393,9 @@ export interface TitleOptions {
   subtitle?: string;
   position?: "top" | "bottom" | "left" | "right";
   align?: "left" | "center" | "right";
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** Signed logical-pixel shift along the selected edge; defaults to zero. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   gap?: number;
   maxWidth?: number;
   /** Both modes keep grapheme clusters intact; hard breaks preserve line spacing. */
@@ -17276,7 +17410,7 @@ export interface TitleOptions {
 
 </details>
 
-Related types: [`TitleTextStyleOptions`](#type-titletextstyleoptions).
+Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`TitleTextStyleOptions`](#type-titletextstyleoptions).
 
 ### `TitleTextStyleOptions` {#type-titletextstyleoptions}
 
@@ -17568,6 +17702,8 @@ export interface ViolinPlotOptions {
   area?: ViolinPlotAreaOptions;
   guides?: false | CartesianCategoricalGuideOptions;
 }
+
+/** `editViolinPlot` is `editPlot` under the violin plot's name: the options of `createViolinPlot` (not `id`). */
 ```
 
 </details>
@@ -17903,6 +18039,11 @@ Related types: [`OffsetEncodingOptions`](#type-offsetencodingoptions).
 
 ```typescript
 export type YAxisPosition = "left" | "right";
+/**
+ * One unit rule for every rotation option: a bare number is radians, and
+ * `{ value, unit }` states the unit (`"deg"` and `"rad"` are short spellings).
+ * A bare number past one full turn is refused with the degrees form to write.
+ */
 ```
 
 </details>

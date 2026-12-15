@@ -1,0 +1,5 @@
+export interface RemoveChartNoteOptions {
+  target?: string;
+}
+
+/** Guide kinds to remove. No option removes every kind; a kind named `true` selects only the kinds named so. */

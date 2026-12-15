@@ -126,6 +126,11 @@
       "type": "false | CartesianSeparateGuideOptions | undefined"
     },
     {
+      "name": "missing",
+      "required": false,
+      "type": "MissingPolicy | undefined"
+    },
+    {
       "name": "aggregate",
       "required": false,
       "type": "AggregateOperation | undefined"

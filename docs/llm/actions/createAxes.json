@@ -38,7 +38,8 @@
     "createParallelAxes"
   ],
   "editableVia": [
-    "editAxes"
+    "editAxes",
+    "removeAxes"
   ],
   "supports": {
     "entryPoints": [

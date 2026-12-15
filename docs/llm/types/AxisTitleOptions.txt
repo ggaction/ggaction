@@ -2,7 +2,7 @@ export interface AxisTitleOptions<P extends string> {
   /** Axis resource identity; omission prefers canonical, then a unique named owner. */
   target?: string;
   /** Signed logical pixels: positive right for x, down for y, independent of scale reversal. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   align?: "left" | "center" | "right";
   /** Defaults to error; allow permits only this title to intersect its own axis labels. */
   overlap?: "error" | "allow";

@@ -1,1 +1,5 @@
-export type RotationUnit = "radians" | "degrees";
+export type RotationUnit = "radians" | "degrees" | "rad" | "deg";
+/**
+ * Gives a guide offset back to the layout: the guide stands where it does
+ * when no offset is stated. Accepted by every guide offset an edit can set.
+ */

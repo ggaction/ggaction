@@ -4,5 +4,7 @@ export type SwitchCategoryMarkOptions = {
 } & (
   | { to: "point"; radius?: number }
   | { to: "bar"; radius?: never }
+  /** Any other kind is redrawn as `switchMark({ to })` redraws it. */
+  | { to: Exclude<PlotKind, "point" | "bar">; radius?: number }
 );
 /** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */

@@ -60,6 +60,14 @@
   ],
   "inference": [
     {
+      "input": "offset",
+      "strategy": "documented-auto"
+    },
+    {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
     },
@@ -97,12 +105,12 @@
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "gap",

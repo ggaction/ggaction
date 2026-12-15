@@ -4,7 +4,7 @@ export interface CompleteAxisOptions<P extends string> {
   /** Omission retains the canonical x/y identity. */
   id?: string;
   /** Non-negative outward displacement of the complete axis frame in logical pixels. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   scale?: string;
   coordinate?: string;
   position?: P;

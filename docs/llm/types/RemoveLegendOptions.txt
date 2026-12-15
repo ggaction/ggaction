@@ -5,3 +5,5 @@ export interface RemoveLegendOptions {
   /** Keep removed channels out of automatic guides until explicit createLegend restores them. Default false. */
   suppress?: boolean;
 }
+
+/** A row with a missing value: `"skip"` (default; `"drop"` is the same word) leaves it out, `"error"` refuses it. */

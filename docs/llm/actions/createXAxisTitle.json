@@ -72,6 +72,10 @@
       "strategy": "explicit-current-unique-or-error"
     },
     {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "scale",
       "strategy": "explicit-current-unique-or-error"
     },
@@ -96,7 +100,7 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "align",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "development",
   "packageVersion": "0.0.29",
-  "contractId": "sha256:084e32bca44a5c683b5eb903c093479ffeff94d4f49e23425d1d58faf0d78ca0",
+  "contractId": "sha256:35d6704b4706855f1b2ce1e20010910bca2218fb0d0bd0540a1e96d8f531eec8",
   "sourceRef": "main",
   "exampleSourceRef": "main",
   "baseline": {
@@ -10,7 +10,7 @@
     "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
     "actionCount": 234
   },
-  "actionCount": 385,
+  "actionCount": 391,
   "actionAvailability": {
     "createCanvas": {
       "availableBy": "v0.0.13"
@@ -793,6 +793,22 @@
     "createReferenceBand": {
       "availableBy": "v0.0.13"
     },
+    "removeReferenceLine": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
+    },
+    "removeReferenceBand": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
+    },
+    "removeStatisticalReference": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
+    },
+    "removeAnnotation": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
+    },
     "editTextMark": {
       "availableBy": "v0.0.13"
     },
@@ -1306,6 +1322,14 @@
     },
     "createGuides": {
       "availableBy": "v0.0.13"
+    },
+    "removeAxes": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
+    },
+    "removeGuides": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
     },
     "createTitle": {
       "availableBy": "v0.0.13"

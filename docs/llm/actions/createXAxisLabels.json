@@ -88,11 +88,19 @@
       "strategy": "documented-auto"
     },
     {
+      "input": "offset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "colorMap",
       "strategy": "documented-auto"
     },
     {
       "input": "flushThreshold",
+      "strategy": "documented-auto"
+    },
+    {
+      "input": "alongOffset",
       "strategy": "documented-auto"
     },
     {
@@ -146,7 +154,7 @@
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "format",
@@ -201,7 +209,7 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "rotation",
