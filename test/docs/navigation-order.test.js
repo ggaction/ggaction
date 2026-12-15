@@ -38,3 +38,13 @@ test("pages sit under the section that owns their topic", () => {
   assert.equal(parent("/version/").parent, "/versioning/");
   assert.equal(parent("/concepts/authoring-conventions/").nav_group, "concepts");
 });
+
+test("the examples index names every examples folder and is current", async () => {
+  const { readdirSync } = await import("node:fs");
+  const { generateExamplesReadme } = await import("../../scripts/generate-examples-readme.js");
+  await generateExamplesReadme({ check: true });
+  const index = read("examples/README.md");
+  const folders = readdirSync(new URL("../../examples/", import.meta.url), { withFileTypes: true })
+    .filter(entry => entry.isDirectory()).map(entry => entry.name);
+  assert.deepEqual(folders.filter(name => !index.includes(`(./${name}/`)), []);
+});
