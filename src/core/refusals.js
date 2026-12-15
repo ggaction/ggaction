@@ -1,6 +1,5 @@
-import { hasAction } from "./programActions.js";
+import { hasAction, isLibraryProgram } from "./programActions.js";
 import { alternativeUses, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
-import { isBuiltinProgramClass } from "./extensionRegistry.js";
 import { isPlainObject } from "./immutable.js";
 import { ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
 
@@ -191,7 +190,7 @@ let trials = 0;
 // overrides, whose calls are the author's own.
 function libraryProgram(program) {
   let proto = Object.getPrototypeOf(program);
-  while (proto !== null && !isBuiltinProgramClass(proto.constructor)) proto = Object.getPrototypeOf(proto);
+  while (proto !== null && !isLibraryProgram(proto.constructor)) proto = Object.getPrototypeOf(proto);
   return proto === null || proto === Object.getPrototypeOf(program) ? program : new proto.constructor({ ...program });
 }
 

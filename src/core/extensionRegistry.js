@@ -1,4 +1,5 @@
 import { unknownOption } from "./validation.js";
+import { markLibraryProgram } from "./programActions.js";
 import { getWrappedActionMetadata, recordBuiltInOperations } from "./action.js";
 import { isPlainObject } from "./immutable.js";
 
@@ -16,6 +17,7 @@ export function recordBuiltinActions(ProgramClass, additional = []) {
     }), ...additional
   ]);
   builtinOpsByClass.set(ProgramClass, operations);
+  markLibraryProgram(ProgramClass);
   recordBuiltInOperations(operations);
 }
 

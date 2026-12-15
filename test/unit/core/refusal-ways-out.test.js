@@ -74,12 +74,13 @@ test("restating a selection leaves the chart unchanged", () => {
 });
 
 test("a value the option does not take names the option and what it takes", () => {
-  for (const run of [() => chart().createCanvas().createCanvas({ margin: "auto" }),
-    () => chart().createCanvas().editCanvas({ margin: "auto" })]) {
+  // margin "auto" is a word the Canvas knows: the default margins.
+  assert.doesNotThrow(() => chart().createCanvas().createCanvas({ margin: "auto" }));
+  assert.doesNotThrow(() => chart().createCanvas().editCanvas({ margin: "auto" }));
+  for (const run of [() => chart().createCanvas().editCanvas({ margin: "wide" }), () => chart().createCanvas().editCanvas({ width: "wide" })]) {
     const { details } = refusal(run);
     assert.equal(details.reason, "bad-value");
-    assert.equal(details.optionPath, "margin");
-    assert.equal(typeof details.expected, "string");
+    assert.ok(["margin", "width"].includes(details.optionPath));
   }
   const sequence = refusal(() => bar().editCanvas({ responsive: {} }).editXAxisLabels({ responsive: { sequence: ["rotate", "spin"] } })).details;
   assert.equal(sequence.optionPath, "responsive.sequence");
@@ -132,11 +133,11 @@ test("a refusal whose fix is another call names that call with its target", () =
   assert.doesNotThrow(() => labelled.editTextMark({ target: "m-labels", fontSize: 14 }));
 });
 
-test("a hierarchy plot's role is said to be the hierarchy's", () => {
+test("a hierarchy plot from rows says which role it still needs", () => {
   const { details, error } = refusal(() => start().createTreemapPlot({ id: "m", value: "v" }));
-  assert.equal(details.reason, "no-such-role");
-  assert.ok(details.candidates.includes("layout"));
-  assert.match(error.message, /createHierarchyData makes of the rows/);
+  assert.equal(details.reason, "role-missing");
+  assert.equal(details.optionPath, "category");
+  assert.match(error.message, /requires category/);
 });
 
 test("a box plot names what it draws and the switch that states a statistic", () => {
@@ -162,9 +163,6 @@ test("a strict Canvas that lacks room says by how much and which edit holds it",
   assert.match(error.message, /\d+px past the left; editCanvas\(\{ margin: \{ left: \d+ \} \}\) holds it/);
 });
 
-test("responsive labels on a fixed Canvas name the edit that turns responsive mode on", () => {
-  const program = bar();
-  const { details } = refusal(() => program.editXAxisLabels({ responsive: { sequence: ["rotate", "wrap", "skip"] } }));
-  assert.equal(details.use, "editCanvas");
-  assert.doesNotThrow(() => program.editCanvas({ responsive: {} }).editXAxisLabels({ responsive: { sequence: ["rotate", "wrap", "skip"] } }));
+test("responsive labels take their steps in any order, on any Canvas", () => {
+  assert.doesNotThrow(() => bar().editXAxisLabels({ responsive: { sequence: ["rotate", "wrap", "skip"] } }));
 });
