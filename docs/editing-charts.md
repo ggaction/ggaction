@@ -37,9 +37,12 @@ bar chart, see [Revise a Chart by Appending Calls](./revise-by-appending.md).
    plot appended without `data` reads the data you created, not a table a
    plot made for its own marks, such as a dot plot's summary.
 3. **Editing something that is not there creates it.** `editTitle`,
-   `editLegend`, `editCanvas`, the axis editors, and the grid editors create
-   the title, legend, Canvas, axis part, or grid from the same options when
-   the chart has none.
+   `editCanvas`, the axis editors, and the grid editors create the title,
+   Canvas, axis part, or grid from the same options when the chart has none.
+   `editLegend` creates the legend of a field shown by color, stroke, shape,
+   or size when the chart has no legend for it; a chart that encodes no such
+   field has nothing for a legend to show, and the call is refused with
+   `use: "encodeColor"`.
 4. **A call that asks for nothing returns the program unchanged.** Removing
    something that is not there, restating what the chart already says, and an
    `edit*` call that names a target and states no change are not errors.
@@ -72,14 +75,15 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Change opacity | `encodeOpacity({ value })` |
 | Order categories by what the plot shows | `orderCategories({ direction: "descending" })` |
 | Order categories by another measure | `orderCategories({ by: { field, aggregate }, direction })` |
-| Show another statistic of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
+| Show another statistic (aggregate) of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
+| Change or switch the chart type, such as to a line or dot chart | `switchMark({ to: "line" })` (a histogram or ECDF names the category to lay the marks along: `switchMark({ to: "line", x: "country" })`) |
 | Show only some marks | `filterMarks({ field, op, value })`; undo with `removeMarkFilter()` |
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
-| Add a reference line | `createReferenceLine({ y })` or `({ x })` |
+| Add a reference line | `createReferenceLine({ y })` or `({ x })` (on an ECDF, `y` is a share from 0 to 1) |
 | Add or take off a trend line (scatter plot) | `createRegression()`, `removeRegression()` |
 | Facet by another field, or return to one chart | `facet({ field })` on the facet, `removeFacet()` |
 | Add a note | `createAnnotation({ text, space: "screen", x, y })` |
-| Move or create the legend | `editLegend({ position })` |
+| Move or create the legend | `editLegend({ position })` (the chart needs a field on color, stroke, shape, or size; without one the refusal names `encodeColor`) |
 | Style axis labels | `editXAxisLabels({ fontSize, color })`, `editYAxisLabels(...)` |
 | Style the grid | `editHorizontalGrid({ color })`, `editVerticalGrid({ color })` |
 | Resize | `editCanvas({ width, height })` |
