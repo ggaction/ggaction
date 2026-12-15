@@ -8,7 +8,7 @@ export interface DatasetDensityTransform {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   as: readonly [string, string];
   resolve: "shared";
   placement?: {

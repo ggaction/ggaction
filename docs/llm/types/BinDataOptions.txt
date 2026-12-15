@@ -8,6 +8,6 @@ export type BinDataOptions = {
   includeEmpty?: boolean;
   members?: boolean;
   weight?: StatisticalWeight;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   as?: BinDataOutputFields;
 } & BinDataMode;

@@ -1,2 +1,2 @@
-export type MissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+export type MissingPolicy = "skip" | "error" | "drop" | MissingDropWord;
 /** A path leaves the row out and breaks there: `"skip"` is stored as `"break"`. */

@@ -1,1 +1,1 @@
-export type FacetHeaderAlign = "left" | "start" | "center" | "middle" | "right" | "end";
+export type FacetHeaderAlign = "start" | "center" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;

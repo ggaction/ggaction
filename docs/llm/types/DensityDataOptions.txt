@@ -9,7 +9,7 @@ export interface DensityDataOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   /** Output fields [value, density], or by role: { value, density }. */
   as?: readonly [string, string] | { value?: string; density?: string };
 }

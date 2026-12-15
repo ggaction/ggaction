@@ -3076,6 +3076,9 @@
         "type-adjacentconstructoroptions",
         "type-adjacentplotspecification",
         "type-aggregateoperation",
+        "type-aligncenterword",
+        "type-alignendword",
+        "type-alignstartword",
         "type-angleencodingoptions",
         "type-annotationanchor",
         "type-annotationbaseoptions",
@@ -3733,6 +3736,8 @@
         "type-meanconfidenceintervalmethod",
         "type-measuredradialguideoptions",
         "type-measuredradiusscaleoptions",
+        "type-missingdropword",
+        "type-missingkeepword",
         "type-missingpolicy",
         "type-mixedroleown",
         "type-mixedrolewords",
@@ -4068,8 +4073,8 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 578750,
-      "sha256": "58eea9503c3e669c5e02e5ced0c9ccb2b57aa729381f02f80b42bf4ebc24419a"
+      "bytes": 584628,
+      "sha256": "245692c682429877da1ee25113a1550e24bd834b9355e981a8f7a1caabfcd9bb"
     },
     {
       "order": 156,

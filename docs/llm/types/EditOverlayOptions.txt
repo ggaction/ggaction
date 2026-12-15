@@ -1,5 +1,5 @@
 export type EditOverlayOptions = { target?: string } & ({ follow: false; source?: never;
   series?: never; missing?: never; orderBy?: never; type?: never; line?: never; point?: never } |
-  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "connect";
+  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "break" | "connect" | MissingDropWord;
     orderBy?: "x" | "y" } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
     { type?: "point"; point?: OverlayPointAppearance; line?: never })));

@@ -18,7 +18,7 @@ export interface EditRegressionOptions {
   level?: number;
   confidence?: number;
   interval?: RegressionInterval | false;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };

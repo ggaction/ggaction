@@ -1,1 +1,1 @@
-export type CompositionAlign = "left" | "start" | "center" | "middle" | "right" | "end";
+export type CompositionAlign = "start" | "center" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;

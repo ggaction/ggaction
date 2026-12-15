@@ -3,7 +3,7 @@ export interface AxisTitleOptions<P extends string> {
   target?: string;
   /** Signed logical pixels: positive right for x, down for y, independent of scale reversal. */
   alongOffset?: number | GuideOffsetReset;
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Defaults to error; allow permits only this title to intersect its own axis labels. */
   overlap?: "error" | "allow";
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";

@@ -1,5 +1,5 @@
 type DatasetTimeUnitTransformBase = {
-  readonly missing?: "error" | "null" | "empty";
+  readonly missing?: "error" | "null" | MissingKeepWord;
   readonly type: "timeUnit";
   readonly field: string;
   readonly temporalUnit?: TemporalInputUnit;
