@@ -567,7 +567,7 @@ export interface EditFacetHeadersOptions {
   fontFamily?: string;
   fontWeight?: string | number;
   color?: string;
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** Content follows concrete mark bounds with plot spacing; plot preserves existing placement. */
   anchor?: "plot" | "content" | "view";
   role?: FacetHeaderRole;
@@ -3089,7 +3089,11 @@ export interface CanvasOptions {
 }
 
 export interface FitCanvasOptions {
-  /** Exact inner plot mode: distribute spare outer space around visible content. */
+  /**
+   * `"center"` centres the plot. Around an exact inner plot the spare outer
+   * space is shared out evenly; on a Canvas of a fixed size opposite margins
+   * are made equal, each the larger of the two its guides need.
+   */
   align?: "preserve" | "center";
   /** Minimum fitted margin on every Canvas edge. Defaults to 0. */
   padding?: number;
@@ -3099,13 +3103,28 @@ export interface FitCanvasOptions {
   minPlotHeight?: number;
   /** Maximum binary-search probes per edge. Defaults to 32; maximum 64. */
   iterationLimit?: number;
-  /** Reject an unsatisfied fit or preserve it with a structured overflow result. */
+  /**
+   * Reject an unsatisfied fit or preserve it with a structured overflow result.
+   * The stored result's `status` is `"fit"`, `"overflow"`, or `"unfitted"`: a
+   * side whose present margin does not hold the guides exactly is left as it
+   * is and listed in `unfitted` with the layout's message and reason.
+   */
   overflow?: "error" | "report";
 }
 
 export type XAxisPosition = "bottom" | "top";
 export type YAxisPosition = "left" | "right";
-export type RotationUnit = "radians" | "degrees";
+/**
+ * One unit rule for every rotation option: a bare number is radians, and
+ * `{ value, unit }` states the unit (`"deg"` and `"rad"` are short spellings).
+ * A bare number past one full turn is refused with the degrees form to write.
+ */
+export type RotationUnit = "radians" | "degrees" | "rad" | "deg";
+/**
+ * Gives a guide offset back to the layout: the guide stands where it does
+ * when no offset is stated. Accepted by every guide offset an edit can set.
+ */
+export type GuideOffsetReset = "auto";
 export type RotationInput = number | { value: number; unit: RotationUnit };
 type ValueFormatDigit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 type ValueFormatPrecision = ValueFormatDigit | 10 | 11 | 12 | `0${ValueFormatDigit}`;
@@ -3134,7 +3153,7 @@ export interface CartesianAxisTickStyleOptions extends AxisTickStyleOptions {
   /** Typed raw-value overrides. Empty arrays and auto clear only the map. */
   strokeDashMap?: CartesianGuideDashMap | "auto";
   /** Signed logical pixels along the axis: positive right for x, down for y. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
 }
 export type CartesianGuideDashMap = ReadonlyArray<Readonly<{
   value: AxisValue;
@@ -3143,7 +3162,7 @@ export type CartesianGuideDashMap = ReadonlyArray<Readonly<{
 export interface AxisLabelStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
   align?: "left" | "center" | "right";
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   format?: AxisFormat;
   color?: string;
   fontSize?: number;
@@ -3166,14 +3185,18 @@ export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
   /** Only flush mapped ticks within this non-negative distance of a range edge. Auto restores all-label containment. */
   flushThreshold?: number | "auto";
   /** Signed displacement from the mapped tick position, independent of outward offset. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
 }
 export interface AxisLabelLayoutOptions {
-  /** Legacy numbers are radians; structured values make radians or degrees explicit. */
+  /** A bare number is radians (at most one full turn); `{ value, unit }` states radians or degrees. */
   rotation?: RotationInput;
   /** Wrap each label to this measured width; false removes an existing wrap policy. */
   maxWidth?: number | false;
-  /** Both modes keep grapheme clusters intact; hard breaks preserve line spacing. */
+  /**
+   * Both modes keep grapheme clusters intact; hard breaks preserve line spacing.
+   * Without `maxWidth`, each label wraps at the room it has along the axis: its
+   * band, or the gap to its neighbour.
+   */
   wrap?: "word" | "character";
   lineHeight?: number;
   /** Defaults to error; allow stores an intentional label-label overlap policy. */
@@ -3191,12 +3214,12 @@ export interface AxisTicksAndLabelsOptions<P extends string> {
   ticks?: CartesianAxisTickStyleOptions;
   labels?: CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions;
 }
-export type AxisTitleOffset = number | Readonly<{ from: "labels"; gap: number }>;
+export type AxisTitleOffset = number | Readonly<{ from: "labels"; gap: number }> | GuideOffsetReset;
 export interface AxisTitleOptions<P extends string> {
   /** Axis resource identity; omission prefers canonical, then a unique named owner. */
   target?: string;
   /** Signed logical pixels: positive right for x, down for y, independent of scale reversal. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   align?: "left" | "center" | "right";
   /** Defaults to error; allow permits only this title to intersect its own axis labels. */
   overlap?: "error" | "allow";
@@ -3220,7 +3243,7 @@ export interface CompleteAxisOptions<P extends string> {
   /** Omission retains the canonical x/y identity. */
   id?: string;
   /** Non-negative outward displacement of the complete axis frame in logical pixels. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   scale?: string;
   coordinate?: string;
   position?: P;
@@ -4674,7 +4697,12 @@ export interface BoxPlotOptions {
   guides?: false | BoxPlotGuideOptions;
 }
 
-export interface EditBoxPlotOptions {
+/**
+ * `editBoxPlot` is `editPlot` under the box plot's name: it takes the options
+ * of `createBoxPlot` (not `id`), and `false` puts a colour or summary down.
+ */
+export interface EditBoxPlotOptions extends Omit<Partial<BoxPlotOptions>, "id" | "summary" | "color" | "target" | "data" | "x" | "y" | "whisker" | "width" | "outliers" | "box" | "median" | "outlier"> {
+  color?: BoxPlotOptions["color"] | false;
   summary?: BoxPlotSummaryFields | false;
   target?: string;
   data?: string;
@@ -4810,7 +4838,9 @@ export interface ViolinPlotOptions {
   guides?: false | CartesianCategoricalGuideOptions;
 }
 
-export interface EditViolinPlotOptions {
+/** `editViolinPlot` is `editPlot` under the violin plot's name: the options of `createViolinPlot` (not `id`). */
+export interface EditViolinPlotOptions extends Omit<Partial<ViolinPlotOptions>, "id" | "target" | "data" | "x" | "y" | "split" | "density" | "color"> {
+  color?: ViolinPlotOptions["color"] | false;
   target?: string;
   data?: string;
   x?: ViolinPlotPositionChannel;
@@ -4821,7 +4851,9 @@ export interface EditViolinPlotOptions {
   };
 }
 
-export interface EditGradientPlotOptions {
+/** `editGradientPlot` is `editPlot` under the gradient plot's name: the options of `createGradientPlot` (not `id`). */
+export interface EditGradientPlotOptions extends Omit<Partial<GradientPlotOptions>, "id" | "target" | "data" | "x" | "y" | "density" | "width" | "gradient" | "center" | "color"> {
+  color?: GradientPlotOptions["color"] | false;
   target?: string;
   data?: string;
   x?: string | GradientPlotPositionChannel;
@@ -5070,7 +5102,7 @@ export interface CreateParallelCoordinatesOptions {
 export type CreateScatterPlotOptions = WithRoleWords<CreateScatterPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "y", { value: PlotMeasureRole }>;
 export interface CreateScatterPlotOwnOptions {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5185,7 +5217,7 @@ export type EndpointSeriesChannel = string | {
   scale?: CategoricalColorScaleOptions;
 };
 type EndpointPlotBaseOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5225,9 +5257,17 @@ export interface CreateDumbbellPlotOwnOptions extends EndpointPlotBaseOptions {
   connector?: RuleStyleOptions & { clip?: boolean };
   labels?: false | (EndpointLabelOptions & { endpoint?: "start" | "end" | "both" });
 }
+/**
+ * `editEndpointPlot` is `editPlot` under the endpoint plots' name: the options
+ * of the plot's create action (`createDotPlot`, `createLollipopPlot` or
+ * `createDumbbellPlot`, not `id`); an option the plot's kind does not take is
+ * refused typed (`invalid-option`). The roles and guides are typed here; the
+ * kind's appearance options (`point`, `stem`, `connector`, `labels`) are
+ * accepted as `editPlot` accepts them.
+ */
 export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
   CreateDumbbellPlotOwnOptions,
-  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
+  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing" | "guides"
 >> & {
   value?: EndpointValueChannel;
   color?: EndpointSeriesChannel | false;
@@ -5397,10 +5437,14 @@ export type CreateRadarPlotOwnOptions = {
   | { category: RadarCategoryChannel; value: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }
   | { wide: RadarWideOptions; category?: never; value?: never }
 );
-export interface EditRadarPlotOptions {
-  target?: string;
-  wide: { fields: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
-}
+/**
+ * `editRadarPlot` is `editPlot` under the radar's name: the options of
+ * `createRadarPlot` (not `id`). `wide` revises the dimensions: unstated parts
+ * (fields, summary, normalize) stay as they were.
+ */
+export type EditRadarPlotOptions = { target?: string } & Omit<Partial<CreateRadarPlotOwnOptions>, "id" | "wide"> & {
+  wide?: { fields?: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
+};
 export type RugMeasureChannel = string | (
   | {
       field: string;
@@ -5467,7 +5511,7 @@ export type StripJitterOptions = StripPixelJitterOptions | StripBandJitterOption
 /** `createStripPlot` options, in its own words or in the shared role words. */
 export type CreateStripPlotOptions = WithRoleWords<CreateStripPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
 export type CreateStripPlotOwnOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5499,7 +5543,7 @@ export interface BeeswarmPackingOptions {
 /** `createBeeswarmPlot` options, in its own words or in the shared role words. */
 export type CreateBeeswarmPlotOptions = WithRoleWords<CreateBeeswarmPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
 export type CreateBeeswarmPlotOwnOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5581,7 +5625,7 @@ export type RaincloudPositionRole = RaincloudCategoryChannel | RaincloudValueCha
 export type CreateRaincloudPlotOptions = WithRoleWords<CreateRaincloudPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "category" | "value",
   { x: RaincloudPositionRole; y: RaincloudPositionRole }>;
 export interface CreateRaincloudPlotOwnOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5596,7 +5640,7 @@ export interface CreateRaincloudPlotOwnOptions {
   guides?: false | CartesianCategoricalPointGuideOptions;
 }
 export interface EditRaincloudPlotOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   target?: string;
   data?: string;
   coordinate?: string;
@@ -5635,7 +5679,7 @@ export type CreateAreaPlotOptions = WithRoleWords<CreateAreaPlotOwnOptions & Plo
 export type CreateAreaPlotOwnOptions = {
   id?: string; data?: string; coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
-  missing?: "error" | "break";
+  missing?: PathMissingPolicy;
   color?: string | { field: string; fieldType?: "nominal" | "ordinal"; scale?: NonPointCategoricalColorScaleOptions; palette?: Palette };
   area?: StrokeStyleDetails & { clip?: boolean; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation };
   guides?: false | (Omit<DensityPlotGuideOptions, "grid"> & { grid?: false | CartesianGridOptions });
@@ -5661,10 +5705,12 @@ interface LinePlotCommonOptions {
   coordinate?: string;
   color?: LineCategoricalColorChannel<CategoricalColorScaleOptions>;
   groupBy?: string | readonly [string, ...string[]];
-  strokeDash?: BasicStrokeDashChannel;
+  strokeDash?: BasicStrokeDashChannel | string;
+  /** Rows with a missing position: left out and the line breaks there (default where positions allow), or refused. */
+  missing?: PathMissingPolicy;
   line?: StrokeStyleDetails & {
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     strokeWidth?: number;
     curve?: CurveInterpolation;
     tension?: number;
@@ -5724,6 +5770,8 @@ export type SwitchCategoryMarkOptions = {
 } & (
   | { to: "point"; radius?: number }
   | { to: "bar"; radius?: never }
+  /** Any other kind is redrawn as `switchMark({ to })` redraws it. */
+  | { to: Exclude<PlotKind, "point" | "bar">; radius?: number }
 );
 /** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */
 export type PlotKind =
@@ -5769,7 +5817,7 @@ export type CreateBarPlotOptions = WithRoleWords<CreateBarPlotOwnOptions & PlotS
   CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;
 export type CreateBarPlotOwnOptions = {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5959,6 +6007,8 @@ export interface PreGriddedHeatmapOptions extends HeatmapBaseOptions {
   x: HeatmapCategoryPositionChannel;
   y: HeatmapCategoryPositionChannel;
   bin?: never;
+  /** Rows with a missing value: left out (`"skip"`, the default when some are) or refused (`"error"`). */
+  missing?: MissingPolicy;
   /** A colour stated with `aggregate` is drawn from its rows summarized per cell first. */
   color?: RectColorChannel | { field: string; fieldType?: "quantitative"; aggregate: AggregateOperation };
 }
@@ -6141,7 +6191,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   /** Explicit source mark. Mutually exclusive with data; may be incomplete. */
   source?: string;
   text?: unknown;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;
@@ -6217,7 +6267,7 @@ export interface RectMarkOptions extends RectStyleDetails {
   clip?: boolean;
   id?: string;
   data?: string;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;
@@ -6576,8 +6626,9 @@ export type ReferenceStatistic =
   | { readonly op: "quantile"; readonly probability: number; readonly p?: never };
 type DynamicReferenceBinding = {
   readonly id?: string;
-  readonly source: string;
-  readonly axis: "x" | "y";
+  /** Default: the current mark, and the one axis it measures along. */
+  readonly source?: string;
+  readonly axis?: "x" | "y";
   /** Distribution/endpoint measurement axes and quantitative Horizon X use original bound observations, retaining multiplicity. Horizon folded Y is unsupported. */
   readonly population?: "boundData" | "visibleItems";
   readonly field?: string;
@@ -6898,8 +6949,25 @@ export interface RemoveLegendOptions {
   suppress?: boolean;
 }
 
+/** A row with a missing value: `"skip"` (default; `"drop"` is the same word) leaves it out, `"error"` refuses it. */
+export type MissingPolicy = "skip" | "error" | "drop";
+/** A path leaves the row out and breaks there: `"skip"` is stored as `"break"`. */
+export type PathMissingPolicy = MissingPolicy | "break";
+
 export interface RemoveMarkOptions {
   target?: string;
+}
+
+/** Selects one note of the remover's kind; omission removes the one made last, or the only one. */
+export interface RemoveChartNoteOptions {
+  target?: string;
+}
+
+/** Guide kinds to remove. No option removes every kind; a kind named `true` selects only the kinds named so. */
+export interface RemoveGuidesOptions {
+  axes?: boolean;
+  grid?: boolean;
+  legend?: boolean;
 }
 
 export interface LegendTextOptions {
@@ -7109,9 +7177,9 @@ export interface EditLegendLayoutOptions {
   /** Categorical legends accept a positive column count on every supported position. */
   columns?: number;
   /** Signed logical pixels along the edge: right for top/bottom and in-plot corners, down for left/right. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   /** Single top/bottom edge: gap from the plot to the nearest occupied legend edge. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** bottom is gradient-only; left retains the existing categorical/opacity rules. */
   titlePosition?: "top" | "left" | "bottom";
   /** Explicit spacing override; vertical creation defaults to 18 logical pixels. */
@@ -7170,7 +7238,7 @@ export interface EditAxisOptions<P extends string> {
   underlay?: boolean;
   target?: string;
   /** Omitted edits preserve the frame; zero restores the plot-edge frame. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   position?: P;
   line?: false | VisibleGuide<AxisLineStyleOptions>;
   ticks?: false | VisibleGuide<Omit<AxisTickOptions<P>, "scale" | "position" | "target">>;
@@ -7204,7 +7272,8 @@ export interface RemovePathOrderOptions {
 export type CategoryValue = string | number | boolean;
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "median" | "min" | "max";
+  /** `"count"` counts each category's rows, as `by: "count"` does. */
+  aggregate: "sum" | "mean" | "median" | "min" | "max" | "count";
 };
 export type CategoryOrder =
   | {
@@ -7223,8 +7292,8 @@ export type OrderCategoriesOptions = {
   channel?: "x" | "y" | "theta";
 } & (
   | CategoryOrder
-  /** Neither `values` nor `by`: order by the summary the plot draws for each category. */
-  | { values?: never; by?: never; direction?: "ascending" | "descending" }
+  /** Neither `values` nor `by`, or `by: "value"`: order by the summary the plot draws for each category. */
+  | { values?: never; by?: "value"; direction?: "ascending" | "descending" }
 );
 export interface RemoveCategoryOrderOptions {
   target?: string;
@@ -7239,9 +7308,9 @@ export interface TitleOptions {
   subtitle?: string;
   position?: "top" | "bottom" | "left" | "right";
   align?: "left" | "center" | "right";
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** Signed logical-pixel shift along the selected edge; defaults to zero. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   gap?: number;
   maxWidth?: number;
   /** Both modes keep grapheme clusters intact; hard breaks preserve line spacing. */
@@ -7259,7 +7328,18 @@ export interface EditTitleOptions
   subtitle?: string | false;
 }
 
-export interface ChartProgram extends RegisteredExtensionActions {}
+/**
+ * Composition from a program: the hconcat and vconcat functions with this
+ * program first. They are not actions of the program (the composition is a
+ * new program whose trace starts at the composition), so they sit outside
+ * the action class.
+ */
+export interface ChartProgram extends RegisteredExtensionActions {
+  /** `hconcat({ programs: [this, ...others], ...options })`: this program first, then the others, left to right. */
+  hconcat(...entries: readonly [...CompositionProgramEntry[], Omit<CompositionOptions, "programs">] | readonly CompositionProgramEntry[]): ChartProgram;
+  /** `vconcat({ programs: [this, ...others], ...options })`: this program first, then the others, top to bottom. */
+  vconcat(...entries: readonly [...CompositionProgramEntry[], Omit<CompositionOptions, "programs">] | readonly CompositionProgramEntry[]): ChartProgram;
+}
 
 type StoredCell<T> = T extends (...args: never[]) => unknown ? never
   : T extends readonly (infer Value)[] ? readonly StoredCell<Value>[]
@@ -7457,7 +7537,7 @@ export class ChartProgram {
     clip?: boolean;
     id?: string;
     data?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     shape?: PointShape;
     fill?: FillPaint;
     outline?: MarkOutline | false;
@@ -7471,7 +7551,7 @@ export class ChartProgram {
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     shape?: PointShape;
     fill?: FillPaint;
     outline?: MarkOutline | false;
@@ -7485,7 +7565,7 @@ export class ChartProgram {
     clip?: boolean;
     id?: string;
     data?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     length?: number;
     stroke?: string;
     strokeWidth?: number;
@@ -7496,7 +7576,7 @@ export class ChartProgram {
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     length?: number;
     stroke?: string;
     strokeWidth?: number;
@@ -7510,7 +7590,7 @@ export class ChartProgram {
     blend?: BlendMode;
   shadow?: MarkShadow | false;
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     id?: string;
     data?: string;
     strokeWidth?: number;
@@ -7524,7 +7604,7 @@ export class ChartProgram {
     blend?: BlendMode;
   shadow?: MarkShadow | false;
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     target?: string;
     strokeWidth?: number;
     curve?: CurveInterpolation;
@@ -7540,7 +7620,7 @@ export class ChartProgram {
     id?: string;
     data?: string;
     orientation?: "vertical" | "horizontal";
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     fill?: FillPaint;
     outline?: MarkOutline | false;
     opacity?: number;
@@ -7552,7 +7632,7 @@ export class ChartProgram {
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     fill?: FillPaint;
     outline?: MarkOutline | false;
     opacity?: number;
@@ -7571,7 +7651,7 @@ export class ChartProgram {
     stroke?: string;
     strokeWidth?: number;
     curve?: CurveInterpolation;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
   }>): ChartProgram;
   createArcMark(options?: TargetedOptions<StrokeStyleDetails & {
     blend?: BlendMode;
@@ -7618,6 +7698,14 @@ export class ChartProgram {
   editOverlay(options: TargetedOptions<EditOverlayOptions>): ChartProgram;
   createReferenceLine(options: TargetedOptions<CreateReferenceLineOptions>): ChartProgram;
   createReferenceBand(options: TargetedOptions<CreateReferenceBandOptions>): ChartProgram;
+  /** Remove a reference line. A chart that has none is returned unchanged. */
+  removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove a reference band. A chart that has none is returned unchanged. */
+  removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove a statistical reference with its summary data. A chart that has none is returned unchanged. */
+  removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove an annotation. A chart that has none is returned unchanged. */
+  removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
   editTextMark(options: TargetedOptions<EditTextMarkOptions>): ChartProgram;
   layoutLabels(options?: TargetedOptions<LabelLayoutOptions>): ChartProgram;
   removeLabelLayout(options?: TargetedOptions<RemoveLabelLayoutOptions>): ChartProgram;
@@ -7632,7 +7720,7 @@ export class ChartProgram {
     stroke?: string | false;
     strokeWidth?: number;
     curve?: CurveInterpolation;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
   }>): ChartProgram;
 
   encodeX(options: TargetedOptions<PositionEncodingOptions | DatumPositionEncodingOptions | ConditionalEncodingOptions<PositionEncodingOptions | DatumPositionEncodingOptions>>): ChartProgram;
@@ -7832,6 +7920,10 @@ export class ChartProgram {
   /** Remove a legend. Without `target` or `channels`, a chart that has none is returned unchanged. */
   removeLegend(options?: TargetedOptions<RemoveLegendOptions>): ChartProgram;
   createGuides(options?: TargetedOptions<CreateGuidesOptions>): ChartProgram;
+  /** Remove every axis the chart shows; they stay removed through editPlot and switchMark. */
+  removeAxes(options?: TargetedOptions<{}>): ChartProgram;
+  /** Remove axes, grid and legends; they stay removed through editPlot and switchMark until createGuides. */
+  removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;
   /** Omit target for one overall unit/facet/concat title; childPath targets one view. */
   createTitle(options: TargetedOptions<TitleOptions>): ChartProgram;
   /**
