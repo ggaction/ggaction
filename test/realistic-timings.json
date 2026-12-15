@@ -9,7 +9,6 @@
     "contracts/generated-lifecycle-scenarios.test.js": 20882,
     "contracts/generated-scenario-effective-factors.test.js": 2529,
     "contracts/generated-scenario-feature-coverage.test.js": 44770,
-    "contracts/generated-scenarios.test.js": 24465,
     "contracts/realistic-arc-legend-layout.test.js": 67117,
     "contracts/realistic-axis-facet-owner-witness.test.js": 60773,
     "contracts/realistic-calendar-plots.test.js": 9353,

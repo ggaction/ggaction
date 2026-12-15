@@ -26,7 +26,12 @@ test("axis clearance is zero without outside ink and uses the farthest same-edge
 });
 
 test("native legend intent short-circuits axis reads for explicit and non-edge placement", () => {
-  const unread = new Proxy({}, { get() { throw new Error("Unexpected axis read"); } });
+  // An authored offset is a minimum only on a Canvas whose layout was adopted,
+  // so the Canvas setting is the one thing an explicit placement may read.
+  const unread = new Proxy({}, { get(_, key) {
+    if (key === "materializationConfigs") return { canvas: {} };
+    throw new Error("Unexpected axis read");
+  } });
   for (const config of [
     { position: "right", offset: 0, inferredOffset: false },
     { position: "right", offset: 8 },

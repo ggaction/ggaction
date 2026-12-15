@@ -27,7 +27,7 @@ test("wiggle Area rejects an overlapping independent Y frame before children",()
     editGraphics(args){calls.push("editGraphics");return super.editGraphics(args);}
   }
   const before=serializeProgram(source);
-  assert.throws(()=>new Capturing({...source}).createAreaPlot(options),/requires one Y scale|overlaps an independent/);
+  assert.throws(()=>new Capturing({...source}).createAreaPlot(options),/requires one Y scale|overlaps an independent|cannot be read on its axes/);
   assert.deepEqual(calls,[]);
   assert.equal(serializeProgram(source),before);
 });

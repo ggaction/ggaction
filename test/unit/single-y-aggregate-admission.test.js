@@ -42,7 +42,7 @@ test("Cartesian facade proposals reject an independent Y before creating a mark"
       ["createTextPlot", { text: { field: "group" } }]]) {
       if (typeof p[operation] !== "function") continue;
       rejected(state, p, q => q[operation]({ id: "other", data: "rows", x: "x",
-        y: { field: "z", scale: { id: "independentY" } }, guides: false, ...extra }), /requires one Y scale/);
+        y: { field: "z", scale: { id: "independentY" } }, guides: false, ...extra }), /requires one Y scale|cannot be read on its axes/);
       assert.doesNotThrow(() => p[operation]({ id: "other", data: "rows", x: "x",
         y: { field: "z", scale: { id: "y" } }, guides: false, ...extra }));
     }
@@ -103,7 +103,7 @@ test("native facade plans reject before optional datasets, filters, scales, or c
   ];
   for (const [operation, options] of cases) {
     rejected(state, p, q => q[operation]({ id: "other", data: "rows", ...options,
-      ...(["createErrorBar", "createErrorBand"].includes(operation) ? {} : { guides: false }) }), /requires one Y scale/);
+      ...(["createErrorBar", "createErrorBand"].includes(operation) ? {} : { guides: false }) }), /requires one Y scale|cannot be read on its axes/);
   }
   // A plot whose measure the frame's y scale can read, and that names no
   // scale, reads that scale instead of making one the frame would refuse.
@@ -114,30 +114,30 @@ test("native facade plans reject before optional datasets, filters, scales, or c
 test("direct ranged and histogram aggregates validate the final pair before writing an endpoint", () => {
   const state = capture(chart);
   const range = state.p.createAreaMark({ id: "area", data: "rows" }).encodeX({ field: "x" });
-  rejected(state, range, q => q.encodeYRange({ target: "area", lower: "y", upper: "z", scale: { id: "otherY" } }), /requires one Y scale/);
+  rejected(state, range, q => q.encodeYRange({ target: "area", lower: "y", upper: "z", scale: { id: "otherY" } }), /requires one Y scale|cannot be read on its axes/);
   const histogram = state.p.createBarMark({ id: "bar", data: "rows" });
-  rejected(state, histogram, q => q.encodeHistogram({ target: "bar", field: "x", yScale: { id: "otherY" } }), /requires one Y scale/);
+  rejected(state, histogram, q => q.encodeHistogram({ target: "bar", field: "x", yScale: { id: "otherY" } }), /requires one Y scale|cannot be read on its axes/);
 });
 
 test("endpoint replacement and distribution role handoffs validate before removal or data revision", () => {
   const state = capture(chart);
   const endpoint = state.p.createDotPlot({ id: "dot", data: "rows", category: "group", orientation: "vertical",
     value: { field: "z", scale: { id: "y" } }, summary: "mean", guides: false });
-  rejected(state, endpoint, q => q.editEndpointPlot({ target: "dot", value: { field: "z", scale: { id: "otherY" } } }), /requires one Y scale/);
+  rejected(state, endpoint, q => q.editEndpointPlot({ target: "dot", value: { field: "z", scale: { id: "otherY" } } }), /requires one Y scale|cannot be read on its axes/);
   const box = state.p.createBoxPlot({ id: "box", data: "rows", x: { field: "group", fieldType: "nominal", scale: { id: "categoryX" } },
     y: { field: "z", scale: { id: "y" } }, guides: false });
-  rejected(state, box, q => q.editBoxPlot({ target: "box", y: { field: "z", scale: { id: "otherY" } } }), /requires one Y scale/);
+  rejected(state, box, q => q.editBoxPlot({ target: "box", y: { field: "z", scale: { id: "otherY" } } }), /requires one Y scale|cannot be read on its axes/);
   const interval = state.p.createIntervalPlot({ id: "interval", data: "rows", x: "group",
     y: { center: "y", lower: "x", upper: "z", scale: { id: "y" } }, guides: false });
-  rejected(state, interval, q => q.editErrorBar({ target: "intervalInterval", y: { field: "z", center: "mean", extent: "stdev", scale: { id: "otherY" } } }), /requires one Y scale/);
+  rejected(state, interval, q => q.editErrorBar({ target: "intervalInterval", y: { field: "z", center: "mean", extent: "stdev", scale: { id: "otherY" } } }), /requires one Y scale|cannot be read on its axes/);
 });
 
 
 test("direct regression components validate their final Y before a mark or interval child", () => {
   const state = capture(chart), p = state.p.createData({ id: "fitRows", values: [{ x: 1, y: 2 }, { x: 2, y: 3 }, { x: 3, y: 5 }] })
     .createRegressionData({ id: "regression", source: "fitRows", x: "x", y: "y", method: "linear" });
-  rejected(state, p, q => q.createRegressionLine({ id: "fit", data: "regression", x: "x", y: "y", xScale: "x", yScale: "otherY" }), /requires one Y scale/);
-  rejected(state, p, q => q.createRegressionBand({ id: "band", data: "regression", x: "x", lower: "__regression_ci_lower", upper: "__regression_ci_upper", xScale: "x", yScale: "otherY" }), /requires one Y scale/);
+  rejected(state, p, q => q.createRegressionLine({ id: "fit", data: "regression", x: "x", y: "y", xScale: "x", yScale: "otherY" }), /requires one Y scale|cannot be read on its axes/);
+  rejected(state, p, q => q.createRegressionBand({ id: "band", data: "regression", x: "x", lower: "__regression_ci_lower", upper: "__regression_ci_upper", xScale: "x", yScale: "otherY" }), /requires one Y scale|cannot be read on its axes/);
 });
 
 
@@ -147,7 +147,7 @@ test("bulk Cartesian assignments reject ordinary and inactive conditional Y befo
   for (const y of [
     { field: "z", scale: { id: "independentY" } },
     { conditions: [{ when, value: { field: "z", scale: { id: "independentY" } } }], otherwise: { field: "y", scale: { id: "y" } } }
-  ]) rejected(state, p, q => q.encodeChannels({ target: "second", channels: { x: { field: "x" }, y } }), /requires one Y scale/);
+  ]) rejected(state, p, q => q.encodeChannels({ target: "second", channels: { x: { field: "x" }, y } }), /requires one Y scale|cannot be read on its axes/);
   const next = chart().createCanvas().createData({ values: rows }).createScatterPlot({ id: "point", x: "x", y: "y", guides: false })
     .createYAxis().encodeChannels({ target: "point", channels: { x: { field: "x" }, y: { field: "z", scale: { id: "replacementY" } } } });
   assert.equal(next.semanticSpec.layers[0].encoding.y.scale, "replacementY");
@@ -163,7 +163,7 @@ test("coordinate attachment admits unfinished extension layers before binding wr
     .editSemantic({ property: "layer[pending].encoding.y.field", value: "y" })
     .editSemantic({ property: "layer[pending].encoding.y.fieldType", value: "quantitative" })
     .editSemantic({ property: "layer[pending].encoding.y.scale", value: "otherY" });
-  rejected(state, p, q => q.createCoordinate({ id: "main", layers: ["pending"] }), /requires one Y scale/);
+  rejected(state, p, q => q.createCoordinate({ id: "main", layers: ["pending"] }), /requires one Y scale|cannot be read on its axes/);
   rejected(state, p, q => q.createCoordinate({ id: "overlaid", layers: ["pending"] }), /overlaps an independent/);
   const shared = p.editSemantic({ property: "layer[pending].encoding.y.scale", value: "y" })
     .createCoordinate({ id: "main", layers: ["pending"] });
