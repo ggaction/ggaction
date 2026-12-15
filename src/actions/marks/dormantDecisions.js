@@ -305,3 +305,8 @@ export function keepDormantDecisions(result, { source, operation, args }) {
 export function dormantDecisions(program, owner) {
   return stored(program)[owner];
 }
+
+/** Every waiting decision, by the owner it waits on (read-only). */
+export function allDormantDecisions(program) {
+  return stored(program);
+}

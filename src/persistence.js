@@ -284,3 +284,21 @@ export function deserializeGraphic(text) {
   validateGraphic(payload);
   return cloneAndFreeze({ graphicSpec: payload });
 }
+
+/**
+ * The calls the program was written with, in order: each request's action and
+ * the options it was written with. Calling them in order on a new chart
+ * draws the same chart. A request whose options were not plain data of
+ * bounded size (a large dataset, a program, a function) has no `options`:
+ * `replayable: false` and its bounded summary as `summary`.
+ */
+export function recordedCalls(program) {
+  if (!(program instanceof ChartProgram || program instanceof BasicChartProgram)) {
+    throw new TypeError("recordedCalls requires a ggaction program.");
+  }
+  // A node holds `request` where its summary `args` differs from what was
+  // written; `null` where what was written was not plain data of bounded size.
+  return cloneAndFreeze(program.trace.children.map(node => node.request === null
+    ? { action: node.op, replayable: false, summary: node.args }
+    : { action: node.op, options: node.request ?? node.args }));
+}

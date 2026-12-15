@@ -17,3 +17,14 @@ export interface SliceOptions {
 export function loadProgramInSlices(text: string, options?: SliceOptions): Promise<ChartProgram>;
 export function serializeGraphic(program: Pick<ChartProgram, "graphicSpec">): string;
 export function deserializeGraphic(text: string): Readonly<Pick<ChartProgram, "graphicSpec">>;
+/** One call a program was written with: its action and, when replayable, the options as written. */
+export type RecordedCall =
+  | { readonly action: string; readonly options: Readonly<Record<string, unknown>> }
+  | { readonly action: string; readonly replayable: false; readonly summary: Readonly<Record<string, unknown>> };
+/**
+ * The calls the program was written with, in order. Calling each replayable
+ * one on a new `chart()` draws the same chart (`sameChart`). A call whose
+ * options were not plain data of bounded size (more than 4096 values, a
+ * program, a function) is `replayable: false` with its bounded summary.
+ */
+export function recordedCalls(program: ChartProgram | BasicChartProgram): readonly RecordedCall[];
