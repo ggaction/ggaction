@@ -54,14 +54,15 @@
     return message.split(/<[^>]*>|…|\.\.\./).map(searchable).filter(Boolean);
   }
 
-  // How well a pasted message matches one documented template: 3 when the
-  // message contains the template (each placeholder standing for any words,
-  // followed by any recovery sentence), otherwise the longest run of words
+  // How well a pasted message matches one documented template: Infinity when
+  // the message contains the template (each placeholder standing for any words,
+  // followed by any recovery sentence; a template of two literal words only when
+  // the query is a sentence, as a thrown message is), otherwise the longest run of words
   // the two share, or the share of the query's words in the template when
   // only part of a message was pasted.
-  function messageFit(parts, query, queryTokens) {
+  function messageFit(parts, query, queryTokens, sentence) {
     const literal = parts.join(" ").split(" ");
-    if (literal.length >= 3) {
+    if (literal.length >= 3 || (sentence && literal.length === 2)) {
       const padded = ` ${query} `;
       let from = 0;
       const contained = parts.every(part => {
@@ -140,6 +141,7 @@
     const queryTerms = terms(raw);
     const querySet = new Set(queryTerms);
     const pasted = messageShaped(raw);
+    const sentence = /[.!]$/.test(String(raw).trim());
     const ranked = sections
       .map(section => {
         const {
@@ -153,7 +155,7 @@
         const aliasMatch = aliasTexts.includes(query) || aliasKeys.some(alias => aliasCovers(alias, querySet));
         // A pasted message goes to the error table whose template fits it
         // best; any message-shaped text reaches an error table.
-        const messageRun = templates.reduce((best, parts) => Math.max(best, messageFit(parts, query, queryTokens)), 0);
+        const messageRun = templates.reduce((best, parts) => Math.max(best, messageFit(parts, query, queryTokens, sentence)), 0);
         const messageMatch = messageRun >= 3 || (pasted && templates.length > 0);
         // A heading about exactly the query's topic outranks a task phrase.
         const score = section.actionName?.toLowerCase() === queryCompact

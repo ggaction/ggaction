@@ -66,3 +66,24 @@ test("search ranking is the one function the page runs", () => {
   assert.match(source, /const \{ searchable, rank \} = globalThis\.ggactionDocsSearch;/);
   assert.match(source, /rank\(searchableSections, input\.value\)/);
 });
+
+test("a short thrown message with no quoted name finds the reason table", async () => {
+  const { sourceErrorMessages, unshapedMessage } = await import("../../scripts/generate-doc-search-index.js");
+  const thrown = [];
+  for (const make of [
+    () => chart().createData({ values: [{ a: 1 }] }).createTablePlot({}),
+    () => chart().createCanvas().createCanvas()
+  ]) {
+    try { make(); } catch (error) { thrown.push(error.message); }
+  }
+  assert.ok(thrown.includes("Table requires columns."), JSON.stringify(thrown));
+  // Every message the library throws that is not shaped like one is indexed
+  // (a template that is all placeholders has nothing to find it by).
+  const templates = (await sourceErrorMessages()).filter(unshapedMessage);
+  assert.ok(templates.length > 100);
+  // An interpolated tail is a sentence of its own when the library throws it.
+  const fill = template => template.replace(/<value>/g, "chartPart") + (template.endsWith("<value>") ? "." : "");
+  const misses = [...thrown, ...templates.map(fill)].filter(message =>
+    !context.ggactionDocsSearch.rank(index, message)[0]?.url.startsWith("/errors-and-recovery/"));
+  assert.deepEqual(misses.slice(0, 20), [], `${misses.length} thrown messages find no error table`);
+});

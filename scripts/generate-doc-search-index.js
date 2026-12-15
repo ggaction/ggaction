@@ -1,4 +1,5 @@
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, readFile, readdir, writeFile } from "node:fs/promises";
+import { Parser } from "acorn";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readDocChartCatalog } from "./doc-chart-catalog.js";
@@ -15,6 +16,7 @@ const actionCardsFile = path.join(root, "knowledge/action-cards.json");
 const pageMetadataFile = path.join(docsRoot, "_data/page_metadata.json");
 const chartCatalogFile = path.join(docsRoot, "_data/chart_examples.yml");
 const outputFile = path.join(docsRoot, "search-index.json");
+const REASON_TABLE_URL = "/errors-and-recovery/#reasons";
 
 const SEARCH_ALIASES = new Map([
   ["/api/series/color/", ["change colors", "change color", "color palette"]],
@@ -186,6 +188,62 @@ function errorReasons(source) {
     .flatMap(cells => [...cells[0].matchAll(/`([a-z][a-z0-9-]*)`/g)].map(match => match[1])))];
 }
 
+// The messages the library throws, as templates (an interpolation is <value>),
+// read from every `new Error(...)`, `new TypeError(...)` and `new RangeError(...)`
+// in src. The page tables document the long messages by reason, and any text
+// shaped like a message reaches them; a message that is not shaped like one
+// ("Table requires columns.") is carried by the index for the reason table.
+const ERROR_CLASSES = new Set(["Error", "TypeError", "RangeError"]);
+const SHORT_MESSAGE_WORDS = 5;
+
+async function sourceFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  return (await Promise.all(entries.map(entry => entry.isDirectory()
+    ? sourceFiles(path.join(directory, entry.name))
+    : entry.name.endsWith(".js") ? [path.join(directory, entry.name)] : []))).flat().sort();
+}
+
+function messageTemplate(node) {
+  if (node?.type === "Literal" && typeof node.value === "string") return node.value;
+  if (node?.type === "TemplateLiteral") {
+    return node.quasis.map(quasi => quasi.value.cooked ?? quasi.value.raw).join("<value>");
+  }
+  return undefined;
+}
+
+function visit(node, callback) {
+  if (!node || typeof node.type !== "string") return;
+  callback(node);
+  for (const value of Object.values(node)) {
+    if (Array.isArray(value)) for (const child of value) visit(child, callback);
+    else if (value && typeof value.type === "string") visit(value, callback);
+  }
+}
+
+export async function sourceErrorMessages() {
+  const messages = new Set();
+  for (const file of await sourceFiles(path.join(root, "src"))) {
+    const source = await readFile(file, "utf8");
+    if (!/new (?:Type|Range)?Error\(/.test(source)) continue;
+    visit(Parser.parse(source, { ecmaVersion: "latest", sourceType: "module" }), node => {
+      if (node.type !== "NewExpression" || !ERROR_CLASSES.has(node.callee.name)) return;
+      const template = messageTemplate(node.arguments[0]);
+      if (template !== undefined) messages.add(template.replace(/\s+/g, " ").trim());
+    });
+  }
+  return [...messages].sort();
+}
+
+// A message the search page does not take for one by its shape (docs-search.js
+// messageShaped: five or more words ending a sentence, or a quoted name), with
+// at least two literal words to find it by.
+export function unshapedMessage(template) {
+  const literal = template.split("<value>").join(" ").split(/\s+/).filter(word => /[A-Za-z]/.test(word));
+  const words = template.trim().split(/\s+/).length;
+  const shaped = (words >= SHORT_MESSAGE_WORDS && /[.:!)]$/.test(template)) || /"[^"]*"/.test(template);
+  return literal.length >= 2 && !shaped;
+}
+
 function heading(source) {
   const explicit = source.match(/\{#([A-Za-z][A-Za-z0-9_-]*)\}\s*$/)?.[1];
   const label = cleanText(source.replace(/\{#[A-Za-z][A-Za-z0-9_-]*\}\s*$/, ""));
@@ -320,6 +378,10 @@ export async function buildDocSearchIndex() {
       });
     }
   }
+  const shortMessages = (await sourceErrorMessages()).filter(unshapedMessage);
+  const reasonTable = entries.find(entry => entry.url === REASON_TABLE_URL);
+  if (!reasonTable) throw new Error(`The search index needs the reason table at ${REASON_TABLE_URL}.`);
+  reasonTable.messages = [...new Set([...(reasonTable.messages ?? []), ...shortMessages])];
   return entries.map(entry => ({
     ...entry,
     keywords: [...new Set(entry.keywords)].slice(0, entry.actionName ? 32 : 20)
