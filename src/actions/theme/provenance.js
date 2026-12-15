@@ -218,7 +218,9 @@ function guideParts(program) {
 }
 
 function legendInteractionSource(context, config, id, index, property) {
-  const symbol = config.symbol?.layers.find(layer => categoricalLegendSymbolId(config, layer.type) === id);
+  // Only a categorical legend draws its symbol in layers; an interval
+  // legend's swatch is one rectangle and has no layer to look up.
+  const symbol = !Array.isArray(config.symbol?.layers) ? undefined : config.symbol.layers.find(layer => categoricalLegendSymbolId(config, layer.type) === id);
   if (!symbol) return undefined;
   let winner;
   for (const highlight of Object.values(context.program.materializationConfigs.highlights ?? {})) {

@@ -221,12 +221,17 @@ export function resolveDatasetReference(program, id, label = "Dataset") {
       ? "source dataset"
       : "dataset";
     // The datasets the chart has are the ones the request may name.
-    const candidates = (program.semanticSpec?.datasets ?? []).map(entry => entry.id).filter(name => typeof name === "string" && !name.startsWith("__"));
+    const candidates = datasetCandidates(program);
     throw annotateError(new Error(`Unknown ${kind} "${id}" does not exist.` +
       (candidates.length === 0 ? "" : ` This chart has ${candidates.map(name => `"${name}"`).join(", ")}.`)),
     { code: "missing-resource", resourceId: id, candidates });
   }
   return dataset;
+}
+
+// The datasets a request can name, as the author named them.
+function datasetCandidates(program) {
+  return [...new Set((program.semanticSpec?.datasets ?? []).map(dataset => datasetName(program, dataset.id)))];
 }
 
 export function hasDataset(program, id) {
@@ -279,7 +284,9 @@ export function findDatasetConsumer(program, source) {
 
 export function requireDataset(program, id, label = `Dataset "${id}"`) {
   const dataset = findDataset(program, id);
-  if (dataset === undefined) throw annotateError(new Error(`${label} does not exist.`), { code: "missing-resource", resourceId: id });
+  if (dataset === undefined) {
+    throw annotateError(new Error(`${label} does not exist.`), { code: "missing-resource", resourceId: id, candidates: datasetCandidates(program) });
+  }
   return dataset;
 }
 

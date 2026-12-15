@@ -106,5 +106,8 @@ test('group, shared facet and transformed ramps keep orientation, positions and 
  const before=JSON.stringify(unit);
  assert.throws(()=>unit.editLegendTitle({titleStyle:{fontSize:2000}}));
  assert.equal(JSON.stringify(unit),before);
- assert.throws(()=>unit.editScale({id:'color',type:'quantize',range:['red','blue']}),/custom family settings/);
+ // The gradient's direction and title below wait while the legend is binned.
+ const binned=unit.editScale({id:'color',type:'quantize',range:['red','blue']});
+ const back=binned.editScale({id:'color',type:'sequential',range:['red','blue']}).guideConfigs.legend.gradient;
+ assert.deepEqual([back.gradientDirection,back.titlePosition],['horizontal','bottom']);
 });

@@ -67,7 +67,7 @@ import { BUILTIN_ACTION_DESCRIPTOR_RECORDS } from "./inspectionDescriptors.js";
 import { EXPRESSION_FUNCTIONS } from "./grammar/expressionFunctions.js";
 import { ownRecord, ownArray } from "./core/ownData.js";
 import { walkGraphicSources } from "./grammar/schemas/graphicSources.js";
-import { allDormantDecisions } from "./actions/marks/dormantDecisions.js";
+import { allDormantDecisions, waitingLegendSettings } from "./actions/marks/dormantDecisions.js";
 
 /** Read the immutable, closed expression registry without exposing execution. */
 export function getExpressionFunctions(options = {}) {
@@ -1229,6 +1229,21 @@ function dormantFindings(program, path) {
         message: `The legend title "${title}" written for "${field}" waits: plot "${owner}" has no legend for "${field}" now. ` +
           `Encoding "${field}" again brings it back` +
           (plotEditor === undefined ? "." : `: ${plotEditor}({ target: "${owner}", color: "${field}" }).`) });
+    }
+    for (const waiting of waitingLegendSettings(program, owner)) {
+      const { channel, family, settings, sameFamilyNow } = waiting;
+      const legendWord = { categorical: "categorical", interval: "binned", continuous: "gradient" }[family] ?? family;
+      const encoder = channel === undefined ? undefined : `encode${channel[0].toUpperCase()}${channel.slice(1)}`;
+      // Another legend of the same family explains the channel: the plot is
+      // drawn as another mark, and drawing it as before brings them back.
+      const use = sameFamilyNow ? (has("switchMark") ? "switchMark" : plotEditor) : has(encoder ?? "") ? encoder : plotEditor;
+      const how = use === undefined ? "." : use === "switchMark" ? `: switchMark({ target: "${owner}", to: ... }) back to the mark it was drawn as.`
+        : use === encoder ? `: ${encoder}({ target: "${waiting.target}", field }) with a ${({ categorical: "categorical", interval: "binned", continuous: "continuous" })[family] ?? family} field.`
+        : `: ${use}({ target: "${owner}", ... }).`;
+      findings.push({ severity: "info", code: "authored-state-kept", reason: "legend-setting-waiting", resource: resource(owner),
+        ...(use === undefined ? {} : { use }),
+        message: `The ${channel ?? waiting.kind} legend settings written for its ${legendWord} legend (${Object.keys(settings).join(", ")}) wait: ` +
+          `the legend plot "${owner}" has for ${channel ?? waiting.kind} now cannot show them. The ${legendWord} legend back brings them back` + how });
     }
     for (const [part, types] of Object.entries(entry.parts ?? {})) {
       // The record that made the part names its editor: `["pts", "regression"]` is editRegression.

@@ -1073,7 +1073,11 @@ function restateSeries(action, stated, merged, rows) {
 let probingFieldType = false;
 function fieldTypeRefusal(program, error, changes, current, owner, operation) {
   const details = getErrorDetails(error);
-  if (probingFieldType || details?.reason === "field-type" ||
+  // A refusal that already says what is wrong (a regression that needs two
+  // quantitative positions, and the call that takes it off) is the answer,
+  // not a type mistake: only an untyped or generic refusal is said here.
+  if (probingFieldType || details?.use !== undefined ||
+    (details?.reason !== undefined && details.reason !== "bad-value") ||
     (details?.code === "invalid-option" && details.reason !== "bad-value")) return undefined;
   const rows = findDataset(program, typeof changes.data === "string" ? changes.data : current.source)?.values;
   if (!Array.isArray(rows) || rows.length === 0) return undefined;

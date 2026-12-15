@@ -181,8 +181,10 @@ test("a legend placed inside plots too small for it gives the cells the room it 
   // A legend no plot growth frees is refused as a layout refusal, not as an internal error.
   const refused = failure(() => unit(30).editCanvas({ width: 300, height: 200 }).facet({ field: "panel", guides: request.guides }));
   if (refused !== undefined) assert.ok(["guide-space", "guide-collision"].includes(refused.details.reason), refused.error.message);
-  // An exact layout keeps its plots and the refusal.
+  // An exact layout keeps its plots and the refusal: on a strict Canvas the
+  // legend of twelve series has no room already where the colour is encoded,
+  // and that refusal stands on every door that brings the legend.
   const strict = failure(() => unit(12, "strict").facet(request));
   assert.ok(strict);
-  assert.equal(strict.details.reason, "guide-space");
+  assert.ok(["guide-space", "canvas-overflow"].includes(strict.details.reason), strict.error.message);
 });

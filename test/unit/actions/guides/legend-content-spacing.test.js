@@ -165,8 +165,11 @@ test('scale-family transitions preserve title padding and cannot discard row int
   const interval=p.editColorScale({type:'quantize',range:['red','blue']});
   assert.equal(interval.guideConfigs.legend.interval.titlePadding,20);
   const rows=interval.editLegendLayout({rowPadding:7}),snapshot=JSON.stringify(rows);
-  assert.throws(()=>rows.editColorScale({type:'sequential',range:['red','blue']}),/resetting rowPadding/);
+  // A gradient has no rows: the row padding waits for the binned legend.
+  const gradient=rows.editColorScale({type:'sequential',range:['red','blue']});
   assert.equal(JSON.stringify(rows),snapshot);
+  assert.equal(gradient.guideConfigs.legend.gradient.rowPadding,undefined);
+  assert.equal(gradient.editColorScale({type:'quantize',range:['red','blue']}).guideConfigs.legend.interval.rowPadding,7);
   const back=rows.editLegendLayout({rowPadding:'auto'}).editColorScale({type:'sequential',range:['red','blue']});
   assert.equal(back.guideConfigs.legend.gradient.titlePadding,20);
   assert.equal(back.guideConfigs.legend.gradient.rowPadding,undefined);

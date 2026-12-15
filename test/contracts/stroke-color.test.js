@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { chart, render } from "../../src/index.js";
+import { inspectProgram } from "../../src/inspection.js";
 import { resolveStoredSelection } from
   "../../src/materialization/selection/state.js";
 import { renderToPDF } from "../../src/renderers/pdf.js";
@@ -248,11 +249,20 @@ test("reassigns categorical and quantitative stroke with the correct legend fami
       symbol: { layers: [{ type: "point", size: 9 }] }
     });
   const customSnapshot = JSON.stringify(custom);
-  assert.throws(
-    () => custom.encodeStroke({ field: "measure", fieldType: "quantitative" }),
-    /cannot discard custom family settings/
-  );
+  // The custom symbol has no place on a gradient: the switch runs, the symbol
+  // waits and inspectProgram says so with the call that brings it back.
+  const continuous = custom.encodeStroke({ field: "measure", fieldType: "quantitative" });
+  assert.deepEqual(Object.keys(continuous.guideConfigs.legend), ["strokeGradient"]);
   assert.equal(JSON.stringify(custom), customSnapshot);
+  const waiting = inspectProgram(continuous).findings.filter(finding => finding.reason === "legend-setting-waiting");
+  assert.equal(waiting.length, 1);
+  assert.equal(waiting[0].use, "encodeStroke");
+  assert.match(waiting[0].message, /stroke legend settings .*\(symbol\) wait/);
+  // A categorical stroke again shows the symbol as written.
+  const backAgain = continuous.encodeStroke({ field: "strokeGroup", fieldType: "nominal" });
+  assert.equal(backAgain.guideConfigs.legend.stroke.symbol.layers[0].size, 9);
+  assert.equal(inspectProgram(backAgain).findings.filter(finding => finding.reason === "legend-setting-waiting").length, 0);
+  assert.deepEqual(backAgain.graphicSpec.objects.strokeLegendSymbolPoints, custom.graphicSpec.objects.strokeLegendSymbolPoints);
 });
 
 test("cleans field and constant ownership without disturbing fill", () => {

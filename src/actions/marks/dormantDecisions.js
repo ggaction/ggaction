@@ -7,6 +7,8 @@ import { applyMaterializationPlan } from "../../materialization/planner.js";
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
 import { colorProperty } from "../encodings/colorProperty.js";
 import { MARK_STYLE_KEYS, withBandFill } from "./ownerIntent.js";
+import { legendResourcePolicy } from "../../materialization/guides/resources.js";
+import { unshownLegendSettings } from "../guides/legends/transition.js";
 
 // A decision the author made about something an appended edit takes away for
 // now is not dropped: it waits, kept by what it belongs to, and applies again
@@ -22,6 +24,10 @@ import { MARK_STYLE_KEYS, withBandFill } from "./ownerIntent.js";
 //   drawn as an area) waits for that type.
 // - An authored legend title belongs to the field the legend explained: the
 //   field encoded again brings its title back.
+// - A legend setting of one family (a categorical legend's symbol or columns,
+//   a gradient's size) belongs to its channel in that family: while the
+//   channel's legend is of another family it waits, and the channel's legend
+//   back in that family shows it again, whichever request changed the family.
 //
 // Each decision waits on the owner the author made it on (the mark nothing
 // else owns) and is released with the owner. A part's paint is released with
@@ -139,7 +145,30 @@ function departed(entry, source, result, root) {
     if (legend.config.inferredTitle !== false || legend.title === undefined) continue;
     if (!shown.some(other => other.config.field === legend.config.field)) titles[legend.config.field] = legend.title;
   }
-  return { ...entry, orders, parts, titles, records };
+  // A legend explained by another kind of legend now (a colour legend that
+  // became a gradient, a scatter's legend that is a line's) keeps waiting what
+  // the new one cannot show, by the kind of legend that shows it.
+  const legendSettings = { ...entry.legendSettings };
+  const legendsNow = legendsFor(result, ids);
+  for (const legend of legendsFor(source, before.map(layer => layer.id))) {
+    if (legendsNow.some(other => other.kind === legend.kind && other.config.target === legend.config.target)) continue;
+    const explaining = legendsNow.filter(other => other.config.target === legend.config.target &&
+      (other.channel === legend.channel || (typeof legend.config.field === "string" && other.config.field === legend.config.field)));
+    if (explaining.length !== 1) continue;
+    const settings = unshownLegendSettings(legend.kind, legend.config, explaining[0].kind, explaining[0].config);
+    if (Object.keys(settings).length > 0) legendSettings[`${legend.config.target}:${legend.kind}`] = settings;
+  }
+  return { ...entry, orders, parts, titles, records, legendSettings };
+}
+
+function legendsFor(program, ids) {
+  return Object.entries(program.guideConfigs.legend ?? {})
+    .filter(([, config]) => config !== undefined && ids.includes(config.target))
+    .map(([kind, config]) => ({ kind, config, channel: legendChannel(kind) }));
+}
+
+function legendChannel(kind) {
+  try { return legendResourcePolicy(kind).semanticKind; } catch { return undefined; }
 }
 
 const removal = operation => typeof operation === "string" && /^remove[A-Z]/.test(operation);
@@ -218,6 +247,21 @@ function returned(program, entry, source, root, args) {
       titles[legend.config.field] = title;
     }
   }
+  const legendSettings = {};
+  for (const [key, settings] of Object.entries(entry.legendSettings ?? {})) {
+    const split = key.lastIndexOf(":");
+    const [target, kind] = [key.slice(0, split), key.slice(split + 1)];
+    const back = next.guideConfigs.legend?.[kind];
+    if (back?.target !== target || !ids.includes(target)) { legendSettings[key] = settings; continue; }
+    // A setting the request states is the newer decision.
+    const waiting = Object.fromEntries(Object.entries(settings).filter(([name]) => !stated.has(name)));
+    if (Object.keys(waiting).length === 0) continue;
+    try {
+      next = next.editLegend({ target, channel: legendChannel(kind), ...waiting });
+    } catch {
+      legendSettings[key] = settings;
+    }
+  }
   const bindings = { ...entry.bindings };
   for (const [id, data] of Object.entries(bindings)) {
     const layer = findLayer(next, id);
@@ -226,7 +270,7 @@ function returned(program, entry, source, root, args) {
     if (reads(next, layer.data, data)) continue;
     try { next = next.bindMarkData({ target: id, data }); } catch { /* it waits for a plot that can read it */ }
   }
-  return { program: next, entry: { orders, parts, titles, bindings, ...(Object.keys(records).length === 0 ? {} : { records }) } };
+  return { program: next, entry: { orders, parts, titles, legendSettings, bindings, ...(Object.keys(records).length === 0 ? {} : { records }) } };
 }
 
 // Whether data `id` is `data` or is derived from it (a filter on the part).
@@ -289,7 +333,7 @@ export function keepDormantDecisions(result, { source, operation, args }) {
   const kept = {};
   for (const root of new Set([...roots(source), ...Object.keys(waiting)])) {
     if (findLayer(result, root) === undefined) continue;
-    const entry = removed(repainted(bound(departed({ orders: {}, parts: {}, titles: {}, bindings: {}, records: {}, ...waiting[root] },
+    const entry = removed(repainted(bound(departed({ orders: {}, parts: {}, titles: {}, legendSettings: {}, bindings: {}, records: {}, ...waiting[root] },
       source, result, root), source, result, root, operation, args), source, result, root, args), source, result, operation);
     if (empty(entry)) continue;
     const applied = returned(next, entry, source, root, args);
@@ -309,4 +353,24 @@ export function dormantDecisions(program, owner) {
 /** Every waiting decision, by the owner it waits on (read-only). */
 export function allDormantDecisions(program) {
   return stored(program);
+}
+
+/**
+ * Legend settings waiting on `owner` (read-only): which legend kind shows
+ * them, the channel it explains, and whether the channel's legend now is of
+ * the same family (then the plot drawn as before brings them back, not a
+ * field of another kind).
+ */
+export function waitingLegendSettings(program, owner) {
+  return Object.entries(stored(program)[owner]?.legendSettings ?? {}).map(([key, settings]) => {
+    const split = key.lastIndexOf(":");
+    const [target, kind] = [key.slice(0, split), key.slice(split + 1)];
+    const channel = legendChannel(kind);
+    let family;
+    try { family = legendResourcePolicy(kind).family; } catch { family = undefined; }
+    const sameFamilyNow = Object.entries(program.guideConfigs.legend ?? {}).some(([other, config]) =>
+      config?.target === target && legendChannel(other) !== undefined && other !== kind &&
+      (() => { try { return legendResourcePolicy(other).family === family; } catch { return false; } })());
+    return { target, kind, channel, family, settings, sameFamilyNow };
+  });
 }

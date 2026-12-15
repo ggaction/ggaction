@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { inspectProgram } from "../../../../src/inspection.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../../../src/persistence/codec.js";
@@ -121,14 +122,17 @@ test("sampled representation rejects ramp options and switching back resets ramp
   assert.throws(()=>p.editLegendBlock({target:"scatterPlot",channel:"color",symbol:{opacity:0.4}}),/unsupported/);
 });
 
-test("native opacity permits ordinary family transitions and custom opacity cannot be discarded",()=>{
+test("native opacity permits ordinary family transitions and custom opacity waits for the gradient",()=>{
   for(const channel of ['color','stroke']) {
     const action=channel==='color'?'editColorScale':'editStrokeScale';
     const options={target:'scatterPlot',type:'quantize',range:['red','blue']};
     const p=base(channel).createLegend({channels:[channel],gradient:{opacity:0.7}});
     const before=serializeProgram(p);
-    assert.throws(()=>p[action](options),/custom family settings/);
+    const binned=p[action](options);
     assert.equal(serializeProgram(p),before);
+    assert.equal(inspectProgram(binned).findings.filter(f=>f.reason==="legend-setting-waiting").length,1);
+    const back=binned[action]({target:'scatterPlot',type:'sequential',range:['red','blue']});
+    assert.equal(back.guideConfigs.legend[channel==='color'?'gradient':'strokeGradient'].gradient.opacity,0.7);
     const native=base(channel).createLegend({channels:[channel],gradient:{opacity:1}});
     assert.doesNotThrow(()=>native[action](options));
   }
