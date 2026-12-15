@@ -24,6 +24,28 @@ function layoutInk(bounds, canvas) {
   return clamped.right >= clamped.left && clamped.bottom >= clamped.top ? clamped : undefined;
 }
 
+/**
+ * How far what a chart draws reaches past its Canvas on each side, or
+ * `undefined` when everything drawn is inside. Ink pinned to Canvas pixels is
+ * placed by its own layout, and ink a Canvas away is no layout's to place.
+ */
+export function drawnInkOverflow(program) {
+  const graphic = program.graphicSpec, canvas = graphic.objects.canvas;
+  if (canvas?.type !== "canvas") return undefined;
+  const { width, height } = canvas.properties;
+  const overflow = { top: 0, right: 0, bottom: 0, left: 0 };
+  for (const id of graphic.order.flatMap(id => id === "canvas" ? canvas.children ?? [] : [id])) {
+    if (isCanvasPinnedInk(graphic, id)) continue;
+    const ink = layoutInk(resolveConcreteGraphicBounds(graphic, id, program.materializationConfigs.textMetrics), canvas);
+    if (ink === undefined) continue;
+    overflow.top = Math.max(overflow.top, -ink.top);
+    overflow.right = Math.max(overflow.right, ink.right - width);
+    overflow.bottom = Math.max(overflow.bottom, ink.bottom - height);
+    overflow.left = Math.max(overflow.left, -ink.left);
+  }
+  return Object.values(overflow).some(value => value > 0.5) ? overflow : undefined;
+}
+
 const union = (inks, fallback) => inks.length === 0 ? fallback : {
   left: Math.min(...inks.map(ink => ink.left)), right: Math.max(...inks.map(ink => ink.right)),
   top: Math.min(...inks.map(ink => ink.top)), bottom: Math.max(...inks.map(ink => ink.bottom)) };

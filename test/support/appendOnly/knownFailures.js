@@ -17,16 +17,10 @@ export const KNOWN_FAILURES = Object.freeze([
     }
   },
   {
-    finding: "gradient-legend-outside-canvas",
-    description: "a gradient plot draws its density legend past the right edge of the default Canvas",
-    match: { invariant: "layout", property: "outside-canvas", base: "cars-gradient" },
-    repro: { base: "cars-gradient", steps: [] }
-  },
-  {
     finding: "fixed-layout-outside-canvas",
-    description: "a treemap or graph layout keeps its own extent on a smaller Canvas and is drawn past its edges",
+    description: "on a strict Canvas a treemap or graph layout keeps its own extent on a smaller Canvas and is drawn past its edges (reported as a drawn-outside finding; the default Canvas makes the room)",
     match: { invariant: "layout", property: "outside-canvas", base: ["gapminder-treemap", "cars-graph"] },
-    repro: { base: "gapminder-treemap", steps: [["editCanvas.size", { width: 360, height: 260 }]] }
+    repro: { base: "gapminder-treemap", canvas: "wide", steps: [["editCanvas.layout", { layout: "strict" }], ["editCanvas.size", { width: 360, height: 260 }]] }
   },
   {
     finding: "strict-composition-margins-untyped",

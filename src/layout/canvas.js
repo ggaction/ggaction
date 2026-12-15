@@ -160,7 +160,19 @@ export function resolveCanvasOverflow(bounds, canvas) {
     ? cloneAndFreeze(overflow) : undefined;
 }
 
+// Room is only short when there is a Canvas and the guide has a place: no
+// Canvas, or bounds that are not numbers, is no layout's to make room for, and
+// is said as what it is rather than as a guide that does not fit.
 export function canvasOverflowError(message, bounds, canvas) {
+  if (!canvas || ![canvas.width, canvas.height].every(value => Number.isFinite(value) && value > 0)) {
+    return annotateError(new Error(`${message} The chart has no Canvas with a positive finite width and height to place it in.`),
+      { code: "missing-resource", reason: "missing-resource", resourceId: "canvas" });
+  }
+  if (!Array.isArray(bounds) || bounds.some(item => !item ||
+    ![item.left, item.right, item.top, item.bottom].every(Number.isFinite) || item.left > item.right || item.top > item.bottom)) {
+    return annotateError(new Error(`${message} Its extent did not resolve to finite bounds, so it cannot be placed.`),
+      { code: "invalid-value", reason: "bad-value" });
+  }
   const error = new Error(message);
   const overflow = resolveCanvasOverflow(bounds, canvas);
   // Inside the Canvas but short of margin: still a guide-space failure.

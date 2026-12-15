@@ -48,6 +48,18 @@ const CODE_OF_REASON = Object.freeze({
   "metrics-unprepared": "stale-result"
 });
 
+// The reasons a layout gives when the room it was given does not hold what it
+// draws. A refusal with one of them is the layout's answer about room; any
+// other error says nothing about room.
+export const LAYOUT_REASONS = Object.freeze([
+  "guide-space", "canvas-overflow", "guide-collision", "label-overlap", "layout-unsatisfied", "facet-header-space"
+]);
+
+/** Whether `error` is a layout's typed answer that the room it was given does not hold what it draws. */
+export function isLayoutRefusal(error) {
+  return error instanceof Error && LAYOUT_REASONS.includes(getErrorDetails(error)?.reason);
+}
+
 // Room a strict layout keeps: the default layout makes it.
 const ROOM_REASONS = Object.freeze(["guide-space", "canvas-overflow", "guide-collision", "label-overlap"]);
 
@@ -90,6 +102,20 @@ function machinePath(optionPath, args) {
   return best;
 }
 
+// A strict layout measures text with the prepared metrics when the chart has
+// them; without them each width is an estimate from character classes, and a
+// refusal that widths decide (past a left or right edge, or text on text) says
+// so, with the call that measures exactly. Heights come from the font size.
+function estimatedTextNote(program, details) {
+  const profile = program.materializationConfigs?.textMetrics;
+  const overflow = details.canvasOverflow;
+  const widthDecides = overflow === undefined ? details.reason !== "guide-space" : overflow.left > 0 || overflow.right > 0;
+  if (profile?.schemaVersion === 2 || !widthDecides) return "";
+  return profile === undefined
+    ? " Text widths here are estimated: the chart has no prepared text metrics, and applyTextMetrics({ profile }) measures them exactly."
+    : " Text the prepared metrics do not list is measured by estimate; applyTextMetrics({ profile }) with those texts measures them exactly.";
+}
+
 function strictCanvas(program) {
   return program?.compositionSpec === undefined && program?.materializationConfigs?.canvas?.layout === "strict";
 }
@@ -122,7 +148,7 @@ export function stateRefusal(error, { program, args } = {}) {
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
     typeof program.editCanvas === "function") {
     details.use = "editCanvas";
-    refusal = new error.constructor(`${error.message} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
+    refusal = new error.constructor(`${error.message}${estimatedTextNote(program, details)} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
   }
   return restateErrorDetails(refusal, details);
 }

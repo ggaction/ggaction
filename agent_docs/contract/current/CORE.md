@@ -15,7 +15,10 @@ Current direct-action contracts for this domain. Shared notation and lifecycle r
 - Details는 `types/diagnostics.d.ts`의 `ErrorDetails` key만 남긴다. `optionPath`는 요청 안의 경로(`margin.top`)이며,
   validator가 말로 쓴 이름("Canvas plot width")은 요청의 경로로 읽고 읽을 수 없으면 뺀다(`resource-limit`은 측정량 이름 유지).
 - `layout: "strict"` Canvas에서 공간 reason(`guide-space`, `canvas-overflow`, `guide-collision`, `label-overlap`)에 `use`가
-  없으면 `use: "editCanvas"`와 `editCanvas({ layout: "auto" })` 문장을 덧붙인다.
+  없으면 `use: "editCanvas"`와 `editCanvas({ layout: "auto" })` 문장을 덧붙인다. 폭이 결정하는 거부(왼쪽·오른쪽
+  `canvasOverflow`, 또는 `guide-collision`/`label-overlap`)에서 prepared text metrics(schemaVersion 2)가 없으면 폭이
+  추정값이라는 문장과 `applyTextMetrics({ profile })`를 덧붙인다. Strict는 metrics가 있으면 그 측정 폭으로 판단한다
+  (`test/unit/layout/strict-measured-text.test.js`).
 - Extension action(`action()`으로 등록)은 계속 `action-failed`를 받는다.
 - Evidence: `test/contracts/refusal-contract.test.js`, `test/contracts/diagnostics.test.js`.
 
@@ -184,6 +187,15 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   lane(선·눈금·라벨·제목)을 지나지 못하면 그 lane 바깥 8px로 밀린다. Config에 저장된 값은 바뀌지 않으므로 공간이
   생기면 저자가 준 위치로 돌아온다.
 - 채택된 layout의 text 폴백(저장되는 것은 결과뿐이고 저자의 config는 그대로다):
+  - Mark나 mark label처럼 guide가 아닌 ink가 채택 가능한 Canvas 밖으로 그려지면 `canvas-overflow`로 measured layout을
+    채택해 자리를 만든다(fit 뒤 label 추가 포함; `drawnInkOverflow`). 요청 전체가 끝난 뒤에만 측정한다. 채택한
+    layout도 자리를 만들지 못하면(자기 scale 범위 밖의 mark처럼 plot과 함께 커지는 ink) 저자의 layout 그대로 그리고
+    `drawn-outside` finding이 보고한다. Extension primitive(`createGraphics`, `editGraphics`, `editSemantic`) 뒤에는
+    다시 배치하지 않는다. 크기를 지키는 Canvas(`layout: "strict"`)에서는
+    잘라내는 대신 `drawn-outside` (`canvas-overflow`) inspection finding이 변마다 넘친 양을 보고한다. Canvas가 없거나
+    bounds가 유한하지 않은 경우는 공간 부족이 아니며 `missing-resource`/`bad-value`로 거부한다. Exact plot의 margin이
+    16번 자라도 guide를 담지 못하면 `layout-unsatisfied`와 남은 `canvasOverflow`로 거부한다.
+    Evidence: `test/unit/layout/canvas-overflow-typing.test.js`, `test/contracts/append-only-editing.test.js`.
   - Canvas pixel에 고정된 ink(`space: "screen"` annotation, item lineage `kind: "screen"`)는 margin을 바꿔도 움직이지
     않으므로 margin solve(adopted/responsive의 following ink, exact plot의 필요 margin)에 넣지 않는다. 그 ink는 저자가 준
     pixel에 그대로 그려지고, 이후 guide는 plot 기준으로 배치된다(`src/materialization/pinnedInk.js`,
@@ -409,15 +421,21 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   (LIFECYCLE.md의 Composition views): 받아들이는 모든 view를 맞춘다.
 - `padding`: 각 edge가 가질 최소 margin인 non-negative finite number이며 기본값은 `0`이다.
 - `minPlotWidth`, `minPlotHeight`: 최종 plot의 양의 finite 최소 크기다. 생략하면 나머지 layout이 이 Canvas에 적용하는 최소 크기를 쓴다: 고정 outer size는 author가 준 Canvas 크기의 `min(160, width / 2)`, `min(120, height / 2)`(`adoptedResponsivePolicy`), exact plot mode는 `min(160, plot.width)`, `min(120, plot.height)`라서 author가 준 plot을 이름 붙이지 않은 최소값으로 거부하지 않는다. 명시한 값은 그대로 지킨다(`defaultMinimumPlot`, `src/actions/canvas/fitting.js`).
-- `iterationLimit`: edge별 probe 상한인 `1..64` 정수이며 기본값은 `32`다.
+- `iterationLimit`: fit의 probe 상한(fallback search에서는 edge별 상한)인 `1..64` 정수이며 기본값은 `32`다.
 - `overflow`: `"error" | "report"`, 기본값은 `"error"`다. Error는 원자적으로 거부한다. Report는
   마지막 유효 margin을 적용하고 `materializationConfigs.fitting.result`에 `"overflow"` 상태와 issue를 저장한다.
-- Effect: 먼저 네 edge를 모두 floor(`padding`)에 둔 probe 하나를 묻는다. Floor는 fit이 줄 수 있는 최소이므로 guide가
-  거기서 유지되면(measured layout의 보통 경우) 그 하나로 끝난다. 아니면 top→right→bottom→left 순서로 0.25px 격자의
-  bounded search를 수행한다: 각 edge는 floor부터 묻고, 거부된 probe가 알려 준 Canvas overflow만큼 건너뛴 뒤 한 칸 아래를
-  확인하고, 남은 구간을 binary search한다. 각 probe는 `editCanvas({ margin })`의 기존 consumer rematerialization과
-  guide collision 검증을 사용한다. Probe는 "이 margin이 guide를 담는가" 하나만 답한다: layout이 낸 거부가 그 답이고
-  (`reason`, `canvasOverflow`를 읽는다), 그 밖의 오류(TypeError 등)는 삼키지 않고 던진다.
+- Effect: margin은 탐색이 아니라 측정한 extent로 푼다(`src/actions/canvas/fitMargins.js`). 먼저 네 edge를 모두
+  floor(`padding`)에 둔 probe 하나를 묻는다. Measured layout은 거기서 guide를 담으므로 그 하나로 끝난다. 거부되면
+  지금 chart가 측정하는 margin(`measuredMargins`: 각 side margin에서 ink가 Canvas edge까지 남긴 room을 뺀 값)을 묻고,
+  거부가 알려 준 Canvas overflow만큼 그 side를 키운다. 처음 성립한 probe는 이전 chart와 비교해 한 번 더 측정한다
+  (plot과 함께 움직이는 ink와 Canvas의 자리에 그려지는 ink — 예: edge에 놓인 axis title — 를 구분). 그 margin이
+  성립하면 그것을, 아니면 성립한 margin을 쓴다. 따라서 fit은 원래 margin과 관계없이 probe 2–3번이며, 마지막 probe가
+  만든 layout을 그대로 돌려준다(rebuild를 다시 하지 않는다). 아무것도 측정하지 못한 거부(guide끼리 겹침)만
+  top→right→bottom→left 순서의 0.25px 격자 search로 넘어간다. 맞춘 margin은 mark를 포함해 그려진 모든 것을 담는다.
+  각 probe는 `editCanvas({ margin })`의 기존 consumer rematerialization과
+  guide collision 검증을 사용한다. Probe는 "이 margin이 guide를 담는가" 하나만 답한다: layout이 room에 대해 type을 준
+  거부(`reason`이 `LAYOUT_REASONS`, `src/core/refusals.js`)만 그 답이고(`reason`, `canvasOverflow`를 읽는다),
+  그 밖의 오류(type 없는 Error 포함)는 삼키지 않고 던진다.
   성공 결과는 normalized policy, final margin/plot, probe 수, status, issue, layout signature를 저장한다.
   `status`는 `"fit" | "overflow" | "unfitted"`다. 현재 margin이 guide를 정확히 담지 못하는 edge는 그대로 두고
   `result.unfitted: [{ side, message, reason? }]`에 기록하며 `"fit"`으로 보고하지 않는다.
@@ -440,7 +458,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - ✅ Covered: fixed Canvas, margin-only child edit, 0.25px output, bounded probes, exact repeated convergence.
 - ✅ Covered: exact-plot automatic reservation reclamation, preserved authored margins, centered outer clearance, persistence and repeat fitting.
 - ✅ Covered: invalid policy, Canvas absence, Full/Basic boundary, minimum plot error/report와 input immutability.
-- ✅ Covered: 모든 floor를 한 번에 묻는 probe(1회로 수렴), strict에서 최소 margin(0.25px 덜 주면 거부), fixed-outer
+- ✅ Covered: 모든 floor를 한 번에 묻는 probe(1회로 수렴), authored margin과 무관하게 rebuild 3회 이하, Canvas edge에 닿은 side는 최소(0.25px 덜 주면 거부), mark ink를 자르지 않음, minimum 미충족 거부의 `optionPath`/`plotShortfall`/`use`, fixed-outer
   `align: "center"`와 반복 수렴, layout 답이 아닌 probe 오류의 전파, `"unfitted"` status와 `unfitted` 기록.
   Evidence: `test/unit/actions/canvas/layout-status.test.js`.
 - ✅ Covered: semantic/scale-domain/order invariance, explicit-range preservation, Current catalog,
