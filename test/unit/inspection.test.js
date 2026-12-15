@@ -94,7 +94,10 @@ test("comparison preserves exact scalar values, sparse arrays and changed immuta
   for (const value of [NaN, Infinity, -Infinity, -0, undefined, null, 1, "1"]) {
     const before = make(value);
     assert.equal(comparePrograms(before, deserializeProgram(serializeProgram(before))).equivalence, "equal");
-    assert.equal(comparePrograms(before, make(value)).equivalence, "different");
+    // The same calls make the same chart: what differs between two runs
+    // (when each was made) is no part of what is compared.
+    assert.equal(comparePrograms(before, make(value)).equivalence, "equal");
+    assert.equal(comparePrograms(before, make(value === 1 ? 2 : 1)).equivalence, "different");
     assert.equal(comparePrograms(before, before._withContext({ note: "unchanged" })).equivalence, "equal");
   }
   assert.equal(comparePrograms(make(-0), make(0)).equivalence, "different");

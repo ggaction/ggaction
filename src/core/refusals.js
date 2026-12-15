@@ -283,8 +283,13 @@ function triedUse(program, operation, request, details, error, use) {
   if (isFirstStep(error) && use === details.use) {
     return sequenceRuns(program, [[use, at], [operation, request]]) ? "runs" : {};
   }
+  // An edit in the request's place is the way on when it takes the request:
+  // tried with only the resource it acts on it would take any request. A
+  // taken id is revised by the request restated, or by the call that
+  // revises what the id names.
+  const stated = options !== undefined && Object.keys(options).length > 0;
   const calls = advised !== undefined && use === details.use ? [advised]
-    : options === undefined ? [at] : [{ ...options, ...at }, at];
+    : !stated ? [at] : details.code === "duplicate-id" ? [{ ...options, ...at }, at] : [{ ...options, ...at }];
   let verdict;
   for (const call of calls) {
     verdict = trial(program, use, call, key);
@@ -315,6 +320,10 @@ function verifiedUse(operation, args, details, program, error) {
     }
     if (details.use !== operation) return details.use === undefined ? undefined : { use: undefined };
   }
+  // A refusal that names its own action asks for the request to be completed
+  // or changed in the option it names: the request was the trial.
+  if (details.use === operation && ["invalid-option", "invalid-value"].includes(details.code) &&
+    details.optionPath !== undefined) return undefined;
   if (callable(details.use)) {
     const verdict = triedUse(program, operation, request, details, error, details.use);
     if (verdict === "runs" || verdict === "asks") return undefined;

@@ -24,7 +24,11 @@ function capture(create) {
       return implementation.call(this, args);
     };
   }
-  const p = new CapturingProgram().createCanvas().createData({ id: "rows", values: rows })
+  // Margins that hold a second Y axis on the right: the layout these
+  // admissions are checked in is the authored one, with nothing to settle
+  // before a request is read.
+  const p = new CapturingProgram().createCanvas({ margin: { top: 30, right: 90, bottom: 60, left: 70 } })
+    .createData({ id: "rows", values: rows })
     .createScatterPlot({ id: "point", x: "x", y: "y", guides: false });
   return { p, arm() { armed = true; }, disarm() { armed = false; calls.length = 0; }, calls };
 }

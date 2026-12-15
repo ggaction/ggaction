@@ -97,7 +97,10 @@ test("an edit with nothing to edit names the call that makes it, and that call r
     [bar(), p => p.editTextMark({ fontSize: 14 }), "createMarkLabels"],
     [bar(), p => p.editAnnotation({ fontSize: 14 }), "createAnnotation"],
     [scatter(), p => p.editRegression({ method: "loess" }), "createRegression"],
-    [bar(), p => p.createRegression(), "createRegressionPlot"]
+    // The plot that draws points with their fit is refused in a frame whose
+    // x is a bar's categories: the call that runs draws it beside the chart.
+    [bar(), p => p.createRegression(), "createAdjacentPlot"],
+    [start(), p => p.createRegression(), "createRegressionPlot"]
   ];
   for (const [program, run, use] of cases) {
     const { details } = refusal(() => run(program));

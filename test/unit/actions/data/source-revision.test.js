@@ -87,12 +87,27 @@ test("source revision validates complete inputs, original source identity, and e
 });
 
 test("source revision preserves renderer output across the complete action corpus with unchanged rows", () => {
-  let count=0;
+  let count=0,prepared=0;
+  // Whether a version 2 route reads the dataset through its graph.
+  const readsRoutes=(p,id,routes)=>routes.some(route=>route.inputs.some(input=>{
+    const graph=input.kind==="graph"?(p.semanticSpec.resources??[]).find(r=>r.kind==="graph"&&r.id===input.id):undefined;
+    return graph!==undefined&&graph.inputs.some(read=>read.kind==="data"&&read.id===id);
+  }));
   for(const [index,p] of buildActionRelationshipPrograms().entries()) {
     if(p.compositionSpec?.type==="concat")continue;
     for(const d of p.semanticSpec.datasets.filter(data=>data.source===undefined&&Array.isArray(data.values))) {
       let expected;
       try { expected=renderToSVG(p,{resourceNamespace:"sourceRevision"}); } catch { /* Valid incomplete authoring states need not render. */ }
+      // Version 2 edge routes are recomputed only by a prepared update: a
+      // direct revision of the rows they read says so and changes nothing.
+      const bounded=(p.semanticSpec.resources??[]).filter(r=>r.kind==="edge-route"&&r.algorithmVersion==="2");
+      if(bounded.length>0&&readsRoutes(p,d.id,bounded)){
+        const before=JSON.stringify(p);
+        assert.throws(()=>p.reviseData({source:d.id,id:`sourceRevision${index}`,values:d.values}),/prepareGraphEdgeRoutes/);
+        assert.equal(JSON.stringify(p),before);
+        prepared++;
+        continue;
+      }
       const next=p.reviseData({source:d.id,id:`sourceRevision${index}`,values:d.values});
       assert.deepEqual(next.actionStack,[]);
       if(expected!==undefined) assert.equal(renderToSVG(next,{resourceNamespace:"sourceRevision"}),expected,`${index}: ${d.id}`);
@@ -100,6 +115,7 @@ test("source revision preserves renderer output across the complete action corpu
     }
   }
   assert.ok(count>=140);
+  assert.ok(prepared>=1);
 });
 
 test("data reference rebinding never renames a statistical reference's mark source with the same ID", () => {
