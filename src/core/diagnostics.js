@@ -41,8 +41,8 @@ export function stepRequired(message, details = {}) {
 // the boundary that finds another call the way out replaces the advice
 // instead of contradicting it.
 const unadvised = new WeakMap();
-export function advisedError(message, advice, options) {
-  const error = new Error(`${message}${advice}`, options);
+export function advisedError(message, advice, options, ErrorClass = Error) {
+  const error = new ErrorClass(`${message}${advice}`, options);
   unadvised.set(error, message);
   return error;
 }
@@ -65,8 +65,21 @@ export function alternativeUses(error) {
 // the bare action, before it names it.
 const advisedCalls = new WeakMap();
 export function adviseCall(error, options) {
-  if (error instanceof Error) advisedCalls.set(error, { ...options });
+  if (error instanceof Error && options !== undefined) advisedCalls.set(error, { ...options });
   return error;
+}
+
+// A refusal whose `use` releases an earlier decision, after which the request
+// itself runs: the boundary tries the two calls in that order.
+const firstSteps = new WeakSet();
+export function asFirstStep(error) {
+  if (error instanceof Error) firstSteps.add(error);
+  return error;
+}
+
+/** Whether the refusal's `use` is a first step, the request running after it. */
+export function isFirstStep(error) {
+  return firstSteps.has(error);
 }
 
 /** The options of the call a refusal advised in `use`, when it gave them. */

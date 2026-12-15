@@ -1,5 +1,5 @@
 import { hasAction, isLibraryProgram } from "./programActions.js";
-import { advisedCall, alternativeUses, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
+import { advisedCall, alternativeUses, isFirstStep, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
 import { ACTION_ADDRESS, ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
 
@@ -219,14 +219,28 @@ function trial(program, action, options, address = "target") {
   }
   catch (error) {
     const details = getErrorDetails(error) ?? {};
+    const own = withoutAdvice(error);
+    // The sentence the refusal advises its own way on with, when it kept one apart.
+    const advice = own === undefined || !error.message.startsWith(own) ? undefined : error.message.slice(own.length);
     // A call that asks for an option, or to choose one of its candidates
     // between parts the chart has, is a call the caller can complete.
     const choice = details.code === "ambiguous-resource" && (details.candidates?.length ?? 0) > 0;
     const asks = (["invalid-option", "invalid-value"].includes(details.code) || choice) && details.reason !== "unknown-option" &&
       !Object.hasOwn(options, details.optionPath ?? "") &&
       Object.keys(options).every(key => ADDRESS.has(key) || key === "source" || key === address);
-    return asks ? "asks" : details;
+    return asks ? "asks" : { ...details, advice };
   }
+  finally { trials -= 1; }
+}
+
+// Whether the calls run on a copy of the chart one after another.
+function sequenceRuns(program, calls) {
+  trials += 1;
+  try {
+    let next = libraryProgram(program);
+    for (const [action, options] of calls) next = next[action](options);
+    return true;
+  } catch { return false; }
   finally { trials -= 1; }
 }
 
@@ -265,6 +279,10 @@ function triedUse(program, operation, request, details, error, use) {
   const restated = (missing && use.startsWith("edit")) || details.code === "duplicate-id";
   const options = restated
     ? Object.fromEntries(Object.entries(request).filter(([name]) => !ADDRESS.has(name) && name !== key)) : undefined;
+  // A first step is tried with the request after it.
+  if (isFirstStep(error) && use === details.use) {
+    return sequenceRuns(program, [[use, at], [operation, request]]) ? "runs" : {};
+  }
   const calls = advised !== undefined && use === details.use ? [advised]
     : options === undefined ? [at] : [{ ...options, ...at }, at];
   let verdict;
@@ -284,6 +302,19 @@ function verifiedUse(operation, args, details, program, error) {
   if (missing && details.use === undefined && (details.resourceId !== undefined || typeof request.target === "string") &&
     (details.candidates?.length ?? 0) > 0) return undefined;
   const callable = use => typeof use === "string" && hasAction(program, use);
+  // A scale the call would retype is read by other marks too. A call that
+  // encodes gives its encoding a scale of its own (its own use); any other
+  // call runs once the other readers are removed, tried as that sequence.
+  if (details.reason === "shared-scale") {
+    for (const reader of details.dependencies ?? []) {
+      if (reader === request.target || !callable("removeMark")) continue;
+      if (sequenceRuns(program, [["removeMark", { target: reader }], [operation, request]])) {
+        return { use: "removeMark", target: reader,
+          advice: ` "${reader}" reads that scale too: removeMark({ target: "${reader}" }) and then this call run here.` };
+      }
+    }
+    if (details.use !== operation) return details.use === undefined ? undefined : { use: undefined };
+  }
   if (callable(details.use)) {
     const verdict = triedUse(program, operation, request, details, error, details.use);
     if (verdict === "runs" || verdict === "asks") return undefined;
@@ -293,7 +324,8 @@ function verifiedUse(operation, args, details, program, error) {
       const step = { ...details, target: verdict.target, code: verdict.code, reason: verdict.reason };
       const fared = triedUse(program, operation, request, step, error, next);
       if (fared === "runs" || fared === "asks") {
-        return { use: next, target: verdict.target, advice: ` ${details.use} is refused on this chart; ${next}(...) is the call that runs here.` };
+        return { use: next, target: verdict.target,
+          advice: ` ${details.use} is refused on this chart:${verdict.advice ?? ` ${next}(...) is the call that runs here.`}` };
       }
     }
   }
@@ -433,7 +465,7 @@ export function stateRefusal(error, { program, args: request } = {}) {
   if (made !== undefined && made.use !== stated.use) {
     // The call found replaces the one the thrower advised; a call that does
     // not run here is not advised.
-    const own = stated.use === undefined ? error.message : withoutAdvice(error) ?? error.message;
+    const own = withoutAdvice(error) ?? error.message;
     const missing = code === "missing-resource" || reason === "missing-resource";
     const advice = made.use === undefined ? "" : made.advice ?? (missing ? ` ${made.use}(...) makes it.` : ` ${made.use}(...) is the call that runs here.`);
     if (own !== error.message || advice !== "") refusal = new error.constructor(`${own}${advice}`, { cause: error });

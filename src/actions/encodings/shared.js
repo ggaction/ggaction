@@ -17,7 +17,7 @@ import { findSemanticScale } from "../../selectors/scales.js";
 import { validateOptionObject } from "../../core/validation.js";
 import { getMarkGraphicTypes, getPositionChannelDefinition } from "../../core/vocabulary.js";
 import { DEFAULT_TICK_COUNT } from "../guides/tickValues.js";
-import { annotateError, withGuidance } from "../../core/diagnostics.js";
+import { advisedError, annotateError, withGuidance } from "../../core/diagnostics.js";
 import { assertEncodingSelectionCompatibility } from "../../materialization/selection/compatibility.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 
@@ -104,6 +104,14 @@ export function scaleRead(program, id) {
   return program.semanticSpec.layers.some(layer => reads(layer.encoding ?? {}) || reads(layer.conditionals ?? {}));
 }
 
+// The marks whose encodings read the scale `id`.
+function scaleReaders(program, id) {
+  const reads = value => value !== null && typeof value === "object" &&
+    (value.scale === id || Object.values(value).some(reads));
+  return program.semanticSpec.layers.filter(layer => reads(layer.encoding ?? {}) || reads(layer.conditionals ?? {}))
+    .map(layer => layer.id);
+}
+
 export function applyEncodingScale(
   program,
   definition,
@@ -119,10 +127,12 @@ export function applyEncodingScale(
     // A point scale read as bands keeps every reader where it stood.
     if (existing.type === "point" && definition.type === "band") return editScaleForEncoding(program, { ...definition });
     // Other marks read this scale as the type it has: the new field takes a scale of its own.
-    throw annotateError(new Error(
+    throw annotateError(advisedError(
       `Scale "${definition.id}" cannot change type from "${existing.type}" to "${definition.type}". ` +
-      `Other encodings read scale "${definition.id}" as ${existing.type}: pass scale: { id: "<new id>" } to give this one a scale of its own.`
-    ), { code: "incompatible-resource", reason: "shared-scale", resourceId: definition.id, ...(use === undefined ? {} : { use }) });
+      `Other encodings read scale "${definition.id}" as ${existing.type}.`,
+      ` To give this one a scale of its own, pass scale: { id: "<new id>" }.`
+    ), { code: "incompatible-resource", reason: "shared-scale", resourceId: definition.id,
+      dependencies: scaleReaders(program, definition.id), ...(use === undefined ? {} : { use }) });
   }
 
   const patch = { id: definition.id };

@@ -1,4 +1,6 @@
-import { annotateError } from '../../core/diagnostics.js';
+import { advisedError, annotateError, asFirstStep, getErrorDetails } from '../../core/diagnostics.js';
+import { hasAction } from '../../core/programActions.js';
+import { ownedClosure } from '../../selectors/markOwners.js';
 import { isPlainObject } from '../../core/immutable.js';
 import { validateUserId } from '../../core/identifiers.js';
 import { validateOptionObject } from '../../core/validation.js';
@@ -29,6 +31,17 @@ function bindScale(program, options, path, id) {
   }
   set(options,path,{ ...stored, id });
 }
+// A path through the source's rows can reach categories the source's mark
+// filter hides from the frame. The filter is the decision in the way: the
+// call that releases it is the first step, and the request runs after it.
+function filteredSourceRefusal(program, owner, error) {
+  const filtered = ownedClosure(program, owner).find(id => program.markConfigs[id]?.markFilter?.selectors !== undefined);
+  if (filtered === undefined || !hasAction(program, 'removeMarkFilter')) return error;
+  return asFirstStep(annotateError(advisedError(`${error.message} The mark filter of "${filtered}" keeps those categories out of the frame this layer shares.`,
+    ` removeMarkFilter({ target: "${filtered}" }) and then this call run here.`, { cause: error }),
+  { ...getErrorDetails(error), code: 'incompatible-resource', reason: 'unsupported-request', use: 'removeMarkFilter', target: filtered }));
+}
+
 export function planLayerPlot(program,args={}) {
   if(program.compositionSpec) throw new Error('Select one chart view; use editFacetSource for a faceted chart.');
   // An id among the plot's own options names the layer, as the top-level id does.
@@ -80,11 +93,15 @@ export function planLayerPlot(program,args={}) {
           thetaDomain:program.resolvedScales[source.channels.theta?.scale]?.domain});
       }
     };
-    try {validate();} catch (error) {
-      if (supplied.color!==undefined || options.color===undefined) throw error;
-      delete options.color;
-      delete path.encoding.color;
-      validate();
+    try {
+      try {validate();} catch (error) {
+        if (supplied.color!==undefined || options.color===undefined) throw error;
+        delete options.color;
+        delete path.encoding.color;
+        validate();
+      }
+    } catch (error) {
+      throw filteredSourceRefusal(program, source.owner, error);
     }
   }
   if(spec.action==='createRegressionPlot' && ['x','y'].some(axis=>source.channels[axis]?.fieldType!=='quantitative')) throw new Error('Regression requires two quantitative source axes.');

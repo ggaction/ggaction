@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { cloneAndFreeze } from "../core/immutable.js";
 import { readLinePosition, validateLineMissingScope, orderLineGapValues,
   splitLineGapValues } from "./lineMissing.js";
@@ -109,7 +110,10 @@ function freezeCartesianSeries(series, categoryOrder) {
   if (categoryOrder !== undefined) {
     const domain = new Set(categoryOrder);
     if (observedX.some(value => !domain.has(value))) {
-      throw new Error("Line categorical x domain must contain every observed vertex.");
+      throw annotateError(new Error("Line categorical x domain must contain every observed vertex."), {
+        code: "invalid-value", reason: "bad-value",
+        candidates: [...new Set(observedX.filter(value => !domain.has(value)))].map(String)
+      });
     }
   }
   return cloneAndFreeze({

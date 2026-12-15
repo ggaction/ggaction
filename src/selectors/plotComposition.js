@@ -1,3 +1,4 @@
+import { advisedError, annotateError } from "../core/diagnostics.js";
 import { datasetName } from "./datasets.js";
 import { findLayer } from './layers.js';
 import { ownership, ownedChildren, chartOwnedDatasets } from './markOwners.js';
@@ -130,5 +131,9 @@ export function assertSharedPositionMeaning(program, layer, channel, encoding) {
     owner(other.id) !== owner(layer.id) && !other.derivedBindings?.overlay &&
     other.encoding?.[channel]?.scale === previous.scale &&
     signature(compositionChannel(program, other.encoding[channel], other.data)) === signature(before));
-  if (conflict) throw new Error(`Scale "${previous.scale}" is shared with plot "${owner(conflict.id)}". Keep the same positional meaning or supply a different scale.id.`);
+  if (conflict) {
+    throw annotateError(advisedError(`Scale "${previous.scale}" is shared with plot "${owner(conflict.id)}".`,
+      " Keep the same positional meaning or supply a different scale.id."),
+    { code: "incompatible-resource", reason: "shared-scale", resourceId: previous.scale, dependencies: [owner(conflict.id)] });
+  }
 }
