@@ -6,6 +6,8 @@ import { inspectProgram } from "../../../../src/inspection.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { textBoundsIntersect } from "../../../../src/core/textMetrics.js";
 import { guideAnchorItems } from "../../../../src/materialization/animation/guideAnchors.js";
+import { getErrorDetails } from "../../../../src/diagnostics.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 const rows = ["JP", "KR", "US", "DE"].flatMap((country, index) => [
   { country, sales: 10 + index * 7 }, { country, sales: 3 + index }
@@ -39,12 +41,28 @@ test("a title written inside the plot, or in an exact layout, stays where writte
   const frameBottom = inside.graphicSpec.objects.canvas.properties.height - inside.materializationConfigs.canvas.margin.bottom;
   assert.equal(inside.graphicSpec.objects.xAxisTitle.properties.y, frameBottom - 30);
   assert.equal(inspectProgram(inside).findings.some(entry => entry.code === "offset-raised"), false);
-  const strict = bars({ layout: "strict", margin: { bottom: 150 } }).editXAxisTitle({ text: "CTRY", offset: 20 });
-  // The title sits between the label items, so it is drawn as written (a title
-  // on a label item is refused: layout-history.test.js).
+  // An exact layout keeps a title written clear of its labels' row where it
+  // is written, also when the labels grow but stay out of that row.
+  const exact = bars({ layout: "strict", margin: { bottom: 150 } });
+  const strict = exact.editXAxisTitle({ text: "CTRY", offset: 90 });
   const grown = strict.editXAxisLabels({ fontSize: 40 });
   assert.equal(grown.graphicSpec.objects.xAxisTitle.properties.y, strict.graphicSpec.objects.xAxisTitle.properties.y);
-  assert.ok(labelItems(grown).every(label => !textBoundsIntersect(label, bounds(grown, "xAxisTitle"))));
+  assert.ok(bounds(grown, "xAxisTitle").top >= bounds(grown, "xAxisLabels").bottom);
+  // A title written into the row its labels print in (between two label items
+  // too) is refused there, in either order, and the chart is left as it was.
+  const refusal = error => {
+    const details = getErrorDetails(error);
+    assert.equal(details.reason, "guide-collision");
+    assert.equal(details.use, "editCanvas");
+    return /print in one row/.test(error.message);
+  };
+  assertRefusedUntouched(exact, program => program.editXAxisTitle({ text: "CTRY", offset: 20 }), refusal);
+  const large = exact.editXAxisLabels({ fontSize: 40 });
+  assertRefusedUntouched(large, program => program.editXAxisTitle({ text: "CTRY", offset: 20 }), refusal);
+  // The way it names runs: the Canvas lays the title out past its labels.
+  const roomy = exact.editCanvas({ layout: "auto" }).editXAxisTitle({ text: "CTRY", offset: 20 }).editXAxisLabels({ fontSize: 40 });
+  assert.ok(bounds(roomy, "xAxisTitle").top >= bounds(roomy, "xAxisLabels").bottom);
+  assert.ok(labelItems(roomy).every(label => !textBoundsIntersect(label, bounds(roomy, "xAxisTitle"))));
 });
 
 test("an authored legend offset is a minimum around an exact plot too, in either order, and the finding names the cure", () => {
