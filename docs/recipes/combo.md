@@ -18,9 +18,7 @@ Use the [Getting Started browser module setup](../getting-started.md) with a
 
 ## Complete program
 
-Run this entry beside the canonical [program.js](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/linked-overlay/program.js)
-after installing ggaction and replacing its source import with
-`import { chart } from "ggaction"`.
+The program below is the canonical [linked-overlay example](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/linked-overlay/program.js), written out.
 
 <!-- snippet-context:start -->
 
@@ -29,10 +27,26 @@ after installing ggaction and replacing its source import with
 <!-- snippet-context:end -->
 
 ```javascript
-import { render } from "ggaction";
-import { createLinkedOverlay } from "./program.js";
+import { chart, render } from "ggaction";
 
-const program = createLinkedOverlay();
+const rows = [
+  { month: "Jan", sales: 20 }, { month: "Feb", sales: 45 },
+  { month: "Mar", sales: 30 }, { month: "Apr", sales: 65 }
+];
+
+const program = chart()
+  .createCanvas({ plot: { width: 320, height: 240 },
+    margin: { top: 55, right: 25, bottom: 55, left: 65 } })
+  .createData({ id: "data", values: rows })
+  .createBarMark({ id: "bars", data: "data" })
+  .encodeX({ target: "bars", field: "month", fieldType: "nominal" })
+  .encodeY({ target: "bars", field: "sales", aggregate: "sum", scale: { domain: [0, 80], nice: false } })
+  .encodeColor({ target: "bars", value: "#9dbbd6" })
+  .createGuides()
+  .createOverlay({ id: "trend", source: "bars" })
+  .encodeColor({ target: "trend", value: "#1d344c" })
+  .createTitle({ text: "Line follows the bar endpoints" });
+
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 

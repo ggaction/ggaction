@@ -80,13 +80,10 @@
     "mode": "complete",
     "environment": "browser-module",
     "result": "program",
-    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart and the linked example support modules.",
+    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart; all input rows are included.",
     "canonical": {
       "file": "examples/linked-overlay/program.js",
       "exported": "createLinkedOverlay"
-    },
-    "supportFiles": {
-      "program.js": "examples/linked-overlay/program.js"
     },
     "rendering": "renders-canvas"
   },
