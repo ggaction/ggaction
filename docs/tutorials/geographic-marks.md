@@ -107,6 +107,8 @@ export function createWorldGdpMap(countries) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:world-gdp-map:end -->
 
 ## Complete program
@@ -116,7 +118,7 @@ its own geometry and uses pixel radii for the stop symbols.
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its own planar geometry.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its own planar geometry. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

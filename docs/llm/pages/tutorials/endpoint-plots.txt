@@ -46,6 +46,8 @@ export function createLifeExpectancyDumbbell(gapminder) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 `createFertilityLollipop` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
@@ -80,9 +82,11 @@ export function createFertilityLollipop(gapminder) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ## A small worked example
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";

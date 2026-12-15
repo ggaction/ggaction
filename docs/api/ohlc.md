@@ -81,6 +81,8 @@ export function createIbmCandlesticks(response) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:ibm-candlesticks:end -->
 
 ## `createOHLCPlot`

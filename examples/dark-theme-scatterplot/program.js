@@ -19,7 +19,7 @@ export function createDarkThemeScatterplot(rows = darkThemeRows) {
     .encodeX({ field: "category", fieldType: "nominal" })
     .encodeY({ field: "value" })
     .encodeColor({ field: "group" })
-    .encodeRadius({ value: 5 })
+    .encodePointRadius({ value: 5 })
     .createGuides({
       axes: {
         x: { title: { text: "Category" } },

@@ -6,11 +6,11 @@ description: Assign atomic channels and manage reusable final-item selections.
 
 # Advanced Chart Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `encodeChannels`
 
-**API layer:** advanced. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** advanced.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -65,7 +65,7 @@ from `ggaction`; use the focused encoding actions from `ggaction/basic`.
 
 ## `setMarkVisibility`
 
-**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** advanced.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -103,7 +103,7 @@ Visibility removes actual final items and preserves original row lineage. It com
 
 ## `removeMarkVisibility`
 
-**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** advanced.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -135,7 +135,7 @@ Advanced chart authoring. Remove only the category visibility view, restore its 
 
 ## `selectMarks`
 
-**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** advanced.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -210,7 +210,7 @@ selectors and mark filters keep their existing comparison grammar.
 
 ## `editMarkSelection`
 
-**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** advanced.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -269,7 +269,7 @@ replayed from a clean baseline.
 
 ## `removeMarkSelection`
 
-**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** advanced.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 

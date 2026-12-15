@@ -49,6 +49,8 @@ export function createPenguinMassRaincloud(penguins) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 `createRaincloudPlot({ category, value })` needs a categorical field and a
 quantitative field. By default it is vertical, draws the density on the
 `"before"` side, adds a box summary, and packs the points as a beeswarm.
@@ -102,6 +104,8 @@ export function createPenguinFlipperBeeswarm(penguins) {
     });
 }
 ```
+
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 `createBeeswarmPlot({ x, y })` needs one categorical and one quantitative
 channel, in either order. Points keep their exact measured position; packing

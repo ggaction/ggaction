@@ -392,7 +392,13 @@ function ownOptionsType(checker, source, signature) {
   return undefined;
 }
 
-export async function declaredActionMetadata(actions) {
+// TypeScript's own type printing (no truncation, aliases kept); the default
+// cuts a long union to "... 3 more ...".
+const UNTRUNCATED_TYPE_FORMAT = 1 | 16384;
+
+// `untruncated` prints every option type in full, as the public reference
+// shows it; action cards keep the compact form.
+export async function declaredActionMetadata(actions, { untruncated = false } = {}) {
   const source = await readFile(declarationFile, "utf8");
   const api = new API({ cwd: root });
   try {
@@ -430,7 +436,7 @@ export async function declaredActionMetadata(actions) {
           ? parameterType.getAliasTypeArguments()[0] : undefined;
         const wrappedProperties = wrappedType ? topLevelPropertySymbols(checker, wrappedType, project, declaration) : [];
         const order = wrappedProperties.map(property => property.name);
-        const typeOf = (property, location) => checker.typeToString(checker.getTypeOfSymbolAtLocation(property, location));
+        const typeOf = (property, location) => checker.typeToString(checker.getTypeOfSymbolAtLocation(property, location), undefined, untruncated ? UNTRUNCATED_TYPE_FORMAT : undefined);
         // An index signature on the wrapped options makes the target wrapper
         // report each declared key as unknown; read such a key where it is declared.
         const declaredType = (property, location) => {

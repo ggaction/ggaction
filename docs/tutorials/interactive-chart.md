@@ -61,7 +61,7 @@ const countries = year => rows
 
 const bubbles = chart()
   .addCanvas(document.querySelector("#chart"))
-  .createCanvas({ width: 820, height: 500, margin: { top: 70, right: 220, bottom: 60, left: 70 } })
+  .createCanvas({ width: 820, height: 500 })
   .createData({ id: "countries", keyField: "country", values: countries(1955) })
   .createScatterPlot({
     id: "bubbles",
@@ -200,6 +200,8 @@ export function createGapminderBubbleYears(gapminder) {
   return programs;
 }
 ```
+
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:gapminder-bubbles:end -->
 

@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicExamples } from "../examples/registry.js";
-import { generateDocShowcase } from "./generate-doc-showcase.js";
+import { generateDocShowcase, MARGIN_NOTE, passesMargin } from "./generate-doc-showcase.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 export async function generateDocWorkflows({ check = false } = {}) {
@@ -18,7 +18,8 @@ export async function generateDocWorkflows({ check = false } = {}) {
     const body = displayed.replace(/import \{([^}]*)\} from "ggaction";/, (_match, names) =>
       `import { ${[...names.split(",").map(name => name.trim()).filter(Boolean), "render"].join(", ")} } from "ggaction";`);
     const expected = source.replace(/<!-- workflow-program:start -->[\s\S]*?<!-- workflow-program:end -->/,
-      `<!-- workflow-program:start -->\n\n\`\`\`javascript\n${body}\n\`\`\`\n\n<!-- workflow-program:end -->`);
+      `<!-- workflow-program:start -->\n\n\`\`\`javascript\n${body}\n\`\`\`\n\n` +
+      `${passesMargin(body) ? `${MARGIN_NOTE}\n\n` : ""}<!-- workflow-program:end -->`);
     if (!source.includes("<!-- workflow-program:start -->")) throw new Error(`${relative} needs its canonical program marker.`);
     if (check && expected !== source) throw new Error(`${relative} has a stale canonical program.`);
     if (!check) await writeFile(file, expected);

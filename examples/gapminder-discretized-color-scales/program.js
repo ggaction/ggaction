@@ -47,7 +47,7 @@ function createGapminderDiscretizedColorScale(gapminder, type) {
         range: COLORS
       }
     })
-    .encodeRadius({ value: 4 })
+    .encodePointRadius({ value: 4 })
     .editPointMark({
       opacity: 0.72,
       stroke: "#ffffff",

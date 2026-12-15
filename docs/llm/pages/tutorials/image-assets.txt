@@ -47,7 +47,7 @@ Run this browser ES module with `ggaction` installed and a `<canvas id="chart">`
 The decoder also supports Node with the optional native Canvas peer.
 The decoration primitives reproduce the example title and viewport background.
 
-> **Runnable complete example.** Install ggaction and provide a canvas with id chart; the explicit decoder supplies image dimensions and backend objects.
+> **Runnable complete example.** Install ggaction and provide a canvas with id chart; the explicit decoder supplies image dimensions and backend objects. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```js
 import { chart, prepareImageResource, prepareImageRendering, render } from "ggaction";

@@ -50,6 +50,8 @@ const program = createInspectionChart();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- workflow-program:end -->
 
 ## Add inspection

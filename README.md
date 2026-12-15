@@ -37,7 +37,7 @@ available:
 ```
 
 ```javascript
-import { chart, render } from "ggaction/basic";
+import { chart, render } from "ggaction";
 
 const observations = [
   { displacement: 97, acceleration: 14.5, origin: "Japan" },
@@ -62,9 +62,10 @@ render(program, context);
 Matching color and shape encodings give each origin a redundant visual cue and
 create a labeled categorical legend automatically.
 
-The Quick Start uses the smaller `ggaction/basic` entry for the common creation
-path. Import from `ggaction` when you need editing, selection, composition,
-alternative coordinates, or statistical layers.
+The Quick Start imports the full `ggaction` entry, so every later change is one
+call appended to `program`, as the next two sections show. The smaller
+`ggaction/basic` entry has the create actions and a few editors; a program made
+there takes every other action after `chart(program)` from `ggaction`.
 
 ### Branch revisions without mutation
 
@@ -72,9 +73,7 @@ Start a separate program without a shape encoding, then derive alternatives
 without changing the checkpoint:
 
 ```javascript
-import { chart as editableChart } from "ggaction";
-
-const checkpoint = editableChart()
+const checkpoint = chart()
   .createCanvas({ width: 640, height: 400 })
   .createData({ values: observations })
   .createScatterPlot({
@@ -103,26 +102,24 @@ A change is one more call on the program you have. You do not return to the
 `create` calls, and no margin has to be prepared:
 
 ```javascript
-const revised = checkpoint
+const revised = program
   .editTitle({ text: "Displacement and acceleration" })
   .editLegend({ position: "bottom" });
 
 console.log(revised.trace.children.at(-1).op); // "editLegend"
 ```
 
-`editTitle` and `editLegend` create the title and the legend, because this chart
-had neither, and the layout makes room for both inside the same 640 by 400
-Canvas. `editPlot` restates any option of a plot and `switchMark` redraws it as
+`editTitle` creates the title, because this chart had none, `editLegend` moves
+the legend the color encoding made, and the layout makes room for both inside
+the same 640 by 400 Canvas. `editPlot` restates any option of a plot and `switchMark` redraws it as
 another kind. See
 [Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/).
 
 Use `createLinePlot`, `createBarPlot`, `createHistogram`, and `createHeatmap` for
-the other basic Cartesian charts. The `ggaction/basic` entry keeps this common
-creation path at or below the current 508,000-byte gzip regression ceiling while
-each facade still records its mark, encoding, and guide actions as trace
-children. Import from
-`ggaction` when you need editing, selection, composition, alternative
-coordinates, or statistical layers. See the
+the other basic Cartesian charts. For a page that only creates these charts,
+the `ggaction/basic` entry is smaller: at most 508,000 bytes gzipped, against
+the full entry's editing, selection, composition, alternative coordinates, and
+statistical layers. See the
 [Basic Charts API](https://ggaction.github.io/ggaction/api/basic-charts/).
 
 Explore [parallel coordinates](https://ggaction.github.io/ggaction/api/parallel-coordinates/),

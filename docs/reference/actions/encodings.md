@@ -6,11 +6,11 @@ description: Map fields and constants to position, grouping, color, shape, size,
 
 # Encoding Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `encodeX`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -35,7 +35,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional | `string \| undefined` |
 | `fieldType` | Required in some forms | `"quantitative" \| undefined` |
 | `scale` | Optional | `NonPointCategoricalPositionScaleOptions \| NonPointQuantitativePositionScaleOptions \| undefined` |
-| `bin` | Optional | `{ maxBins?: number \| undefined; step?: undefined; boundaries?: undefined; } \| { maxBins?: undefined; step: number; boundaries?: undefined; } \| { maxBins?: undefined; step?: undefined; boundaries: readonly [...]; } \| undefined` |
+| `bin` | Optional | `{ maxBins?: number \| undefined; step?: undefined; boundaries?: undefined; } \| { maxBins?: undefined; step: number; boundaries?: undefined; } \| { maxBins?: undefined; step?: undefined; boundaries: readonly [number, number, ...number[]]; } \| undefined` |
 | `stack` | Optional | `StackMode \| undefined` |
 | `aggregate` | Required in some forms | `AggregateOperation` |
 | `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
@@ -65,7 +65,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeY`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -123,7 +123,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeX2`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -172,7 +172,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeColor`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -275,7 +275,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeStrokeDash`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -324,7 +324,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeStroke`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -372,7 +372,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeStrokeWidth`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -395,7 +395,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `value` | Required in some forms | `number` |
 | `field` | Required in some forms | `string` |
 | `fieldType` | Optional | `"quantitative" \| undefined` |
-| `scale` | Optional | `(Omit<ScaleFields<"base" \| "clamp" \| "constant" \| "exponent" \| "id" \| "reverse" \| "zero"> & { domain?: "auto" \| readonly [number, number] \| undefined; range?: "auto" \| readonly [...] \| undefined; } & { ...; }, "nice"> & { ...; }) \| (Omit<...> & { ...; }) \| undefined` |
+| `scale` | Optional | `(Omit<ScaleFields<"base" \| "clamp" \| "constant" \| "exponent" \| "id" \| "reverse" \| "zero"> & { domain?: "auto" \| readonly [number, number] \| undefined; range?: "auto" \| readonly [number, number] \| undefined; } & { type?: "linear" \| undefined; nice?: boolean \| LinearNiceCountOptions \| undefined; }, "nice"> & { nice?: boolean \| undefined; }) \| (Omit<ScaleFields<"base" \| "clamp" \| "constant" \| "exponent" \| "id" \| "reverse" \| "zero"> & { domain?: "auto" \| readonly [number, number] \| undefined; range?: "auto" \| readonly [number, number] \| undefined; } & { type: "log" \| "pow" \| "sqrt" \| "symlog"; nice?: boolean \| undefined; }, "nice"> & { nice?: boolean \| undefined; }) \| undefined` |
 
 </details>
 
@@ -418,7 +418,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeSize`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -462,7 +462,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeShape`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -505,7 +505,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeAngle`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -549,7 +549,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeOpacity`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -596,7 +596,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeRadius`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -635,7 +635,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeTheta`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -689,7 +689,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeR`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -745,7 +745,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodePointRadius`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -787,7 +787,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `removePointRadius`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -821,7 +821,7 @@ Semantic Polar radial position is unchanged.
 
 ## `encodeXOffset`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -870,7 +870,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeYOffset`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -919,7 +919,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeY2`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -968,7 +968,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeYRange`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1007,7 +1007,7 @@ Atomically compose area or ranged-bar `encodeY` and `encodeY2`. Area bounds acce
 
 ## `encodeXRange`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1046,7 +1046,7 @@ Atomically compose area or ranged-bar `encodeX` and `encodeX2`. Area bounds acce
 
 ## `encodeGroup`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1087,7 +1087,7 @@ Statistical and stacked-layout groups remain owned by their existing actions.
 
 ## `encodePathOrder`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1125,7 +1125,7 @@ Ties preserve source-row order, and no scale or guide is created.
 
 ## `encodeParallelCoordinates`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1163,7 +1163,7 @@ The default missing policy is `"break"`.
 
 ## `removePathOrder`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1196,7 +1196,7 @@ position ordering. [Series encodings](../../api/series-encodings.md)
 
 ## `orderCategories`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1238,7 +1238,7 @@ uses the summary. [Category ordering](../../api/position/category-ordering.md)
 
 ## `removeCategoryOrder`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1272,7 +1272,7 @@ first-appearance order. [Category ordering](../../api/position/category-ordering
 
 ## `removeEncoding`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1308,7 +1308,7 @@ retained; incomplete marks remain empty until later encoding completion.
 
 ## `encodeText`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1354,7 +1354,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeDx`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -1400,7 +1400,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeDy`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -1444,7 +1444,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeHistogram`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1499,7 +1499,7 @@ remain unchanged.
 
 ## `encodeDensity`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1554,7 +1554,7 @@ Pass `densityChannel: "x"` for a horizontal orientation.
 
 ## `editDensity`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1605,7 +1605,7 @@ fields, density channel, coordinate, and position scale IDs are preserved.
 
 ## `encodeHorizon`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1654,7 +1654,7 @@ chart. Compatible target, source, and fields are inferred when unambiguous.
 
 ## `editHorizon`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1703,7 +1703,7 @@ removes grouping.
 
 ## `encodeBarWidth`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1746,7 +1746,7 @@ both cases. Switching width modes also refreshes shared marks and axis guides.
 
 ## `layoutSeries`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 

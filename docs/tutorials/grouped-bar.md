@@ -58,6 +58,8 @@ export function createCarsMpgBars(cars) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:cars-mpg-bars:end -->
 
 ## Complete program

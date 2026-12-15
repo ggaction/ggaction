@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import vm from "node:vm";
 
 import { chart } from "ggaction";
 import { chart as basicChart } from "ggaction/basic";
@@ -16,7 +17,9 @@ import { CHART_KINDS, MARK, REQUESTS, ROWS } from "../support/appendOnly/request
 //       the resource it names, succeeds or asks only for what was left out;
 //   (c) describeAction with execute: true says what the call does;
 //   (d) its reason is one docs/errors-and-recovery.md lists, its details are
-//       the declared ones, and its message names nothing internal.
+//       the declared ones, and its message names nothing internal;
+//   (e) the documentation search, given the whole message as a person pastes
+//       it, ranks first the error table that lists its reason.
 // Besides the requests of the append-only corpus, every chart is given a table
 // of deliberately wrong requests; where one call is the fix, it is run in full.
 
@@ -145,6 +148,13 @@ const DECLARED = new Set([...declarations.slice(declarations.indexOf("interface 
 // What a message names that only the library's own code knows.
 const INTERNAL = /__\w|schema field names must be unique|requires one [XY] scale|must resolve to one color value|\[object Object\]/i;
 
+// The documentation search as the site runs it, over the committed index.
+const searchContext = { document: { querySelector: () => null } };
+searchContext.globalThis = searchContext;
+vm.runInNewContext(readFileSync(new URL("../../docs/assets/js/docs-search.js", import.meta.url), "utf8"), searchContext);
+const SEARCH_INDEX = JSON.parse(readFileSync(new URL("../../docs/search-index.json", import.meta.url), "utf8"));
+const searchFirst = message => searchContext.ggactionDocsSearch.rank(SEARCH_INDEX, message)[0];
+
 function owned(program) {
   const ids = program.semanticSpec.layers.map(layer => layer.id);
   const datasets = program.semanticSpec.datasets.map(dataset => dataset.id);
@@ -187,6 +197,11 @@ function contractBreaches(program, request, name) {
     const undeclared = Object.keys(details).filter(key => !DECLARED.has(key));
     if (undeclared.length > 0) breaches.push(`${name}: undeclared details ${undeclared.join(", ")}`);
     if (INTERNAL.test(error.message)) breaches.push(`${name}: names something internal: ${error.message}`);
+    // (e) a pasted message finds the row of its reason
+    const found = searchFirst(error.message);
+    if (!(found?.reasons ?? []).includes(details.reason)) {
+      breaches.push(`${name}: searching the message finds ${found?.url ?? "nothing"}, not the ${details.reason} row: ${error.message}`);
+    }
     // (b) a follow-up the table states runs in full
     if (request.follow?.[details.use] !== undefined && typeof program[details.use] === "function") {
       const followed = call(program, { action: details.use, options: { ...request.follow[details.use],

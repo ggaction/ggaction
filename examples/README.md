@@ -1068,9 +1068,23 @@ Compare an actual measure with an explicitly authored target and reference range
 
 Representative actions: `createRectMark createBarMark createRuleMark createMarkLabels`. [Documentation](https://ggaction.github.io/ggaction/recipes/bullet/).
 
+## Action walkthroughs
+
+These folders show one action in a runnable script, without a chart image.
+
+### [Switch the mark on a grouped summary](./switch-category-mark/README.md)
+
+The full program includes this action. For aggregate bars, the point plot manages its own summary and releases it on the return to bars. A summary created explicitly remains available in both views. Run the following from this directory using Node in ES module mode.
+
 ## Development fixtures
 
 The catalog includes every maintained public chart program. Getting Started
 and the README authoring sequence are documentation-only programs with their
-own entry points. Browser hosts, extension fixtures, and Quarto setup support
-these programs; they do not define additional chart examples.
+own entry points. These folders support the programs and the tests; they do
+not define additional chart examples:
+
+- [browser-host](./browser-host/): the browser page that loads a chart program for the browser tests.
+- [cars-line-chart-primitives](./cars-line-chart-primitives/): the line chart drawn from graphic primitives, for comparison with its program.
+- [graph-inference](./graph-inference/): the worker hosts of the graph-inference browser test.
+- [readme-authoring-sequence](./readme-authoring-sequence/): the program behind the README animation.
+- [readme-rose-sequence](./readme-rose-sequence/): the rose-plot authoring sequence of the paper.

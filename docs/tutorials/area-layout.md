@@ -14,7 +14,7 @@ Start with a complete chart, then edit its endpoints, grouping, placement, and a
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 
@@ -106,7 +106,7 @@ and [`layoutSeries`](../reference/actions/encodings.md#layoutseries).
 
 ```javascript
 import { chart } from 'ggaction';
-const base = chart().createCanvas({ width: 600, height: 360, margin: 60 })
+const base = chart().createCanvas({ width: 600, height: 360 })
   .createData({ values: [
     { series: 'A', time: 0, value: 1 }, { series: 'A', time: 1, value: 2 },
     { series: 'A', time: 2, value: 1 }, { series: 'B', time: 0, value: 3 },

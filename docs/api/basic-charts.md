@@ -11,16 +11,6 @@ Basic chart actions create a complete mark, its encodings, and applicable
 guides in one traceable call. Create a Canvas and dataset first, then provide
 only the fields that define the chart.
 
-Every plot kind that reads a value takes `missing`: `"skip"` (`"drop"` is the
-same word) leaves out a row with a missing value and draws the rest, and
-`inspectProgram` reports a `missing-skipped` finding with the count; `"error"`
-refuses the row instead. A plot that states no policy skips when its rows miss
-a mapped value (a line breaks there where its positions allow it), and over
-complete rows stores no policy. Raincloud and endpoint plots use the same complete observations for
-all their children, retain the original source for later role edits, and replay
-the policy when data is revised. Other statistical requirements still apply:
-for example, a density estimate needs enough varying observations per group.
-
 <!-- snippet-context:start -->
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
@@ -45,6 +35,18 @@ See [Mark Style](./appearance/mark-style.md#stroke-caps-joins-and-rounded-rectan
 
 This page covers six common Cartesian facades. Use [Choose a Chart](./chart-picker.md)
 for all H0 chart families and their package and editing paths.
+
+## Missing values
+
+Every plot kind that reads a value takes `missing`: `"skip"` (`"drop"` is the
+same word) leaves out a row with a missing value and draws the rest, and
+`inspectProgram` reports a `missing-skipped` finding with the count; `"error"`
+refuses the row instead. A plot that states no policy skips when its rows miss
+a mapped value (a line breaks there where its positions allow it), and over
+complete rows stores no policy. Raincloud and endpoint plots use the same complete observations for
+all their children, retain the original source for later role edits, and replay
+the policy when data is revised. Other statistical requirements still apply:
+for example, a density estimate needs enough varying observations per group.
 
 ## Example with real data
 
@@ -102,6 +104,8 @@ export function createGlobalTemperatureHeatmap(temperatures) {
     });
 }
 ```
+
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:global-temperature-heatmap:end -->
 
@@ -565,6 +569,8 @@ export function createCarsMpgBars(cars) {
     });
 }
 ```
+
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:cars-mpg-bars:end -->
 

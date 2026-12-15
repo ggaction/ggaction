@@ -140,10 +140,7 @@ uses the `program` created above and returns a new program without changing it:
 
 ```javascript
 const bottomTitleProgram = program
-  .editCanvas({
-    height: 620,
-    margin: { top: 130, right: 40, bottom: 190, left: 80 }
-  })
+  .editCanvas({ height: 620 })
   .editTitle({
     text: "Distribution of Acceleration Across Vehicle Origins",
     subtitle: "Kernel density estimates for acceleration, grouped by origin in the cars dataset",
