@@ -1756,8 +1756,8 @@
         "complete-program",
         "add-inspection"
       ],
-      "bytes": 2941,
-      "sha256": "e2359d09b51ebb4a1ee021152821c9f21bde3448ae536fe90aa95bf82eb57d2f"
+      "bytes": 3289,
+      "sha256": "f69743d8400c46e51f46679e1f0961afcc26baa52e1e0fd2bb85c825bc340c03"
     },
     {
       "order": 103,
@@ -4359,7 +4359,7 @@
         "related"
       ],
       "bytes": 2567,
-      "sha256": "b68b7f47c420a946d2949b0613f79bd5bbe013a40b8d23d03aae6e3d6e18f831"
+      "sha256": "06bae0af144cc7a6fb5485be78df80d5fcc0a917734b7a091f63071336e3e220"
     },
     {
       "order": 173,
