@@ -146,9 +146,9 @@ test("keeps Chromium and installed-package files out of the default suite and ru
   for (const file of normal) {
     assert.doesNotMatch(readFileSync(path.join(testRoot, file), "utf8"), /chromium\.launch\(/, file);
   }
-  // npm test on Node 20 (test), 22 (coverage) and 24 (node-spread).
-  const testJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  test:"), ciWorkflow.indexOf("\n  rendering:"));
-  const renderingJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  rendering:"), ciWorkflow.indexOf("\n  test-required:"));
+  // npm test on Node 20 (test-shards), 22 (coverage-shards) and 24 (node-spread).
+  const testJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  test-shards:"), ciWorkflow.indexOf("\n  rendering:"));
+  const renderingJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  rendering:"), ciWorkflow.indexOf("\n  test:"));
   const spreadJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  node-spread:"), ciWorkflow.indexOf("\n  realistic-data:"));
   assert.match(testJob, /node-version: 20/);
   assert.match(testJob, /npm test/);
@@ -177,7 +177,7 @@ test("shards realistic CI after preparing its dataset cache once", () => {
     /npm run test:realistic -- --shard=\$\{\{ matrix\.shard \}\}\/7/
   );
   const coverageJob = ciWorkflow.slice(
-    ciWorkflow.indexOf("\n  coverage:"),
+    ciWorkflow.indexOf("\n  coverage-shards:"),
     ciWorkflow.indexOf("\n  documentation:")
   );
   assert.doesNotMatch(coverageJob, /dataset|test:realistic/i);

@@ -67,7 +67,7 @@ jobs:
   # on Node 22 in coverage. One runner needs most of an hour and a half for the
   # whole suite, which is the limit of one check, so the files are dealt over
   # four runners here and in node-spread. Coverage measures one whole run.
-  test:
+  test-shards:
     strategy:
       fail-fast: false
       matrix:
@@ -153,9 +153,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  test-required:
+  test:
     if: ${{ always() }}
-    needs: [test, rendering]
+    needs: [test-shards, rendering]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -168,7 +168,7 @@ jobs:
       - name: Require every test shard and the rendering checks
         env:
           GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
-        run: node scripts/test-sharding.js --check-jobs test rendering
+        run: node scripts/test-sharding.js --check-jobs test-shards rendering
 
   node-spread:
     strategy:
@@ -395,7 +395,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  coverage:
+  coverage-shards:
     strategy:
       fail-fast: false
       matrix:
@@ -442,9 +442,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  coverage-report:
+  coverage:
     if: ${{ always() }}
-    needs: coverage
+    needs: coverage-shards
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -459,7 +459,7 @@ jobs:
       - name: Require every coverage shard
         env:
           GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
-        run: node scripts/test-sharding.js --check-jobs coverage
+        run: node scripts/test-sharding.js --check-jobs coverage-shards
       - name: Install dependencies
         run: npm ci
       - name: Collect what every shard recorded
