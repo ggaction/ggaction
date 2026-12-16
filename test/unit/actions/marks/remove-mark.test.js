@@ -159,6 +159,8 @@ test("removes owned Parallel axes and rejects an external registry reference", (
 test("requires a stable unambiguous owner", () => {
   const program = layeredProgram();
   assert.throws(() => program.removeMark({ target: "missing" }), /Unknown mark target/);
-  assert.deepEqual(program.removeMark().semanticSpec.layers.map(layer => layer.id), ["bars"]);
+  // Not decided by the mark made last: the call names both.
+  assert.throws(() => program.removeMark(), /removeMark target is ambiguous; provide target \("bars" or "points"\)/);
+  assert.deepEqual(program.removeMark({ target: "points" }).semanticSpec.layers.map(layer => layer.id), ["bars"]);
   assert.deepEqual(program.semanticSpec.layers.map(layer => layer.id), ["bars", "points"]);
 });

@@ -1,0 +1,27 @@
+export type CreateRadarPlotOwnOptions = {
+  id?: string;
+  data?: string;
+  coordinate?: string;
+  groupBy?: string | readonly [string, ...string[]];
+  /** The axes in order, or a direction that sorts them by name. */
+  order?: readonly [
+    RadarCategoryValue,
+    RadarCategoryValue,
+    ...RadarCategoryValue[]
+  ] | "ascending" | "descending";
+  color?: LineCategoricalColorChannel;
+  strokeDash?: NonCartesianStrokeDashChannel;
+  line?: Omit<NonNullable<CreateLinePlotOptions["line"]>, "clip" | "missing" | "closed" | "curve" | "tension"> & {
+    curve?: "linear";
+    closed?: true;
+  };
+  guides?: false | RadarGuideOptions;
+} & (
+  | { category: RadarCategoryChannel; value: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }
+  | { wide: RadarWideOptions; category?: never; value?: never }
+);
+/**
+ * `editRadarPlot` is `editPlot` under the radar's name: the options of
+ * `createRadarPlot` (not `id`). `wide` revises the dimensions: unstated parts
+ * (fields, summary, normalize) stay as they were.
+ */

@@ -1,9 +1,11 @@
-# Arrange nested panels with shared guides
+# Arrange Nested Panels with Shared Guides
 
 Compare five regional panels with an overview. Each child keeps a fixed Canvas;
 content spacing accounts for rotated headers, long labels, strokes and shared
 guides. The last row has one panel, while the two retained bottom axes share one
 footer. Every regional bar uses the common 0–20 value range.
+
+> **Runnable complete example.** Import the Full ggaction package; this example declares all regional rows. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, hconcat } from "ggaction";
@@ -31,7 +33,11 @@ function createNestedResponsive() {
   const panels = source.facet({ field: "panel", columns: 2, spacing: "content",
     gap: { x: 24, y: 32 }, headers: { anchor: "view", rotation: 0.2 },
     guides: { axes: "outer", legend: { position: "right", border: { color: "#334155", lineWidth: 1 } } }
-  }).createTitle({ text: "Regional detail" });
+  })
+    // Each panel is 340 by 300: a size said to the facet source is the size of
+    // each cell, and the figure grows with its cells.
+    .editCanvas({ width: 340, height: 300, target: { childPath: [], facetSource: true } })
+    .createTitle({ text: "Regional detail" });
   return hconcat({ id: "report", programs: [
     { id: "panels", program: panels },
     { id: "overview", program: source.createTitle({ text: "All regions" }) }
@@ -53,10 +59,13 @@ width: 420 })`.
 The parent snapshots and placement update, and the overview is retained.
 Changing data, a descendant theme or prepared text metrics also refreshes the
 relevant ancestors. Shared scale domains remain shared during that layout work.
-An insufficient width fails without changing the original report or its trace.
+A width too small for the `minPlotSize` this source declares fails with
+`reason: "layout-unsatisfied"`, without changing the original report or its trace.
 Font-bound labels require exact prepared measurements; a new unmeasured label
 requires another preparation before it can be authored.
 
 See [composition](../../../api/composition/) for scoped editing and guide policies,
 and [font assets](../../../tutorials/font-assets/) for explicit host preparation. Renderers consume
 the same resolved output; they do not measure or relayout the panels.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

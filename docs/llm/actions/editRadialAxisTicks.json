@@ -103,6 +103,15 @@
     "editRadialAxisTicks({ target?, count?, values?, color?, lineWidth?, length? })"
   ],
   "snippet": "program.editRadialAxisTicks({ count: 5 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from createRadialAxisTicks): createRadialAxisTicks requires a stored radius encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRadialAxisTicks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (count, values, length, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editradialaxisticks"
 }

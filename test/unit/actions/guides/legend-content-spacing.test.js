@@ -5,6 +5,8 @@ import {chart} from '../../../../src/index.js';
 import {chart as basicChart} from '../../../../src/basic.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {createLegendContentSpacingProgram,legendContentSpacingCalls} from '../../../../examples/legend-content-spacing/program.js';
+import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows=Array.from({length:6},(_,i)=>({x:i%2,y:Math.floor(i/2)+i%2/2,g:['A','B','C'][Math.floor(i/2)],v:Math.floor(i/2)}));
 function family(name,factory=chart){
@@ -46,8 +48,8 @@ for(const name of ['color','series','size','ordinal','discrete','opacity','width
     assert.equal(Object.hasOwn(reset.guideConfigs.legend[kind],'rowPadding'),false);
     assert.equal(Object.hasOwn(reset.guideConfigs.legend[kind],'titlePadding'),false);
     assert.deepEqual(reset.graphicSpec,control.graphicSpec);
-    for(const key of ['rowPadding','titlePadding'])for(const value of [-1,NaN,Infinity,null,false,'7']){
-      const before=JSON.stringify(p);assert.throws(()=>p.editLegend({[key]:value}));assert.equal(JSON.stringify(p),before);
+    for(const key of ['rowPadding','titlePadding'])for(const value of [-1,NaN,Infinity,false,'7']){
+      const before=stateSnapshot(p);assert.throws(()=>p.editLegend({[key]:value}));assertStateUnchanged(p, before);
       assert.throws(()=>base.createLegend({...options,[key]:value}));
     }
     assert.throws(()=>serializeProgram(p._withLegendConfig(kind,{...p.guideConfigs.legend[kind],titlePadding:'auto'})),/non-negative finite/);
@@ -57,7 +59,7 @@ for(const name of ['color','series','size','ordinal','discrete','opacity','width
 test('Basic categorical creation forwards both spacing controls without exposing editors',()=>{
   const{base,options}=family('color',basicChart),p=base.createLegend({...options,rowPadding:0,titlePadding:9});
   assert.equal(p.guideConfigs.legend.color.rowPadding,0);assert.equal(p.guideConfigs.legend.color.titlePadding,9);
-  assert.equal(p.editLegend,undefined);
+  assert.equal(hasAction(p, "editLegend"), false);
 });
 
 function exampleControl(){
@@ -93,7 +95,7 @@ test('hidden titles retain padding intent and restore their complete visible geo
 
 test('representation changes require an explicit reset for incompatible row intent',()=>{
   const{base,options}=family('symbols'),p=base.createLegend({...options,rowPadding:7,titlePadding:20}),snapshot=JSON.stringify(p);
-  assert.throws(()=>p.editLegend({representation:'gradient'}),/item-based/);assert.equal(JSON.stringify(p),snapshot);
+  assert.throws(()=>p.editLegend({representation:'gradient'}),/item-based/);assertStateUnchanged(p, snapshot);
   const gradient=p.editLegend({representation:'gradient',rowPadding:'auto'});
   assert.equal(gradient.guideConfigs.legend.gradient.rowPadding,undefined);
   assert.equal(gradient.guideConfigs.legend.gradient.titlePadding,20);
@@ -145,7 +147,7 @@ test('corner and free group anchors retain spacing and reject overflow atomicall
     const p=base.createLegend({channels:['size'],...placement,rowPadding:7,titlePadding:20,border:{padding:5}});
     assert.equal(p.guideConfigs.legend.size.rowPadding,7);assert.equal(p.guideConfigs.legend.size.titlePadding,20);
     const snapshot=JSON.stringify(p);assert.throws(()=>p.editLegendLayout({rowPadding:10000}));
-    assert.equal(JSON.stringify(p),snapshot);
+    assertStateUnchanged(p, snapshot);
     assert.deepEqual(p.editCanvas({width:1500}).graphicSpec,
       base.editCanvas({width:1500}).createLegend({channels:['size'],...placement,rowPadding:7,titlePadding:20,border:{padding:5}}).graphicSpec);
   }
@@ -155,7 +157,7 @@ test('gradient strips reject numeric row padding at creation without changing th
   for(const name of['gradient','strokeGradient']){
     const{base,options}=family(name),snapshot=JSON.stringify(base);
     assert.throws(()=>base.createLegend({...options,rowPadding:0}),/item-based/);
-    assert.equal(JSON.stringify(base),snapshot);
+    assertStateUnchanged(base, snapshot);
   }
 });
 
@@ -164,8 +166,11 @@ test('scale-family transitions preserve title padding and cannot discard row int
   const interval=p.editColorScale({type:'quantize',range:['red','blue']});
   assert.equal(interval.guideConfigs.legend.interval.titlePadding,20);
   const rows=interval.editLegendLayout({rowPadding:7}),snapshot=JSON.stringify(rows);
-  assert.throws(()=>rows.editColorScale({type:'sequential',range:['red','blue']}),/resetting rowPadding/);
-  assert.equal(JSON.stringify(rows),snapshot);
+  // A gradient has no rows: the row padding waits for the binned legend.
+  const gradient=rows.editColorScale({type:'sequential',range:['red','blue']});
+  assertStateUnchanged(rows, snapshot);
+  assert.equal(gradient.guideConfigs.legend.gradient.rowPadding,undefined);
+  assert.equal(gradient.editColorScale({type:'quantize',range:['red','blue']}).guideConfigs.legend.interval.rowPadding,7);
   const back=rows.editLegendLayout({rowPadding:'auto'}).editColorScale({type:'sequential',range:['red','blue']});
   assert.equal(back.guideConfigs.legend.gradient.titlePadding,20);
   assert.equal(back.guideConfigs.legend.gradient.rowPadding,undefined);
@@ -176,7 +181,7 @@ test('combination conflicts require an explicit spacing choice and splits preser
     .editLegendLayout({channel:'size',rowPadding:7});
   const snapshot=JSON.stringify(separate);
   assert.throws(()=>separate.editLegend({combine:'color-size'}),/rowPadding/);
-  assert.equal(JSON.stringify(separate),snapshot);
+  assertStateUnchanged(separate, snapshot);
   const combined=separate.editLegend({combine:'color-size',rowPadding:7,titlePadding:20});
   assert.equal(combined.guideConfigs.legend.colorSize.rowPadding,7);
   assert.throws(()=>combined.editLegend({combine:'separate'}),/item-based/);

@@ -1,7 +1,22 @@
+import { annotateError } from "../core/diagnostics.js";
 import { measureTextWidth, resolveTextBounds } from "../core/textMetrics.js";
-import { alignLegendStart, resolveLegendGrid, isPlotLegend, legendLabelLineHeight } from "./legend.js";
+import { alignLegendStart, resolveLegendGrid, fittingLegendColumns, isPlotLegend, legendLabelLineHeight } from "./legend.js";
 import { alignLegendLabels, alignLegendTitle, resolveLegendTitleText } from "./legendText.js";
 import {resolveLegendContentSpacing} from "./legendSpacing.js";
+import { layoutSpaceError } from "./canvas.js";
+
+// The widest row an edge legend can have and stay on the Canvas, given the
+// plot edge or centre it is aligned to. Unknown without the Canvas.
+const EDGE_LEGEND_INSET = 4;
+function edgeLegendRowLimit(plot, canvas, config) {
+  if (!Number.isFinite(canvas?.width)) return undefined;
+  const inset = EDGE_LEGEND_INSET + (config.border ? config.border.padding + config.border.lineWidth : 0);
+  const centre = plot.x + plot.width / 2;
+  const reach = config.align === "left" ? canvas.width - plot.x
+    : config.align === "right" ? plot.x + plot.width
+      : 2 * Math.min(centre, canvas.width - centre);
+  return reach - 2 * inset;
+}
 
 // Measure item content before choosing its edge. Family owners supply the
 // sample dimensions and formatted labels; this module does not inspect scales.
@@ -46,14 +61,22 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
     itemRows = labels.map(() => 0);
     title = { x: x + width / 2, y: canvas.height - 52, align: "center" };
   } else if (side) {
+    const itemHeight = Math.max(sampleHeight, legendLabelLineHeight(config.labels.fontSize), ...labels.map(text => resolveLegendTitleText(text, config.labels, profile).height));
+    const pitch = Math.max(config.itemGap, itemHeight);
+    // One column while it fits down the Canvas (in a plot corner, down the
+    // plot); a longer one wraps into the fewest columns that do. An authored
+    // `columns` is kept as written.
+    const firstRow = Math.max(plot.y + 52, titleVisible ? plot.y + 20 + titleHeight / 2 + 12 + itemHeight / 2 : plot.y + 52);
+    const cornerInset = config.offset + (config.border ? config.border.padding + config.border.lineWidth / 2 : 0);
+    const rows = config.columns !== undefined || !Number.isFinite(inside ? plot.height : canvas?.height) ? labels.length
+      : inside ? Math.max(1, 1 + Math.floor((plot.height - 2 * cornerInset - (titleVisible ? titleHeight + 12 : 0) - itemHeight) / pitch))
+      : Math.max(1, 1 + Math.floor((canvas.height - EDGE_LEGEND_INSET - itemHeight / 2 - firstRow) / pitch));
     const grid = resolveLegendGrid({
-      ...config, columns: config.columns ?? 1, domain: labels
+      ...config, columns: config.columns ?? Math.max(1, Math.ceil(labels.length / rows)), domain: labels
     }, sampleWidth, labels.length, sampleHeight, profile);
     const width = Math.max(grid.gridWidth, titleWidth);
     const x = config.position === "right" ? plot.x + plot.width + config.offset
       : plot.x - config.offset - width;
-    const itemHeight = Math.max(sampleHeight, legendLabelLineHeight(config.labels.fontSize), ...labels.map(text => resolveLegendTitleText(text, config.labels, profile).height));
-    const pitch = Math.max(config.itemGap, itemHeight);
     let cursor = x;
     const columnStarts = grid.columnWidths.map(columnWidth => {
       const start = cursor;
@@ -79,9 +102,12 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
     itemRows = grid.cells.map(cell => cell.row);
     title = { x, y: plot.y + 20, align: "left" };
   } else {
-    const grid = resolveLegendGrid({ ...config, domain: labels }, sampleWidth, labels.length, sampleHeight, profile);
     const inline = config.titlePosition === "left" && titleVisible;
     const prefix = inline ? titleWidth + 20 : 0;
+    const limit = config.columns !== undefined ? undefined : edgeLegendRowLimit(plot, canvas, config);
+    const grid = resolveLegendGrid({ ...config, domain: labels,
+      ...(limit === undefined ? {} : { columns: fittingLegendColumns({ ...config, domain: labels }, sampleWidth, limit - prefix, profile) })
+    }, sampleWidth, labels.length, sampleHeight, profile);
     const width = inline ? prefix + grid.gridWidth : Math.max(titleWidth, grid.gridWidth);
     const top = !inline && titleVisible ? titleHeight + 12 : 0;
     const height = inline ? Math.max(titleHeight, grid.gridHeight) : top + grid.gridHeight;
@@ -136,10 +162,14 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
   if (config.layout === "legacy-bottom") {
     const itemBounds = titleVisible ? bounds.slice(1) : bounds;
     if (titleVisible && itemBounds.some(bound => bound.top < bounds[0].bottom)) {
-      throw new Error("Legacy bottom legend requires more space between its fixed title and item rows.");
+      // Its title and rows sit at fixed Canvas heights, so no margin parts
+      // them: the edge layout places the rows below the title.
+      throw annotateError(new Error("Legacy bottom legend requires more space between its fixed title and item rows. " +
+        "editLegend({ layout: \"edge\" }) places the rows below the title."), { code: "incompatible-resource", reason: "unsupported-request", use: "editLegend" });
     }
-    if (bounds.some(bound => bound.top <= plot.y + plot.height)) {
-      throw new Error("Legacy bottom legend requires more bottom-margin space.");
+    // While the layout is being measured the plot has yet to make this lane.
+    if (!canvas.deferCanvasFit && bounds.some(bound => bound.top <= plot.y + plot.height)) {
+      throw layoutSpaceError(new Error("Legacy bottom legend requires more bottom-margin space."));
     }
   }
   if (inside) {
@@ -149,7 +179,8 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
     const bottom = Math.max(...bounds.map(b => b.bottom));
     const inset = config.offset + (config.border === false ? 0 : config.border.padding + config.border.lineWidth / 2);
     if (right - left + 2 * inset > plot.width || bottom - top + 2 * inset > plot.height) {
-      throw new Error("In-plot legend does not fit the plot; reduce its content or dimensions.");
+      throw layoutSpaceError(new Error("In-plot legend does not fit the plot; reduce its content or dimensions."),
+        { width: right - left + 2 * inset - plot.width, height: bottom - top + 2 * inset - plot.height });
     }
     const dx = config.position.endsWith("left") ? plot.x + inset - left
       : plot.x + plot.width - inset - right;

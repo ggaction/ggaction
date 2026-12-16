@@ -7,6 +7,6 @@ export interface IntervalDataOptions {
   extent?: IntervalExtent;
   method?: MeanConfidenceIntervalMethod;
   level?: number;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
   as?: IntervalOutputFields;
 }

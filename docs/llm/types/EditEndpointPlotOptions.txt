@@ -1,7 +1,10 @@
 export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
-  CreateDumbbellPlotOptions,
-  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
+  CreateDumbbellPlotOwnOptions,
+  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing" | "guides"
 >> & {
   value?: EndpointValueChannel;
+  color?: EndpointSeriesChannel | false;
   baseline?: number;
 };
+
+/** `createECDFPlot` options, in its own words or in the shared role words. */

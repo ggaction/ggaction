@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../../../support/numeric-assertions.js";
 
 import {
   discretizedSizeIndex,
@@ -8,12 +9,7 @@ import {
   resolveSizeScale
 } from "../../../../src/grammar/scales/index.js";
 
-function close(actual, expected, tolerance = 1e-10) {
-  assert.ok(
-    Math.abs(actual - expected) <= tolerance * Math.max(1, Math.abs(expected)),
-    `expected ${actual} to be within ${tolerance} of ${expected}`
-  );
-}
+const close = within(1e-10, { relative: true });
 
 test("maps continuous size scales in transformed-domain area space", () => {
   const log = resolveSizeScale({

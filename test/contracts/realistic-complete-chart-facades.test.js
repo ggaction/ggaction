@@ -7,6 +7,8 @@ import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
 import { calculateHorizon } from "../oracles/horizon.js";
 import { loadCars, loadGapminder, loadImdbSelected } from "../support/data.js";
+import { assertStateUnchanged } from "../support/program-state.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const datasets = [
   { name: "cars", load: loadCars, category: "Origin", value: "Acceleration" },
@@ -56,7 +58,7 @@ for (const dataset of datasets) {
             const expected = operation === "createRosePlot"
               ? Math.sqrt(hole ** 2 + (140 ** 2 - hole ** 2) * value / domainMaximum)
               : hole + (140 - hole) * value / domainMaximum;
-            assert.ok(Math.abs(actual - expected) < 1e-8, `${operation} category ${index}`);
+            assertClose(actual, expected, { tolerance: 1e-8, message: `${operation} category ${index}` });
           }
           inspect(current, values, `${dataset.name} ${operation} ${variant}`);
         };
@@ -66,7 +68,7 @@ for (const dataset of datasets) {
             .editCanvas({ width: 1500 });
           assertRadii(program, maximum * 2, 750);
         }
-        assert.equal(JSON.stringify(source), before);
+        assertStateUnchanged(source, before);
       });
     }
     test(`authors pie variant ${variant + 1} from ${dataset.name} with complete sectors and immutable source`, () => {
@@ -121,8 +123,19 @@ for (const dataset of datasets) {
         assert.ok([...counts.values()].some(count => count === 1));
         const allYears = chart().createCanvas(layout).createData({ id: "observations", values: ordered });
         const original = structuredClone({ semantic: allYears.semanticSpec, graphic: allYears.graphicSpec, trace: allYears.trace });
-        assert.throws(() => allYears.createHorizonPlot({ x: "recordIndex", y: dataset.value,
-          groupBy: dataset.category, baseline: (minimum + maximum) / 2 }), /at least two points/);
+        // A release year with one film bounds no area: the plot is made, and
+        // only the years with two or more films draw bands.
+        const sparse = allYears.createHorizonPlot({ id: "sparse", x: "recordIndex", y: dataset.value,
+          groupBy: dataset.category, baseline: (minimum + maximum) / 2 });
+        assertGraphicIntegrity(sparse, `${dataset.name} Horizon one-film years`);
+        const samples = new Map();
+        for (const row of sparse.semanticSpec.datasets
+          .find(data => data.id === sparse.semanticSpec.layers[0].data).values) {
+          samples.set(row.sparseHorizonGroup, (samples.get(row.sparseHorizonGroup) ?? 0) + 1);
+        }
+        assert.ok([...samples.values()].some(count => count === 1));
+        assert.equal(sparse.graphicSpec.objects.sparse.items.length,
+          [...samples.values()].filter(count => count >= 2).length);
         assert.deepEqual({ semantic: allYears.semanticSpec, graphic: allYears.graphicSpec, trace: allYears.trace }, original);
         // The caller explicitly groups release years into two periods; no records are dropped.
         ordered = ordered.map(row => ({ ...row,
@@ -172,8 +185,8 @@ for (const dataset of datasets) {
         points.sort(byPosition);
         assert.equal(actual.length, points.length);
         for (const [index, point] of points.entries()) {
-          assert.ok(Math.abs(actual[index][0] - point[0]) < 1e-9);
-          assert.ok(Math.abs(actual[index][1] - point[1]) < 1e-10);
+          assertClose(actual[index][0], point[0], { tolerance: 1e-9 });
+          assertClose(actual[index][1], point[1], { tolerance: 1e-10 });
         }
       }
       assert.deepEqual(source.semanticSpec, snapshot);

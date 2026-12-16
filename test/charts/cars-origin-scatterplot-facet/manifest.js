@@ -33,7 +33,7 @@ export const scatterplotFacetTarget = `chart()
     field: "Miles_per_Gallon",
     scale: { nice: true, zero: false }
   })
-  .encodeRadius({ value: 2.5 })
+  .encodePointRadius({ value: 2.5 })
   .encodeColor({
     field: "Cylinders",
     fieldType: "ordinal",
@@ -47,6 +47,7 @@ export const scatterplotFacetTarget = `chart()
     legend: false
   })
   .facet({ field: "Origin", guides: { legend: "shared" } })
+  .editCanvas({ width: 250, height: 230, target: { childPath: [], facetSource: true } })
   .createTitle({
     text: "Horsepower and Fuel Economy",
     subtitle: "Faceted by Origin",
@@ -90,6 +91,7 @@ export const histogramFacetTarget = `chart()
     padding: 14,
     guides: { legend: "shared" }
   })
+  .editCanvas({ width: 280, height: 240, target: { childPath: [], facetSource: true } })
   .createTitle({
     text: "Displacement Distribution",
     subtitle: "Faceted by Origin",

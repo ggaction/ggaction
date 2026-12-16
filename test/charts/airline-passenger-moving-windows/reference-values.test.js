@@ -9,10 +9,9 @@ import {
   TRAILING_MEAN_ROWS,
   TRAILING_SUM_ROWS
 } from "./reference-values.js";
+import { within } from "../../support/numeric-assertions.js";
 
-function close(actual, expected) {
-  assert.equal(Math.abs(actual - expected) < 1e-10, true, `${actual} != ${expected}`);
-}
+const close = within(1e-10);
 
 test("anchors the published 2024-2025 U.S. airline passenger values", () => {
   assert.match(AIRLINE_DATA_SOURCE, /^https:\/\/www\.bts\.gov\//);

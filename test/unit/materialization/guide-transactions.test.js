@@ -3,6 +3,9 @@ import test from "node:test";
 import { chart } from "../../../src/index.js";
 import { withGuideLayoutTransaction, withPendingRelativeAxisTitle } from "../../../src/materialization/guides/layout.js";
 import { hasLegendClipGraphics, resetLegendClipGraphics } from "../../../src/materialization/legendClip.js";
+import { canvasOverflowError } from "../../../src/layout/canvas.js";
+import { getErrorDetails } from "../../../src/diagnostics.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 test("guide transactions restore caller scopes and exclude collected legend blocks from local collision checks", () => {
   const p = chart().createCanvas().createData({ values: [{ x: 1, y: 2, group: "one" }] })
@@ -48,4 +51,30 @@ test("a responsive guide transaction restores clipped samples after an extension
   assert.ok(calls >= 2);
   assert.equal(hasLegendClipGraphics(next), true);
   assert.equal(p.graphicSpec.objects.canvas.properties.width, 800);
+});
+
+test("an exact plot whose guide moves out again each time its margins grow is refused after sixteen growths, with what is still outside", () => {
+  const exact = chart().createCanvas({ plot: { width: 200, height: 120 }, margin: 20 })
+    .createData({ values: [{ x: 1, y: 2 }, { x: 3, y: 4 }] })
+    .createScatterPlot({ x: "x", y: "y", guides: false });
+  const before = stateSnapshot(exact);
+  const widths = [];
+  // A guide placed against the Canvas edge instead of the plot: every growth
+  // of the margin it asks for moves it out by the same amount again.
+  const chasing = candidate => {
+    const canvas = candidate.graphicSpec.objects.canvas.properties;
+    widths.push(canvas.width);
+    throw canvasOverflowError("Chasing guide requires more Canvas margin space.",
+      [{ left: 0, right: canvas.width + 7, top: 0, bottom: canvas.height }], canvas);
+  };
+  let refusal;
+  try { withGuideLayoutTransaction(exact, chasing); } catch (error) { refusal = error; }
+  assert.match(refusal?.message ?? "", /grew 16 times and the guides still reach past the Canvas \(right 7 px\)/);
+  const details = getErrorDetails(refusal);
+  assert.equal(details.reason, "layout-unsatisfied");
+  assert.equal(details.canvasOverflow.right, 7);
+  // The first pass and sixteen grown ones, each 7 px wider than the last.
+  assert.equal(widths.length, 17);
+  assert.deepEqual(widths.slice(1).map((width, index) => width - widths[index]), Array(16).fill(7));
+  assertStateUnchanged(exact, before);
 });

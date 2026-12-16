@@ -64,7 +64,8 @@ test('final guide setup follows source encodings and retains a parent title thro
 
 test('source descriptors reject ambiguous options, extension primitives and composition actions atomically',()=>{
  const p=facet(), before=serializeProgram(p);
- for(const args of [{},{program:source(),action:{method:'encodeSize'}},{action:{method:'editSemantic'}},{action:{method:'facet'}},{action:{method:'unknown'}}]) assert.throws(()=>p.editFacetSource(args));
+ assert.deepEqual(p.editFacetSource({}).graphicSpec,p.graphicSpec,"an edit that states nothing changes nothing");
+ for(const args of [{program:source(),action:{method:'encodeSize'}},{action:{method:'editSemantic'}},{action:{method:'facet'}},{action:{method:'unknown'}}]) assert.throws(()=>p.editFacetSource(args));
  assert.deepEqual(serializeProgram(p),before);
  assert.ok(p.editFacetSource({program:source().createGuides().encodeOpacity({target:'plot',value:.5})}).children);
 });
@@ -119,7 +120,7 @@ test('final default guides preserve fully guided facet snapshots without rederiv
  assert.equal(next.trace.children.at(-1).op,'createGuides');
  assert.equal(next.trace.children.at(-1).children.length,0);
  assert.deepEqual(serializeProgram(faceted),before);
- assert.throws(()=>next.createGuides({axes:{x:{ticksAndLabels:{labels:{fontSize:9}}}}}), /requires a missing/);
+ assert.doesNotThrow(()=>next.createGuides({axes:{x:{ticksAndLabels:{labels:{fontSize:9}}}}}));
  const unguided = source().facet({field:'G'});
  const guided = unguided.createGuides();
  assert.notEqual(guided.children,unguided.children);

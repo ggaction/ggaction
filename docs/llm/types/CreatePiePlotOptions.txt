@@ -1,10 +1,2 @@
-export type CreatePiePlotOptions = {
-  id?: string;
-  data?: string;
-  coordinate?: string;
-  category: PieCategory;
-  color?: false | PieColor;
-  radius?: PieRadiusChannel;
-  arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
-  guides?: false | { axes?: false; grid?: false; legend?: false | PieLegendOptions };
-} & ({ value?: never; aggregate?: "count" } | { value: string; aggregate?: "sum" });
+export type CreatePiePlotOptions = WithRoleWords<CreatePiePlotOwnOptions & { summary?: "count" | "sum" }, "value",
+  { theta: PlotSummarizedMeasureRole<"sum"> }>;

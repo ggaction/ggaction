@@ -28,7 +28,10 @@ test("unbounded title ink rejects before a nonpositive next plot is constructed"
     const details = getErrorDetails(error);
     assert.equal(details.reason, "layout-unsatisfied");
     assert.equal(details.layout.reason, "insufficient-space");
-    assert.ok(details.layout.requiredBounds.right - details.layout.requiredBounds.left > 400);
+    // A title with no break opportunity wraps to the Canvas width, so its
+    // unbounded ink is vertical.
+    const required = details.layout.requiredBounds;
+    assert.ok(required.right - required.left > 400 || required.bottom - required.top > 320);
     return true;
   });
   assert.equal(serializeProgram(source), before);

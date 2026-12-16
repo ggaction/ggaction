@@ -61,12 +61,14 @@
     {
       "name": "prepared",
       "required": false,
-      "type": "PreparedGraphEdgeRoutes"
+      "type": "PreparedGraphEdgeRoutes",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": false,
-      "type": "string"
+      "type": "string",
+      "advanced": true
     },
     {
       "name": "target",
@@ -103,6 +105,15 @@
     "editEdgeRoute({ target?, prepared?, requestToken?, graph?, layout?, method?, coordinateSpace?, options? })"
   ],
   "snippet": "program.editEdgeRoute({ target: \"routes\", options: { exponent: 3 } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\": Edge route edits require a nonempty patch.",
+      "fix": "Pass one of details.candidates (graph, layout, method, options, ...)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editEdgeRoute option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, graph, layout, method, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editedgeroute"
 }

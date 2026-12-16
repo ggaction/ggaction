@@ -1,3 +1,4 @@
+import { annotateError, exactlyOneOf, unresolvedResource } from "../core/diagnostics.js";
 import { requestedStrokeDetails, STROKE_STYLE_PROPERTIES } from "./strokeStyle.js";
 import { requestedMarkOutline } from "./markOutline.js";
 import { requestedMarkShadow } from "./markShadow.js";
@@ -28,6 +29,27 @@ export function conditionalTextUsesRows(layer) {
 
 export function isSourceOwnedText(layer) {
   return layer?.mark?.type === "text" && layer.source !== undefined;
+}
+
+/** The mark labels of a chart: text that a mark it labels owns. */
+export function attachedLabelIds(program) {
+  return program.semanticSpec.layers.filter(isSourceOwnedText).map(layer => layer.id);
+}
+
+/** A target that names no mark labels, answered with the labels there are. */
+export function unknownAttachedLabel(program, id) {
+  const candidates = attachedLabelIds(program);
+  return annotateError(new Error(`Unknown attached label target "${id}".`), {
+    code: "missing-resource", reason: "missing-resource", optionPath: "target", resourceId: id, candidates,
+    ...(candidates.length === 0 ? { use: "createMarkLabels" } : {})
+  });
+}
+
+/** An untargeted label edit reads the chart's one set of mark labels. */
+export function implicitAttachedLabel(program, operation) {
+  const candidates = attachedLabelIds(program);
+  if (candidates.length === 1) return candidates[0];
+  throw unresolvedResource(`${operation} requires target.`, candidates, { optionPath: "target", make: "createMarkLabels" });
 }
 
 export function isLiteralAnnotation(layer) {
@@ -63,7 +85,7 @@ export function normalizeTextOffsetAssignment(args, channel) {
   validateOptionObject(args, ["target", "field", "value"], operation);
   const field = Object.hasOwn(args, "field");
   if (field === Object.hasOwn(args, "value")) {
-    throw new Error(`${operation} requires exactly one of field or value.`);
+    throw exactlyOneOf(`${operation} requires exactly one of field or value.`, ["field", "value"]);
   }
   const encoding = field ? { field: args.field, fieldType: "quantitative" } : { datum: args.value };
   validateTextOffsetEncoding(encoding, channel);
@@ -115,18 +137,30 @@ export const DEFAULT_TEXT_MARK = cloneAndFreeze({
 
 export function validateTextFormat(format) {
   if (format !== undefined && typeof format !== "string") {
-    throw new Error(
-      'Text format must be "auto" or a supported numeric/UTC format string.'
-    );
+    throw annotateError(new Error('Text format must be "auto" or a supported numeric/UTC format string.'),
+      { code: "invalid-value", reason: "bad-value", optionPath: "format", expected: '"auto" or a numeric/UTC format string' });
   }
   return validateValueFormat(format, "Text format");
+}
+
+// A number with no format prints the way it was written when that is short
+// (1234.56, 0.125). A long expansion (a mean, a ratio, floating-point noise)
+// keeps four significant digits and never fewer than two decimals.
+function readableNumber(value) {
+  const text = String(value);
+  if (!Number.isFinite(value) || Number.isInteger(value)) return text;
+  const written = text.includes("e") ? Infinity : text.split(".")[1].length;
+  if (written <= 3) return text;
+  const magnitude = Math.floor(Math.log10(Math.abs(value)));
+  const decimals = Math.min(Math.max(2, 3 - magnitude), 12);
+  return String(Number(value.toFixed(decimals)));
 }
 
 export function formatTextValue(value, format = "auto") {
   const resolved = validateTextFormat(format);
   if (value === undefined || value === null) return undefined;
   if (resolved === "auto") {
-    const text = String(value);
+    const text = typeof value === "number" ? readableNumber(value) : String(value);
     return text.length === 0 ? undefined : text;
   }
   return formatValue(value, {

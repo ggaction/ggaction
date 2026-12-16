@@ -82,7 +82,7 @@
   "removeData": {
     "operation": "remove",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -90,7 +90,7 @@
   "removeScale": {
     "operation": "remove",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -98,7 +98,7 @@
   "removeCoordinate": {
     "operation": "remove",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -322,7 +322,7 @@
   "editBin2DData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -330,7 +330,7 @@
   "editDerivedData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -347,7 +347,7 @@
   "editFilteredData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -409,7 +409,7 @@
   "editTimeUnitData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -417,7 +417,7 @@
   "editWindowData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -425,7 +425,7 @@
   "editDensityData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -442,7 +442,7 @@
   "editRegressionData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -450,7 +450,7 @@
   "editRegressionStatisticsData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -610,6 +610,14 @@
     "layer": "user-facing",
     "domain": "marks"
   },
+  "editAnnotation": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
   "createTextMark": {
     "operation": "create",
     "authoringRoles": [
@@ -691,6 +699,38 @@
     "domain": "marks"
   },
   "removeMark": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "removeReferenceLine": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "removeReferenceBand": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "removeStatisticalReference": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "removeAnnotation": {
     "operation": "remove",
     "authoringRoles": [
       "H3"
@@ -1082,6 +1122,15 @@
   },
   "editRegression": {
     "operation": "edit",
+    "authoringRoles": [
+      "H1",
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "statistics"
+  },
+  "removeRegression": {
+    "operation": "remove",
     "authoringRoles": [
       "H1",
       "H3"
@@ -1578,6 +1627,22 @@
     "layer": "user-facing",
     "domain": "legend_and_title"
   },
+  "removeAxes": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "legend_and_title"
+  },
+  "removeGuides": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "legend_and_title"
+  },
   "removeLegend": {
     "operation": "remove",
     "authoringRoles": [
@@ -1621,7 +1686,7 @@
   "editCoordinate": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1637,7 +1702,7 @@
   "editScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1645,7 +1710,7 @@
   "editXScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1653,7 +1718,7 @@
   "editYScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1661,7 +1726,7 @@
   "editXOffsetScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1669,7 +1734,7 @@
   "editYOffsetScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1677,7 +1742,7 @@
   "editParallelScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1685,7 +1750,7 @@
   "editThetaScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1693,7 +1758,7 @@
   "editRScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1701,7 +1766,7 @@
   "editColorScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1709,7 +1774,7 @@
   "editStrokeScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1717,7 +1782,7 @@
   "editSizeScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1725,7 +1790,7 @@
   "editOpacityScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1733,7 +1798,7 @@
   "editShapeScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1741,7 +1806,7 @@
   "editStrokeWidthScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1749,7 +1814,7 @@
   "editStrokeDashScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -2188,6 +2253,14 @@
     "layer": "user-facing",
     "domain": "composition"
   },
+  "removeFacet": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "composition"
+  },
   "editFacetHeaders": {
     "operation": "edit",
     "authoringRoles": [
@@ -2378,6 +2451,30 @@
     "operation": "edit",
     "authoringRoles": [
       "H1",
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "charts"
+  },
+  "switchCategoryMark": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "charts"
+  },
+  "editPlot": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "charts"
+  },
+  "switchMark": {
+    "operation": "edit",
+    "authoringRoles": [
       "H3"
     ],
     "layer": "user-facing",
@@ -2582,7 +2679,7 @@
   "editHierarchyData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -2598,7 +2695,7 @@
   "editLayout": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -2835,6 +2932,14 @@
     "layer": "user-facing",
     "domain": "core"
   },
+  "applyGraphEdgeRoutesUpdate": {
+    "operation": "apply",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "core"
+  },
   "createGeometryData": {
     "operation": "create",
     "authoringRoles": [
@@ -2867,6 +2972,22 @@
     "layer": "user-facing",
     "domain": "core"
   },
+  "createGeoRouteData": {
+    "operation": "create",
+    "authoringRoles": [
+      "H2"
+    ],
+    "layer": "user-facing",
+    "domain": "core"
+  },
+  "editGeoRouteData": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "core"
+  },
   "createGeoLODData": {
     "operation": "create",
     "authoringRoles": [
@@ -2892,6 +3013,14 @@
     "domain": "core"
   },
   "editProjection": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "core"
+  },
+  "navigateProjection": {
     "operation": "edit",
     "authoringRoles": [
       "H3"
@@ -2940,6 +3069,22 @@
     "domain": "marks"
   },
   "editGeoLineMark": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "createGeoAnnotation": {
+    "operation": "create",
+    "authoringRoles": [
+      "H2"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "editGeoAnnotation": {
     "operation": "edit",
     "authoringRoles": [
       "H3"
@@ -3004,6 +3149,38 @@
     "domain": "marks"
   },
   "editWaterfallPlot": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "createTrailPlot": {
+    "operation": "create",
+    "authoringRoles": [
+      "H2"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "editTrailPlot": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "createTablePlot": {
+    "operation": "create",
+    "authoringRoles": [
+      "H2"
+    ],
+    "layer": "user-facing",
+    "domain": "marks"
+  },
+  "editTablePlot": {
     "operation": "edit",
     "authoringRoles": [
       "H3"

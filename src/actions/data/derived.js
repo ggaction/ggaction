@@ -1,4 +1,9 @@
+import { hasAction } from "../../core/programActions.js";
+import { ACTION_OPTIONS } from "../../core/actionContract.js";
 import { bindFilterTransform } from "./filterBinding.js";
+import { chartOwned, noChange } from "../../core/diagnostics.js";
+import { chartOwnedDatasets, plotOwner } from "../../selectors/markOwners.js";
+import { datasetTaken } from "./taken.js";
 import { bindComputedTransform } from "./computedBinding.js";
 import { validateDatasetTransformInput } from "../../grammar/transformInput.js";
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
@@ -13,6 +18,7 @@ import {
   findDataset,
   hasDataset,
   hasDatasetOwner,
+  missingDataset,
   resolveDatasetReference
 } from "../../selectors/datasets.js";
 import { requireLayer } from "../../selectors/layers.js";
@@ -50,10 +56,10 @@ export const createDerivedData = /* @__PURE__ */ closedAction(
       "Source dataset"
     ).id;
     if (hasDataset(this, id) || hasDatasetOwner(this, id)) {
-      throw new Error(`Dataset "${id}" already exists.`);
+      throw datasetTaken(this, id);
     }
     if (!hasDataset(this, source)) {
-      throw new Error(`Unknown source dataset "${source}".`);
+      throw missingDataset(this, source, `Unknown source dataset "${source}".`);
     }
     validateDatasetTransformInput(args.transform);
     const requestedTransform = args.transform[0];
@@ -132,7 +138,7 @@ export const rebindLayerData = /* @__PURE__ */ closedAction(
     ).id;
     const layer = requireLayer(this, id);
     if (!hasDataset(this, data)) {
-      throw new Error(`Layer dataset "${data}" does not exist.`);
+      throw missingDataset(this, data, `Layer dataset "${data}" does not exist.`);
     }
     const dataset = findDataset(this, data);
     if (layer.mark?.type === "point" && Array.isArray(dataset.values)) {
@@ -148,23 +154,34 @@ export const rebindLayerData = /* @__PURE__ */ closedAction(
   }
 );
 
+// A mark a plot draws from data it derived for itself reads what the plot
+// reads: the data is the plot's to change (editPlot({ data })).
 function assertIndependentMark(program, layer) {
   assertIndependentOverlayGeometry(layer, "bindMarkData");
   const config = program.markConfigs[layer.id] ?? {};
   const role = OWNED_MARK_ROLES.find(key => config[key] !== undefined);
   if (role !== undefined) {
-    throw new Error(
-      `Mark "${layer.id}" is owned by its ${role} lifecycle; use that ` +
-      "resource's edit action to change data roles."
-    );
+    // The lifecycle that owns the mark reads its data: it is rebound through
+    // that lifecycle's own editor where it takes data, else through the plot.
+    const editor = `edit${role[0].toUpperCase()}${role.slice(1)}`;
+    const own = hasAction(program, editor) && (ACTION_OPTIONS[editor] ?? []).some(([name]) => name === "data");
+    const owner = own ? layer.id : plotOwner(program, layer.id) ?? layer.id;
+    const use = own ? editor : hasAction(program, "editPlot") ? "editPlot" : undefined;
+    throw chartOwned(`Mark "${layer.id}" is owned by its ${role} lifecycle, which reads its data.`, layer.id, owner, use);
   }
   const source = findDataset(program, layer.data);
+  // A plot that derived the rows its mark reads (a dot plot's summary) reads
+  // its own data: the mark is rebound through the plot.
+  const owner = chartOwnedDatasets(program).get(layer.data);
+  if (owner !== undefined) {
+    throw chartOwned(`Mark "${layer.id}" draws rows its plot derived from its data; the plot reads the data.`, layer.id, owner,
+      hasAction(program, "editPlot") ? "editPlot" : undefined);
+  }
   const transform = source?.transform?.[0]?.type;
   if (["density", "ecdf", "horizon", "markFilter"].includes(transform)) {
-    throw new Error(
-      `Mark "${layer.id}" consumes owned ${transform} data; use its ` +
-      "data or filter lifecycle action to change the source."
-    );
+    const owner = plotOwner(program, layer.id) ?? layer.id;
+    throw chartOwned(`Mark "${layer.id}" consumes owned ${transform} data; its plot reads the source.`, layer.id, owner,
+      hasAction(program, "editPlot") ? "editPlot" : undefined);
   }
 }
 
@@ -189,20 +206,16 @@ export const bindMarkData = /* @__PURE__ */ closedAction(
     const layer = requireLayer(this, target);
     const dataset = findDataset(this, data);
     if (dataset === undefined) {
-      throw new Error(`Mark dataset "${data}" does not exist.`);
+      throw missingDataset(this, data, `Mark dataset "${data}" does not exist.`);
     }
     if (!Array.isArray(dataset.values)) {
       throw new Error(`Mark dataset "${data}" requires materialized values.`);
     }
     if (layer.data === data) {
-      throw new Error(`Mark "${target}" already uses dataset "${data}".`);
+      throw noChange(`Mark "${target}" already uses dataset "${data}".`);
     }
     assertIndependentMark(this, layer);
 
-    // Finish the entire dependency plan on an immutable speculative branch.
-    // A field, type, coordinate, scale, guide, label, selection, or highlight
-    // incompatibility therefore rejects before this action returns any state.
-    applyMarkDataBinding(this, target, data);
     return applyMarkDataBinding(this, target, data);
   }
 );

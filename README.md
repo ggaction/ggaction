@@ -37,7 +37,7 @@ available:
 ```
 
 ```javascript
-import { chart, render } from "ggaction/basic";
+import { chart, render } from "ggaction";
 
 const observations = [
   { displacement: 97, acceleration: 14.5, origin: "Japan" },
@@ -46,11 +46,7 @@ const observations = [
 ];
 
 const program = chart()
-  .createCanvas({
-    width: 640,
-    height: 400,
-    margin: { top: 30, right: 130, bottom: 60, left: 70 }
-  })
+  .createCanvas({ width: 640, height: 400 })
   .createData({ values: observations })
   .createScatterPlot({
     x: "displacement",
@@ -66,9 +62,10 @@ render(program, context);
 Matching color and shape encodings give each origin a redundant visual cue and
 create a labeled categorical legend automatically.
 
-The Quick Start uses the smaller `ggaction/basic` entry for the common creation
-path. Import from `ggaction` when you need editing, selection, composition,
-alternative coordinates, or statistical layers.
+The Quick Start imports the full `ggaction` entry, so every later change is one
+call appended to `program`, as the next two sections show. The smaller
+`ggaction/basic` entry has the create actions and a few editors; a program made
+there takes every other action after `chart(program)` from `ggaction`.
 
 ### Branch revisions without mutation
 
@@ -76,9 +73,7 @@ Start a separate program without a shape encoding, then derive alternatives
 without changing the checkpoint:
 
 ```javascript
-import { chart as editableChart } from "ggaction";
-
-const checkpoint = editableChart()
+const checkpoint = chart()
   .createCanvas({ width: 640, height: 400 })
   .createData({ values: observations })
   .createScatterPlot({
@@ -101,13 +96,30 @@ console.log(outlined.trace.children.at(-1).op);   // "editPointMark"
 All three remain renderable and inspectable. They are immutable values, not an
 automatic undo stack; the application chooses which to retain or render.
 
+### Revise by appending calls
+
+A change is one more call on the program you have. You do not return to the
+`create` calls, and no margin has to be prepared:
+
+```javascript
+const revised = program
+  .editTitle({ text: "Displacement and acceleration" })
+  .editLegend({ position: "bottom" });
+
+console.log(revised.trace.children.at(-1).op); // "editLegend"
+```
+
+`editTitle` creates the title, because this chart had none, `editLegend` moves
+the legend the color encoding made, and the layout makes room for both inside
+the same 640 by 400 Canvas. `editPlot` restates any option of a plot and `switchMark` redraws it as
+another kind. See
+[Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/).
+
 Use `createLinePlot`, `createBarPlot`, `createHistogram`, and `createHeatmap` for
-the other basic Cartesian charts. The `ggaction/basic` entry keeps this common
-creation path at or below the current 398,300-byte gzip regression ceiling while
-each facade still records its mark, encoding, and guide actions as trace
-children. Import from
-`ggaction` when you need editing, selection, composition, alternative
-coordinates, or statistical layers. See the
+the other basic Cartesian charts. For a page that only creates these charts,
+the `ggaction/basic` entry is smaller: at most 526,000 bytes gzipped, against
+the full entry's editing, selection, composition, alternative coordinates, and
+statistical layers. See the
 [Basic Charts API](https://ggaction.github.io/ggaction/api/basic-charts/).
 
 Explore [parallel coordinates](https://ggaction.github.io/ggaction/api/parallel-coordinates/),
@@ -132,11 +144,7 @@ The following fragment assumes `cars` is an array of row objects:
 import { chart } from "ggaction";
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 480,
-    margin: { top: 40, right: 190, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 760, height: 480 })
   .createData({ values: cars })
   .createScatterPlot({
     id: "points",
@@ -150,8 +158,8 @@ const program = chart()
 ```
 
 Here `createRegression()` infers groups from the point layer, uses a linear
-model, and includes a 95% mean-response interval band. The right margin reserves
-space for the resulting legend. The [regression recipe](https://ggaction.github.io/ggaction/recipes/regression-scatterplot/)
+model, and includes a 95% mean-response interval band. The layout makes room
+for the resulting legend by itself. The [regression recipe](https://ggaction.github.io/ggaction/recipes/regression-scatterplot/)
 provides data and rendering setup ([source](./examples/cars-regression-scatterplot/)); [regression options](https://ggaction.github.io/ggaction/api/regression/)
 control grouping, model, interval, and whether a band is drawn.
 
@@ -159,7 +167,7 @@ control grouping, model, interval, and whether a band is drawn.
 
 - **Progressive** — build and revise a chart one meaningful operation at a time.
 - **Traceable** — retain high-level actions and the wrapped actions they invoke.
-- **Materialized** — actions create concrete backend-neutral graphics; rendering does not perform hidden semantic compilation.
+- **Drawn when you call it** — each action produces the finished graphics, so every renderer draws the same chart and nothing is computed at render time.
 
 ## MCP server for LLM
 
@@ -181,15 +189,18 @@ code, access arbitrary files, make network requests, require an account, or
 collect telemetry.
 
 [Set up the local MCP server](https://ggaction.github.io/ggaction/mcp/) ·
-[Inspect the benchmark record](./benchmarks/llm-authoring-v1/) ·
-[Read the complete evaluation report](./agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[Inspect the benchmark record](./benchmarks/llm-authoring-v1/)
 
 ## What it supports
 
 - Cartesian, Polar, and Parallel-coordinate charts
 - Statistical layers and intervals
 - Faceting and program composition
+- Trees, treemaps, icicle/sunburst partitions, node-link graphs with edge bundling, and Sankey flows
+- Geographic maps with 15 projections, contours, calendars, and Pyramid, OHLC, Waterfall, Trail and Table plots
+- Image and font resources
 - Mark selection and coordinated highlighting
+- Interaction sessions, animated transitions, and live charts that redraw on every call
 - Browser Canvas, SVG, Node PNG, and vector PDF output
 - TypeScript declarations and traceable extension actions
 
@@ -211,25 +222,33 @@ The package is ESM-only and requires Node.js 20 or later.
 | `ggaction/inspection` | Inspect dataset schemas, action applicability, program changes, and concrete results without mutation |
 | `ggaction/diagnostics` | Read structured error codes and resource details in Browser or Node |
 | `ggaction/svg` | Serialize a completed program to browser-safe SVG |
+| `ggaction/animation` | Prepare, sample, play, save, and export immutable transition frames |
+| `ggaction/live` | Attach a chart to a canvas once, then every call redraws and tooltips, brushing, zoom, animation and linked selections apply immediately |
 | `ggaction/scene` | Read-only structured transition scenes and native Canvas scene drawing |
-| `ggaction/graph` | Prepare and compute bounded graph edge routes with an explicit worker/cache lifetime |
-| `ggaction/interaction` | Inspect marks and guides through browser events or headless CSS-point queries |
+| `ggaction/graph` | Prepare inferred graphs in a dedicated worker, or graph edge routes with an explicit worker/cache lifetime |
+| `ggaction/interaction` | Hit-test, select, brush, link, navigate and edit charts through browser events or headless commands, with undo/redo |
 | `ggaction-mcp` | Run the local read-only MCP authoring server over stdio in Node.js |
 
-All module entries include TypeScript declarations. The default, basic,
-extension, diagnostics, accessibility, and SVG entries are browser-safe; the PNG and PDF adapters are
-Node-only.
+All module entries include TypeScript declarations. Every entry except `ggaction/png`,
+`ggaction/pdf` and the `ggaction-mcp` executable is browser-safe; `ggaction/live` needs a
+browser DOM to draw.
 
 
 ## Documentation
 
 - [Getting Started](https://ggaction.github.io/ggaction/getting-started/)
+- [Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/)
+- [Chart Gallery](https://ggaction.github.io/ggaction/gallery/)
+- [Make a Chart Interactive](https://ggaction.github.io/ggaction/tutorials/interactive-chart/)
 - [Tutorials and Examples](https://ggaction.github.io/ggaction/tutorials/)
 - [Action Reference](https://ggaction.github.io/ggaction/reference/actions/)
 - [Local MCP for LLM Chart Authoring](https://ggaction.github.io/ggaction/mcp/)
 - [Context7 library](https://context7.com/ggaction/ggaction) — use the library ID `/ggaction/ggaction`
 - [Concepts](https://ggaction.github.io/ggaction/concepts/chart-program/)
 - [Supported Features](https://ggaction.github.io/ggaction/supported-features/)
+- [Live Charts](https://ggaction.github.io/ggaction/api/live/), [Interaction Sessions](https://ggaction.github.io/ggaction/api/interaction/) and [Animation](https://ggaction.github.io/ggaction/api/animation/)
+- [Performance and Known Limits](https://ggaction.github.io/ggaction/performance/)
+- [Action-trace demo](https://ggactionbot.github.io/action-trace-demo/)
 
 ## Contributing
 
@@ -239,7 +258,7 @@ the extra discussion required before public API or architecture changes.
 
 ## Status and development
 
-> **Status:** `0.0.26` is the current experimental public release. APIs may change before `1.0.0`; changes are recorded in the [changelog](./CHANGELOG.md).
+> **Status:** `0.0.29` is the current experimental public release. APIs may change before `1.0.0`; changes are recorded in the [changelog](./CHANGELOG.md).
 
 ```bash
 npm install
@@ -255,21 +274,3 @@ independent PDF pixel checks. The CI and protected release jobs install
 
 
 For extension authors, the installed package includes `node_modules/ggaction/knowledge/extension-authoring.md`. Read that file alongside the installed declarations; it is a guide file, not an importable package entry.
-
-## Related Links
-
-- Action-trace demo: [Link](https://ggactionbot.github.io/action-trace-demo/)
-
-### Prepare a release
-
-Record changes under `Unreleased` in `CHANGELOG.md` and commit the reviewed work.
-Set `NEXT_VERSION` to the agreed next release version (at least the current package version).
-Run `npm run release:prepare -- "$NEXT_VERSION" --dry-run` to preview version updates.
-Omit `--dry-run` to update versions, promote notes, and generate the release
-contract, documentation, and local notes. Review the Git diff. After committing
-runtime changes, rerun the command to refresh source provenance; existing notes
-and their date are preserved.
-
-Preparation does not commit, push, tag, publish, or deploy. Integration and required
-PR checks precede an annotated tag. The protected workflow verifies and publishes
-one candidate from that tag. Generation failures leave an unfinished diff to review.

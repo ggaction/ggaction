@@ -6,6 +6,7 @@ import { getMarkItems } from '../../../../src/inspection.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
 import { decodeValue, encodeValue } from '../../../../src/persistence/codec.js';
 import { resolveStoredSelection } from '../../../../src/materialization/selection/state.js';
+import { hasAction } from "../../../../src/core/programActions.js";
 const values = [{x:1,y:2,g:'A'},{x:1,y:7,g:'A'},{x:3,y:6,g:'B'}];
 const base = () => chart().createCanvas({width:300,height:240,margin:40}).createData({id:'rows',values})
   .createScatterPlot({id:'points',x:'x',y:'y',guides:false});
@@ -29,7 +30,7 @@ test('native region selectors retain channel intersection intent and update depe
  assert.deepEqual(selected(deserializeProgram(serializeProgram(next))),[k[1]]);
  const inline = p.highlightMarks({id:'picked',target:'points',select:{region},color:'red',bringToFront:false});
  assert.deepEqual(selected(inline),[k[0]]);
- assert.equal(typeof basicChart().selectMarks,'undefined');
+ assert.equal(hasAction(basicChart(),'selectMarks'),false);
 });
 
 test('regions select aggregated channel values rather than ambiguous raw member fields',()=>{

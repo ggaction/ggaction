@@ -28,7 +28,9 @@
   "authoringRoles": [
     "H3"
   ],
-  "wraps": [],
+  "wraps": [
+    "editFacetSource"
+  ],
   "editableVia": [
     "editFacetHeaders"
   ],
@@ -52,6 +54,10 @@
     }
   ],
   "inference": [
+    {
+      "input": "offset",
+      "strategy": "documented-auto"
+    },
     {
       "input": "labelMap",
       "strategy": "documented-auto"
@@ -93,7 +99,7 @@
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "anchor",
@@ -140,6 +146,11 @@
     "editFacetHeaders({ target?, fontSize?, fontFamily?, fontWeight?, color?, offset?, anchor?, role? })"
   ],
   "snippet": "program.editFacetHeaders({ fontSize: 1 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editFacetHeaders requires a composition ChartProgram.",
+      "fix": "Call details.use (facet)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editfacetheaders"
 }

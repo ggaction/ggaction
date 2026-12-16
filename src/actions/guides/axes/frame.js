@@ -1,7 +1,8 @@
+import { unresolvedResource } from "../../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../../materialization/frameState.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
-import { selectCartesianAxis } from "../../../selectors/axes.js";
+import { defaultAxisScale, selectCartesianAxis } from "../../../selectors/axes.js";
 import { splitGuideVisibility } from "../../../materialization/guides/visibility.js";
 import { AXIS_COMPONENTS, axisComponentDisabled } from "./components.js";
 
@@ -35,12 +36,12 @@ export function resolveCreateAxisBinding(program, channel, args) {
       (scale === undefined || layer.encoding[channel].scale === scale));
     const scales = [...new Set(layers.map(layer => layer.encoding[channel].scale))];
     const coordinates = [...new Set(layers.map(layer => layer.coordinate))];
-    if (scale === undefined && scales.length !== 1) throw new Error("Named axes require an explicit scale when the channel binding is ambiguous.");
-    if (coordinate === undefined && coordinates.length !== 1) throw new Error("Named axes require an explicit coordinate when the binding is ambiguous.");
+    if (scale === undefined && scales.length !== 1) throw unresolvedResource("Named axes require an explicit scale when the channel binding is ambiguous.", scales, { optionPath: "scale", make: "createScale" });
+    if (coordinate === undefined && coordinates.length !== 1) throw unresolvedResource("Named axes require an explicit coordinate when the binding is ambiguous.", coordinates.filter(Boolean), { optionPath: "coordinate", make: "createCoordinate" });
     scale ??= scales[0];
     coordinate ??= coordinates[0];
   }
-  return { scale: scale ?? channel, ...(coordinate === undefined ? {} : { coordinate }) };
+  return { scale: scale ?? defaultAxisScale(program, channel), ...(coordinate === undefined ? {} : { coordinate }) };
 }
 
 export function previewCreateAxisFrame(program, channel, args) {

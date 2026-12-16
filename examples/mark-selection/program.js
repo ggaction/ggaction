@@ -36,7 +36,7 @@ export function createGroupedMaximumPointHighlight(cars) {
     .encodeX({ field: "Horsepower" })
     .encodeY({ field: "Miles_per_Gallon" })
     .encodeColor({ field: "Origin" })
-    .encodeRadius({ value: 3 })
+    .encodePointRadius({ value: 3 })
     .createGuides({
       axes: {
         x: { title: { text: "Horsepower" } },

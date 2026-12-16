@@ -24,7 +24,7 @@ export function createRepeatChartsExample(values = repeatChartRows) {
       fieldType: "nominal",
       scale: { id: "groupScale" }
     })
-    .encodeRadius({ target: "product", value: 4.5 })
+    .encodePointRadius({ target: "product", value: 4.5 })
     .createLegend({ channels: ["color"], position: "right" })
     .repeatCharts({
       id: "metrics",
@@ -33,5 +33,8 @@ export function createRepeatChartsExample(values = repeatChartRows) {
       fields: ["speed", "quality", "cost"],
       gap: 14,
       guides: { legend: "shared" }
-    });
+    })
+    // Each repeated chart is 220 by 150: a size said to the facet source is
+    // the size of each cell, and the figure grows with its cells.
+    .editCanvas({ width: 220, height: 150, target: { childPath: [], facetSource: true } });
 }

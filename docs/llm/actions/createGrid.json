@@ -36,7 +36,8 @@
     "createVerticalGrid"
   ],
   "editableVia": [
-    "editGrid"
+    "editGrid",
+    "removeGrid"
   ],
   "supports": {
     "entryPoints": [
@@ -93,6 +94,15 @@
     "createGrid({ target?, horizontal?, vertical?, theta?, radial? })"
   ],
   "snippet": "program.createGrid({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\" (from createHorizontalGrid): horizontal grid requires a y encoding or bound Cartesian axis.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (horizontal, vertical, theta, radial)."
+    }
+  ],
   "route": "/reference/actions/guides/#creategrid"
 }

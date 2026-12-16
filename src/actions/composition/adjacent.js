@@ -3,6 +3,7 @@ import { facetUnitTemplate } from "../facets/actions.js";
 import { compositionPlotBounds } from "../../materialization/composition.js";
 import { closedAction, getWrappedActionMetadata } from "../../core/action.js";
 import { validateOptionObject } from "../../core/validation.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { resolveAdjacentSource } from "../../materialization/adjacentSource.js";
 import { requireMaterializedDataset } from "../../selectors/datasets.js";
@@ -15,6 +16,7 @@ import { hconcatAction, vconcatAction } from "./actions.js";
 import { plotComposition } from "../../selectors/plotComposition.js";
 import { inferCompositionOptions, constructorChannels } from "../../grammar/plotComposition.js";
 import { COMPOSITION_PLOT_ACTIONS } from "../../grammar/plotComposition.js";
+import { readRoleWords } from "../charts/roleWords.js";
 export const ADJACENT_PLOT_ACTIONS = COMPOSITION_PLOT_ACTIONS;
 
 const createAdjacentPlot = /* @__PURE__ */ closedAction({
@@ -31,12 +33,20 @@ const createAdjacentPlot = /* @__PURE__ */ closedAction({
   validateOptionObject(plot, ["action", "options", "inherit"], "Adjacent plot");
   const action = plot.action ?? "createLinePlot";
   if (!ADJACENT_PLOT_ACTIONS.includes(action) || !getWrappedActionMetadata(this[action])) throw new Error(`Unknown adjacent plot action "${action}".`);
-  const id = args.id === undefined ? "adjacent" : validateUserId(args.id, "Adjacent view id");
+  const stated = plot.options ?? {};
+  if (stated === null || typeof stated !== "object" || Array.isArray(stated)) throw new TypeError("Adjacent plot options must be an object.");
+  // The plot's options as the plot's own action takes them: an id there names
+  // the adjacent view, as the top-level id does.
+  const { id: plotId, ...given } = stated;
+  if (plotId !== undefined && args.id !== undefined && plotId !== args.id) {
+    throw annotateError(new Error(`createAdjacentPlot names its view twice, "${args.id}" and plot.options.id "${plotId}". Give one.`),
+      { code: "invalid-option", reason: "bad-option", optionPath: "plot.options.id", candidates: ["id", "plot.options.id"] });
+  }
+  const id = (args.id ?? plotId) === undefined ? "adjacent" : validateUserId(args.id ?? plotId, "Adjacent view id");
   const sourceId = grouped ? this.compositionSpec.id : source.id;
   if (id === sourceId) throw new Error("Adjacent view id must differ from its source view id.");
-  const supplied = plot.options ?? {};
-  if (supplied === null || typeof supplied !== "object" || Array.isArray(supplied)) throw new TypeError("Adjacent plot options must be an object.");
-  if (Object.hasOwn(supplied, "id")) throw new Error("Adjacent plot id is owned by the adjacent view; use the top-level id.");
+  // The plot's options in its own words, so what it inherits fills what it lacks.
+  const supplied = readRoleWords(template, action, given);
   const meaning = plotComposition(template,source.id);
   const dataset = requireMaterializedDataset(template, supplied.data ?? meaning.data);
   const bounds = compositionPlotBounds(this);
@@ -72,8 +82,7 @@ const createAdjacentPlot = /* @__PURE__ */ closedAction({
   }
   child = child[action](options);
   if (share.color) {
-    const presentation = adjacentLegendPresentation(sourceView, source.id, child);
-    if (presentation) child = child.editLegend(presentation);
+    for (const presentation of adjacentLegendPresentation(sourceView, source.id, child)) child = child.editLegend(presentation);
   }
   const original = new this.constructor({ ...this, actionStack: [], actionSequence: this._actionSequence });
   const parent = new this.constructor({ trace: this.trace, actionStack: this.actionStack, actionSequence: this._actionSequence });

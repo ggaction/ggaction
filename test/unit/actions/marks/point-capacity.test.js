@@ -24,8 +24,8 @@ test("point-owned allocation has an inclusive 50000 boundary in Full and Basic",
     if (count === 50001) {
       assert.throws(() => parent.createPointMark(), error => {
         assert.equal(error.message, "Point mark item count must not exceed 50000.");
-        assert.deepEqual(getErrorDetails(error), { code: "resource-limit", operation: "createGraphics",
-          optionPath: "Point mark item count", limit: 50000, actual: 50001 });
+        assert.deepEqual(getErrorDetails(error), { code: "resource-limit", reason: "resource-limit", operation: "createGraphics",
+          action: "createPointMark", optionPath: "Point mark item count", limit: 50000, actual: 50001 });
         return true;
       });
     } else {

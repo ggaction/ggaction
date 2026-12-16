@@ -17,6 +17,8 @@ import {REALISTIC_CARTESIAN_FACADE_COVERAGE_RECIPES as cartesianRecipes} from ".
 import {REALISTIC_FACADE_OPTION_RECIPES as facadeRecipes} from "../support/scenarios/realistic-facade-option-recipes.js";
 import {referenceLinearStatistics} from "../oracles/regression-statistics.js";
 import {renderToSVG} from "../../src/renderers/svg.js";
+import { within } from "../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const DATASETS = ["tt-penguins","tt-london-marathon-winners","tt-astronauts",
   "tt-us-births","tt-chocolate-ratings"];
@@ -62,7 +64,7 @@ function valuesAt(args,path){
   return values.filter(value=>value!==undefined);
 }
 function digest(ids){return createHash("sha256").update(ids.sort().join("\n")).digest("hex");}
-function close(actual,expected){assert.ok(Math.abs(actual-expected)<=1e-9*Math.max(1,Math.abs(expected)),`${actual} versus ${expected}`);}
+const close = within(1e-9, { relative: true });
 
 // Existing pinned real-data projections and recipes supply the observations.
 // This test locks the new contract surface and requires direct execution on each source;
@@ -110,7 +112,7 @@ test("computed, fit, statistics and color additions have actual public 5/3 witne
         upper:(Math.abs(row.value)+1)*1.12}));
       assert.equal(view.provenance.sourceDataset,dataset);
       assert.deepEqual(rows.map(row=>row.sourceRowIndex),view.rows.map(row=>row.sourceRowIndex));
-      const sourceSnapshot=JSON.stringify(rows);
+      const sourceSnapshot=stateSnapshot(rows);
       let program=chart().createCanvas({width:1200,height:800,margin:100})
         .createData({id:"analysisRows",values:rows})
         .createScatterPlot({id:"observations",x:{field:"positiveX",scale:{id:"observation-x",type:"pow",exponent:2}},
@@ -132,7 +134,7 @@ test("computed, fit, statistics and color additions have actual public 5/3 witne
         .createRegressionData({id:"alternateFit",source:"analysisRows",x:"positiveY",y:"positiveX",interval:false})
         .editRegressionStatisticsData({target:"statistics",source:"alternateFit"});
       assert.deepEqual(program.semanticSpec.datasets[0].values,rows);
-      assert.equal(JSON.stringify(rows),sourceSnapshot);
+      assertStateUnchanged(rows, sourceSnapshot);
       const rounded=program.semanticSpec.datasets.find(data=>data.transform?.[0]?.as==="lowerValue").values;
       rounded.forEach((row,index)=>assert.equal(row.lowerValue,Math.floor(rows[index].positiveY)));
       const statistics=program.semanticSpec.datasets.find(data=>data.transform?.[0]?.type==="regressionStatistics").values[0];
@@ -177,8 +179,14 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
   const {REALISTIC_STATISTICAL_FACADE_COVERAGE_RECIPES:statisticalRecipes}=await import("../support/scenarios/realistic-statistical-facade-coverage-recipes.js");
   const inventory=await publicInventory();
   const options=inventory.optionPaths.filter(option=>option.required&&/(?:^|\.)range\.palette(?:\.|$)/u.test(option.path));
-  assert.equal(options.length,184);
-  assert.equal(digest(options.map(value=>value.id)),"f3f29624c6bc22f29b32febb5a14cda364e4079aeb549087351058f11245ee54");
+  // Endpoint plots take a series as `color`: createDotPlot, createLollipopPlot and editEndpointPlot add four paths each.
+  // A revision takes every option of its plot's creation: editBoxPlot, editViolinPlot, editGradientPlot and editRadarPlot add four each.
+  assert.equal(options.length,228);
+  assert.equal(digest(options.map(value=>value.id)),"5b364e9968ffd541110fd5f82474ae4ed96373a5fe7f1a5d9a38aab58a6d4c0b");
+  const nativeOptions=options.filter(option=>["createTrailPlot","editTrailPlot","createTablePlot","editTablePlot"].includes(option.action));
+  assert.deepEqual(nativeOptions.map(option=>option.id).sort(),
+    ["createTrailPlot","editTrailPlot","createTablePlot","editTablePlot"].flatMap(action=>
+      ["", ".count", ".extent", ".name"].map(suffix=>`option-path:${action}.color.scale.range.palette${suffix}`)).sort());
   const stats=new Map(options.map(option=>[option.id,{occurrences:0,datasets:new Set(),values:new Set()}]));
   let builds=0;
   function record(program,dataset,metadata){
@@ -230,6 +238,28 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
           color:{field:"positiveY",fieldType:"quantitative",scale:{id:"layerPaletteColor",type:"sequential",range:{palette:{name:"blues",extent:[.1,.9]}}}},
           stroke:{field:"positiveY",fieldType:"quantitative",scale:{id:"layerPaletteStroke",type:"sequential",range:{palette:{name:"reds",extent:[.1,.9]}}}}}}});
       record(layer,dataset,{provenance:direct.provenance});
+      // An endpoint plot's series colour takes the same palette range object, at creation and as a revision.
+      const analysisRows=direct.program.semanticSpec.datasets.find(data=>data.id==="analysisRows").values;
+      const endpointPanel=()=>chart().createCanvas({width:960,height:640}).createData({id:"analysisRows",values:analysisRows});
+      for(const name of ["viridis","magma","plasma"]){
+        const color={field:"category",fieldType:"ordinal",scale:{type:"ordinal",domain:"auto",range:{palette:{name,count:7,extent:[.08,.92]}}}};
+        const endpoint={data:"analysisRows",category:"category",value:"positiveY",summary:"mean",guides:false};
+        record(endpointPanel().createDotPlot({id:"paletteDot",...endpoint,color}),dataset,{provenance:direct.provenance});
+        record(endpointPanel().createLollipopPlot({id:"paletteLollipop",...endpoint,color}),dataset,{provenance:direct.provenance});
+        record(endpointPanel().createDotPlot({id:"paletteRevised",...endpoint}).editEndpointPlot({target:"paletteRevised",color}),
+          dataset,{provenance:direct.provenance});
+        // A distribution or radar plot drawn without a series takes one as a revision, coloured from the palette.
+        const distribution={data:"analysisRows",category:"category",value:"positiveY",guides:false};
+        record(endpointPanel().createBoxPlot({id:"paletteBox",...distribution}).editBoxPlot({target:"paletteBox",color}),
+          dataset,{provenance:direct.provenance});
+        record(endpointPanel().createViolinPlot({id:"paletteViolin",...distribution}).editViolinPlot({target:"paletteViolin",color}),
+          dataset,{provenance:direct.provenance});
+        record(endpointPanel().createGradientPlot({id:"paletteGradient",...distribution}).editGradientPlot({target:"paletteGradient",color}),
+          dataset,{provenance:direct.provenance});
+        record(endpointPanel().createRadarPlot({id:"paletteRadar",data:"analysisRows",groupBy:"category",guides:false,
+          wide:{fields:["positiveX","positiveY","size"],summary:"mean",normalize:"minmax"}}).editRadarPlot({target:"paletteRadar",color}),
+          dataset,{provenance:direct.provenance});
+      }
 
 
       const guide=guideRecipes.find(recipe=>recipe.factors.variant?.some(variant=>variant.id==="color-pow"));
@@ -265,7 +295,7 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
   }
   const missing=[...stats].filter(([id,value])=>value.occurrences<5||value.datasets.size<3||id.endsWith(".name")&&value.values.size<3).map(([id,value])=>({id,occurrences:value.occurrences,datasets:[...value.datasets],values:[...value.values]}));
   assert.deepEqual(missing,[]);
-  assert.equal(builds,235);
+  assert.equal(builds,370);
   console.log(JSON.stringify({paletteRequirementCount:options.length,paletteRequirementSha256:digest(options.map(value=>value.id)),actualBuilds:builds,minimumOccurrences:5,minimumDatasets:3}));
 });
 

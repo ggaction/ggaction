@@ -7,11 +7,10 @@ title: Point Marks
 
 {% include chart-example.html id="scatterplot" lead=true %}
 
-Point marks represent individual observations or derived items. Their semantic
-type is `point`; circle, square, diamond, and other symbols are graphical
-realizations of that meaning.
+Point marks draw one symbol per observation or derived item: a circle, square,
+diamond, or another shape.
 
-## `createPointMark({ id?, data?, missing?, shape?, fill?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? } = {})`
+## `createPointMark({ id?, data?, maxItems?, missing?, shape?, fill?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? } = {})`
 
 This heading shows common options. For the full callable contract and all branches, see [`createPointMark`](../../reference/actions/marks.md#createpointmark) and the [exact declarations](../../reference/types.md).
 
@@ -19,8 +18,9 @@ This heading shows common options. For the full callable contract and all branch
 | --- | --- | --- |
 | `id` | valid user-defined ID | first point mark uses `"point"` |
 | `data` | existing dataset ID | current dataset |
+| `maxItems` | integer from `1` to `100000` | `50000` |
 | `shape` | supported constant shape | `"circle"` |
-| `fill` | non-empty color string | theme color; conflicts with `encodeColor` |
+| `fill` | non-empty color string | theme color; replaced by a later `encodeColor({ field })` |
 | `opacity` | number from `0` to `1` | `1` |
 | `stroke` | non-empty color string | no outline |
 | `strokeWidth` | non-negative number | `1` when `stroke` is supplied; otherwise `0` |
@@ -30,7 +30,7 @@ This heading shows common options. For the full callable contract and all branch
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
+> **Runnable complete example.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
 
 <!-- snippet-context:end -->
 
@@ -48,13 +48,22 @@ point is layered after one compatible source, omitted data, coordinate, x, and y
 encodings are inherited and persisted. Ambiguous sources require an explicit
 target or resource ID.
 
-A point layer supports at most **50,000 selected data rows**, including rows
-subsequently skipped by the missing-value policy. Creation, data revisions,
-property-array edits, facets, and editable snapshots use the same inclusive
-boundary. A 50,001-row point layer fails atomically with the structured
-`resource-limit` diagnostic `Point mark item count`. No sampling or layer
-splitting occurs. Ordinary extension graphics retain their 10,000-item limit;
-path-command and work limits are independent.
+A point layer defaults to **50,000 selected data rows**. Set `maxItems: 100000`
+to admit up to 100,000 rows explicitly. The limit checks both the raw selected
+rows, including rows later skipped by the missing-value policy, and concrete
+items. Creation, data revisions, property arrays, facets, and editable snapshots
+share the same owner capacity. Each retained composition child keeps its own
+limit; their combined total may exceed 100,000. An overflow fails atomically
+with the structured `resource-limit` diagnostic `Point mark item count`.
+
+Pass the same option through a facade's point style, such as
+`createScatterPlot({ x: "x", y: "y", point: { maxItems: 100000 } })`.
+`editPointMark({ maxItems })` changes the existing limit; omission preserves it.
+Explicit `maxItems: undefined` removes it and restores the 50,000 default.
+Lowering or removing the limit fails if the current raw rows or items exceed it.
+No sampling or layer splitting occurs. Ordinary extension graphics retain their
+10,000-item limit. Path commands, work, animation, and hit testing have separate
+limits; a larger point capacity does not guarantee a frame rate or latency.
 
 Radius is an encoding-owned graphical value rather than a `createPointMark`
 option. Until a constant or field-driven size is authored, materialization uses
@@ -63,13 +72,13 @@ Use `encodePointRadius({ value })` for another constant radius or `encodeSize`
 for a field-driven area mapping. `removePointRadius()` returns an explicitly
 sized point mark to the theme radius without changing Polar position.
 
-## `editPointMark({ target?, shape?, fill?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? })`
+## `editPointMark({ target?, maxItems?, shape?, fill?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? })`
 
 This heading shows common options. For the full callable contract and all branches, see [`editPointMark`](../../reference/actions/marks.md#editpointmark) and the [exact declarations](../../reference/types.md).
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -88,8 +97,9 @@ are `circle`, `square`, `diamond`, four directional triangles, `plus`, `cross`,
 `star`, `hexagon`, `wye`, `wedge`, and `arrow`, or an explicit simple polygon
 described below. Named recipes preserve the same logical target area. `wedge` is a narrow upward triangle centered at its centroid; `arrow` is an upward
 seven-vertex arrow anchored at its bounding-box center. Angle encodings rotate either clockwise around
-that anchor. A constant shape conflicts with field-driven `encodeShape`, and constant
-fill conflicts with a semantic color encoding.
+that anchor. A constant shape and a field-driven `encodeShape` replace each other, as do a
+constant fill and a color encoding: the one said later decides, and a legend
+that no longer explains anything is removed.
 
 Pass `stroke: false` to disable an existing outline. This removes its stored
 width, rejects a simultaneous `strokeWidth`, and a later string stroke restores
@@ -108,7 +118,7 @@ accepted: constant creation/editing, scatter `point.shape`, shape scale
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -160,7 +170,7 @@ their semantic x/y values:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -201,7 +211,7 @@ selectors that read concrete `property` values see final jittered geometry.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `separated`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `separated` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -223,8 +233,8 @@ is not currently supported.
 ## Errors and limitations
 
 Point IDs must be unique, the dataset must exist, opacity must be between `0`
-and `1`, and stroke width must be non-negative. At least one property is
-required by `editPointMark`; `strokeWidth` requires an active constant or field-driven stroke.
+and `1`, and stroke width must be non-negative. `editPointMark` with no
+property returns the program unchanged; `strokeWidth` requires an active constant or field-driven stroke.
 Jitter requires a complete Cartesian x/y point
 mark, a unique target, a valid offset form, and unique values for an explicit
 identity key.

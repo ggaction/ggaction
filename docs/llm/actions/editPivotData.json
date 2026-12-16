@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,13 +58,14 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "field",
@@ -98,9 +99,18 @@
     }
   ],
   "callPatterns": [
-    "editPivotData({ target, dependents?, field?, groupBy?, columns?, fill?, op?, value? })"
+    "editPivotData({ target?, dependents?, field?, groupBy?, columns?, fill?, op?, value? })"
   ],
   "snippet": "program.editPivotData({ target: \"wide\", op: \"count\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editPivotData requires target.",
+      "fix": "Call details.use (createPivotData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editPivotData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, field, value, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editpivotdata"
 }

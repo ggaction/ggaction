@@ -8,6 +8,7 @@ import { planSourceResourceRevision } from "../../../src/actions/data/resourcePl
 import { withPreparedDataResourceResults, preparedResourceResults } from "../../../src/actions/primitives/preparedResourceContext.js";
 import { dataInputReference } from "../../../src/selectors/resources.js";
 import { reviseGraphInputs } from "../../../src/actions/graphs/resources.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const rows = [{ id: "a", date: "2024-02-28", x: 1, y: 1, value: 1 },
   { id: "b", date: "2024-02-29", x: 2, y: 1, value: 2 }, { id: "c", date: "2024-02-29", x: 3, y: 1, value: 3 }];
@@ -121,8 +122,8 @@ test("native-only source revisions share the same union while Basic keeps its sm
     .createPointMark({ id: "b", data: "d" }).encodeX({ field: "x", scale: { id: "x" } }).encodeY({ field: "y" });
   const q = p.reviseData({ source: "d", id: "next", values: [{ x: 2, y: 3 }] });
   once(q, [["rematerializePointMark", "a"], ["rematerializePointMark", "b"], ["rematerializeScale", "x"]]);
-  assert.equal(basicChart().createCalendarPlot, undefined);
-  assert.equal(basicChart().reviseData, undefined);
+  assert.equal(hasAction(basicChart(), "createCalendarPlot"), false);
+  assert.equal(hasAction(basicChart(), "reviseData"), false);
 });
 
 test("resource-only source revisions validate unconsumed expression selections at the final cell grain", () => {

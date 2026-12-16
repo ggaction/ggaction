@@ -25,6 +25,8 @@ test("gives every declared action one exact anchor, classification, and complete
     const declaration = declarations.get(action.name);
     assert.ok(entry.includes(declaration.signature), action.name);
     assert.ok(entry.includes(`**API layer:** ${action.layer}.`), action.name);
+    assert.equal(/Authoring roles|\bH[0-4]\b/.test(entry), false, `${action.name} prints no catalog role tag`);
+    assert.equal(/\.\.\. \d+ more|\{ \.\.\.; \}/.test(entry), false, `${action.name} prints every option type in full`);
     for (const option of declaration.options) assert.ok(
       entry.includes(`| \`${option.name}\` |`), `${action.name}.${option.name}`
     );
@@ -43,4 +45,10 @@ test("indexes each exact action at its canonical destination within the bounded 
     assert.equal(entries.length, 1, name);
     assert.equal(entries[0].url, route, name);
   }
+});
+
+test("the exact action lookup prints no undefined catalog codes", async () => {
+  const lookup = await read("docs/reference/actions.md");
+  assert.equal(/Authoring role|\|\s*H[0-4](?:, H[0-4])*\s*\|/.test(lookup), false);
+  assert.match(lookup, /\| Action \| API layer \| Domain \|/);
 });

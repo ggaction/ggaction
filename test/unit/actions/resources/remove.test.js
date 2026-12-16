@@ -5,7 +5,8 @@ import { ChartProgram } from "../../../../src/ChartProgram.js";
 import { chart, hconcat } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { planResourceRemoval } from "../../../../src/actions/resources/remove.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", x: 1, y: 2 }),
@@ -174,12 +175,12 @@ test("removes an unused revised logical data owner on a facet through its physic
     .facet({ field: "group" });
   const physicalId = before.materializationConfigs.data.computed.computed.current;
   assert.notEqual(physicalId, "computed");
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   assert.throws(
     () => before.editSemantic({ property: `dataset[${physicalId}]`, remove: true }),
     /chart-owned; use its owning resource action/
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 
   const after = before.removeData({ id: "computed" });
   assert.deepEqual(after.semanticSpec.datasets.map(dataset => dataset.id), ["source"]);
@@ -373,7 +374,7 @@ test("ignores matching trace, text, color, field, and role strings", () => {
 
 test("keeps resource-removal actions out of the Basic surface", () => {
   const program = basicChart();
-  assert.equal(program.removeData, undefined);
-  assert.equal(program.removeScale, undefined);
-  assert.equal(program.removeCoordinate, undefined);
+  assert.equal(hasAction(program, "removeData"), false);
+  assert.equal(hasAction(program, "removeScale"), false);
+  assert.equal(hasAction(program, "removeCoordinate"), false);
 });

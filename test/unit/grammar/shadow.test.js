@@ -3,6 +3,7 @@ import test from "node:test";
 import { blurShadowMask, planShadowMask, SHADOW_LIMITS } from "../../../src/grammar/shadow.js";
 import { getErrorDetails } from "../../../src/core/diagnostics.js";
 import { shadowReference } from "../../oracles/shadow.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("plans one pixel-space blur policy and finite expanded bounds before allocation", () => {
   const plan = planShadowMask({width: 20, height: 10, blurRadius: 4, pixelRatio: 2, offsetX: -3, offsetY: 5});
@@ -40,7 +41,7 @@ test("matches direct two-dimensional convolution and preserves symmetry and orde
     const impulse = blurShadowMask([255], {width: 1, height: 1, blurRadius});
     assert.deepEqual([...impulse.alpha], [...impulse.alpha].reverse());
     const mass = impulse.alpha.reduce((sum,x) => sum+x,0);
-    assert.ok(Math.abs(mass-255) <= impulse.alpha.length/2);
+    assertClose(mass, 255, { tolerance: impulse.alpha.length/2 });
   }
   const invisible = blurShadowMask([0], {width: 1, height: 1, blurRadius: 2});
   assert.ok(invisible.alpha.every(x => x===0));

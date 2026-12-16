@@ -44,7 +44,11 @@
     "encodeSize",
     "encodePointRadius"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default",
@@ -81,7 +85,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "id",
@@ -131,12 +135,27 @@
     {
       "name": "point",
       "required": false,
-      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
+      "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
     },
     {
       "name": "guides",
       "required": false,
       "type": "false | CartesianGuideOptions | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",
@@ -148,6 +167,15 @@
     "createScatterPlot({ x, y, id?, data?, coordinate?, target?, missing?, color? })"
   ],
   "snippet": "program.createScatterPlot({ x: \"x\", y: \"y\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createScatterPlot x must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createScatterPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createscatterplot"
 }

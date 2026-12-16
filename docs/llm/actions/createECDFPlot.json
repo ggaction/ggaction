@@ -41,6 +41,9 @@
     "encodeGroup"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark",
     "editECDFPlot"
   ],
   "supports": {
@@ -108,7 +111,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
@@ -136,6 +139,26 @@
       "type": "false | CartesianPathGuideOptions | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -145,6 +168,15 @@
     "createECDFPlot({ field, id?, data?, coordinate?, target?, groupBy?, weight?, missing? })"
   ],
   "snippet": "program.createECDFPlot({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createECDFPlot field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createECDFPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, field, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createecdfplot"
 }

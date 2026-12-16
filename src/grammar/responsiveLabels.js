@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { cloneAndFreeze } from "../core/immutable.js";
 import { canonicalJSON } from "../core/contentDigest.js";
 import { ownArray, ownRecord } from "../core/ownData.js";
@@ -25,8 +26,10 @@ export function normalizeResponsiveLabels(value) {
   record(value, ["sequence", "maxLines", "skipStride", "rotationCandidates"], "Responsive labels");
   const sequence = Object.hasOwn(value, "sequence") ? value.sequence : SEQUENCE;
   ownArray(sequence, "Responsive label sequence");
-  if (sequence.length !== SEQUENCE.length || sequence.some((stage, index) => stage !== SEQUENCE[index])) {
-    throw new Error("Responsive label sequence must be wrap, skip, rotate in that order.");
+  // The steps are tried in one order, wrap, skip, rotate, whatever order they are written in.
+  if (sequence.length !== SEQUENCE.length || SEQUENCE.some(stage => !sequence.includes(stage))) {
+    throw annotateError(new Error("Responsive label sequence must name wrap, skip and rotate, which are tried in that order."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "responsive.sequence", candidates: [...SEQUENCE] });
   }
   const maxLines = positiveInteger(Object.hasOwn(value, "maxLines") ? value.maxLines : 2, "Responsive maxLines");
   const skipStride = positiveInteger(Object.hasOwn(value, "skipStride") ? value.skipStride : 2, "Responsive skipStride", 2);
@@ -45,8 +48,24 @@ export function normalizeResponsiveLabels(value) {
   return cloneAndFreeze({ sequence: [...SEQUENCE], maxLines, skipStride, rotationCandidates });
 }
 
-export function validateResponsiveLabelState(config) {
-  const policy = config?.responsive, result = config?.responsiveResult;
+// Labels whose author chose no fallback get this one when the Canvas adopted
+// measured layout; `overlap: "allow"` and an authored policy are kept as written.
+export const ADOPTED_LABEL_POLICY = /* @__PURE__ */ normalizeResponsiveLabels({});
+
+// A Canvas that lays out its own guides gives its labels that fallback: one
+// that adopted measured layout, and one that grows around an exact plot. A
+// strict Canvas keeps every label as written.
+export function canvasAdoptsLabelFallback(canvas) {
+  return canvas?.adoptedLayout === true || canvas?.plot !== undefined && canvas.layout !== "strict";
+}
+
+export function labelFallbackPolicy(config, adopted) {
+  return config?.responsive ?? (adopted === true && config?.overlap === "error" ? ADOPTED_LABEL_POLICY : undefined);
+}
+
+export function validateResponsiveLabelState(config, { adopted = false } = {}) {
+  const result = config?.responsiveResult;
+  const policy = result === undefined ? config?.responsive : labelFallbackPolicy(config, adopted);
   if (policy === undefined) {
     if (result !== undefined) throw new Error("Responsive label result requires a policy.");
     return;
@@ -67,7 +86,7 @@ export function validateResponsiveLabelState(config) {
   validateGeneratedItemLimit(result.indices.length, "Responsive label indices");
   for (const [index, value] of result.indices.entries()) {
     if (!Number.isSafeInteger(value) || value < 0 || value >= 10000 || index > 0 && value <= result.indices[index - 1] ||
-        ["skip", "rotate"].includes(result.stage) && value % policy.skipStride !== 0) {
+        result.stage === "skip" && value % policy.skipStride !== 0) {
       throw new Error("Responsive label indices must retain ordered source positions.");
     }
   }

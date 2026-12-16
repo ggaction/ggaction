@@ -1,0 +1,6 @@
+export interface MaterializationConfigs {
+  readonly plots?: Readonly<Record<string, PlotRecord>>;
+  readonly [key: string]: unknown;
+}
+
+/** Typed keys distinguish strings, numbers, bigint, boolean and Date epochs. */

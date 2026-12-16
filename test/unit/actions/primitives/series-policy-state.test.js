@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 test("records series policy state without compiling or changing graphics", () => {
   const base = chart().createCanvas().createData({ values: [{ x: 0, y: 2 }] })
     .createAreaMark({ id: "area" });
   const before = JSON.stringify(base);
-  for (const mode of ["group", "stack", "fill", "overlay", "diverging", "center"]) {
+  for (const mode of ["group", "stack", "fill", "overlay", "diverging", "center", "wiggle"]) {
     const next = base.editSemantic({ property: "layer[area].layout.mode", value: mode });
     assert.deepEqual(next.semanticSpec.layers[0].layout, { mode });
     assert.equal(next.graphicSpec, base.graphicSpec);
@@ -22,7 +24,7 @@ test("records series policy state without compiling or changing graphics", () =>
     assert.deepEqual(next.editSemantic({ property: "layer[area].mark.missing", remove: true })
       .semanticSpec.layers[0].mark, { type: "area" });
   }
-  assert.equal(JSON.stringify(base), before);
+  assertStateUnchanged(base, before);
 });
 
 test("keeps inferred grouping provenance separate from identity and appearance", () => {
@@ -38,15 +40,15 @@ test("keeps inferred grouping provenance separate from identity and appearance",
 
 test("rejects invalid series policy values and aliases without mutation", () => {
   const base = chart().editSemantic({ property: "layer[m].mark.type", value: "area" });
-  const before = JSON.stringify(base);
+  const before = stateSnapshot(base);
   for (const property of ["layout.mode", "mark.missing", "encoding.group.inferredFrom"]) {
     for (const value of [null, {}, [], 0, false, "unknown"]) {
       assert.throws(() => base.editSemantic({ property: `layer[m].${property}`, value }));
-      assert.equal(JSON.stringify(base), before);
+      assertStateUnchanged(base, before);
     }
   }
   assert.throws(() => base.editSemantic({ property: "layer[m].layout", value: { mode: "stack" } }), /Unknown semantic/);
   assert.throws(() => base.editSemantic({ property: "layer[m].mark.missing", value: "skip" }), /missing policy/);
   assert.equal(typeof base.layoutSeries, "function");
-  assert.equal(typeof base.encodeLayout, "undefined");
+  assert.equal(hasAction(base, "encodeLayout"), false);
 });

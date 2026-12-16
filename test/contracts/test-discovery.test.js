@@ -1,4 +1,6 @@
-import { createTestOutputCapture, hashUntrackedInputs } from "../../scripts/run-tests.js";
+import {
+  COVERAGE_ARGUMENTS, coverageJoinArguments, createTestOutputCapture, hashUntrackedInputs, missingCoverageShards, parseCoverageJoin
+} from "../../scripts/run-tests.js";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, readlinkSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -6,6 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 
 import {
   classifyTestFile,
@@ -13,13 +16,20 @@ import {
   matchesCapabilityEntry,
   parseTestShard,
   TEST_CAPABILITIES,
+  TEST_FILE_TIMEOUT_MS,
+  supportsTestTimeout,
   testRunnerArguments
 } from "../../scripts/run-tests.js";
 import { collectReachableModules } from "../support/module-imports.js";
+import { REALISTIC_TIMINGS, partitionTestFiles } from "../../scripts/test-sharding.js";
 
 const testRoot = fileURLToPath(new URL("../", import.meta.url));
 const ciWorkflow = readFileSync(
   new URL("../../.github/workflows/ci.yml", import.meta.url),
+  "utf8"
+);
+const searchWorkflow = readFileSync(
+  new URL("../../.github/workflows/append-only-search.yml", import.meta.url),
   "utf8"
 );
 
@@ -40,7 +50,8 @@ test("discovers every normal, render, and browser test recursively exactly once"
     ...collectTestFiles("all", testRoot),
     ...collectTestFiles("realistic", testRoot),
     ...collectTestFiles("render", testRoot),
-    ...collectTestFiles("browser", testRoot)
+    ...collectTestFiles("browser", testRoot),
+    ...collectTestFiles("installed", testRoot)
   ];
 
   assert.deepEqual(new Set(discovered), new Set(candidates));
@@ -58,13 +69,19 @@ test("separates network-backed corpus sweeps from source coverage", () => {
   const normal = collectTestFiles("all", testRoot);
   const realistic = collectTestFiles("realistic", testRoot);
 
-  assert.equal(realistic.length, 51);
+  // Derived, not pinned: every realistic file has a scheduling weight, and
+  // every weight names a realistic file (scripts/test-sharding.js).
+  assert.deepEqual(
+    realistic.map(file => path.relative(testRoot, file).split(path.sep).join("/")).sort(),
+    Object.keys(REALISTIC_TIMINGS).sort()
+  );
   assert.equal(realistic.every(file => file.endsWith(".test.js")), true);
   assert.equal(realistic.some(file => file.endsWith(
     `${path.sep}dataset-fixtures.test.js`
   )), true);
   for (const name of [
     "realistic-edge-routes.test.js",
+    "realistic-graph-drag.test.js",
     "realistic-projections.test.js",
     "realistic-geographic-marks.test.js",
     "realistic-geographic-join.test.js",
@@ -72,6 +89,14 @@ test("separates network-backed corpus sweeps from source coverage", () => {
     "realistic-ohlc-plots.test.js",
     "realistic-waterfall-plots.test.js",
     "realistic-geographic-levels.test.js",
+    "realistic-geographic-annotations.test.js",
+    "realistic-geographic-encodings.test.js",
+    "realistic-geographic-camera.test.js",
+    "realistic-geographic-transitions.test.js",
+    "realistic-guide-transitions.test.js",
+    "realistic-axis-label-reflow.test.js",
+    "realistic-animation-timeline.test.js",
+    "realistic-cartesian-transitions.test.js",
     "realistic-calendar-plots.test.js",
     "realistic-axis-facet-owner-witness.test.js",
     "realistic-layer-plot.test.js",
@@ -90,7 +115,12 @@ test("separates network-backed corpus sweeps from source coverage", () => {
     "realistic-mark-shadows.test.js",
     "realistic-flow-layouts.test.js",
     "realistic-contours.test.js",
-    "realistic-responsive-layout.test.js"
+    "realistic-responsive-layout.test.js",
+    "realistic-stream-baselines.test.js",
+    "realistic-polar-transitions.test.js",
+    "realistic-trail-plots.test.js",
+    "realistic-table-plots.test.js",
+    "realistic-composition-recipes.test.js"
   ]) {
     assert.equal(realistic.some(file => file.endsWith(`${path.sep}${name}`)), true);
   }
@@ -99,6 +129,43 @@ test("separates network-backed corpus sweeps from source coverage", () => {
     new Set(collectTestFiles("coverage", testRoot)),
     new Set(normal)
   );
+});
+
+test("keeps Chromium and installed-package files out of the default suite and runs them in CI", () => {
+  const normal = collectTestFiles("all", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
+  const browser = collectTestFiles("browser", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
+  const installed = collectTestFiles("installed", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
+  for (const file of ["docs/interaction-regressions.test.js", "unit/support/failure-artifacts.test.js"]) {
+    assert.equal(normal.includes(file), false, file);
+    assert.equal(browser.includes(file), true, file);
+  }
+  assert.deepEqual(installed, ["contracts/installed-native-families.test.js"]);
+  // The scenario factors need no corpus, so they run in the default suite.
+  assert.equal(normal.includes("contracts/generated-scenario-effective-factors.test.js"), true);
+  // No default-suite file launches Chromium itself.
+  for (const file of normal) {
+    assert.doesNotMatch(readFileSync(path.join(testRoot, file), "utf8"), /chromium\.launch\(/, file);
+  }
+  // npm test on Node 20 (test-shards), 22 (coverage-shards) and 24 (node-spread).
+  const testJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  test-shards:"), ciWorkflow.indexOf("\n  rendering:"));
+  const renderingJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  rendering:"), ciWorkflow.indexOf("\n  test:"));
+  const spreadJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  node-spread:"), ciWorkflow.indexOf("\n  realistic-data:"));
+  assert.match(testJob, /node-version: 20/);
+  assert.match(testJob, /npm test/);
+  assert.match(renderingJob, /node-version: 20/);
+  assert.match(renderingJob, /npm run test:browser/);
+  assert.match(renderingJob, /npm run test:render/);
+  assert.match(spreadJob, /node-version: \[24\]/);
+  assert.match(spreadJob, /-- npm test/);
+  // The daily seeds of the append-only search depend on the date, not on a
+  // commit: they run on a schedule, and no CI job draws them.
+  assert.doesNotMatch(ciWorkflow, /GGACTION_APPEND_ONLY_SEED/);
+  assert.match(searchWorkflow, /^on:\n  schedule:\n    - cron: /m);
+  assert.doesNotMatch(searchWorkflow, /^  (pull_request|push):/m);
+  assert.match(searchWorkflow, /GGACTION_APPEND_ONLY_SEQUENCES: 300/);
+  assert.match(searchWorkflow, /GGACTION_APPEND_ONLY_SEED: daily/);
+  assert.match(searchWorkflow, /test\/contracts\/append-only-properties\.test\.js/);
+  assert.match(ciWorkflow, /npm run test:installed/);
 });
 
 test("shards realistic CI after preparing its dataset cache once", () => {
@@ -110,7 +177,7 @@ test("shards realistic CI after preparing its dataset cache once", () => {
     /npm run test:realistic -- --shard=\$\{\{ matrix\.shard \}\}\/7/
   );
   const coverageJob = ciWorkflow.slice(
-    ciWorkflow.indexOf("\n  coverage:"),
+    ciWorkflow.indexOf("\n  coverage-shards:"),
     ciWorkflow.indexOf("\n  documentation:")
   );
   assert.doesNotMatch(coverageJob, /dataset|test:realistic/i);
@@ -243,15 +310,18 @@ test("caps file concurrency without changing file order or coverage policy", () 
     "/repository/test/unit/example.test.js",
     "/repository/test/contracts/example.test.js"
   ]);
+  const current = { nodeVersion: "20.20.2" };
 
-  assert.deepEqual(testRunnerArguments("all", files), [
+  assert.deepEqual(testRunnerArguments("all", files, undefined, current), [
     "--test",
     "--test-concurrency=4",
+    "--test-timeout=2700000",
     ...files
   ]);
-  assert.deepEqual(testRunnerArguments("coverage", files), [
+  assert.deepEqual(testRunnerArguments("coverage", files, undefined, current), [
     "--test",
     "--test-concurrency=4",
+    "--test-timeout=2700000",
     "--experimental-test-coverage",
     "--test-coverage-include=src/**/*.js",
     "--test-coverage-lines=94",
@@ -259,21 +329,35 @@ test("caps file concurrency without changing file order or coverage policy", () 
     "--test-coverage-functions=98",
     ...files
   ]);
-  assert.deepEqual(testRunnerArguments("realistic", files), [
+  assert.deepEqual(testRunnerArguments("realistic", files, undefined, current), [
     "--max-old-space-size=512",
     "--test",
     "--test-concurrency=2",
+    "--test-timeout=2700000",
     ...files
   ]);
   assert.deepEqual(
-    testRunnerArguments("realistic", files, { index: 2, total: 7 }),
+    testRunnerArguments("realistic", files, { index: 2, total: 7 }, current),
     [
       "--max-old-space-size=512",
       "--test",
       "--test-concurrency=2",
+      "--test-timeout=2700000",
       files[0]
     ]
   );
+  // A file that never finishes is cut and named rather than holding the run
+  // to its deadline; a Node without the flag runs as before.
+  assert.equal(TEST_FILE_TIMEOUT_MS, 45 * 60 * 1000);
+  assert.deepEqual(
+    ["20.10.0", "20.11.0", "21.1.0", "21.2.0", "22.0.0", "24.3.0"].map(supportsTestTimeout),
+    [false, true, false, true, true, true]
+  );
+  assert.deepEqual(testRunnerArguments("all", files, undefined, { nodeVersion: "20.10.0" }), [
+    "--test",
+    "--test-concurrency=4",
+    ...files
+  ]);
   assert.deepEqual(files, [
     "/repository/test/unit/example.test.js",
     "/repository/test/contracts/example.test.js"
@@ -294,12 +378,52 @@ test("validates realistic shard coordinates before invoking Node", () => {
   }
 });
 
+test("the default suite is dealt over four runners without losing or repeating a file", () => {
+  const files = collectTestFiles("all");
+  const shards = partitionTestFiles(files, 4);
+  assert.deepEqual(shards.flatMap(shard => shard.files).sort(), [...files].sort());
+  const sizes = shards.map(shard => shard.files.length);
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, `${sizes}`);
+});
+
+test("a coverage shard records without reporting, and the joined run reports from one file under the thresholds", () => {
+  const files = ["a.test.js", "b.test.js"];
+  const shard = testRunnerArguments("coverage", files, { index: 1, total: 2 }, { nodeVersion: "22.20.0" });
+  assert.deepEqual(shard.filter(argument => argument.startsWith("--experimental") || argument.startsWith("--test-coverage")), []);
+  assert.deepEqual(shard.filter(argument => argument.endsWith(".test.js")), ["a.test.js"]);
+  const joined = coverageJoinArguments();
+  assert.deepEqual(joined.slice(0, -1), ["--test", ...COVERAGE_ARGUMENTS]);
+  assert.equal(path.relative(path.join(testRoot, ".."), joined.at(-1)), path.join("scripts", "coverage-join.js"));
+  assert.deepEqual(COVERAGE_ARGUMENTS.slice(1), testRunnerArguments("coverage", files, undefined, { nodeVersion: "22.20.0" })
+    .filter(argument => argument.startsWith("--test-coverage")));
+  assert.equal(parseCoverageJoin("--join=4"), 4);
+  for (const value of ["--join", "--join=0", "--join=four", "--join=1/4"]) {
+    assert.throws(() => parseCoverageJoin(value), /Invalid coverage join/);
+  }
+  // A join is refused unless every shard recorded, passed, and together ran every file once.
+  const recorded = { 1: { status: 0, files: ["a"] }, 2: { status: 0, files: ["b"] } };
+  const read = shards => ({ index }) => shards[index];
+  assert.deepEqual(missingCoverageShards(2, ["a", "b"], read(recorded)), []);
+  assert.match(missingCoverageShards(2, ["a", "b"], read({ 1: recorded[1] })).join("; "), /shard 2\/2 recorded nothing; 1 test files ran in no shard, b among them/);
+  assert.match(missingCoverageShards(2, ["a", "b"], read({ ...recorded, 2: { status: 1, files: ["b"] } })).join("; "), /shard 2\/2 failed \(1\)/);
+  assert.match(missingCoverageShards(2, ["a", "b"], read({ ...recorded, 2: { status: 0, files: ["a", "b"] } })).join("; "), /more than one shard/);
+  const runner = fileURLToPath(new URL("../../scripts/run-tests.js", import.meta.url));
+  for (const [args, message] of [[["all", "--join=4"], /--join=<shards> makes the report of a coverage run/],
+    [["coverage", "--shard=1/4", "--join=4"], /--join=<shards> makes the report of a coverage run/],
+    [["coverage", "unit/grammar"], /Coverage requires the complete normal test suite/]]) {
+    const refused = spawnSync(process.execPath, [runner, ...args], { encoding: "utf8", timeout: 30_000 });
+    assert.equal(refused.status, 1, args.join(" "));
+    assert.match(refused.stderr, message);
+  }
+});
+
 test("maps every named capability entry to an exact file or prefix", () => {
   const discovered = [
     ...collectTestFiles("all", testRoot),
     ...collectTestFiles("realistic", testRoot),
     ...collectTestFiles("render", testRoot),
-    ...collectTestFiles("browser", testRoot)
+    ...collectTestFiles("browser", testRoot),
+    ...collectTestFiles("installed", testRoot)
   ];
   assert.deepEqual(Object.keys(TEST_CAPABILITIES), [...Object.keys(TEST_CAPABILITIES)].sort());
   for (const [name, entries] of Object.entries(TEST_CAPABILITIES)) {
@@ -318,7 +442,7 @@ test("maps every named capability entry to an exact file or prefix", () => {
       );
     }
     assert.equal(
-      ["all", "realistic", "render", "browser"].some(suite =>
+      ["all", "realistic", "render", "browser", "installed"].some(suite =>
         collectTestFiles(suite, testRoot, [`capability:${name}`]).length > 0
       ),
       true,
@@ -347,6 +471,17 @@ test("validates every selector before short-circuit matching", () => {
     ["unit", "contracts", "charts", "docs", "gates", "capability:does-not-exist"],
     ["capability:does-not-exist", "unit"]
   ]) assert.throws(() => collectTestFiles("all", undefined, selectors), /Unknown test capability/);
+});
+
+test("runner rejects each unmatched selector before executing any selected tests", () => {
+  const runner = fileURLToPath(new URL("../../scripts/run-tests.js", import.meta.url));
+  for (const invalid of ["unit/no-such-test.test.js", "unit/no-such-directory", "contracts/test-discovery.test.js"]) {
+    const result = spawnSync(process.execPath, [runner, "unit", "unit/support/test-sharding.test.js", invalid], { encoding: "utf8", timeout: 30_000 });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes(`Test selector "${invalid}" matches no tests in suite "unit".`), result.stderr);
+    assert.doesNotMatch(result.stdout, /# tests|Subtest:/);
+  }
 });
 
 

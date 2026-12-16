@@ -37,9 +37,13 @@
     "createSummaryData",
     "createPointMark",
     "encodeX",
-    "encodeY"
+    "encodeY",
+    "encodePointRadius"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark",
     "editEndpointPlot"
   ],
   "supports": {
@@ -80,9 +84,14 @@
       "type": "EndpointValueChannel"
     },
     {
+      "name": "color",
+      "required": false,
+      "type": "EndpointSeriesChannel | undefined"
+    },
+    {
       "name": "point",
       "required": false,
-      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
+      "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
     },
     {
       "name": "labels",
@@ -92,7 +101,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "id",
@@ -130,6 +139,31 @@
       "type": "false | CartesianSeparateGuideOptions | undefined"
     },
     {
+      "name": "aggregate",
+      "required": false,
+      "type": "EndpointPlotSummary | undefined"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "EndpointPositionRole | undefined"
+    },
+    {
+      "name": "y",
+      "required": false,
+      "type": "EndpointPositionRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -140,6 +174,15 @@
     "createDotPlot({ category, value, orientation?, summary?, point?, labels?, guides? })"
   ],
   "snippet": "program.createDotPlot({ category: \"category\", value: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createDotPlot category must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createDotPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createdotplot"
 }

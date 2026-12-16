@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(create = chart) {
   return create().createCanvas({ width: 1000, height: 800, margin: { left: 250, right: 250, top: 250, bottom: 250 } })
@@ -52,12 +53,12 @@ test("interval grids support columns, direction, alignment and inline titles", (
 
 test("rejects incompatible interval layouts and invalid styles atomically", () => {
   const p = base().createLegend();
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   for (const patch of [{ position: "bad" }, { layout: "legacy-bottom" }, { layout: null }, { align: "bad" },
     { direction: "bad" }, { direction: "horizontal" }, { columns: 2 }, { position: "top", columns: 0 },
     { titlePosition: "left" }, { symbol: { stroke: 123 } }, { offset: -1 }]) {
     assert.throws(() => p.editLegend(patch), JSON.stringify(patch));
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
   assert.throws(() => base().createLegend({ title: 123 }));
 });

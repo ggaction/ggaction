@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../../core/diagnostics.js";
 import { normalizeDisplayLabelMap } from "../../../../grammar/displayLabels.js";
 import { axisThemeTypography, axisThemeOffset } from "../../../theme/state.js";
 import {
@@ -46,7 +47,7 @@ export function validateParallelAxisOptions(args, operation, create) {
     throw new Error(`${operation} requires at least one enabled axis component.`);
   }
   if (!create && ![...PARALLEL_AXIS_PARTS, "ticksAndLabels"].some(key => Object.hasOwn(args, key))) {
-    throw new Error(`${operation} requires at least one axis change.`);
+    throw nothingStated(new Error(`${operation} requires at least one axis change.`));
   }
   if (args.ticksAndLabels !== undefined && (args.ticks !== undefined || args.labels !== undefined)) {
     throw new Error(`${operation} cannot combine ticksAndLabels with ticks or labels.`);

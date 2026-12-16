@@ -1,4 +1,6 @@
+import { plotKindOfAction, resolvePlotKind } from "../src/actions/charts/plotKinds.js";
 import { IMPUTE_REQUIRED_OPTIONS } from "../src/core/optionRequirements.js";
+import { parsePaintColor } from "../src/grammar/color.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +16,9 @@ const taxonomy = JSON.parse(readFileSync(
 ));
 
 const cards = new Map(cardsArtifact.cards.map(card => [card.name, card]));
+// The cards are read once; the MCP adapter reads them from here.
+export const actionCards = Object.freeze({ schemaVersion: cardsArtifact.schemaVersion,
+  packageVersion: cardsArtifact.packageVersion, byName: cards });
 const constraints = new Map(taxonomy.constraints.map(constraint => [constraint.id, constraint]));
 const mainRuntimeImports = Object.freeze(["hconcat", "vconcat", "render"]);
 const rendererImports = Object.freeze({
@@ -22,10 +27,10 @@ const rendererImports = Object.freeze({
   renderToPDF: Object.freeze({ entry: "ggaction/pdf", output: "pdf" })
 });
 const authoringPrerequisiteNames = Object.freeze(["createCanvas", "createData"]);
+// Size only: the Canvas makes room for guides, so a plan never carries margins.
 const authoringCanvasOptions = Object.freeze({
   width: "800",
-  height: "600",
-  margin: "{ top: 140, right: 220, bottom: 120, left: 260 }"
+  height: "600"
 });
 const facadeGuideOwners = new Set([
   "createScatterPlot",
@@ -56,7 +61,8 @@ const docsResourceByDecision = Object.freeze({
   "output.accessibility": "ggaction://docs/accessibility",
   "renderer.svg.accessibleText": "ggaction://docs/accessibility",
   "renderer.pixelRatio": "ggaction://docs/responsive-layout",
-  "query.intent": "ggaction://docs/getting-started"
+  "query.intent": "ggaction://docs/getting-started",
+  "query.language": "ggaction://docs/getting-started"
 });
 
 export class TaskPacketBudgetError extends Error {
@@ -71,11 +77,13 @@ function unique(values) {
   return [...new Set(values)];
 }
 
+// Letters of every script are words: a request in another language is read
+// as words, not erased to nothing.
 function normalize(value) {
   return value
     .normalize("NFKC")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .replace(/\s+/g, " ");
 }
@@ -115,13 +123,10 @@ function phraseOccurrences(query, phrase) {
   return occurrences;
 }
 
+// An action name is one identifier word of the request, in any letter case.
 function exactActionNames(query) {
-  return cardsArtifact.cards
-    .filter(card => new RegExp(
-      `(?:^|[^A-Za-z0-9])${card.name}(?:$|[^A-Za-z0-9])`,
-      "i"
-    ).test(query))
-    .map(card => card.name);
+  const words = new Set((query.match(/[A-Za-z0-9]+/g) ?? []).map(word => word.toLowerCase()));
+  return cardsArtifact.cards.map(card => card.name).filter(name => words.has(name.toLowerCase()));
 }
 
 function semanticMatchResult(normalizedQuery) {
@@ -316,15 +321,12 @@ function adaptProviderDependencies(selected) {
       );
       adapted = adapted.filter(entry => entry !== legendLayout).map(entry => {
         if (entry !== owner) return entry;
-        const offset = position === '"left"' ? "96"
-          : position === '"bottom"' ? BOTTOM_LEGEND_OFFSET : undefined;
         const provider = entry.provider.name === "createLegend"
           ? {
               ...entry.provider,
               baseOptions: {
                 ...(entry.provider.baseOptions ?? {}),
-                position,
-                ...(offset === undefined ? {} : { offset })
+                position
               }
             }
           : {
@@ -333,7 +335,7 @@ function adaptProviderDependencies(selected) {
                 ...(entry.provider.optionsByConstraint ?? {}),
                 "guide.legend": {
                   ...(entry.provider.optionsByConstraint?.["guide.legend"] ?? {}),
-                  guides: `{ legend: { position: ${position}${offset === undefined ? "" : `, offset: ${offset}`} } }`
+                  guides: `{ legend: { position: ${position} } }`
                 }
               }
             };
@@ -1022,7 +1024,8 @@ function authoringSteps(entries) {
   });
 }
 
-function authoringBlock(entries) {
+// A revision appends its steps to the caller's program, so it has nothing to prepare.
+function authoringBlock(entries, revising = false) {
   const plannedPrerequisites = new Set(entries
     .map(entry => entry.plan.name)
     .filter(name => authoringPrerequisiteNames.includes(name)));
@@ -1030,14 +1033,14 @@ function authoringBlock(entries) {
     imports: authoringImports(entries),
     initialize: "let program = chart()",
     prerequisites: authoringPrerequisiteNames
-      .filter(name => !plannedPrerequisites.has(name))
+      .filter(name => !revising && !plannedPrerequisites.has(name))
       .map(name => {
       const card = cards.get(name);
       return {
         id: `action.${name}`,
         signature: card.signature,
         call: name === "createCanvas"
-          ? "program = program.createCanvas({ width: 800, height: 600, margin: { top: 140, right: 220, bottom: 120, left: 260 } })"
+          ? `program = program.createCanvas({ width: ${authoringCanvasOptions.width}, height: ${authoringCanvasOptions.height} })`
           : "program = program.createData({ values })",
         bindings: name === "createData" ? ["values"] : []
       };
@@ -1101,9 +1104,6 @@ function entryWithRequestedOptions(entry, options) {
   };
 }
 
-// Explicit spacing for the executable authoring bootstrap's default x-axis title.
-const BOTTOM_LEGEND_OFFSET = "70";
-
 function requestedText(match, ...indexes) {
   return indexes.map(index => match?.[index]).find(value => value !== undefined)?.trim();
 }
@@ -1127,8 +1127,10 @@ function fieldRequest(query, channel) {
 }
 
 function appearanceFieldRequest(query, channel) {
+  // The channel word in any of its forms: "color", "colour", "colored".
+  const word = channel === "color" ? "colou?r" : channel;
   const match = query.match(new RegExp(
-    `\\b${channel}(?:\\s+(?:by|field|encoding))?\\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))`,
+    `\\b${word}(?:e?d)?\\b(?:\\s+(?:by|field|encoding))?\\s*(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))`,
     "i"
   ));
   if (!match) return undefined;
@@ -1152,7 +1154,575 @@ function explicitOptionMention(query, optionName) {
   return undefined;
 }
 
-function applyRequestedOptions(entries, query) {
+// ---------------------------------------------------------------------------
+// Revision requests
+//
+// A request to change the chart the caller already holds is answered with the
+// calls to append to that program. Each frame below reads one such change and
+// answers with one call. The words a frame reads are consumed, so they never
+// also plan the creation of a chart. A frame states only what the request
+// states: whether the chart can take the call is decided by the library, which
+// refuses with the action to use instead.
+
+const axisLabelRotationPattern = /\b(?:rotate|tilt)\s+(?:the\s+)?([xy])[ -]+axis\s+labels?(?:\s+(?:by|to))?\s+(-?\d+(?:\.\d+)?)\s*(degrees?|radians?)\b/gi;
+const logScalePattern = /\b(?:logarithmic|log)\s+([xy])\s+(?:axis|scale)\b/gi;
+
+const revisedSubject = String.raw`(?:it|this|that|these|those|them|(?:the|this|that|my|our)\s+(?:chart|plot|graph|figure|view|bars?|columns?|lines?|points?|dots?|marks?|slices?|series))`;
+const revisionStopWords = new Set([
+  ...requestStopWords, "a", "an", "the", "it", "its", "them", "their", "this", "that",
+  "by", "in", "of", "per", "instead", "first", "last", "order", "each", "every", "all",
+  "value", "values", "ascending", "descending"
+]);
+const statisticWords = Object.freeze({
+  mean: "mean", average: "mean", averages: "mean", avg: "mean",
+  median: "median", medians: "median",
+  sum: "sum", sums: "sum", total: "sum", totals: "sum",
+  count: "count", counts: "count",
+  min: "min", minimum: "min", max: "max", maximum: "max"
+});
+const comparisonWords = Object.freeze({
+  "=": "eq", "==": "eq", is: "eq", are: "eq", equals: "eq", equal: "eq", "equal to": "eq", "!=": "neq",
+  ">": "gt", above: "gt", over: "gt", "greater than": "gt", "more than": "gt",
+  ">=": "gte", "at least": "gte",
+  "<": "lt", below: "lt", under: "lt", "less than": "lt", "fewer than": "lt",
+  "<=": "lte", "at most": "lte"
+});
+const orientationWords = Object.freeze({
+  horizontal: "horizontal", sideways: "horizontal", vertical: "vertical", upright: "vertical"
+});
+const plottedValueWords = new Set([
+  "value", "values", "height", "heights", "length", "lengths", "size", "amount", "measure", "magnitude"
+]);
+const categoryNameWords = new Set([
+  "name", "names", "label", "labels", "category", "categories", "alphabet"
+]);
+const plotKindNouns = new Set(["chart", "charts", "plot", "plots", "graph", "graphs", "mark", "marks"]);
+
+function fieldToken(name) {
+  return String.raw`(?:"(?<${name}Q>[^"]+)"|'(?<${name}S>[^']+)'|(?<${name}>[A-Za-z_$][A-Za-z0-9_$.-]*))`;
+}
+
+function textToken(name) {
+  return String.raw`(?:"(?<${name}Q>[^"]+)"|'(?<${name}S>[^']+)'|(?<${name}>(?!(?:and|then|to|with|that|which|for|on|in|at)\b)[A-Za-z0-9][^,;]*?)(?=\s*(?:[,;]|$)|\s+(?:and|then)\s))`;
+}
+
+function statisticToken(name) {
+  return `(?<${name}>${Object.keys(statisticWords).join("|")})`;
+}
+
+const predicateToken = String.raw`${fieldToken("field")}\s*(?<op>==?|!=|>=|<=|>|<|\b(?:(?:is|are)\s+)?(?:equals?|equal\s+to|above|over|greater\s+than|more\s+than|at\s+least|below|under|less\s+than|fewer\s+than|at\s+most)\b|\b(?:is|are)\b)\s*(?:"(?<valueQ>[^"]+)"|'(?<valueS>[^']+)'|(?<number>-?\d+(?:\.\d+)?)(?![\w.]*\w)|(?<value>[A-Za-z_][A-Za-z0-9_.-]*))`;
+
+function readToken(groups, name) {
+  const quoted = groups[`${name}Q`] ?? groups[`${name}S`];
+  if (quoted !== undefined) return quoted.trim() || undefined;
+  const bare = groups[name]?.trim().replace(/[.!?-]+$/, "");
+  return bare === undefined || bare.length === 0 || revisionStopWords.has(bare.toLowerCase())
+    ? undefined
+    : bare;
+}
+
+function readPredicate(groups) {
+  const field = readToken(groups, "field");
+  // A copula before a comparison word ("is above") adds nothing; alone it means equality.
+  const op = comparisonWords[groups.op.toLowerCase().replace(/\s+/g, " ").replace(/^(?:is|are) (?=\S)/, "")];
+  const text = groups.valueQ ?? groups.valueS ?? groups.value?.replace(/[.!?-]+$/, "");
+  if (field === undefined || op === undefined || (groups.number === undefined && !text)) return undefined;
+  return { field: codeString(field), op: codeString(op), value: groups.number ?? codeString(text) };
+}
+
+function revisionCall(name, options = []) {
+  return { name, options: new Map(options) };
+}
+
+// A plot kind is named by a chart phrase of the taxonomy whose provider is the
+// kind's plain create action, or by a kind name of the library's own registry.
+const plotKindPhrases = new Map(taxonomy.constraints
+  .filter(constraint => constraint.id.startsWith("chart."))
+  .flatMap(constraint => {
+    const [provider, ...others] = taxonomy.providers.filter(candidate =>
+      candidate.kind === "action" && candidate.anchors.includes(constraint.id)
+    );
+    const kind = others.length === 0 && provider !== undefined &&
+      Object.values(provider.baseOptions ?? {}).every(value =>
+        /^"[^"]*"$/.test(value) || /\bfield\s*:/.test(value) || value === "{}"
+      )
+      ? plotKindOfAction(provider.name)
+      : undefined;
+    return kind === undefined ? [] : constraint.phrases.map(phrase => [normalize(phrase), kind]);
+  }));
+
+function readPlotKind(words) {
+  let offset = ["a", "an", "the"].includes(words[0]) ? 1 : 0;
+  let orientation = orientationWords[words[offset]];
+  if (orientation !== undefined) offset += 1;
+  const rest = words.slice(offset);
+  for (let length = Math.min(4, rest.length); length > 0; length -= 1) {
+    const named = rest.slice(0, length);
+    const bare = length > 1 && plotKindNouns.has(named.at(-1)) ? named.slice(0, -1) : named;
+    const kind = plotKindPhrases.get(named.join(" ")) ?? resolvePlotKind(
+      bare.map((word, index) => index === 0 ? word : word[0].toUpperCase() + word.slice(1)).join("")
+    );
+    if (kind !== undefined) return { kind, orientation, used: offset + length };
+  }
+  return undefined;
+}
+
+function plotKindCall({ kind, orientation }) {
+  return revisionCall("switchMark", [
+    ["to", codeString(kind)],
+    ...(orientation === undefined ? [] : [["orientation", codeString(orientation)]])
+  ]);
+}
+
+function readKindChange(match) {
+  const operand = match.groups.operand;
+  const tokens = [...operand.matchAll(/[A-Za-z]+/g)];
+  const named = readPlotKind(tokens.map(token => token[0].toLowerCase()));
+  if (named === undefined) return undefined;
+  const last = tokens[named.used - 1];
+  const length = match[0].length - operand.length + last.index + last[0].length;
+  const trailing = match.input.slice(match.index + length).match(/^\s+instead\b/i)?.[0].length ?? 0;
+  return { ...plotKindCall(named), length: length + trailing };
+}
+
+function readKindInstead(match) {
+  const tokens = [...match.groups.before.matchAll(/[A-Za-z]+/g)];
+  for (const [index, token] of tokens.entries()) {
+    const words = tokens.slice(index).map(entry => entry[0].toLowerCase());
+    const named = readPlotKind(words);
+    if (named?.used === words.length) return { ...plotKindCall(named), start: token.index };
+  }
+  return undefined;
+}
+
+function readOrientation(match) {
+  return revisionCall("editPlot", [
+    ["orientation", codeString(orientationWords[match.groups.orientation.toLowerCase()])]
+  ]);
+}
+
+function readStatistic(match) {
+  const aggregate = statisticWords[match.groups.statistic.toLowerCase()];
+  const field = readToken(match.groups, "field");
+  return revisionCall("editPlot", field === undefined
+    ? [["aggregate", codeString(aggregate)]]
+    : [["value", `{ field: ${codeString(field)}, aggregate: ${codeString(aggregate)} }`]]);
+}
+
+function readRole(match) {
+  const field = readToken(match.groups, "field");
+  if (field === undefined) return undefined;
+  const role = /^categor/i.test(match.groups.role) ? "category" : "value";
+  return revisionCall("editPlot", [[role, codeString(field)]]);
+}
+
+const orderKeyPattern = new RegExp(
+  String.raw`^\s+(?:by|on|according\s+to)\s+(?:the\s+|their\s+|its\s+)?(?:${statisticToken("statistic")}\s+(?:of\s+(?:the\s+)?)?)?${fieldToken("key")}`,
+  "i"
+);
+const orderDirectionPattern = /^\s+(?:in\s+)?(?:(?<direction>ascending|descending|increasing|decreasing)(?:\s+order)?|(?:from\s+)?(?:the\s+)?(?<extreme>largest|biggest|highest|greatest|smallest|lowest|least)(?:\s+first|\s+to\s+(?:the\s+)?(?:smallest|lowest|least|largest|biggest|highest|greatest))?|(?:from\s+)?(?<span>high|low)\s+to\s+(?:low|high)|(?<alphabetical>alphabetically|alphabetical(?:\s+order)?))(?![A-Za-z0-9])/i;
+
+// The plotted value is not known here: a sort "by value" names the template
+// field `value`, which the caller replaces with the chart's own field.
+function readCategoryOrder(match) {
+  const tail = match.groups.tail;
+  let consumed = 0;
+  let by;
+  let direction;
+  for (let part = 0; part < 3; part += 1) {
+    const rest = tail.slice(consumed);
+    const key = by === undefined ? rest.match(orderKeyPattern) : null;
+    if (key) {
+      const word = (key.groups.key ?? "").toLowerCase().replace(/[.!?-]+$/, "");
+      const quoted = key.groups.keyQ ?? key.groups.keyS;
+      const statistic = statisticWords[key.groups.statistic?.toLowerCase()] ?? statisticWords[word];
+      if (quoted === undefined && (statistic === "count" || word === "frequency")) by = `"count"`;
+      else if (quoted === undefined && categoryNameWords.has(word)) by = `"category"`;
+      else {
+        const field = quoted ?? (plottedValueWords.has(word) || statisticWords[word] !== undefined
+          ? "value"
+          : readToken(key.groups, "key"));
+        if (field === undefined || statistic === "count") return undefined;
+        by = `{ field: ${codeString(field)}, aggregate: ${codeString(statistic ?? "sum")} }`;
+      }
+      consumed += key[0].length;
+      continue;
+    }
+    const ordered = direction === undefined ? rest.match(orderDirectionPattern) : null;
+    if (!ordered) break;
+    if (ordered.groups.alphabetical !== undefined) by ??= `"category"`;
+    else {
+      const word = (ordered.groups.direction ?? ordered.groups.extreme ?? ordered.groups.span).toLowerCase();
+      direction = /^(?:descending|decreasing|largest|biggest|highest|greatest|high)$/.test(word)
+        ? "descending"
+        : "ascending";
+    }
+    consumed += ordered[0].length;
+  }
+  if (by === undefined && direction === undefined) return undefined;
+  return {
+    ...revisionCall("orderCategories", [
+      ["by", by ?? `{ field: "value", aggregate: "sum" }`],
+      ...(direction === undefined ? [] : [["direction", codeString(direction)]])
+    ]),
+    length: match[0].length - tail.length + consumed
+  };
+}
+
+function readFieldEncoding(match) {
+  const field = readToken(match.groups, "field");
+  if (field === undefined) return undefined;
+  const channel = match.groups.channel.toLowerCase().replace("colour", "color");
+  return revisionCall(`encode${channel[0].toUpperCase()}${channel.slice(1)}`, [["field", codeString(field)]]);
+}
+
+function readFilter(match) {
+  const predicate = readPredicate(match.groups);
+  return predicate && revisionCall("filterMarks", Object.entries(predicate));
+}
+
+function readHighlight(match) {
+  const predicate = readPredicate(match.groups);
+  if (predicate === undefined) return undefined;
+  return revisionCall("highlightMarks", [
+    ["select", `{ field: ${predicate.field}, op: ${predicate.op}, value: ${predicate.value} }`],
+    ...(match.groups.color === undefined ? [] : [["color", codeString(match.groups.color.toLowerCase())]])
+  ]);
+}
+
+function readReferenceLine(match) {
+  const axis = match.groups.axis?.toLowerCase() ??
+    { horizontal: "y", vertical: "x" }[match.groups.direction?.toLowerCase()];
+  return axis === undefined
+    ? { unresolved: ["request.referenceLine.axis",
+        "createReferenceLine needs the axis the value is read on: x or y. The request names neither."] }
+    : revisionCall("createReferenceLine", [[axis, match.groups.at]]);
+}
+
+function readText(groups, name) {
+  return (groups[`${name}Q`] ?? groups[`${name}S`] ?? groups[name]?.replace(/[.!]+$/, ""))?.trim() || undefined;
+}
+
+function readAxisTitle(match) {
+  const text = readText(match.groups, "text");
+  const axis = (match.groups.axis ?? match.groups.bareAxis).toUpperCase();
+  return text && revisionCall(`edit${axis}AxisTitle`, [["text", codeString(text)]]);
+}
+
+const removalActions = Object.freeze([
+  [/^grid/, "removeGrid"],
+  [/^legend/, "removeLegend"],
+  [/title$/, "removeTitle"],
+  [/^x/, "removeXAxis"],
+  [/^y/, "removeYAxis"],
+  [/^filter/, "removeMarkFilter"],
+  [/^highlight/, "removeMarkHighlight"],
+  [/^(?:sort|category|ordering)/, "removeCategoryOrder"]
+]);
+
+function readRemoval(match) {
+  const part = match.groups.part.toLowerCase();
+  return revisionCall(removalActions.find(([pattern]) => pattern.test(part))[1]);
+}
+
+// What a request asks to take away is named by a phrase of the taxonomy; the
+// card of the action that phrase is about says which remove action takes it
+// away (`editableVia`). One table for every removable thing, read from the
+// knowledge files, so a new remove action is reachable once its card names it.
+// A remove action's own name also names what it takes away (removeFacet:
+// "facet"), and so do the phrases of its own provider, less their verb.
+const removalVerbWords = /^(?:remove|delete|drop|hide|clear)\s+/;
+const removalByPhrase = (() => {
+  const byPhrase = new Map();
+  const name = (phrase, remover) => {
+    const key = normalize(phrase).replace(removalVerbWords, "");
+    if (key.length === 0) return;
+    const existing = byPhrase.get(key);
+    byPhrase.set(key, existing === undefined || existing === remover ? remover : null);
+  };
+  for (const card of cardsArtifact.cards) {
+    if (/^remove[A-Z]/.test(card.name)) name(card.name.slice("remove".length).replace(/(?<=[a-z])(?=[A-Z])/g, " "), card.name);
+  }
+  for (const provider of taxonomy.providers) {
+    if (provider.kind !== "action") continue;
+    const removers = /^remove[A-Z]/.test(provider.name) ? [provider.name]
+      : (cards.get(provider.name)?.editableVia ?? []).filter(candidate => /^remove[A-Z]/.test(candidate));
+    if (removers.length !== 1) continue;
+    for (const id of provider.anchors) {
+      for (const phrase of constraints.get(id)?.phrases ?? []) {
+        if (removers[0] === provider.name && !removalVerbWords.test(normalize(phrase))) continue;
+        name(phrase, removers[0]);
+      }
+    }
+  }
+  return new Map([...byPhrase].filter(([, remover]) => remover !== null));
+})();
+const removalPhrasePattern = [...removalByPhrase.keys()]
+  .sort((left, right) => right.length - left.length)
+  .map(phrase => phrase.split(" ").map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s-]+") + "(?:e?s)?")
+  .join("|");
+const removalVerbs = String.raw`(?:remove|delete|drop|hide|clear|turn\s+off|get\s+rid\s+of|take\s+(?:out|away|off)|(?:do\s+not|don['’]t|dont|no\s+longer)\s+(?:show|draw|display|include|want)|without)`;
+
+function readNamedRemoval(match) {
+  const said = normalize(match.groups.named);
+  const name = removalByPhrase.get(said) ?? removalByPhrase.get(said.replace(/e?s$/, ""));
+  return name === undefined ? undefined : revisionCall(name);
+}
+
+// Frames are tried in this order, so a frame with a text operand consumes its
+// words before any other frame can read them. `rank` orders the appended calls.
+// A colour word is one the library paints with: a CSS colour name or hex.
+function readPaint(match) {
+  const color = match.groups.color.toLowerCase();
+  try { parsePaintColor(color); } catch { return undefined; }
+  return revisionCall("encodeColor", [["value", codeString(color)]]);
+}
+
+const revisionFrames = Object.freeze([
+  {
+    rank: 40,
+    pattern: new RegExp(String.raw`\b(?:make|colou?r|paint|turn|draw|set|change)\s+(?:the\s+colou?r\s+of\s+)?${revisedSubject}(?:\s+colou?r)?\s+(?:to\s+|in\s+|as\s+)?(?<color>#[0-9a-f]{3,8}|[a-z]+)\b(?!\s+(?:chart|plot|graph))(?:\s+instead\b)?`, "gi"),
+    read: readPaint
+  },
+  {
+    rank: 70,
+    pattern: new RegExp(String.raw`\b(?:(?:change|set|rename|update|edit|make)\s+(?:the\s+)?(?:chart\s+|plot\s+)?title\s+(?:to|as|say|read|be)|(?:add|give\s+it|use|put)\s+(?:an?\s+|the\s+)?(?:chart\s+)?title(?:\s+(?:of|saying))?|(?:retitle|title)\s+(?:it|this|the\s+chart)(?:\s+(?:to|as))?)\s*[:=]?\s*${textToken("text")}`, "gi"),
+    read: match => {
+      const text = readText(match.groups, "text");
+      return text && revisionCall("editTitle", [["text", codeString(text)]]);
+    }
+  },
+  {
+    rank: 72,
+    pattern: new RegExp(String.raw`\b(?:(?:change|set|rename|update|edit|label|title|name)\s+(?:the\s+)?(?<axis>[xy])[ -]?axis(?:\s+(?:title|label|name))?\s+(?:to|as)|(?<bareAxis>[xy])[ -]?axis\s+(?:title|label)\b\s*(?:[:=]|\b(?:to|as|is)\b)?)\s*${textToken("text")}`, "gi"),
+    read: readAxisTitle
+  },
+  {
+    rank: 10,
+    pattern: new RegExp(String.raw`\b(?:switch|change|convert|turn|transform|redraw|swap)(?:\s+${revisedSubject})?(?:\s+(?:back|over))?\s+(?:in)?to\s+(?<operand>[A-Za-z]+(?:[ -]+[A-Za-z]+){0,4})`, "gi"),
+    read: readKindChange
+  },
+  {
+    rank: 10,
+    pattern: new RegExp(String.raw`\b(?:make|show|draw|redraw|display|render|plot)\s+${revisedSubject}\s+(?:as\s+|into\s+)?(?<operand>[A-Za-z]+(?:[ -]+[A-Za-z]+){0,4})`, "gi"),
+    read: readKindChange
+  },
+  {
+    rank: 10,
+    pattern: /\b(?:replace|swap)\s+(?:the\s+)?[A-Za-z]+\s+(?:with|for)\s+(?<operand>[A-Za-z]+(?:[ -]+[A-Za-z]+){0,4})/gi,
+    read: readKindChange
+  },
+  {
+    rank: 10,
+    pattern: /(?<before>(?:[A-Za-z]+[ -]+){1,5})instead\b/gi,
+    read: readKindInstead
+  },
+  {
+    rank: 30,
+    pattern: new RegExp(String.raw`\b(?:sort|order|reorder|rank|arrange)(?:ed)?\b(?:\s+(?:${revisedSubject}|(?:the\s+)?(?:categories|bars|columns|slices|groups|rows)))?(?<tail>(?:\s+[^\s,;]+){0,9})`, "gi"),
+    read: readCategoryOrder
+  },
+  {
+    rank: 22,
+    pattern: new RegExp(String.raw`\b(?:(?:show|use|plot|display|take|compute)\s+(?:the\s+|an?\s+)?|(?:switch|change)\s+(?:it\s+|the\s+(?:aggregate|aggregation|statistic|summary)\s+)?to\s+(?:the\s+|an?\s+)?|(?:aggregate|aggregation|statistic|summary)\s*(?:=|:|\b(?:is|to|by|with|using)\b)?\s*(?:the\s+)?)${statisticToken("statistic")}\b(?:\s+of\s+(?:the\s+)?${fieldToken("field")})?(?:\s+(?:values?|instead)\b)*`, "gi"),
+    read: readStatistic
+  },
+  {
+    rank: 22,
+    pattern: new RegExp(String.raw`\b${statisticToken("statistic")}\s+instead\b`, "gi"),
+    read: readStatistic
+  },
+  {
+    rank: 20,
+    pattern: /\b(?:make|turn|flip|rotate|switch|change|set|lay|draw|show|display|orient)\b(?:\s+(?!(?:legend|grid|gridlines?|lines?|rule|labels?|axis|title|text)\b)[A-Za-z]+){0,4}?\s+(?<orientation>horizontal|vertical|sideways|upright)(?:ly)?\b(?!\s+(?:legend|grid|gridlines?|lines?|rule|reference|labels?|axis|direction))(?:\s+instead\b)?/gi,
+    read: readOrientation
+  },
+  {
+    rank: 20,
+    pattern: /\b(?:orientation\s*(?:=|:|\bis\b|\bto\b)?\s*(?<orientation>horizontal|vertical)|(?<orientationWord>horizontal|vertical)(?:ly)?\s+(?:instead|orientation|layout))\b/gi,
+    read: match => readOrientation({
+      groups: { orientation: match.groups.orientation ?? match.groups.orientationWord }
+    })
+  },
+  {
+    rank: 20,
+    pattern: /\b(?:flip|swap|transpose|rotate)\s+(?:it|(?:the\s+)?(?:chart|plot|axes|x\s+and\s+y|orientation|bars))\b/gi,
+    read: () => ({ unresolved: ["request.orientation",
+      "editPlot({ orientation }) takes the orientation wanted, \"horizontal\" or \"vertical\"; the request names neither."] })
+  },
+  {
+    rank: 24,
+    pattern: new RegExp(String.raw`\b(?:set|change|switch|update)\s+(?:the\s+)?(?<role>value|values|measure|metric|category|categories)(?:\s+field)?\s+(?:to|as)\s+${fieldToken("field")}`, "gi"),
+    read: readRole
+  },
+  {
+    rank: 24,
+    pattern: new RegExp(String.raw`\buse\s+${fieldToken("field")}\s+(?:as|for)\s+(?:the\s+)?(?<role>value|values|measure|metric|category|categories)\b`, "gi"),
+    read: readRole
+  },
+  {
+    rank: 40,
+    pattern: new RegExp(String.raw`\b(?:re)?(?<channel>colou?r|size|shape)(?:ed|d)?(?:\s+${revisedSubject})?\s+by\s+${fieldToken("field")}`, "gi"),
+    read: readFieldEncoding
+  },
+  {
+    rank: 50,
+    pattern: new RegExp(String.raw`\b(?:only\s+show|show\s+only|keep\s+only|keep|filter|restrict|limit)(?:\s+(?:${revisedSubject}|marks|bars|points|rows|data))?(?:\s+(?:to|for|by|on))?(?:\s+(?:the\s+)?(?:rows|marks|bars|points|ones))?(?:\s+(?:where|with|whose))?\s+${predicateToken}`, "gi"),
+    read: readFilter
+  },
+  {
+    rank: 52,
+    pattern: new RegExp(String.raw`\b(?:highlight|emphasi[sz]e)(?:\s+(?:${revisedSubject}|marks|bars|points|rows|ones|slices))?(?:\s+(?:where|with|whose))?\s+${predicateToken}(?:\s+in\s+(?<color>#[0-9a-f]{3,8}\b|[a-z]+))?`, "gi"),
+    read: readHighlight
+  },
+  {
+    rank: 60,
+    pattern: /\b(?:(?:add|show|display|put|include|turn\s+on)\s+(?:the\s+)?(?:data\s+|value\s+|mark\s+|bar\s+)?labels\b(?:\s+(?:on|to|for|above|over)\s+(?:the\s+|each\s+|every\s+)?(?:bars?|points?|marks?|lines?|slices?|chart|columns?)\b)?|label\s+(?:the\s+|each\s+|every\s+)(?:bars?|points?|marks?|slices?|columns?)\b(?:\s+with\s+(?:its|their|the)\s+values?\b)?)/gi,
+    read: () => revisionCall("createMarkLabels")
+  },
+  {
+    rank: 62,
+    pattern: /\b(?:add|draw|show|put|place)\s+(?:an?\s+)?(?:(?<direction>horizontal|vertical)\s+)?(?:(?:reference|target|threshold|goal|benchmark|guide)\s+)?(?:line|rule)\s+(?:at|on)\s+(?:(?<axis>[xy])\s*(?:=|:|\bof\b)?\s*)?(?<at>-?\d+(?:\.\d+)?)(?![\w.]*\w)/gi,
+    read: readReferenceLine
+  },
+  {
+    rank: 74,
+    pattern: new RegExp(String.raw`\b${removalVerbs}\s+(?:the\s+|all\s+(?:the\s+)?|its\s+|any\s+)?(?<named>${removalPhrasePattern})\b`, "gi"),
+    read: readNamedRemoval
+  },
+  {
+    rank: 74,
+    pattern: /\b(?:remove|delete|drop|hide|clear|turn\s+off|get\s+rid\s+of)\s+(?:the\s+|all\s+(?:the\s+)?)?(?<part>grid\s*lines?|gridlines?|grid|legend|(?:chart\s+)?title|[xy][ -]?axis|filters?|highlights?|highlighting|sorting|sort\s+order|category\s+order|ordering)\b/gi,
+    read: readRemoval
+  },
+  {
+    rank: 76,
+    pattern: /\b(?:move|put|place|position|set|shift)\s+(?:the\s+)?legend\s+(?:(?:to|at|on|in)\s+)?(?:the\s+)?(?<position>top|bottom|left|right)\b/gi,
+    read: match => revisionCall("editLegend", [["position", codeString(match.groups.position.toLowerCase())]])
+  },
+  {
+    rank: 78,
+    pattern: axisLabelRotationPattern,
+    read: match => revisionCall(`edit${match[1].toUpperCase()}AxisLabels`, [[
+      "rotation",
+      `{ value: ${Number(match[2])}, unit: "${match[3].toLowerCase().startsWith("degree") ? "degrees" : "radians"}" }`
+    ]])
+  },
+  {
+    rank: 78,
+    pattern: logScalePattern,
+    read: match => revisionCall(`edit${match[1].toUpperCase()}Scale`, [["type", '"log"']])
+  },
+  {
+    rank: 80,
+    pattern: /\b(?:(?:resize|size)(?:\s+(?:it|(?:the\s+)?(?:canvas|chart|plot|figure)))?(?:\s+to)?|(?:make|set)\s+(?:it|(?:the\s+)?(?:canvas|chart|plot|figure))(?:\s+to)?)\s+(?<width>\d+)\s*(?:x|by|×)\s*(?<height>\d+)\b(?:\s*(?:px|pixels)\b)?/gi,
+    read: match => revisionCall("editCanvas", [["width", match.groups.width], ["height", match.groups.height]])
+  },
+  {
+    rank: 80,
+    pattern: /\b(?:set|change|make)\s+(?:the\s+)?(?:canvas\s+|chart\s+)?(?<dimension>width|height)\s*(?:=|:|\bto\b)?\s*(?<size>\d+)\b(?:\s*(?:px|pixels)\b)?/gi,
+    read: match => revisionCall("editCanvas", [[match.groups.dimension.toLowerCase(), match.groups.size]])
+  },
+  {
+    rank: 80,
+    pattern: /\b(?:make|set|resize)\s+(?:it|(?:the\s+)?(?:canvas|chart|plot|figure))(?:\s+to)?\s+(?<size>\d+)\s*(?:px|pixels)?\s*(?<extent>wide|tall|high)\b(?:\s*(?:and|by|,)?\s*(?<otherSize>\d+)\s*(?:px|pixels)?\s*(?<otherExtent>wide|tall|high)\b)?/gi,
+    read: match => {
+      const dimension = extent => extent.toLowerCase() === "wide" ? "width" : "height";
+      const sizes = new Map([[dimension(match.groups.extent), match.groups.size]]);
+      if (match.groups.otherExtent) sizes.set(dimension(match.groups.otherExtent), match.groups.otherSize);
+      return revisionCall("editCanvas", [...sizes]);
+    }
+  },
+  {
+    rank: 82,
+    pattern: /\bfit\s+(?:the\s+)?canvas\b(?:\s+to\s+(?:the\s+|its\s+)?(?:content|contents|chart|plot)\b)?/gi,
+    read: () => revisionCall("fitCanvas")
+  },
+  {
+    rank: 90,
+    pattern: /\b(?:(?:update|replace|refresh|swap|change|revise)\s+(?:the\s+)?(?:data|dataset|rows)\b(?:\s+(?:with|to|for)\s+(?:the\s+)?(?:new|these|latest|updated)\s+(?:rows|values|data|numbers)\b)?|(?:use|load|take)\s+(?:the\s+)?(?:new|these|latest|updated)\s+(?:rows|values|data|numbers)\b)/gi,
+    read: () => revisionCall("reviseData", [["values", "values"]])
+  }
+]);
+
+// Every action a frame can answer with; each must have an action card.
+const revisionActionNames = Object.freeze([
+  "editPlot", "switchMark", "orderCategories", "encodeColor", "encodeSize", "encodeShape",
+  "filterMarks", "highlightMarks", "createMarkLabels", "createReferenceLine",
+  "editTitle", "editXAxisTitle", "editYAxisTitle", ...removalActions.map(([, name]) => name), ...removalByPhrase.values(),
+  "editLegend", "editXAxisLabels", "editYAxisLabels", "editXScale", "editYScale",
+  "editCanvas", "fitCanvas", "reviseData"
+]);
+
+function createsChartOwner(name) {
+  return (name.startsWith("create") && (name.endsWith("Mark") || name.endsWith("Plot"))) ||
+    ["createHistogram", "createHeatmap", "createParallelCoordinates"].includes(name);
+}
+
+function revisionRequests(query) {
+  let residual = query;
+  const found = [];
+  for (const frame of revisionFrames) {
+    for (const match of [...residual.matchAll(frame.pattern)]) {
+      const read = frame.read(match);
+      if (!read || (read.name !== undefined && !cards.has(read.name))) continue;
+      const start = match.index + (read.start ?? 0);
+      const end = read.length === undefined ? match.index + match[0].length : start + read.length;
+      found.push({ ...read, rank: frame.rank, start, source: query.slice(start, end).trim().slice(0, 180) });
+      residual = residual.slice(0, start) + " ".repeat(end - start) + residual.slice(end);
+    }
+  }
+  found.sort((left, right) => left.rank - right.rank || left.start - right.start);
+  const calls = found.filter(entry => entry.name !== undefined);
+  const open = found.filter(entry => entry.unresolved !== undefined);
+  return {
+    found,
+    calls,
+    residual: residual.replace(/\s+/g, " ").trim(),
+    appliedOptions: calls.flatMap(call => [...call.options].map(([option, value]) => ({
+      owner: call.name,
+      option,
+      value,
+      source: call.source
+    }))),
+    unmatchedRequirements: open.map(entry => entry.source),
+    unresolved: open.map(entry => unresolvedDecision(...entry.unresolved))
+  };
+}
+
+// One appended call per frame. An exact action name in the same request is
+// that call: its sample options give way to the options the request states.
+function appendRevisions(entries, calls) {
+  let appended = [...entries];
+  const claimed = new Set();
+  for (const call of calls) {
+    const baseOptions = Object.fromEntries(call.options);
+    const exact = appended.find(entry =>
+      entry.provider.id === `exact.${call.name}` && !claimed.has(entry.provider)
+    );
+    if (exact) {
+      const provider = { ...exact.provider, exactCall: undefined, exactOptionNames: undefined, baseOptions };
+      claimed.add(provider);
+      appended = appended.map(entry => entry === exact ? { ...exact, provider } : entry);
+      continue;
+    }
+    const provider = {
+      id: `request.${call.name}`,
+      kind: "action",
+      name: call.name,
+      order: orderForCard(cards.get(call.name)),
+      anchors: [],
+      covers: [],
+      baseOptions
+    };
+    claimed.add(provider);
+    const rendererIndex = appended.findIndex(entry => entry.provider.kind === "runtime");
+    appended.splice(rendererIndex < 0 ? appended.length : rendererIndex, 0, { provider, coverage: [] });
+  }
+  return appended;
+}
+
+function applyRequestedOptions(entries, query, revising = false) {
   let configured = entries;
   const appliedOptions = [];
   const unmatchedRequirements = [];
@@ -1215,7 +1785,7 @@ function applyRequestedOptions(entries, query) {
     }
   }
   const cartesianFacades = ["createScatterPlot", "createLinePlot", "createAreaPlot", "createBarPlot", "createHeatmap"];
-  const rotations = [...query.matchAll(/\b(?:rotate|tilt)\s+(?:the\s+)?([xy])[ -]+axis\s+labels?\s+(?:by|to)\s+(-?\d+(?:\.\d+)?)\s*(degrees?|radians?)\b/gi)];
+  const rotations = [...query.matchAll(axisLabelRotationPattern)];
   for (const match of rotations) {
     const channel = match[1].toUpperCase();
     const value = Number(match[2]);
@@ -1229,7 +1799,7 @@ function applyRequestedOptions(entries, query) {
     } else rejectRequirement(match[0], `request.${channel.toLowerCase()}AxisRotation`,
       "Axis label rotation requires one Cartesian chart and an unambiguous angle with units.");
   }
-  for (const match of query.matchAll(/\b(?:logarithmic|log)\s+([xy])\s+(?:axis|scale)\b/gi)) {
+  for (const match of query.matchAll(logScalePattern)) {
     if (singleFacade(cartesianFacades)) {
       addEditor(`edit${match[1].toUpperCase()}Scale`, new Map([
         ["type", '"log"']
@@ -1287,8 +1857,10 @@ function applyRequestedOptions(entries, query) {
     ["createPiePlot", "createRosePlot", "createRadialBarPlot"].includes(entry.provider.name) ||
     entry.coverage.some(constraint => legendChannelConstraints.has(constraint))
   );
+  // A chart under revision may already encode the channel its legend describes.
   if (
     legendRequested &&
+    !revising &&
     !hasLegendChannel &&
     !exactLegendAction &&
     !hasLegendPolicyOwner
@@ -1343,9 +1915,6 @@ function applyRequestedOptions(entries, query) {
       "direction",
       codeString(requestedText(direction, 1, 2, 3, 4, 5).toLowerCase())
     );
-  }
-  if (position?.[1].toLowerCase() === "bottom") {
-    legendOptions.set("offset", BOTTOM_LEGEND_OFFSET);
   }
   if (unscopedColumns) {
     unmatchedRequirements.push(unscopedColumns[0]);
@@ -1491,7 +2060,12 @@ function applyRequestedOptions(entries, query) {
     ]
   });
   const appliedFieldChannels = new Set();
-  for (const channel of ["x", "y"]) {
+  // "a plot of A versus B" names both positions at once: its words are its
+  // operands, never a channel's field ("x versus y" binds no x to "versus").
+  const versus = query.match(
+    /\b(?:plot|chart)\s+of\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))\s+(?:vs\.?|versus|against)\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))/i
+  );
+  for (const channel of versus ? [] : ["x", "y"]) {
     const request = fieldRequest(query, channel);
     if (!request || /^(?:bins?|axis|encoding|field)$/i.test(request.value)) continue;
     const direct = apply(fieldOwners[channel], new Map([
@@ -1502,10 +2076,7 @@ function applyRequestedOptions(entries, query) {
     ]), request.source);
     if (encoded) appliedFieldChannels.add(channel);
   }
-  const versus = query.match(
-    /\b(?:plot|chart)\s+of\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))\s+(?:vs\.?|versus|against)\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_$][A-Za-z0-9_$.-]*))/i
-  );
-  if (versus && appliedFieldChannels.size === 0) {
+  if (versus) {
     const y = requestedText(versus, 1, 2, 3);
     const x = requestedText(versus, 4, 5, 6);
     for (const [channel, value] of [["x", x], ["y", y]]) {
@@ -1655,14 +2226,14 @@ function applyRequestedOptions(entries, query) {
   };
 }
 
-function placeholderBindings(entries, appliedOptions = []) {
+function placeholderBindings(entries, appliedOptions = [], revising = false) {
   const placeholders = new Map();
-  const add = (name, kind, usedBy, reason) => {
+  const add = (name, kind, usedBy, reason, required = true) => {
     const key = `${kind}:${name}`;
     const current = placeholders.get(key) ?? {
       name,
       kind,
-      required: true,
+      required,
       usedBy: [],
       reason
     };
@@ -1670,7 +2241,35 @@ function placeholderBindings(entries, appliedOptions = []) {
     placeholders.set(key, current);
   };
   const plannedData = entries.find(entry => entry.plan.name === "createData");
-  if (!plannedData || /\bvalues\s*:\s*values\b/.test(plannedData.call)) {
+  if (revising) {
+    for (const entry of entries.filter(candidate => candidate.plan.kind === "action")) {
+      add(
+        "program",
+        "program",
+        entry.plan.name,
+        "Bind program to the ChartProgram being revised and append authoring.steps to it; do not run authoring.initialize."
+      );
+      // A revision acts on the chart's only plot when no target is given;
+      // the program itself lists the plots a target can name.
+      if (cards.get(entry.plan.name)?.options.some(option => option.name === "target")) {
+        add(
+          "target",
+          "resource",
+          entry.plan.name,
+          "With more than one plot, pass target as the id of one from listPlots(program) (ggaction/inspection); its kind and roles say which plot the request means.",
+          false
+        );
+      }
+      if (/\bvalues\s*:\s*values\b/.test(entry.call)) {
+        add(
+          "values",
+          "binding",
+          entry.plan.name,
+          "Supply the caller-owned dataset rows before running the authoring block."
+        );
+      }
+    }
+  } else if (!plannedData || /\bvalues\s*:\s*values\b/.test(plannedData.call)) {
     add(
       "values",
       "binding",
@@ -1703,7 +2302,9 @@ function placeholderBindings(entries, appliedOptions = []) {
         match[1],
         "field",
         entry.plan.name,
-        "Replace this template name unless the input dataset declares the same field."
+        revising
+          ? "Replace this template name with the field the revised chart plots, and keep any statistic beside it in step with the chart."
+          : "Replace this template name unless the input dataset declares the same field."
       );
     }
     if (entry.call.includes('"Chart title"')) {
@@ -1731,6 +2332,8 @@ function placeholderBindings(entries, appliedOptions = []) {
       !new Set(["color", "field", "groupBy", "shape", "size", "weight", "x", "y", "theta", "radius"])
         .has(applied.option)
     ) continue;
+    // A highlight color is a paint, not a field.
+    if (applied.owner === "highlightMarks") continue;
     let field;
     try {
       field = JSON.parse(applied.value);
@@ -1798,18 +2401,15 @@ function unconsumedScaleIds(entries) {
     .map(scale => scale.provider.baseOptions.id.replaceAll('"', ""));
 }
 
-function runtimeClosureDecisions(entries) {
+function runtimeClosureDecisions(entries, revising = false) {
   const names = new Set(entries
     .filter(entry => !entry.provider.id.startsWith("exact."))
     .map(entry => entry.provider.name));
   const unresolved = [];
   const unsupported = [];
   const chartConstraints = new Set(entries.flatMap(entry => entry.coverage));
-  const markCreators = [...names].filter(name =>
-    name.startsWith("create") && (name.endsWith("Mark") || name.endsWith("Plot"))
-  );
-  const hasChartOwner = markCreators.length > 0 ||
-    [...names].some(name => ["createHistogram", "createHeatmap", "createParallelCoordinates"].includes(name));
+  // The chart under revision is the owner that selection and guides address.
+  const hasChartOwner = revising || [...names].some(createsChartOwner);
 
   if (
     ["selectMarks", "filterMarks", "highlightMarks", "facet"].some(name => names.has(name)) &&
@@ -1840,6 +2440,7 @@ function runtimeClosureDecisions(entries) {
   }
   if (
     names.has("createLegend") &&
+    !revising &&
     !["encodeColor", "encodeSize", "encodeShape", "encodeOpacity", "encodeStrokeDash", "encodeStrokeWidth"]
       .some(name => names.has(name))
   ) {
@@ -1867,6 +2468,10 @@ function runtimeClosureDecisions(entries) {
     });
   }
   return { unresolved, unsupported };
+}
+
+function otherScript(text) {
+  return /(?=\p{L})\P{Script=Latin}/u.test(text);
 }
 
 function unresolvedDecision(constraint, reason) {
@@ -2046,6 +2651,9 @@ export function validateResolverKnowledge() {
   for (const name of authoringPrerequisiteNames) {
     if (!cards.has(name)) throw new Error(`Missing authoring prerequisite action card: ${name}.`);
   }
+  for (const name of revisionActionNames) {
+    if (!cards.has(name)) throw new Error(`Missing revision action card: ${name}.`);
+  }
   return {
     cards: cards.size,
     constraints: constraints.size,
@@ -2062,11 +2670,27 @@ export function searchGgaction(query) {
   if (query.length > 500) {
     throw new RangeError("searchGgaction query must be at most 500 characters.");
   }
-  validateResolverKnowledge();
-  const negation = hasUnresolvedNegation(query);
+  // A request to take something away is said with a negation ("do not show
+  // the legend"): the removal reads those words, and only a negation left
+  // over needs an interpretation of its own.
+  // A phrase of the taxonomy that a remove action owns ("remove labels from
+  // bar") is planned by that action with its own options.
+  const ownedRemoval = semanticMatchResult(normalize(query)).matched.some(constraint =>
+    taxonomy.providers.some(provider => /^remove[A-Z]/.test(provider.name) && provider.anchors.includes(constraint.id)));
+  const revisions = revisionRequests(query);
+  if (!ownedRemoval && !hasUnresolvedNegation(revisions.residual)) {
+    // A request that also names a chart to create is planned as creation alone.
+    const packet = revisions.found.length > 0 ? taskPacket(query, false, revisions) : undefined;
+    if (packet !== undefined) return packet;
+  }
+  return taskPacket(query, hasUnresolvedNegation(query));
+}
+
+function taskPacket(query, negation, revisions) {
+  const revising = revisions !== undefined;
   // Do not partially close a negative request: even an otherwise positive
   // facade can introduce an excluded feature through its defaults.
-  const planningQuery = negation ? "" : query;
+  const planningQuery = negation ? "" : revising ? revisions.residual : query;
   const normalizedQuery = normalize(planningQuery);
   const exactNames = exactActionNames(planningQuery);
   const { matched, positions } = semanticMatchResult(normalizedQuery);
@@ -2101,9 +2725,14 @@ export function searchGgaction(query) {
       "No current action or runtime operation covers this recognized constraint."
     ));
   }
-  unresolved.push(...genericUnresolved(normalizedQuery, matchedIds, exactNames));
-  if (matchedIds.size === 0 && unresolved.length === 0) {
-    unresolved.push(unresolvedDecision(
+  if (!revising) unresolved.push(...genericUnresolved(normalizedQuery, matchedIds, exactNames));
+  if (!revising && matchedIds.size === 0 && unresolved.length === 0) {
+    // The chart words this resolver knows are English words and action names:
+    // a request in another script is told so, with the way that is read.
+    unresolved.push(otherScript(query) ? unresolvedDecision(
+      "query.language",
+      "Chart words are read in English and as action names; restate the request in English (\"show the mean\") or name the action (\"editPlot aggregate mean\")."
+    ) : unresolvedDecision(
       "query.intent",
       "No current ggaction constraint was recognized; use an exact action name or a supported chart task."
     ));
@@ -2114,49 +2743,70 @@ export function searchGgaction(query) {
     providerRequestPosition(left, positions) - providerRequestPosition(right, positions) ||
     left.provider.id.localeCompare(right.provider.id)
   ));
-  const requested = applyRequestedOptions(linkCreatedDataEditors(ordered), planningQuery);
+  const requested = applyRequestedOptions(linkCreatedDataEditors(ordered), planningQuery, revising);
   ordered = requested.entries;
   unresolved.push(...requested.unresolved);
+  if (revising) {
+    if (ordered.some(entry => createsChartOwner(entry.provider.name))) return undefined;
+    ordered = appendRevisions(ordered, revisions.calls);
+    requested.appliedOptions.unshift(...revisions.appliedOptions);
+    requested.unmatchedRequirements.push(...revisions.unmatchedRequirements);
+    unresolved.push(...revisions.unresolved);
+  }
   const unconsumed = negation ? [] : unconsumedRequirements(planningQuery, matched, exactNames, requested);
   if (unconsumed.length > 0) {
     requested.unmatchedRequirements.push(...unconsumed);
     unresolved.push(unresolvedDecision("request.unconsumed",
       "Part of the original request was not interpreted. Review unmatchedRequirements before claiming the requested chart is complete."));
   }
-  const closure = runtimeClosureDecisions(ordered);
+  const closure = runtimeClosureDecisions(ordered, revising);
   unsupported.push(...closure.unsupported);
   unresolved.push(...closure.unresolved);
   if (closure.unsupported.some(entry => entry.constraint === "unsupported.areaStrokeDash")) {
     ordered = ordered.filter(entry => entry.provider.name !== "encodeStrokeDash");
   }
-  const entries = ordered.map((entry, index) => planEntry(entry, index + 1));
-  const packet = {
-    schemaVersion: 5,
-    packageVersion: cardsArtifact.packageVersion,
-    query: query.trim(),
-    matchedConstraints: [...matchedIds],
-    actionPlan: entries.map(entry => entry.plan),
-    exactCalls: entries.map(entry => entry.call),
-    appliedOptions: requested.appliedOptions,
-    placeholderBindings: placeholderBindings(entries, requested.appliedOptions),
-    unmatchedRequirements: negation
-      ? (query.trim().length <= 180
-          ? [query.trim()]
-          : query.trim().match(/[\s\S]{1,176}/g).map((part, index) => `${index + 1}. ${part}`))
-      : requested.unmatchedRequirements,
-    authoring: authoringBlock(entries),
-    unsupported,
-    unresolved: unique(unresolved.map(entry => JSON.stringify(entry))).map(JSON.parse),
-    candidates: entries.slice(0, 3).map(entry => ({
-      id: entry.plan.id,
-      kind: entry.plan.kind,
-      name: entry.plan.name,
-      route: entry.plan.route
-    }))
-  };
-  const bytes = Buffer.byteLength(JSON.stringify(packet), "utf8");
-  if (bytes > 6144) throw new TaskPacketBudgetError(bytes);
+  const planned = ordered.map((entry, index) => planEntry(entry, index + 1));
+  // A plan too large for the packet is cut from its end, one step at a time,
+  // and says where it was cut: the request is answered in part, never refused.
+  let packet;
+  for (let kept = planned.length; ; kept -= 1) {
+    packet = compactPacket(planned.slice(0, kept), planned.length - kept);
+    if (taskPacketBytes(packet) <= 6144 || kept === 0) break;
+  }
+  if (taskPacketBytes(packet) > 6144) throw new TaskPacketBudgetError(taskPacketBytes(packet));
   return packet;
+
+  function compactPacket(entries, cut) {
+    const budget = cut === 0 ? [] : [unresolvedDecision("packet.budget",
+      `The plan was cut after step ${entries.length} to fit the packet; ask again for the remaining ${cut} step${cut === 1 ? "" : "s"}: ${
+        planned.slice(entries.length).map(entry => entry.plan.name).join(", ")}`.slice(0, 240))];
+    // The options a cut step stated are not part of the plan any more.
+    const statedIn = options => cut === 0 ? options : options.filter(option => entries.some(entry => entry.plan.name === option.owner));
+    return {
+      schemaVersion: 5,
+      packageVersion: cardsArtifact.packageVersion,
+      query: query.trim(),
+      matchedConstraints: [...matchedIds],
+      actionPlan: entries.map(entry => entry.plan),
+      exactCalls: entries.map(entry => entry.call),
+      appliedOptions: statedIn(requested.appliedOptions),
+      placeholderBindings: placeholderBindings(entries, statedIn(requested.appliedOptions), revising),
+      unmatchedRequirements: negation
+        ? (query.trim().length <= 180
+            ? [query.trim()]
+            : query.trim().match(/[\s\S]{1,176}/g).map((part, index) => `${index + 1}. ${part}`))
+        : requested.unmatchedRequirements,
+      authoring: authoringBlock(entries, revising),
+      unsupported,
+      unresolved: unique([...unresolved, ...budget].map(entry => JSON.stringify(entry))).map(JSON.parse).slice(-30),
+      candidates: entries.slice(0, 3).map(entry => ({
+        id: entry.plan.id,
+        kind: entry.plan.kind,
+        name: entry.plan.name,
+        route: entry.plan.route
+      }))
+    };
+  }
 }
 
 export function taskPacketBytes(packet) {

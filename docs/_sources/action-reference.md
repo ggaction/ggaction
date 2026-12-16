@@ -50,8 +50,8 @@ interface ChartProgramActions {
   createRegressionData(options: RegressionDataOptions): ChartProgram;
   createIntervalData(options: IntervalDataOptions): ChartProgram;
   createWindowData(options: WindowDataOptions): ChartProgram;
-  createPointMark(options?: { blend?: BlendMode; id?: string; data?: string; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; }): ChartProgram;
-  editPointMark(options: { blend?: BlendMode; target?: string; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; }): ChartProgram;
+  createPointMark(options?: { blend?: BlendMode; id?: string; data?: string; maxItems?: number; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; }): ChartProgram;
+  editPointMark(options: { blend?: BlendMode; target?: string; maxItems?: number | undefined; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; }): ChartProgram;
   jitterPoints(options: JitterPointsOptions): ChartProgram;
   removeJitter(options?: RemoveJitterOptions): ChartProgram;
   createLineMark(options?: { blend?: BlendMode; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; stroke?: string; opacity?: number; closed?: boolean; }): ChartProgram;
@@ -72,6 +72,7 @@ interface ChartProgramActions {
   editMarkLabelPlacement(options: EditMarkLabelPlacementOptions): ChartProgram;
   removeMarkLabels(options: RemoveMarkLabelsOptions): ChartProgram;
   createAnnotation(options: CreateAnnotationOptions): ChartProgram;
+  editAnnotation(options: EditAnnotationOptions): ChartProgram;
   createReferenceLine(options: CreateReferenceLineOptions): ChartProgram;
   createReferenceBand(options: CreateReferenceBandOptions): ChartProgram;
   editTextMark(options: EditTextMarkOptions): ChartProgram;
@@ -104,6 +105,7 @@ interface ChartProgramActions {
   encodeChannels(options: EncodeChannelsOptions): ChartProgram;
   createRegression(options?: RegressionOptions): ChartProgram;
   editRegression(options: EditRegressionOptions): ChartProgram;
+  removeRegression(options?: RemoveRegressionOptions): ChartProgram;
   createErrorBar(options?: ErrorBarOptions): ChartProgram;
   editErrorBar(options: EditErrorBarOptions): ChartProgram;
   createErrorBand(options?: ErrorBandOptions): ChartProgram;
@@ -124,10 +126,17 @@ interface ChartProgramActions {
   createRadarPlot(options: CreateRadarPlotOptions): ChartProgram;
   createRugPlot(options: CreateRugPlotOptions): ChartProgram;
   createStripPlot(options: CreateStripPlotOptions): ChartProgram;
+  switchCategoryMark(options: SwitchCategoryMarkOptions): ChartProgram;
+  editPlot(options: EditPlotOptions): ChartProgram;
+  switchMark(options: SwitchMarkOptions): ChartProgram;
   createBarPlot(options: CreateBarPlotOptions): ChartProgram;
   createHistogram(options: CreateHistogramOptions): ChartProgram;
   createHeatmap(options: CreateHeatmapOptions): ChartProgram;
   removeMark(options?: RemoveMarkOptions): ChartProgram;
+  removeReferenceLine(options?: RemoveChartNoteOptions): ChartProgram;
+  removeReferenceBand(options?: RemoveChartNoteOptions): ChartProgram;
+  removeStatisticalReference(options?: RemoveChartNoteOptions): ChartProgram;
+  removeAnnotation(options?: RemoveChartNoteOptions): ChartProgram;
   createAxes(options?: CreateAxesOptions): ChartProgram;
   createXAxis(options?: CompleteAxisOptions<XAxisPosition>): ChartProgram;
   createYAxis(options?: CompleteAxisOptions<YAxisPosition>): ChartProgram;
@@ -197,6 +206,8 @@ interface ChartProgramActions {
   editLegendBorder(options: EditLegendBorderOptions): ChartProgram;
   removeLegend(options?: RemoveLegendOptions): ChartProgram;
   createGuides(options?: CreateGuidesOptions): ChartProgram;
+  removeAxes(): ChartProgram;
+  removeGuides(options?: RemoveGuidesOptions): ChartProgram;
   createTitle(options: TitleOptions): ChartProgram;
   editTitle(options: EditTitleOptions): ChartProgram;
   removeTitle(): ChartProgram;
@@ -212,6 +223,7 @@ interface ChartProgramActions {
   editCompositionLayout(options: EditCompositionLayoutOptions): ChartProgram;
   replaceCompositionChild(options: ReplaceCompositionChildOptions): ChartProgram;
   facet(options: FacetOptions): ChartProgram;
+  removeFacet(options?: RemoveFacetOptions): ChartProgram;
   editFacetHeaders(options: EditFacetHeadersOptions): ChartProgram;
   editSemantic(options: EditSemanticOptions): ChartProgram;
   createGraphics(options: { id: string; type: GraphicType; length?: number; parent?: string; before?: string; after?: string; }): ChartProgram;
@@ -287,7 +299,7 @@ applyTheme({ theme, scope? })
 Use `"light"`, `"dark"`, or a custom partial definition such as:
 
 ```javascript
-program.applyTheme({
+const themed = program.applyTheme({
   theme: {
     base: "light",
     tokens: {
@@ -443,15 +455,22 @@ scale policies can be `"shared"` or `"independent"` by supported role, including
 Polar `theta`/public `r` and all `parallelDimensions`. Layered regression data,
 statistical descendants, data-bound Cartesian text, attached labels, and references
 recompute per cell. Text needs x/y scales and a text encoding.
+The unit's Canvas size is the size of the whole figure: the cells share it after
+gaps, padding, headers, legends and titles, and later edits keep that size. An
+exact `plot` size, or a Canvas size said to the facet source
+(`target: { childPath: [], facetSource: true }`), states each cell instead.
+A `facet`, `facetGrid` or `repeatCharts` call on a facet revises it: the new
+request decides the partition and the other decisions are kept.
 `guides: { axes: "outer" }` keeps axes only on occupied outer cells, while
 `guides: { legend: "shared" }` promotes one compatible parent-owned legend at
 the child legend's configured `left`, `right`, `top`, or `bottom` edge. Top and
 bottom promotion also preserves the child legend's horizontal alignment;
-author those options with `createLegend` before calling `facet`. Promoted outside
+author those options on the unit, or edit the parent legend with `editLegend`
+after `facet`. Promoted outside
 legends use the existing recipe offset from the combined panel plots. Omitted
 offsets clear retained axis and header text; explicit colliding offsets reject.
-Child Canvas dimensions and margins remain intact, and the inferred parent
-Canvas contains the child snapshots and the complete legend bounds.
+Child margins remain intact. The legend's room comes out of the figure's size,
+and the parent Canvas grows only on a side where the cells cannot give it.
 A `guides.legend` object declares a native parent legend against the final child-plot
 union using ordinary `LegendOptions` defaults. Existing whole/focused/block legend
 editors and removal accept that facet, grid or repeat parent. Declare an absent
@@ -480,8 +499,8 @@ layout, and precedence as `editFacetHeaders`; authored styles survive themes
 and source replay. Omitting `headers` preserves the default headers.
 With `spacing: "plot"`, headers stay aligned to their panel plots and sit outside
 retained axis text and local legend ink, including outward Polar labels. Header lanes
-are recalculated after guide edits. The requested plot gap and child Canvas sizes
-remain unchanged; insufficient interior guide/header space rejects the operation.
+are recalculated after guide edits. The requested plot gap remains and header lanes
+take their room from the cells; insufficient interior guide/header space rejects the operation.
 
 ### `facetGrid`
 
@@ -516,13 +535,28 @@ editFacetSource({ action: { method, options? } })
 ```
 
 Reapply the current facet, grid, or repeat recipe to a revised complete unit
-program while preserving the partition dataset ID, ordered domains, layout,
-scale/guide policy, headers, and parent title. All stored facet values must
-remain observed; create a new composition when the dataset ID, domain, or
-repeat field list changes. Alternatively, pass one actual unit chart-authoring action
-name and its options to edit the retained full-data source in the same transaction.
+program while preserving the partition dataset ID, layout, scale/guide policy,
+headers, and parent title. Values you chose must remain observed; values that
+followed the data follow the revised data, so a new value adds a cell. To change
+the partition field, dataset ID or repeat field list, call `facet`, `facetGrid` or
+`repeatCharts` on the facet. The revised program's Canvas is the whole figure.
+Alternatively, pass one actual unit chart-authoring action
+name and its options to edit the retained full-data source in the same transaction;
+a Canvas size in that action is the size of each cell.
 Specify exactly one of `program` or `action`; extension primitives, materializers,
 and composition actions cannot be source edits.
+
+### `removeFacet`
+
+```javascript
+removeFacet()
+```
+
+Return a facet, grid or repeat to the one chart it draws. The result is the
+complete source chart with every edit appended after the facet, the parent title
+and the figure's size. On a concatenation each facet view returns to its chart.
+With no facet in the chart the call changes nothing.
+[Facets](../api/composition/facets.md#change-the-partition-or-return-to-one-chart)
 
 ### `editFacetHeaders`
 
@@ -589,6 +623,14 @@ editEdgeRoute({ target?, graph?, layout?, method?, options?, coordinateSpace? })
 
 Apply a nonempty patch to a stored route and refresh each consuming GraphPlot once. Same-method options preserve omitted values; a changed method starts from its defaults. Exact preparation handles also support `{prepared,requestToken}`. See [Edge routes](../api/edge-routes.md) for validation, async lifetime, source revision and Canvas invalidation.
 
+### `applyGraphEdgeRoutesUpdate`
+
+```javascript
+applyGraphEdgeRoutesUpdate({ prepared, requestToken })
+```
+
+Apply an authentic prepared native update on its exact original Full receiver. Prepare any affected native edit (layout, graph, flow, hierarchy, data, parameter, Canvas, fit, filter, or another public action that reaches a version 2 route) with `kind:"update"` through `ggaction/graph`; the original action, affected route consumers and theme completion execute synchronously with the shared budget. See [Edge routes](../api/edge-routes.md#applygraphedgeroutesupdate).
+
 ### `createGraphData`
 
 ```javascript
@@ -610,7 +652,7 @@ column belongs in `definition.target`. See [observed graph data](../api/data/sou
 ### `createInferredGraphData`
 
 ```javascript
-createInferredGraphData({ id, data?, nodeKey, ruleId, rule, features?, metric?, preprocess?, attributes?, options?, candidateGraph?, maxNodes?, maxEdges? })
+createInferredGraphData({ id, data?, nodeKey, ruleId, rule, features?, metric?, preprocess?, attributes?, options?, candidateGraph?, maxNodes?, maxEdges?, execution? }) or createInferredGraphData({ prepared, requestToken })
 ```
 
 Infer a graph using nearest neighbors, radius, similarity, a spanning tree,
@@ -620,7 +662,7 @@ See [graph inference](../api/graphs.md#graph-inference).
 ### `editInferredGraphData`
 
 ```javascript
-editInferredGraphData({ target?, data?, candidateGraph?, definition? })
+editInferredGraphData({ target?, data?, candidateGraph?, definition? }) or editInferredGraphData({ prepared, requestToken })
 ```
 
 Revise an inferred graph and its dependent layouts and plots. Use
@@ -941,7 +983,7 @@ createRegressionPlot({ id?, data?, coordinate?, x, y, color?, size?, shape?, poi
 
 Create a scatter plot with fitted regression data, a line, and optional interval bands.
 `groupBy: false` is preserved as an explicit
-ungrouped model request.
+ungrouped model request, and `groupBy: true` reads the grouping from the points' series.
 
 ### `createLinePlot`
 
@@ -1115,14 +1157,74 @@ extend to zero unless explicit lower/upper bounds are supplied.
 Category-first child calls infer the ordinary single-field measure's mean in either orientation; temporal categories are supported on both axes.
 [Basic Charts](../api/basic-charts.md#createbarplot)
 
+### `switchCategoryMark`
+
+```javascript
+switchCategoryMark({ target?, to, fill?, radius? })
+```
+
+Switch between bars and one point per category. Use the full program with
+one layer, nominal X, linear Y and no extra encoding channels; the axes and
+grid stay.
+Omit `target` to infer the only layer. Choose the other type with
+`to: "bar"` or `to: "point"`.
+
+For bars aggregating source rows with sum, mean, median, min or max, the
+point view uses a vertical `createDotPlot` with that statistic. It owns the
+temporary summary. Switching back restores the current source and measure
+and removes the owned summary. Keep its generated dataset ID available.
+An existing one-group summary created separately with `createSummaryData`
+stays bound in both views. The action preserves layer, coordinate and
+scale IDs and reapplies the category order. Sort by an input field if you
+intend to switch back. Ordering by a dot-only output field prevents that
+switch. Stacks, mark filters and incomplete source rows are outside this scope. The X scale changes between band and point. Y uses nice bounds
+for bars and raw bounds for points. The new mark gets fresh styling.
+Specify `fill` to override the default. Points use full opacity and a positive
+finite `radius` in logical pixels (default 4). Bars have no stroke and reject
+a radius. Unsupported layers and invalid options leave the input unchanged.
+For any other pair of kinds, orientation, series or layout, use `switchMark`.
+[Basic Charts](../api/basic-charts.md#createbarplot)
+
+### `editPlot`
+
+```javascript
+editPlot({ target?, orientation?, ...options of the plot's create action })
+```
+
+Revise a plot by restating any option it can be created with: a field, a
+statistic, a series, a style, a guide. The plot is rebuilt from its own request
+with the change merged in, and everything authored on it since creation
+(colours, labels, filters, category order, axis and legend edits, scale
+settings, reference lines, overlays) follows the rebuilt plot. An object option
+keeps the keys the change does not name, so `editPlot({ y: { aggregate: "mean" } })`
+changes the statistic and keeps the field. `orientation` turns any plot that has
+two orientations. Omit `target` when the chart has one plot.
+[Editing Charts](../editing-charts.md#revise-or-redraw-any-plot)
+
+### `switchMark`
+
+```javascript
+switchMark({ target?, to, orientation?, ...options of the new kind's create action })
+```
+
+Redraw a plot as another kind and keep its fields. `to` is one of `bar`,
+`line`, `area`, `point`, `dot`, `lollipop`, `pie`, `rose`, `radialBar`,
+`histogram`, `density`, `ecdf`, `box`, `violin`, `gradient`, `strip`,
+`beeswarm`, `raincloud`, `regression` or `heatmap`. The category, the measured
+field, its statistic and the series carry over, and so does what was authored
+on the plot. When the new kind needs a variable the plot does not have, the
+error names the option and the fields that fit; give it in the same call, as in
+`switchMark({ to: "bar", x: "country" })`.
+[Editing Charts](../editing-charts.md#revise-or-redraw-any-plot)
+
 ### `createHistogram`
 
 ```javascript
-createHistogram({ id?, data?, coordinate?, field, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, color?, bar?, guides? })
+createHistogram({ id?, data?, coordinate?, field, orientation?, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, color?, bar?, guides? })
 ```
 
 Create a bar layer with atomic bin and count encodings. Exactly one bin mode may
-be specified. [Basic Charts](../api/basic-charts.md#createhistogram)
+be specified. `orientation: "horizontal"` bins along y and counts along x. [Basic Charts](../api/basic-charts.md#createhistogram)
 
 ### `createHorizonPlot`
 
@@ -1201,7 +1303,7 @@ in either orientation; an explicit group color enables a categorical legend. `gu
 Use `editDensity`, `editAreaMark`, and scale/guide editors for revisions. Category placement and orientation edits
 are outside this facade. This action is available from `ggaction` and is absent from `ggaction/basic`.
 
-See the [complete density workflow](../tutorials/density-area.md#complete-density-facade).
+See the [complete density workflow](../tutorials/density-area.md#complete-density-plot).
 
 Both value and density grid directions follow continuous scales and reject explicit `bandPosition`.
 
@@ -1552,19 +1654,20 @@ belong only to the previous mode before validating the final definition.
 ### `createPointMark`
 
 ```javascript
-createPointMark({ blend?, shadow?, clip?, id?, data?, missing?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth? } = {})
+createPointMark({ blend?, shadow?, clip?, id?, data?, maxItems?, missing?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth? } = {})
 ```
 
 Create a point mark using fourteen named shapes or polygons with area/radius normalization.
-`stroke: false` disables the outline and its width at creation. [Marks](../api/marks.md)
+`stroke: false` disables the outline and its width at creation. Point `maxItems` defaults to 50,000 and accepts explicit values through 100,000. [Marks](../api/marks.md)
 
 ### `editPointMark`
 
 ```javascript
-editPointMark({ blend?, shadow?, clip?, target?, missing?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth? })
+editPointMark({ blend?, shadow?, clip?, target?, maxItems?, missing?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth? })
 ```
 
-Change constant point shape, fill, opacity, or outline appearance and rematerialize its concrete items.
+Change point shape, appearance, or `maxItems` capacity and rematerialize its concrete items.
+Explicit `maxItems: undefined` restores the 50,000 default after raw/item preflight.
 `stroke: false` disables the outline and its width. [Marks](../api/marks.md)
 
 ### `createTickMark`
@@ -1633,6 +1736,20 @@ removeMark({ target? })
 
 Remove one stable mark owner and its owned state while preserving source data
 and independently shared resources. [Marks](../api/marks.md)
+
+### `removeReferenceLine`, `removeReferenceBand`, `removeStatisticalReference`, `removeAnnotation`
+
+```javascript
+removeReferenceLine({ target? })
+removeReferenceBand({ target? })
+removeStatisticalReference({ target? })
+removeAnnotation({ target? })
+```
+
+Remove one note of the kind the matching create action made, through
+`removeMark`. Without `target` the note made last, or the only one, is removed;
+a chart that has none, or a `target` of another kind, is returned unchanged.
+[Marks](../api/marks.md)
 
 ### `createLineMark`
 
@@ -1940,15 +2057,17 @@ to use `removeMark`.
 ### `createAnnotation`
 
 ```javascript
-createAnnotation({ clip?, id?, text, anchor?, format?, source?, x?, y?, space?, data?, coordinate?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout? })
+createAnnotation({ clip?, id?, text, anchor?, format?, source?, select?, selection?, x?, y?, space?, data?, coordinate?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout? })
 ```
 
 Create anchored text. Omit x/y/space for a
 final-item mark anchor; `source` selects the mark, otherwise current/unique mark
-inference applies. Provide both x and y for a data anchor; `source` selects one
+inference applies. A mark anchor can use inline `select` or a named `selection` belonging to the same source; both retain final-item grain, and empty membership stays empty. Coordinate anchors reject these options. Provide both x and y for a data anchor; `source` selects one
 complete Cartesian layer whose data, coordinate, scales, field types, and temporal
 units are reused. The annotation participates in automatic domains without becoming
 a source-owned label.
+
+With `space: "screen"`, x and y are finite logical pixels from the local Canvas top-left, increasing right/down. This branch needs no data, scale or coordinate. It rejects source/data/coordinate/membership and keeps its position across resize, margin, data and scale changes. Nested charts apply their existing child transform. `clip:true` clips to the local Canvas. Edit x/y with `editAnnotation`; field encodings and source placement do not apply.
 
 With `space: "plot"`, x and y are finite fractions in `[0,1]`, where x=0 is left
 and y=0 is bottom. Existing `data` is explicit or inferred, and `coordinate` is
@@ -1963,9 +2082,31 @@ can accompany polar and parallel-coordinate charts, including facets. Keep the
 note in its Cartesian plot frame by omitting the chart's polar/parallel coordinate.
 
 Omit `layout` or pass `false` to retain the exact anchor. A layout object accepts
-`layoutLabels` options except `target`. Later changes use `encodeText`, `encodeX/Y`,
+`layoutLabels` options except `target`. Later changes use `editAnnotation`, `encodeText`, `encodeX/Y`,
 `editTextMark`, `layoutLabels`, `removeLabelLayout`, `editScale`, and `removeMark`.
 [Text marks](../api/marks/text.md#createannotationoptions)
+
+### `editAnnotation`
+
+```javascript
+editAnnotation({ target?, text?, format?, x?, y?, placement?, layout?, select?, selection?, all?, blend?, shadow?, clip?, fill?, outline?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, lineHeight?, blockAlign?, inheritColor?, lineCap?, lineJoin?, miterLimit? })
+```
+
+Edit existing Text or attached labels in one atomic change. Available in Full. Choose `target` explicitly,
+otherwise the current Text or one unique Text is used. An empty edit, ambiguous target or invalid child option rejects
+without changing the program or its trace.
+
+`x` and `y` replace existing independent Cartesian constant datums using the same scales, field types and temporal
+units. Existing screen anchors instead use finite local Canvas logical pixels. Supply either or both. Source-owned labels and field-driven or conditional positions reject this patch.
+`text` supplies constant content; `format` alone reformats existing constant content. Style options follow
+`editTextMark`. An encoded dx/dy channel must be edited through its encoding action instead.
+
+For attached labels, exactly one of `select`, `selection`, or `all:true` replaces membership through `editMarkLabelSelection`. Independent annotations reject membership edits. Named selection and source revisions keep their native replay and removal rules.
+
+`placement` uses `editMarkLabelPlacement`; `"auto"` restores its ordinary source anchor. A `layout` object uses
+`layoutLabels`, and `false` removes collision layout. These edits retain source ownership, selection, replay and
+removal behavior. The action also accepts ordinary Text layers; no separate annotation registry is required.
+[Text marks](../api/marks/text.md#editannotationoptions)
 
 ### `createTextMark`
 
@@ -1986,7 +2127,10 @@ Attached labels accept `inheritColor: "fill" | "stroke" | false` to follow sourc
 Explicit fill overrides inheritance. Inheritance adds no color scale or duplicate legend.
 `rotation` accepts a finite legacy number in radians or an explicit
 `{ value, unit: "degrees" | "radians" }` object; both normalize to concrete
-radians. `createMarkLabels`, `createAnnotation`, and `editTextMark` share this
+radians. A bare number is radians in every rotation
+option and may not exceed one full turn: a larger one is rejected
+(`reason: "rotation-unit"`) with the degrees form to write. `"deg"` and `"rad"`
+are short spellings of the units. `createMarkLabels`, `createAnnotation`, and `editTextMark` share this
 input contract. Newlines split text into resolved lines; `lineHeight` sets pixel spacing
 (default `1.2 * fontSize`). `blockAlign: "first"` anchors the first line; `"middle"`
 centers the entire block vertically. Empty internal lines are retained.
@@ -2029,7 +2173,7 @@ semantic base positions. [Text marks](../api/marks/text.md)
 | Action | Supported marks | Field types | Important modes |
 | --- | --- | --- | --- |
 | `encodeX` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or bin |
-| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count |
+| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin |
 | `encodeX2` / `encodeY2` | area, ranged bar, rect, rule | area/ranged bar/rect/rule: matching primary | secondary field; rule, area, and rect also accept datum |
 | `encodeTheta` | point, line, arc | point/line: quantitative, temporal, ordinal, nominal; arc: quantitative, ordinal, nominal | arc maps direct quantitative values, category counts, or category-weighted sums to proportional sectors |
 | `encodeR` | point, line, arc | point/line/arc: quantitative | radial position; arc combines it with a categorical theta band |
@@ -2085,7 +2229,7 @@ encodeX({ target?, conditions: [{ when, value }], otherwise })
 Create or compatibly replace an x encoding for the supported mark/type pairs in
 the matrix above. Rects accept a discrete x band or the primary x edge of a
 complete x/x2 range. Bars accept binned x, vertical categories, or a horizontal
-aggregate measure. Rules, Rects, and independent Text accept exactly one field or datum. Datum positions infer
+aggregate or count measure opposite a binned y. Rules, Rects, and independent Text accept exactly one field or datum. Datum positions infer
 finite numbers as quantitative and other supported scalars as nominal; field
 rules require an explicit field type. All-constant independent Text materializes
 once; any field-bound x, y, or text encoding selects row grain.
@@ -2097,7 +2241,7 @@ See [Conditional encodings](../api/encodings.md#choose-appearance-with-condition
 ### `encodeY`
 
 ```javascript
-encodeY({ field?, target?, fieldType?, aggregate?, stack?, coordinate?, scale? })
+encodeY({ field?, target?, fieldType?, aggregate?, stack?, coordinate?, bin?, scale? })
 encodeY({ datum, target?, fieldType?, coordinate?, scale? }) // rule, rect, area, independent text
 encodeY({ target?, conditions: [{ when, value }], otherwise })
 ```
@@ -2105,10 +2249,11 @@ encodeY({ target?, conditions: [{ when, value }], otherwise })
 Create or compatibly replace a y encoding. With bar marks, a quantitative y
 measure plus ordinal/temporal x produces vertical bars; ordinal/temporal y plus
 a quantitative aggregate x produces horizontal bars. Orientation is inferred
-from the complete pair and is not stored separately. Bar stack accepts
+from the complete pair and is not stored separately. A binned quantitative y
+plus a count or aggregate x produces a horizontal histogram. Bar stack accepts
 `"zero"`, `"normalize"`, or `null`.
 Aggregate values may be scalar names or parameterized quantile
-and ordered first/last objects. A complete histogram x/y pair materializes concrete rects.
+and ordered first/last objects. A complete histogram pair, binned on either position, materializes concrete rects.
 Rects accept a discrete y band or the primary y edge of a complete y/y2 range.
 Rules, Rects, and independent Text use the same datum inference as x. Attached
 source-owned Text continues to reject direct position replacement.
@@ -2223,7 +2368,9 @@ orderCategories({ target?, channel, by, direction? })
 Assign explicit or computed semantic order to a nominal/ordinal Cartesian x/y or
 Polar theta position. Omitted explicit values and computed ties preserve source
 first-appearance order. The scale, connected marks, axis, and selection-item
-order are updated together. [Category ordering](../api/position/category-ordering.md)
+order are updated together. On summarized dot plots, counts and input-field
+aggregates use the observations, while ordering by a displayed output field
+uses the summary. [Category ordering](../api/position/category-ordering.md)
 
 ### `removeCategoryOrder`
 
@@ -2349,13 +2496,14 @@ See [Conditional encodings](../api/encodings.md#choose-appearance-with-condition
 
 ```javascript
 encodeHistogram({
-  field, target?, coordinate?, maxBins?, binStep?, binBoundaries?,
+  field, target?, coordinate?, orientation?, maxBins?, binStep?, binBoundaries?,
   stack?, xScale?, yScale?
 })
 ```
 
-Compose binned bar `encodeX` and count `encodeY` as one atomic
-histogram action. Choose at most one of `maxBins`, `binStep`, and
+Compose a binned bar position and its count as one atomic histogram action:
+`encodeX` then `encodeY` by default, `encodeY` then `encodeX` for
+`orientation: "horizontal"`. Choose at most one of `maxBins`, `binStep`, and
 `binBoundaries`. `maxBins` defaults to `10`; `stack` defaults to `"zero"`.
 Use `stack: "normalize"` for a unit-height partition.
 [Encodings](../api/encodings.md)
@@ -2689,7 +2837,7 @@ both cases. Switching width modes also refreshes shared marks and axis guides.
 ```javascript
 createRegression({
   target?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?,
-  confidenceMethod?, level?, confidence?, interval?, band?, line?
+  confidenceMethod?, level?, confidence?, interval?, band?, line?, sourceBinding?
 })
 ```
 
@@ -2697,6 +2845,12 @@ Infer an eligible point layer and create immutable fitted data, optional grouped
 interval-band paths, and grouped line paths. Method defaults to `"linear"`;
 polynomial degree to `2`; LOESS degree to `1`, span to `0.75`, and `robustIterations` to `0`.
 Set LOESS `degree: 2` for local quadratic fits.
+Called without `x` and `y`, the regression follows its points
+(`sourceBinding: "follow"`): later edits to their data, fields, or series fit it
+again, and `editPlot` and `switchMark` keep it. Stating `x` or `y` makes it
+`"fixed"`. `groupBy` is a field, `false` for one fit, or `true` for the series
+of the points, which is also what omission means. On points that already have
+a regression the call revises that regression with what it states.
 [Regression](../api/regression.md)
 
 ### `editRegression`
@@ -2704,14 +2858,29 @@ Set LOESS `degree: 2` for local quadratic fits.
 ```javascript
 editRegression({
   target?, data?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?,
-  confidenceMethod?, level?, confidence?, interval?, band?, line?
+  confidenceMethod?, level?, confidence?, interval?, band?, line?, sourceBinding?
 })
 ```
 
 Revise the model through its stable point owner. Data-role or statistical
 changes create and rebind one immutable derived-data revision; `groupBy: false`
 removes grouping. Component-only changes retain the current fitted rows.
+Naming `data`, `x`, or `y` makes a following regression fixed to them, and
+`groupBy: true` hands a named grouping back to the series of the points.
 [Regression](../api/regression.md#editing-a-regression)
+
+### `removeRegression`
+
+```javascript
+removeRegression({ target? })
+```
+
+Remove a regression's fitted line, band, and fitted data and keep the points it
+was fitted to with their scales and guides. `target` is the id of the points, or
+of the band or line; omission resolves the current or only regression. A
+regression plot becomes a scatter plot. With no regression in the chart the call
+changes nothing.
+[Regression](../api/regression.md#removing-a-regression)
 
 ### `createErrorBar`
 
@@ -2887,6 +3056,20 @@ or a chart without marks still fails. On facet parents this action updates the r
 and rederives its panels while preserving the parent title and guide policy.
 [Guides](../api/guides.md)
 
+
+### `removeAxes`, `removeGuides`
+
+```javascript
+removeAxes()
+removeGuides({ axes?, grid?, legend? })
+```
+
+The symmetric removals of `createAxes` and `createGuides`. `removeAxes` removes
+every axis the chart shows; `removeGuides` removes axes, grid and every legend,
+or only the kinds named `true` (a kind named `false` is kept). Each kind's own
+removal runs, so removed guides stay removed through `editPlot` and
+`switchMark` until `createGuides()` brings them back. A chart without them is
+returned unchanged. [Guides](../api/guides.md)
 ### `editAxes`
 
 Complete axis editors accept `visible: false` to hide an axis without removing its style. Use `labels: { visible: false }`, `line: { visible: false }`, `ticks: { visible: false }` or `title: { visible: false }` for individual components. `ticksAndLabels` also accepts visibility on its `ticks` and `labels` children. Set the same flag to `true` to restore it. Flags are independent and retained through automatic guides and resizing; relative-anchor geometry stays stable.
@@ -2899,7 +3082,7 @@ Chart-authoring action. Edit existing axes in one atomic call. Each selected opt
 
 ```js
 // Fragment: program already contains x and y axes.
-program.editAxes({
+const restyled = program.editAxes({
   x: { labels: { fontSize: 11 } },
   y: { ticksAndLabels: { count: 4, labels: { fontSize: 11 } } }
 });
@@ -3288,13 +3471,15 @@ dependent replay that would invalidate a stored exact sample fails atomically.
 
 ```javascript
 editLegendBlock({
-  target, channel, title?, values?, count?, order?, gap?, text?, symbol?, labelMap?
+  target?, channel?, title?, values?, count?, order?, gap?, text?, symbol?, labelMap?
 })
 ```
 
 Edit one logical legend block without changing sibling blocks on the same mark.
-Both the mark `target` and a channel currently represented by the legend are
-required. Merged categorical channels share one block identity, so selecting
+The mark `target` and a channel currently represented by the legend name the
+block; each may be left out when the chart has only one candidate, and
+otherwise the call is refused with `reason: "ambiguous-target"` and the
+`candidates`. Merged categorical channels share one block identity, so selecting
 color or shape in a color-and-shape block edits the same state.
 
 Continuous size, opacity, and stroke-width blocks accept exact `values` or an
@@ -3549,6 +3734,38 @@ createCalendarLayout({ id?, data?, date, value?, start, end, timeZone, weekStart
 
 Store civil-day aggregates, week/weekday cells and month boundaries. See [Calendar plots](../api/calendar.md#createcalendarlayout).
 
+### `createTablePlot`
+
+```js
+createTablePlot({ id?, data?, coordinate?, columns, sortBy?, rowLimit?, rowHeight?, padding?, header?, cells?, labels?, headerStyle?, footerStyle?, bars?, sparklines?, color?, clip? })
+```
+
+Draw keyed cells with text, bars, sparklines and explicit whole-source footer summaries. Full only. See [Table plots](../api/table.md).
+
+### `editTablePlot`
+
+```js
+editTablePlot({ target?, data?, coordinate?, columns?, sortBy?, rowLimit?, rowHeight?, padding?, header?, cells?, labels?, headerStyle?, footerStyle?, bars?, sparklines?, color?, clip? })
+```
+
+Patch table meaning and appearance while preserving typed row and column identities. See [Table plots](../api/table.md).
+
+### `createTrailPlot`
+
+```js
+createTrailPlot({ id?, data?, coordinate?, x?, y?, theta?, radius?, width, groupBy?, order?, missing?, curve?, tension?, lineJoin?, lineCap?, miterLimit?, fillRule?, closed?, body?, color?, clip?, blend?, guides? })
+```
+
+Draw a filled ribbon with an explicit screen width at each sample. Choose Cartesian x/y or Polar theta/radius. See [Trail plots](../api/trail.md).
+
+### `editTrailPlot`
+
+```js
+editTrailPlot({ target?, data?, coordinate?, x?, y?, theta?, radius?, width?, groupBy?, order?, missing?, curve?, tension?, lineJoin?, lineCap?, miterLimit?, fillRule?, closed?, body?, color?, clip?, blend?, guides? })
+```
+
+Patch native series meaning and appearance while preserving typed logical identity. See [Trail plots](../api/trail.md).
+
 ### `createWaterfallPlot`
 
 ```javascript
@@ -3616,7 +3833,7 @@ Edit a calendar plot while preserving day identities and source lineage. See [Ca
 ### `createGeometryData`
 
 ```javascript
-createGeometryData({ id, format, values, coordinateKind, featureKey?, topoObject?, limits? })
+createGeometryData({ id, format, values, coordinateKind, featureKey?, topoObject?, polygonWinding?, limits? })
 ```
 
 Normalize a geographic or planar GeoJSON/TopoJSON source with immutable feature identities and retained source values. See [Geometry sources](../api/geometry.md#creategeometrydata).
@@ -3624,7 +3841,7 @@ Normalize a geographic or planar GeoJSON/TopoJSON source with immutable feature 
 ### `editGeometryData`
 
 ```javascript
-editGeometryData({ target?, values?, coordinateKind?, topoObject?, limits? })
+editGeometryData({ target?, values?, coordinateKind?, topoObject?, polygonWinding?, limits? })
 ```
 
 Revise a geometry source atomically while preserving its format and feature-key policy. See [Geometry sources](../api/geometry.md#editgeometrydata).
@@ -3646,6 +3863,25 @@ editGeoJoinData({ target?, geometry?, data?, geometryKey?, dataKey? })
 
 Revise join inputs or key paths and refresh all dependent projections and geographic marks atomically.
 See [Geometry and projections](../api/geometry.md#editgeojoindata).
+
+### `createGeoRouteData`
+
+```javascript
+createGeoRouteData({ id, routes, coordinateKind })
+```
+
+Interpret retained graph edge samples as geographic or planar LineStrings with original edge identity and rows.
+See [Geometry and projections](../api/geometry.md#creategeoroutedata).
+
+### `editGeoRouteData`
+
+```javascript
+editGeoRouteData({ target?, routes?, coordinateKind? })
+```
+
+Revise the route source or coordinate interpretation and refresh dependent geographic consumers atomically.
+See [Geometry and projections](../api/geometry.md#editgeoroutedata).
+
 
 ### `createGeoLODData`
 
@@ -3681,10 +3917,18 @@ editProjection({ target?, type?, centerDeg?, rotateDeg?, parallelsDeg?, scalePx?
 
 Edit a projection atomically. Explicit scale or translation detaches an existing geometry fit. See [Geometry and projections](../api/geometry.md#editprojection).
 
+### `navigateProjection`
+
+```javascript
+navigateProjection({ target?, operation })
+```
+
+Navigate a projection with explicit pan, anchored zoom, pinch, rotation, fit, reset or native Canvas resize. Use a saved `getProjectionView` snapshot for reset parameters. Existing projection/Canvas children retain exact resources, consumer refresh and immutable failure.
+
 ### `createGeoShapeMark`
 
 ```javascript
-createGeoShapeMark({id?, coordinate?, geometry?, interpolation?, routeHint?})
+createGeoShapeMark({id?, coordinate?, geometry?, interpolation?, routeHint?, radiusPx?, capacity?, ...style})
 ```
 
 Create projected geographic GeoShapeMark geometry with native style. See [Geometry and projections](../api/geometry.md#creategeoshapemark).
@@ -3692,7 +3936,7 @@ Create projected geographic GeoShapeMark geometry with native style. See [Geomet
 ### `editGeoShapeMark`
 
 ```javascript
-editGeoShapeMark({target?, coordinate?, geometry?, interpolation?, routeHint?})
+editGeoShapeMark({target?, coordinate?, geometry?, interpolation?, routeHint?, radiusPx?, capacity?, ...style})
 ```
 
 Edit projected geographic GeoShapeMark geometry with native style. See [Geometry and projections](../api/geometry.md#editgeoshapemark).
@@ -3700,7 +3944,7 @@ Edit projected geographic GeoShapeMark geometry with native style. See [Geometry
 ### `createGeoPointMark`
 
 ```javascript
-createGeoPointMark({id?, coordinate?, geometry?, interpolation?, routeHint?})
+createGeoPointMark({id?, coordinate?, geometry?, interpolation?, routeHint?, radiusPx?, radiusDeg?, capacity?, ...style})
 ```
 
 Create projected geographic GeoPointMark geometry with native style. See [Geometry and projections](../api/geometry.md#creategeopointmark).
@@ -3708,7 +3952,7 @@ Create projected geographic GeoPointMark geometry with native style. See [Geomet
 ### `editGeoPointMark`
 
 ```javascript
-editGeoPointMark({target?, coordinate?, geometry?, interpolation?, routeHint?})
+editGeoPointMark({target?, coordinate?, geometry?, interpolation?, routeHint?, radiusPx?, radiusDeg?, capacity?, ...style})
 ```
 
 Edit projected geographic GeoPointMark geometry with native style. See [Geometry and projections](../api/geometry.md#editgeopointmark).
@@ -3716,7 +3960,7 @@ Edit projected geographic GeoPointMark geometry with native style. See [Geometry
 ### `createGeoLineMark`
 
 ```javascript
-createGeoLineMark({id?, coordinate?, geometry?, interpolation?, routeHint?})
+createGeoLineMark({id?, coordinate?, geometry?, interpolation?, routeHint?, capacity?, ...style})
 ```
 
 Create projected geographic GeoLineMark geometry with native style. See [Geometry and projections](../api/geometry.md#creategeolinemark).
@@ -3724,15 +3968,31 @@ Create projected geographic GeoLineMark geometry with native style. See [Geometr
 ### `editGeoLineMark`
 
 ```javascript
-editGeoLineMark({target?, coordinate?, geometry?, interpolation?, routeHint?})
+editGeoLineMark({target?, coordinate?, geometry?, interpolation?, routeHint?, capacity?, ...style})
 ```
 
 Edit projected geographic GeoLineMark geometry with native style. See [Geometry and projections](../api/geometry.md#editgeolinemark).
 
+### `createGeoAnnotation`
+
+```js
+createGeoAnnotation({ id?, coordinate?, anchor, text, ...textStyle })
+```
+
+Attach native Text to a semantic geographic position or original feature centroid. See [Geometry and projections](../api/geometry.md#creategeoannotation).
+
+### `editGeoAnnotation`
+
+```js
+editGeoAnnotation({ target?, coordinate?, anchor?, text?, ...textStyle })
+```
+
+Edit the annotation while preserving omitted intent, original feature identity and native Text styles. See [Geometry and projections](../api/geometry.md#editgeoannotation).
+
 ### `createGraticule`
 
 ```javascript
-createGraticule({id?, coordinate?, stepDeg?, extentDeg?, precisionDeg?})
+createGraticule({id?, coordinate?, stepDeg?, extentDeg?, precisionDeg?, capacity?, ...style})
 ```
 
 Create projected geographic Graticule geometry with native style. See [Geometry and projections](../api/geometry.md#creategraticule).
@@ -3740,7 +4000,7 @@ Create projected geographic Graticule geometry with native style. See [Geometry 
 ### `editGraticule`
 
 ```javascript
-editGraticule({target?, coordinate?, stepDeg?, extentDeg?, precisionDeg?})
+editGraticule({target?, coordinate?, stepDeg?, extentDeg?, precisionDeg?, capacity?, ...style})
 ```
 
 Edit projected geographic Graticule geometry with native style. See [Geometry and projections](../api/geometry.md#editgraticule).
@@ -4139,7 +4399,10 @@ checks use their full bounds. Returning to single-line text removes the old line
 
 Cartesian title `rotation` accepts a finite legacy number in radians or
 `{ value, unit: "degrees" | "radians" }`. Both forms normalize to concrete
-radians. Polar component `angle` remains degree-valued placement.
+radians. A bare number is radians in every rotation
+option and may not exceed one full turn: a larger one is rejected
+(`reason: "rotation-unit"`) with the degrees form to write. `"deg"` and `"rad"`
+are short spellings of the units. Polar component `angle` remains degree-valued placement.
 
 Cartesian title `overlap` is `"error"` by default. Explicit `"allow"` permits only
 that title to intersect labels of its own axis. Label-label overlap and Canvas

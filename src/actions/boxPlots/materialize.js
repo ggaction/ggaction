@@ -1,4 +1,5 @@
 import { boxBarWidth, boxWhiskerAppearance } from "./options.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { applyFacadeGuides } from "../charts/shared.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -10,6 +11,7 @@ import {
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import { resolveBoxOrientation } from "./resolve.js";
+import { boxSeriesField, boxSummaryGrouping, boxWhiskerOffset, placeBoxSeriesPart } from "./series.js";
 import { requestedRectStyleDetails } from "../../grammar/roundedRect.js";
 import { requestedStrokeDetails } from "../../grammar/strokeStyle.js";
 import { resolvePlotGraphicPlacement } from
@@ -33,9 +35,9 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
     if (x?.field === undefined || y?.field === undefined) return this;
     const orientation = resolveBoxOrientation(x, y);
     if (orientation === undefined) {
-      throw new Error(
+      throw annotateError(new Error(
         "createBoxPlot requires one categorical axis and one quantitative axis."
-      );
+      ), { code: "invalid-value", candidates: ["x", "y"] });
     }
     const category = orientation === "vertical" ? x : y;
     const measure = orientation === "vertical" ? y : x;
@@ -46,6 +48,8 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
     const whiskerId = `${ownerId}Whisker`;
     const medianId = `${ownerId}Median`;
     const outlierId = `${ownerId}Outliers`;
+    const series = boxSeriesField(config.color, category.field);
+    const layout = { ownerId, series, color: config.color, orientation };
     const boxStyleDetails = requestedRectStyleDetails(config.box, "Box body");
     let next = this._withMarkConfig(ownerId, {
       ...this.markConfigs[ownerId],
@@ -56,6 +60,7 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
         orientation,
         category: category.field,
         measure: measure.field,
+        ...(series === undefined ? {} : { series }),
         summaryId,
         whiskerId,
         medianId,
@@ -73,6 +78,7 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
       id: summaryId,
       source,
       category: category.field,
+      ...boxSummaryGrouping(series),
       field: measure.field,
       ...(config.summary === undefined ? {} : { summary: config.summary }),
       whisker: config.whisker.type,
@@ -86,6 +92,7 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
       deriveBoxData(sourceRows, normalizeBoxTransform({
         type: "boxOutlier",
         category: category.field,
+        ...boxSummaryGrouping(series),
         field: measure.field,
         whisker: config.whisker.type,
         factor: config.whisker.factor
@@ -95,6 +102,7 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
         id: outlierDataId,
         source,
         category: category.field,
+        ...boxSummaryGrouping(series),
         field: measure.field,
         whisker: config.whisker.type,
         factor: config.whisker.factor
@@ -144,6 +152,7 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
               scale: { id: category.scale }
             }
           }),
+      ...boxWhiskerOffset(ownerId, series, config.color, orientation),
       coordinate: layer.coordinate,
       stroke: "#111111",
       strokeWidth: 1.5,
@@ -162,7 +171,9 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
         ...resolvePlotGraphicPlacement(next, next.graphicSpec.objects.plotBorder === undefined
           ? {} : { before: "plotBorder" })
       })
-      .rematerializeBarMark({ id: ownerId })
+      .rematerializeBarMark({ id: ownerId });
+    // The median spans the body, so the body takes its slot first.
+    next = placeBoxSeriesPart(next, ownerId, layout)
       .createBoxMedian({
         id: medianId,
         owner: ownerId,
@@ -189,11 +200,13 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
         coordinate: layer.coordinate,
         categoryScale: category.scale,
         measureScale: measure.scale,
+        fill: config.outlier.fill,
         shape: config.outlier.shape,
         radius: config.outlier.radius,
         opacity: config.outlier.opacity,
         ...requestedStrokeDetails(config.outlier, "Box outlier")
       });
+      next = placeBoxSeriesPart(next, outlierId, layout);
     }
     next = next._withMarkConfig(ownerId, {
       ...next.markConfigs[ownerId],

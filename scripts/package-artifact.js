@@ -18,15 +18,14 @@ import { fileURLToPath } from "node:url";
 
 import { transformSync } from "esbuild";
 import { npmInvocation } from "./npm-command.js";
+import { recordMeasuredSizes, sizeCeilings } from "./size-ceilings.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 
-export const PACKAGE_LIMITS = Object.freeze({
-  entries: 1059,
-  packedBytes: 1513000,
-  unpackedBytes: 6887000
-});
+// The release's measured artifact plus the margin of scripts/size-ceilings.js;
+// see that file for the policy. Nothing here is edited by hand.
+export const PACKAGE_LIMITS = sizeCeilings().package;
 
 const REQUIRED_FILES = Object.freeze([
   "CHANGELOG.md",
@@ -104,7 +103,10 @@ const COMPACT_JAVASCRIPT_FILES = Object.freeze([
   "src/grammar/numeric.js",
   "src/actions/guides/legends/continuous/common.js",
   "src/actions/guides/legends/continuous/colorSymbols.js",
-  "src/actions/guides/legends/sampling.js",
+  "src/grammar/legendSampling.js",
+  "src/materialization/guides/legendLayout.js",
+  "src/materialization/guides/legendSamples.js",
+  "src/materialization/guides/legendGradient.js",
   "src/actions/guides/legends/continuous/gradient.js",
   "src/grammar/scales/transformed.js",
   "src/grammar/scales/definition.js",
@@ -274,8 +276,14 @@ export function validatePackageManifest(manifest) {
   return manifest;
 }
 
-export function inspectPackageArtifact({ cwd = root } = {}) {
-  return validatePackageManifest(runPack(["--dry-run"], cwd));
+export function inspectPackageArtifact({ cwd = root, recordSizes = false } = {}) {
+  const manifest = runPack(["--dry-run"], cwd);
+  if (recordSizes) {
+    recordMeasuredSizes("package", {
+      entries: manifest.entryCount, packedBytes: manifest.size, unpackedBytes: manifest.unpackedSize
+    });
+  }
+  return validatePackageManifest(manifest);
 }
 
 export async function createPackageArtifact({
@@ -300,7 +308,7 @@ export async function createPackageArtifact({
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const result = process.argv.includes("--pack")
     ? await createPackageArtifact()
-    : inspectPackageArtifact();
+    : inspectPackageArtifact({ recordSizes: true });
   process.stdout.write(`${JSON.stringify({
     name: result.name,
     version: result.version,

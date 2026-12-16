@@ -34,15 +34,19 @@
   ],
   "wraps": [
     "createBarMark",
-    "encodeY",
     "encodeX",
+    "encodeY",
+    "createGuides",
     "encodeColor",
     "encodeBarWidth",
-    "createGuides",
     "encodeYRange",
     "encodeXRange"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default",
@@ -88,7 +92,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "id",
@@ -141,6 +145,36 @@
       "type": "BarRangePositionChannel | BarRangeOppositePositionChannel | ({ field: string; bin?: undefined; fieldType: \"temporal\"; temporalUnit?: TemporalInputUnit | undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions | undefined; } & { ...; }) | ({ ...; } & ... 1 more ... & { ...; }..."
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<AggregateOperation> | undefined"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -151,6 +185,15 @@
     "createBarPlot({ x: { lower, upper, scale? }, y, width?, guides? })"
   ],
   "snippet": "program.createBarPlot({ x: \"x\", y: \"y\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createBarPlot x must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createBarPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, orientation, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createbarplot"
 }

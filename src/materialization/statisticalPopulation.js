@@ -6,6 +6,7 @@ import { findSemanticScale } from "../selectors/scales.js";
 import { findSelectionPolicy } from "./selection/policies/index.js";
 import { deriveStatisticalReferenceValues, normalizeReferenceStatistics, normalizeReferencePopulation, normalizeReferenceGroupBy } from "../grammar/statisticalReference.js";
 import { scalarKey } from "../grammar/transformKeys.js";
+import { transformGroupFields } from "../grammar/transformGroups.js";
 import { isAggregate } from "../grammar/aggregate.js";
 import { deriveLineSeries, resolveLineBins } from "../grammar/lineSeries.js";
 import { resolveConsumerValuesForDataset } from "./scales/consumers/index.js";
@@ -74,11 +75,7 @@ export function resolveBoundPopulation(program, source, config, referenceId) {
       if (!parent.values.every(row => Object.hasOwn(row, config.field.field))) return { dataset };
       field = config.field.field;
     }
-    const groupFields = transform.category === undefined
-      ? [...(Array.isArray(transform.groupBy) ? transform.groupBy
-        : transform.groupBy === undefined ? [] : [transform.groupBy]),
-        ...(transform.placement?.split?.field === undefined ? [] : [transform.placement.split.field])]
-      : [transform.category];
+    const groupFields = transformGroupFields(transform);
     const groupKey = row => JSON.stringify(groupFields.map(key => row?.[key]));
     const observedGroups = new Set(dataset.values.map(row =>
       transform.type === "horizon" && groupFields.length
@@ -260,7 +257,6 @@ function resolvePopulationValues(
       );
       const derived = deriveLineSeries(dataset.values, source, {
         ...(bins === undefined ? {} : { xBinBoundaries: bins.boundaries }),
-        allowSingleton: true,
         xDomain: program.resolvedScales[source.encoding.x.scale]?.domain,
         yDomain: program.resolvedScales[source.encoding.y.scale]?.domain
       });

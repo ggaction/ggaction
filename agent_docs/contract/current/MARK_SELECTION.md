@@ -101,16 +101,50 @@ type MarkSelector =
 ## `filterMarks`
 
 - Signature: `filterMarks({ target?, mode?: "replace" | "compose", recompute?: boolean, ...selector })`
+- `mode`: 생략할 수 있다. 생략한 반복 호출은 selector의 subject(grain과 `field`/`channel`/`property` 이름)로 읽는다:
+  같은 subject의 앞선 selector는 그 자리에서 새 selector로 교체하고, 다른 subject의 selector와는 compose(AND)한다
+  (`restateMarkFilter`, `src/grammar/markFilter.js`). 즉 같은 field를 다시 말하면 그 field의 조건을 고치고, 다른
+  field를 말하면 조건을 더한다. `"replace"`는 앞선 selector를 모두 버리고 `"compose"`는 모두 유지한 채 덧붙이는
+  명시적 override다. Evidence: `test/unit/actions/data/filter-marks-restated.test.js`.
 - Target and selection: `selectMarks`와 같은 target inference, selector normalization, native item/stack grain을
   사용한다. Point field selection은 position/size가 아직 없어도 row grain에서 동작하며 channel/property와
   non-point mark는 materialized final items를 요구한다.
+- Field selector는 row에 대한 진술이다. 모든 final item이 그 field의 값 하나를 가지면 item을 그 값으로 고른다.
+  그렇지 않으면(여러 row를 요약하는 item: aggregate bar, arc sector, histogram bin) layer data의 row를 직접
+  고른다(`resolveMarkFilterSelection`, `src/materialization/selection/filter.js`). Mark가 자기 summary
+  dataset(dot/lollipop/area의 `summary`, box의 `boxSummary`/`boxOutlier`, violin의 `density`, `ecdf`)을 읽고
+  item이 그 field를 갖지 않으면 filter dataset은 summary가 읽는 observation row 위에 만들어지고, owner closure의
+  summary dataset들이 그 filtered row를 읽도록 revision된다(`markConfigs[target].markFilter.dataset`이 그
+  dataset이며 `layer.data`가 아니다). 이 recipe는 field selector만 받으며 그 밖은 `selection-grain`으로 거부한다.
+  `editPlot`/`switchMark` rebuild와 `reviseData`는 같은 recipe를 row에 다시 적용하고 `removeMarkFilter`는 summary를
+  원래 row로 되돌린다. Evidence: `test/unit/actions/data/filter-marks-rows.test.js`.
 - Effect: selected final items의 source member rows를 원래 source order로 보존하는 immutable
   `${target}FilteredData`를 만들고 `layer[target].data`를 explicit `editSemantic` child로 rebind한다. Stored
   owner와 `markFilter` transform은 canonical source와 ordered normalized selector recipe를 기록한다.
-- Repeated lifecycle: 같은 마지막 selector의 반복은 semantic/graphic idempotent다. 다른 selector를 반복하면
-  `mode`가 필요하다. `replace`는 canonical source에서 새 recipe를 시작하고 `compose`는 기존 recipe 결과에
-  다음 selector를 순서대로 적용한다. 이전 filtered dataset을 downstream dataset이 참조하면 그 snapshot은
-  보존하고 `${target}FilteredData2`, `3`, …의 첫 빈 revision ID를 사용한다.
+- Repeated lifecycle: 같은 마지막 selector의 반복은 semantic/graphic idempotent다. 다른 selector의 반복은 `mode`를
+  요구하지 않고 위 `mode` 규칙으로 recipe를 다시 쓴다. `replace`는 canonical source에서 새 recipe를 시작하고
+  `compose`는 기존 recipe 결과에 다음 selector를 순서대로 적용한다. 이전 filtered dataset을 downstream dataset이 참조하면 그 snapshot은
+  보존하고 `${target}FilteredData2`, `3`, …의 첫 빈 revision ID를 사용한다. Snapshot이 바뀌어도 logical owner가
+  사용하는 이름은 빈 ID가 아니다. 가시성 필터에도 같은 규칙이 적용된다.
+  근거는 `test/unit/actions/data/generated-dataset-ids.test.js`에 있다.
+- Plot members: filter는 완전한 item을 남긴다. Box plot의 whisker·cap·median·outlier와 마찬가지로 endpoint
+  plot의 stem(lollipop), start와 connector(dumbbell)는 owner의 filtered dataset으로 함께 rebind되고
+  `removeMarkFilter`에서 unfiltered dataset으로 돌아간다. 머리 없는 stem이 남지 않으며, category order와
+  filter는 어느 순서로 적용해도 같은 domain이 된다.
+  Member의 `markFilter.empty`는 filter가 item을 하나도 남기지 않았다는 뜻이다. Outlier가 원래 없는 box plot은
+  empty view가 아니며 scale domain을 고정하지 않는다. Upstream data revision은 plan 끝에서 member를 완성된
+  revision에 다시 묶으므로(revised outlier rows, 현재의 empty 여부) 값이 커지는 revision 뒤에도 domain이
+  whisker와 outlier를 포함하고, 대체된 dataset은 모두 release된다. Revision 전체는 하나의 guide layout
+  transaction이라 measured Canvas가 중간 상태를 측정하지 않는다.
+  Evidence: `test/unit/actions/data/mark-filter-companions.test.js`.
+- Later edits beneath a filter: mark filter는 이후의 무관한 편집을 막지 않는다. (1) 필터 아래의 upstream
+  data revision(`editFilteredData({ dependents: "recompute" })` 등)은 revised source에서 mark를 먼저 다시
+  materialize한 뒤 같은 selector recipe를 다시 적용한다. Box plot의 outlier companion은 revision 뒤
+  outlier가 하나도 없어도 source 열 schema를 유지하므로 recipe가 그대로 유효하다. (2) 필터가 걸린
+  mark의 통계 자체를 고치는 owner editor(`editDensity`, `editViolinPlot`, `editBoxPlot`)는 필터를 잠시
+  내려놓고 편집한 뒤 같은 recipe를 다시 건다. Recipe를 새 결과에 다시 적용할 수 없으면
+  `<op> cannot keep the mark filter of "<target>": … Release it with removeMarkFilter({ target }) before this edit.`
+  로 거부하고 state는 바뀌지 않는다. Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
 - Raincloud parent: an explicit facade ID accepts field/item selectors over raw observations and
   recomputes all enabled components. Comparisons, sets, ranges and grouped ranks use the same
   selector algebra. The recipe is retained across appearance/component edits; explicit source
@@ -180,6 +214,12 @@ type MarkSelector =
   shared consumers, fixed positions, retained snapshots, codec, hit items and atomic errors are covered by
   `test/unit/resources/graph-recompute.test.js` and the installed inferred-graph consumer.
 
+- ✅ Covered: field filters on rows the marks summarize for dot, lollipop, aggregate bar, pie, box and histogram,
+  through `removeMarkFilter`, `reviseData`, `switchMark` and `editPlot`, against plots drawn from pre-filtered rows
+  (`test/unit/actions/data/filter-marks-rows.test.js`).
+- ✅ Covered: omitted `mode` on a repeated filter (a same-field filter replaces the earlier one in place, another field
+  composes), explicit `replace`/`compose` and removal restoring every mark
+  (`test/unit/actions/data/filter-marks-restated.test.js`).
 - ✅ Covered: omitted/explicit/invalid target, incomplete point field fallback, all shared selector families and value
   sources, deterministic revision IDs, repeated idempotence, replace/compose distinction, immutable source/earlier
   program and explicit layer rebind.
@@ -218,7 +258,7 @@ type MarkSelector =
 ## `removeMarkVisibility`
 
 - Signature: `removeMarkVisibility({target?} = {})`, Full advanced authoring.
-- Resolve an active visibility owner explicitly, from the current eligible mark, or uniquely. Restore only its source and original histogram policy, release an unreferenced visibility dataset, and explicitly rematerialize dependent marks/scales/guides. Preserve the user filter, selection intent and retained downstream snapshots. Missing/ambiguous owner rejects.
+- Resolve an active visibility owner explicitly or uniquely, never from the mark made last. Restore only its source and original histogram policy, release an unreferenced visibility dataset, and explicitly rematerialize dependent marks/scales/guides. Preserve the user filter, selection intent and retained downstream snapshots. Ambiguous owner rejects; with no active visibility owner the chart is returned unchanged (LIFECYCLE.md).
 
 ### Formal values — `removeMarkVisibility`
 
@@ -232,10 +272,11 @@ type MarkSelector =
 ## `removeMarkFilter`
 
 - Signature: `removeMarkFilter({ target? } = {})`.
-- Resolves an active filter by explicit target, current eligible mark, or unique eligible mark. It restores the canonical
+- Resolves an active filter by explicit target or the unique eligible mark, never by recency (several refuse with `code: "ambiguous-resource"` and `candidates`). It restores the canonical
   source and any captured Histogram bin policy, clears the active owner, rematerializes scales/marks/guides, and releases
   the filtered dataset only when no downstream dataset still references that snapshot.
-- Missing/ambiguous owner and unknown options fail without changing the earlier program. Stored selections and highlights
+- Ambiguous owner, an unknown `target` and unknown options fail without changing the earlier program. A chart or a named
+  mark with no filter is returned unchanged (LIFECYCLE.md). Stored selections and highlights
   remain as intent and are reevaluated against the restored source.
 - A graph plot clears its node-view recipe and restores all nodes/edges from the unchanged graph/layout resources.
 
@@ -335,8 +376,8 @@ type MarkSelector =
 ## `removeMarkHighlight`
 
 - Signature: `removeMarkHighlight({ selection? } = {})`.
-- Resolves the selection by explicit/current/unique rules and requires its active highlight assignment. Missing direct
-  removal is an error; selection intent and current-selection context are preserved.
+- Resolves the selection by explicit/current/unique rules. With no active highlight assignment the chart is returned
+  unchanged (LIFECYCLE.md); selection intent and current-selection context are preserved.
 - Removes only dependent highlight config, clears the target concrete mark and categorical legend symbol baseline, then
   rematerializes the ordinary mark and every remaining same-target highlight in stored order. Stale size, opacity, offset,
   item order or legend-symbol appearance cannot survive the removal.
@@ -360,8 +401,8 @@ type MarkSelector =
   `removeMarkHighlight({ selection })` child first, then removes the selection config and clears matching
   `currentSelection`. Other selection/highlight assignments are preserved.
 - Removes the persistent-selection resource when its last selection consumer is removed. A selection has no independent
-  graphic resource, so selection-only removal does not rematerialize graphics. Missing/ambiguous direct removal fails
-  before state changes.
+  graphic resource, so selection-only removal does not rematerialize graphics. Ambiguous removal and an unknown
+  `selection` id fail before state changes; a chart with no selection is returned unchanged (LIFECYCLE.md).
 
 ### Formal values — `removeMarkSelection`
 
@@ -394,6 +435,13 @@ type MarkSelector =
   override to every attached rect. Assignment intent is stored in `materializationConfigs.highlights`; reapplying the
   same selection immutably replaces it. Every owning mark rematerializer rebuilds base children, resolves selected keys once,
   then passes the same key snapshot to highlight, dimming and ordering children.
+- Plot owner highlight: target이 다른 mark를 소유하면(상자 그림의 수염·중앙선·이상치 등) `highlightTargets`의 모든 구성원에
+  같은 요청을 적용하고, 소유자 highlight에 `groupSelection`과 원래 요청(`groupRequest`: id·target·select·selection을 뺀 옵션)을
+  기록한다. 이후 어떤 action이든 소유자가 **요청 당시 없던** 구성원을 얻으면(예: `editBoxPlot({ outliers: true })`, 수염 방식 변경으로
+  다시 만들어진 이상치) 그 구성원이 같은 요청으로 합류한다(`extendGroupHighlights`, core의 request invariant로 최상위 요청마다 한 번 실행).
+  요청 당시 이미 있던 구성원은 다시 건드리지 않으므로 author가 `removeMarkHighlight`로 푼 구성원은 풀린 채로 남는다.
+  결과: "강조 → plot 편집"과 "plot 편집 → 강조"가 같은 그림을 만든다.
+- Box median span은 소유 상자와 **row로** 짝을 맞춘다. `bringToFront`가 상자의 그리기 순서를 바꿔도 중앙선이 다른 상자에 붙지 않는다.
 - When a categorical selection exactly includes or excludes whole groups matching the target legend field, legend symbols
   reflect selected appearance and complement opacity. Legend labels remain unchanged. Partial/non-corresponding selections
   leave the legend untouched.
@@ -417,6 +465,9 @@ type MarkSelector =
   - ✅ Covered: approved maximum-`y2` item/stack primitive-public pairs and Canvas rematerialization.
 - Complement and ordering
   - ✅ Covered: disabled/default/explicit dimming, selected-last order, disabled front placement and empty-selection no-op.
+- Plot owner highlight through revisions
+  - ✅ Covered: box plot에서 측정값 변경(전용 편집기와 `editPlot` 역할어), 수염 방식 왕복, 수염 계수, 이상치 끄고 켜기 각각에 대해
+    "강조 후 편집"과 "편집 후 강조"의 SVG가 같다. Evidence: `test/unit/actions/charts/box-highlight-carry.test.js`.
 - Persistence and visual equality
   - ✅ Covered: Canvas resize and filtered cardinality rematerialization; approved primitive/public semantic,
     graphic, renderer-call and same-run pixel equality.
@@ -501,3 +552,14 @@ It cannot accompany a Cartesian region, `where`, raw value selectors or `screenP
 resources retain it beside `region`; item-key resources retain `options.screenAngles`. Membership
 continues to use native domain values or logical keys. Incoming set updates retain only their incoming
 metadata; ordinary replacement removes it. Codec rejects malformed angle metadata without repair.
+
+
+## Geographic Text source membership
+
+Attached Text labels of geographic shape, point, line and graticule marks preserve source-item membership
+independently of projection clipping. The source's drawable features and the label's explicit all/inline/named
+selection define that membership; missing or removed features are excluded. Exact opaque Text keys, rows and
+resource lineage are inherited through the native label policy. Session keep-hidden/drop reconciliation uses
+this semantic source grain. Concrete-property predicates and native highlights continue to read the current
+materialized picture. Other Text sources retain their existing final-item semantics. Current-frame activation
+additionally requires the authenticated source, painted shape and scope checks in [Interaction](INTERACTION.md).

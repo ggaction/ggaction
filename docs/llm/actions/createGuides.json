@@ -34,7 +34,9 @@
     "createGrid",
     "createLegend"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "removeGuides"
+  ],
   "supports": {
     "entryPoints": [
       "default",
@@ -85,6 +87,15 @@
     "createGuides({ target?, axes?, grid?, legend? })"
   ],
   "snippet": "program.createGuides({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": createGuides requires at least one selected guide.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGuides option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (axes, grid, legend)."
+    }
+  ],
   "route": "/reference/actions/guides/#createguides"
 }

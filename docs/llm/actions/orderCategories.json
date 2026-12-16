@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "encodings",
   "summary": "Assign explicit or computed semantic order to a nominal/ordinal Cartesian x/y or Polar theta position.",
-  "signature": "orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;",
+  "signature": "orderCategories(options?: TargetedOptions<OrderCategoriesOptions>): ChartProgram;",
   "intents": [
     "order categories",
     "order",
@@ -30,7 +30,11 @@
     "H2"
   ],
   "wraps": [
-    "editSemantic"
+    "editSemantic",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle"
   ],
   "editableVia": [
     "removeCategoryOrder"
@@ -62,8 +66,8 @@
     },
     {
       "name": "channel",
-      "required": true,
-      "type": "\"theta\" | \"x\" | \"y\""
+      "required": false,
+      "type": "\"theta\" | \"x\" | \"y\" | undefined"
     },
     {
       "name": "values",
@@ -73,7 +77,7 @@
     {
       "name": "by",
       "required": false,
-      "type": "\"category\" | \"count\" | CategoryOrderSummary | undefined"
+      "type": "\"category\" | \"count\" | \"value\" | CategoryOrderSummary | undefined"
     },
     {
       "name": "direction",
@@ -82,9 +86,18 @@
     }
   ],
   "callPatterns": [
-    "orderCategories({ channel, target?, values?, by?, direction? })"
+    "orderCategories({ target?, channel?, values?, by?, direction? })"
   ],
   "snippet": "program.orderCategories({ channel: \"x\", by: \"category\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": categorical position mark requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown orderCategories option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, values, by, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#ordercategories"
 }

@@ -38,7 +38,7 @@ const EXPECTED_INVENTORY_BY_ACTION = Object.freeze({
   createGradientPlot: Object.freeze({"paths":32,"literals":32,"typeLiterals":12,"diversity":0}),
   createViolinPlot: Object.freeze({"paths":45,"literals":35,"typeLiterals":13,"diversity":4}),
   createHeatmap: Object.freeze({"paths":54,"literals":58,"typeLiterals":21,"diversity":4}),
-  createHistogram: Object.freeze({"paths":38,"literals":32,"typeLiterals":10,"diversity":4}),
+  createHistogram: Object.freeze({"paths":39,"literals":33,"typeLiterals":11,"diversity":4}),
 });
 
 function targetOption(option) {
@@ -340,14 +340,14 @@ async function buildProjection() {
   return projectionPromise;
 }
 
-test("defines five integration-ready facade recipes and a 315-chart selection schedule", () => {
+test("defines five integration-ready facade recipes and a 320-chart selection schedule", () => {
   assert.deepEqual(REALISTIC_FACADE_OPTION_COUNTS, {
     recipes: 5,
     advanced: 4,
     intermediate: 1,
-    minimumSelections: 315,
+    minimumSelections: 320,
     advancedSelections: 270,
-    intermediateSelections: 45
+    intermediateSelections: 50
   });
   assert.deepEqual(
     REALISTIC_FACADE_OPTION_RECIPES.map(recipe => recipe.expectedDirectActions[0]),
@@ -610,22 +610,22 @@ test("fits baseline and longest authentic titles across every eligible TT facade
   assert.equal(chartCount, 470);
 });
 
-test("locks the role-valid facade scale inventory at 201 paths and 189 literals", async () => {
+test("locks the role-valid facade scale inventory at 202 paths and 190 literals", async () => {
   const target = targetInventory(await inventoryPromise);
-  assert.equal(target.options.length, 201);
-  assert.equal(target.literals.length, 189);
+  assert.equal(target.options.length, 202);
+  assert.equal(target.literals.length, 190);
   assert.equal(target.diversity.length, 12);
   assert.equal(
     createHash("sha256")
       .update([...target.options, ...target.literals].map(item => item.id).sort().join("\n"))
       .digest("hex"),
-    "be9e1286d8eda4d4511d654596d87bb6e6524322a28208ef1ea51e2f40ce2ef4"
+    "69b67f133c4d359c700ac7299dc2942b0ff41a4d18ae002e7114202259e06386"
   );
   assert.equal(target.options.filter(option => option.path.endsWith(".unknown")).length, 0);
   assert.equal(target.literals.filter(requirement => {
     const option = target.options.find(candidate => candidate.id === requirement.optionPath);
     return option.path.endsWith("type");
-  }).length, 68);
+  }).length, 69);
   for (const [action, expected] of Object.entries(EXPECTED_INVENTORY_BY_ACTION)) {
     const options = target.options.filter(option => option.action === action);
     const optionIds = new Set(options.map(option => option.id));
@@ -643,9 +643,9 @@ test("locks the role-valid facade scale inventory at 201 paths and 189 literals"
   }
 });
 
-test("315 actual TT charts cover every target path and literal at least five times across three datasets", async () => {
+test("320 actual TT charts cover every target path and literal at least five times across three datasets", async () => {
   const projection = await buildProjection();
-  assert.equal(projection.chartCount, 315);
+  assert.equal(projection.chartCount, 320);
   assert.ok(projection.datasetCount >= 5);
   for (const option of projection.target.options) {
     assert.equal(meetsMinimum(projection.optionStats.get(option.id)), true, option.id);

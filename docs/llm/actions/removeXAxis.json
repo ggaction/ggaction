@@ -32,7 +32,11 @@
   ],
   "wraps": [
     "editSemantic",
-    "editGraphics"
+    "editGraphics",
+    "editYAxisLine",
+    "editYAxisTicks",
+    "editYAxisLabels",
+    "editYAxisTitle"
   ],
   "editableVia": [],
   "supports": {
@@ -84,6 +88,11 @@
     "removeXAxis({ target?, coordinate?, scale? })"
   ],
   "snippet": "program.removeXAxis({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeXAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (coordinate, scale, target)."
+    }
+  ],
   "route": "/reference/actions/guides/#removexaxis"
 }

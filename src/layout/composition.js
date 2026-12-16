@@ -1,3 +1,4 @@
+import { validateKeys, unknownOption } from "../core/validation.js";
 import { validateCompositionSpacing } from "../core/facetGap.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 
@@ -46,9 +47,7 @@ export function normalizeCompositionPadding(
     throw new TypeError("Composition padding object must contain at least one side.");
   }
   for (const key of keys) {
-    if (!PADDING_KEYS.includes(key)) {
-      throw new Error(`Unknown composition padding option "${key}".`);
-    }
+    validateKeys({ [key]: true }, PADDING_KEYS, "composition padding");
     validateCompositionSpacing(padding[key], `Composition padding.${key}`);
   }
   return cloneAndFreeze({ ...base, ...padding });
@@ -85,7 +84,7 @@ export function normalizeCompositionChildren(children) {
       key => !["id", "width", "height", "widthMode", "heightMode", "plot"].includes(key)
     );
     if (unknown !== undefined) {
-      throw new Error(`Unknown composition child property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown composition child property "${unknown}".`), unknown);
     }
     if (typeof child.id !== "string" || child.id.length === 0) {
       throw new TypeError(`Composition child ${index} requires a non-empty id.`);

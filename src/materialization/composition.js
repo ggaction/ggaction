@@ -1,9 +1,11 @@
+import { hasAction } from "../core/programActions.js";
 import { resolveConcreteGraphicBounds, resolveGraphicParentOffset } from "../grammar/schemas/graphicBounds.js";
 import { layoutCompositionLegends } from "../layout/compositionLegend.js";
 import { compositionLegends } from "./compositionLegends.js";
 import { translateGraphic } from "./graphicTranslation.js";
-import { compositionTitleLayout, materializeCompositionTitle } from "./compositionTitle.js";
-import { resolveGraphicBounds } from "../layout/canvas.js";
+import { compositionTitleLayout, compositionTitleRoom, holdCompositionTitle, materializeCompositionTitle, sameTitleLines } from "./compositionTitle.js";
+import { resolveGraphicBounds, wholePixels } from "../layout/canvas.js";
+import { asksStrictLayout } from "./guides/adoptedLayout.js";
 import { resolveSharedCompositionChildren } from "./compositionScales.js";
 import { resolvePlacedPlotBounds } from "../layout/composition.js";
 import { cloneAndFreeze, freezeOwned } from "../core/immutable.js";
@@ -128,23 +130,42 @@ export function prepareCompositionSnapshots(program) {
       return [id, resizeCompositionPlotExtent(child, dimension, size)];
     }));
   }
-  const title = compositionTitleLayout(program);
-  const padding = { top: 0, bottom: 0, left: 0, right: 0, ...spec.padding };
-  if (title.config) padding[title.config.position] += title.reservation + 8;
-  const baseLayout = resolveCompositionLayout({ direction: spec.direction,
-    children: spec.children.map(id => ({ ...compositionChildDescriptor(id, children[id]),
-      ...(spec.align === "plot" ? { plot: compositionPlotBounds(children[id]) } : {}) })),
-    gap: spec.gap, align: spec.align, padding });
   const legends = compositionLegends(program, children);
-  // Ordinary Canvas compositions also accept low-level graphical programs
-  // with no semantic plot margins. Only collected, plot-anchored guides need
-  // this data-region measurement; start/center/end layout uses child Canvases.
-  const plot = legends.length ? resolvePlacedPlotBounds({ placements: baseLayout.children,
-    plots: baseLayout.children.map(({ id }) => ({ id, ...compositionPlotBounds(children[id]) })) }) : undefined;
-  const retained = legends.length ? retainedCompositionBounds(program, children, baseLayout, legends) : [];
-  const { layout, frames: legendFrames } = layoutCompositionLegends(baseLayout, plot, legends, title, retained);
-  const dx = layout.children[0].x - baseLayout.children[0].x, dy = layout.children[0].y - baseLayout.children[0].y;
-  const retainedBounds = retained.map(b => ({ left: b.left + dx, right: b.right + dx, top: b.top + dy, bottom: b.bottom + dy }));
+  const placedPlot = layout => resolvePlacedPlotBounds({ placements: layout.children,
+    plots: layout.children.map(({ id }) => ({ id, ...compositionPlotBounds(children[id]) })) });
+  const around = title => {
+    const padding = { top: 0, bottom: 0, left: 0, right: 0, ...spec.padding };
+    if (title.config) padding[title.config.position] += title.reservation + 8;
+    for (const [side, extra] of Object.entries(title.room ?? {})) padding[side] += extra;
+    const baseLayout = resolveCompositionLayout({ direction: spec.direction,
+      children: spec.children.map(id => ({ ...compositionChildDescriptor(id, children[id]),
+        ...(spec.align === "plot" ? { plot: compositionPlotBounds(children[id]) } : {}) })),
+      gap: spec.gap, align: spec.align, padding });
+    // Ordinary Canvas compositions also accept low-level graphical programs
+    // with no semantic plot margins. Only collected, plot-anchored guides need
+    // this data-region measurement; start/center/end layout uses child Canvases.
+    const plot = legends.length ? placedPlot(baseLayout) : undefined;
+    const retained = legends.length ? retainedCompositionBounds(program, children, baseLayout, legends) : [];
+    const { layout: measured, frames: legendFrames } = layoutCompositionLegends(baseLayout, plot, legends, title, retained,
+      { exact: asksStrictLayout(program) });
+    const layout = { ...measured, width: wholePixels(measured.width), height: wholePixels(measured.height) };
+    const dx = layout.children[0].x - baseLayout.children[0].x, dy = layout.children[0].y - baseLayout.children[0].y;
+    const retainedBounds = retained.map(b => ({ left: b.left + dx, right: b.right + dx, top: b.top + dy, bottom: b.bottom + dy }));
+    return { title, layout, legendFrames, retainedBounds };
+  };
+  // A title the author gave no width wraps to the row or column it heads:
+  // the children are placed once to learn that width, and again around the
+  // lines the title then has.
+  let placed = around(compositionTitleLayout(program));
+  if (placed.title.config !== undefined && program.titleConfig.maxWidth === undefined) {
+    const wrapped = compositionTitleLayout(program,
+      compositionTitleRoom(program, placed.layout, placedPlot(placed.layout), placed.title.config));
+    if (!sameTitleLines(placed.title, wrapped)) placed = around(wrapped);
+  }
+  // A title that still reaches past the row or column (a width its author
+  // gave, an alongOffset) is held by the composed Canvas.
+  placed = holdCompositionTitle(program, placed, around, current => placedPlot(current.layout));
+  const { title, layout, legendFrames, retainedBounds } = placed;
   const result = { children, layout, title, legends, legendFrames, retainedBounds, titleConfig: program.titleConfig, semanticTitle: program.semanticSpec.title };
   if (!bySpec) { bySpec = new WeakMap(); snapshotCache.set(program.children, bySpec); }
   bySpec.set(spec, result);
@@ -164,7 +185,7 @@ function resizeChildForSnapshot(program, placement) {
   if (program.compositionSpec !== undefined) {
     return program;
   }
-  if (typeof program.editCanvas !== "function") {
+  if (!hasAction(program, "editCanvas")) {
     throw new Error("Automatic composition sizing requires child editCanvas support.");
   }
   return program.editCanvas({
@@ -261,8 +282,13 @@ export function materializeCompositionGraphics(program) {
       plots: layout.children.map(({ id }) => ({ id, ...compositionPlotBounds(children[id]) })) });
     next = materializeCompositionTitle(next, plot, title);
   }
+  const { requestedSize, settledSize } = program.materializationConfigs.canvas ?? {};
   return next._withCanvasConfig({
     margin: ZERO_MARGIN,
-    size: { width: "auto", height: "auto" }
+    size: { width: "auto", height: "auto" },
+    // The whole-figure size asked of the composition stays asked, and the
+    // closest size it was settled at when it cannot have it.
+    ...(requestedSize === undefined ? {} : { requestedSize }),
+    ...(settledSize === undefined ? {} : { settledSize })
   });
 }

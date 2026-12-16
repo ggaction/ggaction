@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {resolveLegendContentSpacing} from "../../../src/layout/legendSpacing.js";
 import {normalizeLegendSpacing,patchLegendSpacing,validateLegendSpacing} from "../../../src/grammar/legendSpacing.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const box=(left,top,right,bottom)=>({left,top,right,bottom});
 const config={position:"right",align:"center",titlePosition:"top"};
@@ -19,12 +20,12 @@ test("spacing omission leaves the existing layout path untouched",()=>{
 });
 
 test("variable occupied rows retain their first anchor and leave exact seven-pixel gaps",()=>{
-  const frozen=JSON.stringify(items),p=resolveLegendContentSpacing({...config,rowPadding:7},items,title);
+  const frozen=stateSnapshot(items),p=resolveLegendContentSpacing({...config,rowPadding:7},items,title);
   assert.deepEqual(p.offsets,[{dx:0,dy:0},{dx:0,dy:-13},{dx:0,dy:-14}]);
   assert.deepEqual(p.titleOffset,{dx:0,dy:0});
   assert.deepEqual(items.map((item,i)=>item.y+p.offsets[i].dy),[90,119,160]);
   assert.equal(119-13-(90+9),7);assert.equal(160-21-(119+13),7);
-  assert.equal(JSON.stringify(items),frozen);
+  assertStateUnchanged(items, frozen);
 });
 
 test("title gap and occupied row gap compose without changing shapes or horizontal columns",()=>{

@@ -12,6 +12,10 @@ import {
       type BinDataOptions,
       type EditBin2DDataOptions,
       type CreateBarPlotOptions,
+      type SwitchCategoryMarkOptions,
+      type EditPlotOptions,
+      type SwitchMarkOptions,
+      type PlotKind,
       type CreateHeatmapOptions,
       type CreateHistogramOptions,
       type CreateLinePlotOptions,
@@ -145,8 +149,10 @@ import {
       .createRectMark({blend:"difference"}).createLineMark({blend:"normal"});
     // @ts-expect-error blend is a closed vocabulary
     chart().editBarMark({blend:"overlay"});
-    // @ts-expect-error Basic does not expose appearance editing
+    // Basic edits the marks it creates, with the same closed vocabulary.
     basicChart().editBarMark({blend:"difference"});
+    // @ts-expect-error blend is a closed vocabulary
+    basicChart().editBarMark({blend:"overlay"});
 
     chart().createCanvas({ plot: { width: 30, height: 30 } })
       .editCanvas({ plot: { width: 60, height: 45 } })
@@ -623,6 +629,26 @@ import {
     basicChart().removePointRadius();
     // @ts-expect-error Basic does not add Rule editing.
     basicChart().editRuleMark({ opacity: 0.5 });
+    const markSwitch: SwitchCategoryMarkOptions = { to: "point", radius: 5, fill: "red" };
+    program.switchCategoryMark(markSwitch)
+      .switchCategoryMark({ target: "teams", to: "bar" });
+    // @ts-expect-error A bar has no point radius.
+    program.switchCategoryMark({ to: "bar", radius: 5 });
+    program.switchCategoryMark({ to: "line" });
+    // @ts-expect-error The switch names a plot kind.
+    program.switchCategoryMark({ to: "sparkle" });
+    // @ts-expect-error The grouped summary action requires the full program.
+    basicChart().switchCategoryMark({ to: "point" });
+    const plotEdit: EditPlotOptions = { y: { aggregate: "mean" }, orientation: "horizontal" };
+    const kind: PlotKind = "lollipop";
+    const markKind: SwitchMarkOptions = { to: kind, x: "category" };
+    program.editPlot(plotEdit).switchMark(markKind).switchMark({ target: "teams", to: "line" });
+    // @ts-expect-error A switch names the kind to draw.
+    program.switchMark({ x: "category" });
+    // @ts-expect-error Only kinds of plot are accepted.
+    program.switchMark({ to: "sparkle" });
+    // @ts-expect-error Plot revision requires the full program.
+    basicChart().editPlot({ orientation: "horizontal" });
     program.createBarPlot({ x: "category", y: "y", bar: { stroke: false } });
     program.createHistogram({ field: "x", bar: { stroke: false } });
     basicChart().createPointMark({ stroke: false });
@@ -1093,14 +1119,21 @@ import {
       rect: { stroke: false, opacity: 0.8 },
       guides: false
     };
+    // A heatmap's color is its summarized value: { field, aggregate }.
+    const summarizedHeatmapColor: CreateHeatmapOptions = {
+      x: "x",
+      y: "y",
+      color: { field: "value", fieldType: "quantitative", aggregate: "mean" }
+    };
+    void summarizedHeatmapColor;
     const invalidHeatmapColorPolicy: CreateHeatmapOptions = {
       x: "x",
       y: "y",
       color: {
         field: "value",
         fieldType: "quantitative",
-        // @ts-expect-error Pre-gridded rect color does not aggregate or lay out series.
-        aggregate: "mean"
+        // @ts-expect-error Rect color does not lay out series.
+        layout: "stack"
       }
     };
     void invalidHeatmapColorPolicy;
@@ -2121,6 +2154,16 @@ chart().createPivotData({id:"badPivot",field:"key",op:"count",value:"amount"});
 chart().createRegressionPlot({ x: "x", y: "y", method: "loess", degree: 2, robustIterations: 2 });
 chart().createRegressionData({ id: "fit", x: "x", y: "y", method: "loess", degree: 1 });
 chart().editRegression({ method: "loess", degree: 2 });
+chart().createRegression({ groupBy: true }).editRegression({ groupBy: false }).editRegression({ groupBy: true });
+chart().createRegressionPlot({ x: "x", y: "y", groupBy: true, sourceBinding: "fixed" });
+chart().removeRegression();
+chart().removeRegression({ target: "points" });
+const removeRegressionOptions: import("ggaction").RemoveRegressionOptions = { target: "points" };
+chart().removeRegression(removeRegressionOptions);
+// @ts-expect-error a regression is removed whole, by the points it was fitted to
+chart().removeRegression({ target: "points", band: false });
+// @ts-expect-error the grouping is a field, false, or true for the points' series
+chart().editRegression({ groupBy: 1 });
 // @ts-expect-error local polynomial degree is bounded
 chart().createRegression({ method: "loess", degree: 3 });
 // @ts-expect-error local quadratic fits do not produce intervals
@@ -2180,6 +2223,9 @@ const withFont = fontBase.createFontResource({ prepared: fontCreate, requestToke
 const fontReplace = await prepareFontResource(withFont, { kind: "replace", target: "font", ...fontSource }, fontHost);
 withFont.replaceFontResource({ prepared: fontReplace, requestToken: "current" });
 const fontMetrics = await prepareTextMetrics(withFont, { id: "measured", fonts: ["font"] }, fontMetricsHost);
+await prepareTextMetrics(withFont, { id: "reflow", fonts: ["font"], axisLabelReflow: true }, fontMetricsHost);
+// @ts-expect-error axis reflow preparation is an explicit boolean
+await prepareTextMetrics(withFont, { id: "bad-reflow", fonts: ["font"], axisLabelReflow: "true" }, fontMetricsHost);
 const exactFontProgram = withFont.applyTextMetrics({ prepared: fontMetrics, requestToken: "current" });
 const preparedFonts = await prepareFontRendering(exactFontProgram, fontRenderHost);
 render(exactFontProgram, {} as CanvasRenderingContext2D, { fonts: preparedFonts });

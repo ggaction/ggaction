@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const styles = [{}, { symbol: { radius: 40 } }, { symbol: { stroke: "black", strokeWidth: 40 } },
   { labels: { fontSize: 80 } }, { titleStyle: { fontSize: 80 } },
   { symbol: { radius: 30, stroke: "black", strokeWidth: 20 }, labels: { fontSize: 50 }, titleStyle: { fontSize: 60 } }];
 function base() {
-  return chart().createCanvas({ width: 2400, height: 2000, margin: 500 })
+  return chart().createCanvas({ layout: "strict", width: 2400, height: 2000, margin: 500 })
     .createData({ values: [{ x: 0, y: 0, m: 0, g: "A" }, { x: 10, y: 10, m: 10, g: "B" }] })
     .createPointMark({ id: "points" }).encodeX({ field: "x" }).encodeY({ field: "y" })
     .encodeOpacity({ field: "m" });
@@ -32,7 +34,7 @@ function assertSpacing(p, single = true) {
       const gap = c.position === "right" ? labels[i].left - symbols[i].right
         : c.position === "left" ? symbols[i].left - labels[i].right
           : c.titlePosition === "left" ? labels[i].left - symbols[i].right : labels[i].top - symbols[i].bottom;
-      assert.ok(Math.abs(gap - c.labels.offset) < 1e-8, `${gap} != ${c.labels.offset}`);
+      assertClose(gap, c.labels.offset, { tolerance: 1e-8, message: `${gap} != ${c.labels.offset}` });
     }
   }
 }
@@ -96,9 +98,7 @@ test("oversized opacity content rejects final overflow without changing earlier 
     const p = source.createLegend({ channels: ["opacity"], position, count: 3 });
     for (const patch of [{ symbol: { radius: 1500 } }, { labels: { fontSize: 1500 } },
       { titleStyle: { fontSize: 1500 } }, { symbol: { stroke: "black", strokeWidth: 3000 } }]) {
-      const before = JSON.stringify(p);
-      assert.throws(() => p.editLegend(patch), /margin|Canvas/);
-      assert.equal(JSON.stringify(p), before);
+      assertRefusedUntouched(p, () => p.editLegend(patch), /margin|Canvas/);
     }
   }
 });

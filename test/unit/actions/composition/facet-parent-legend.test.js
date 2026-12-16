@@ -10,8 +10,8 @@ import { resolveFacetProgramLayout } from "../../../../src/materialization/facet
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 
 const rows = Array.from({ length: 8 }, (_, i) => ({ x: i, y: i + 1, group: i % 2 ? "B" : "A", panel: String(i % 4), amount: i + 1 }));
-function source() {
-  return chart().createCanvas({ plot: { width: 60, height: 275 }, margin: { top: 35, right: 5, bottom: 60, left: 45 } })
+function source(layout = {}) {
+  return chart().createCanvas({ plot: { width: 60, height: 275 }, margin: { top: 35, right: 5, bottom: 60, left: 45 }, ...layout })
     .createData({ id: "rows", values: rows })
     .createScatterPlot({ x: "x", y: "y", color: "group", guides: false });
 }
@@ -49,7 +49,16 @@ test("whole, focused and block edits own the parent and final removal cannot res
   assert.equal(removed.compositionSpec.facet.guides.legend, false);
   assert.equal(removed.guideConfigs.legend, undefined);
   assert.equal(removed.editCompositionLayout({ gap: 5 }).guideConfigs.legend, undefined);
-  assert.throws(() => removed.editLegendTitle({ fontSize: 12 }), /existing facet parent legend/u);
+  // A later legend request is about the legend the panels draw. The plot-spaced panels part
+  // for it, and the removed parent owner stays removed.
+  const later = removed.editLegendTitle({ fontSize: 12 });
+  assert.equal(later.compositionSpec.facet.guides.legend, false);
+  assert.equal(later.guideConfigs.legend, undefined);
+  assert.equal(later.compositionSpec.gap, 2);
+  assert.ok(later.graphicSpec.objects.canvas.properties.width > removed.graphicSpec.objects.canvas.properties.width);
+  // An exact layout keeps the gap it was given and refuses the legend instead.
+  const exact = facet(source({ layout: "strict" })).removeLegend({ channels: ["color"] });
+  assert.throws(() => exact.editLegendTitle({ fontSize: 12 }), /Plot spacing gap is too small/u);
   assert.equal(saved(p), before);
 });
 

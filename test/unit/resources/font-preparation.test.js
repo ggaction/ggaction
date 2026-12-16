@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { getEventListeners } from "node:events";
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { prepareFontAsset, prepareFontMeasurements } from "../../../src/resources/resolveFonts.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const bytes = new Uint8Array(readFileSync(new URL("../../fixtures/fonts/metric-fixture.ttf", import.meta.url)));
 const sha = value => createHash("sha256").update(value).digest("hex");
@@ -153,12 +154,12 @@ test("abort discards late font load, decode and measurement results and removes 
 });
 
 test("reports provider failure and invalid signals without running getters or changing identity", async () => {
-  const asset = await prepareFontAsset(request(), host()), before = JSON.stringify(asset);
+  const asset = await prepareFontAsset(request(), host()), before = stateSnapshot(asset);
   const controller = new AbortController(), failure = new Error("Metric unavailable");
   await assert.rejects(prepareFontMeasurements(asset, [{ text: "A", fontSize: 12 }], {
     signal: controller.signal, measure: () => { throw failure; }
   }), error => error.assetCode === "measure-error" && error.cause === failure && error.name === "FontAssetError");
   await assert.rejects(prepareFontAsset(request(), host({ signal: { aborted: false } })), TypeError);
   assert.equal(getEventListeners(controller.signal, "abort").length, 0);
-  assert.equal(JSON.stringify(asset), before);
+  assertStateUnchanged(asset, before);
 });

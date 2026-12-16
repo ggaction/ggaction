@@ -1,3 +1,6 @@
+import { advisedError, annotateError, asFirstStep, getErrorDetails } from '../../core/diagnostics.js';
+import { hasAction } from '../../core/programActions.js';
+import { ownedClosure } from '../../selectors/markOwners.js';
 import { isPlainObject } from '../../core/immutable.js';
 import { validateUserId } from '../../core/identifiers.js';
 import { validateOptionObject } from '../../core/validation.js';
@@ -8,6 +11,7 @@ import { deriveLineSeries, resolveLineBins } from '../../grammar/lineSeries.js';
 import { findSemanticScale } from '../../selectors/scales.js';
 import { plotComposition, measurementUnit } from '../../selectors/plotComposition.js';
 import { inferCompositionOptions, constructorChannels, PLOT_COMPOSITION_ROLES, fieldEncoding } from '../../grammar/plotComposition.js';
+import { readRoleWords } from '../charts/roleWords.js';
 
 const get=(object,path)=>path.split('.').reduce((o,k)=>o?.[k],object);
 function set(object,path,value) {
@@ -27,24 +31,61 @@ function bindScale(program, options, path, id) {
   }
   set(options,path,{ ...stored, id });
 }
+// A path through the source's rows can reach categories the source's mark
+// filter hides from the frame. The filter is the decision in the way: the
+// call that releases it is the first step, and the request runs after it.
+function filteredSourceRefusal(program, owner, error) {
+  const filtered = ownedClosure(program, owner).find(id => program.markConfigs[id]?.markFilter?.selectors !== undefined);
+  if (filtered === undefined || !hasAction(program, 'removeMarkFilter')) return error;
+  return asFirstStep(annotateError(advisedError(`${error.message} The mark filter of "${filtered}" keeps those categories out of the frame this layer shares.`,
+    ` removeMarkFilter({ target: "${filtered}" }) and then this call run here.`, { cause: error }),
+  { ...getErrorDetails(error), code: 'incompatible-resource', reason: 'unsupported-request', use: 'removeMarkFilter', target: filtered }));
+}
+
+// Past its plan the layer is drawn from the source's rows, while the source's
+// own mark reads the rows its filter keeps: bins, domains and ticks the two
+// would share then differ. The refusal names the filter only when the same
+// request draws once the filter is released.
+export function filteredSourceDrawRefusal(program, owner, error, args) {
+  const filtered = ownedClosure(program, owner).find(id => program.markConfigs[id]?.markFilter?.selectors !== undefined);
+  if (filtered === undefined || getErrorDetails(error)?.use === 'removeMarkFilter' || !hasAction(program, 'removeMarkFilter')) return error;
+  try {
+    program.removeMarkFilter({ target: filtered }).createLayerPlot(args);
+  } catch {
+    return error;
+  }
+  return asFirstStep(annotateError(advisedError(`${error.message} The mark filter of "${filtered}" keeps rows out of the frame this layer shares.`,
+    ` removeMarkFilter({ target: "${filtered}" }) and then this call run here.`, { cause: error }),
+  { ...getErrorDetails(error), code: 'incompatible-resource', reason: 'unsupported-request', use: 'removeMarkFilter', target: filtered }));
+}
+
 export function planLayerPlot(program,args={}) {
   if(program.compositionSpec) throw new Error('Select one chart view; use editFacetSource for a faceted chart.');
-  const id=validateUserId(args.id??'layer','Layer plot id');
+  // An id among the plot's own options names the layer, as the top-level id does.
+  const stated=isPlainObject(args.plot?.options)?args.plot.options.id:undefined;
+  if(stated!==undefined&&args.id!==undefined&&stated!==args.id) {
+    throw annotateError(new Error(`createLayerPlot names its layer twice, "${args.id}" and plot.options.id "${stated}". Give one.`),
+      { code:'invalid-option', reason:'bad-option', optionPath:'plot.options.id', candidates:['id','plot.options.id'] });
+  }
+  const id=validateUserId(args.id??stated??'layer','Layer plot id');
   if(hasLayer(program,id)||Object.values(program.markConfigs).some(c=>c.raincloudPlot?.id===id)) throw new Error(`Layer plot "${id}" already exists. Supply a unique id.`);
   const placement=args.placement??'front';
   if(!['front','back'].includes(placement)) throw new Error('Layer placement must be front or back.');
   const spec=args.plot;
   validateOptionObject(spec,['action','options','inherit'],'Layer plot');
   if(!PLOT_COMPOSITION_ROLES[spec?.action]) throw new Error('Layer plot requires a supported native plot.action.');
-  const supplied=spec.options??{};
-  if(!isPlainObject(supplied)) throw new TypeError('Layer plot options must be an object.');
-  if(Object.hasOwn(supplied,'id')) throw new Error('Use the top-level layer id, not plot.options.id.');
+  if(!isPlainObject(spec.options??{})) throw new TypeError('Layer plot options must be an object.');
+  const { id: _named, ...supplied }=spec.options??{};
   const source=plotComposition(program,args.source), kind=PLOT_COMPOSITION_ROLES[spec.action];
-  if(args.source && args.source!==source.owner && program.markConfigs[source.owner]?.raincloudPlot?.id!==args.source) throw new Error('Layer source must be an independent plot owner, not one of its generated marks.');
+  if(args.source && args.source!==source.owner && program.markConfigs[source.owner]?.raincloudPlot?.id!==args.source) {
+    throw annotateError(new Error(`Layer source must be an independent plot owner, not one of its generated marks. "${args.source}" belongs to "${source.owner}": createLayerPlot({ source: "${source.owner}", ... }).`),
+      { code:'incompatible-resource', reason:'chart-owned', optionPath:'source', resourceId:args.source, target:source.owner, use:'createLayerPlot' });
+  }
   const family=['polar','radial','radar'].includes(kind)?'polar':kind==='parallel'?'parallel':'cartesian';
   if(source.coordinate?.type!==family) throw new Error(`Cannot overlay ${family} and ${source.coordinate?.type} coordinates. Add an adjacent chart instead.`);
   if(supplied.coordinate!==undefined&&supplied.coordinate!==source.coordinate.id) throw new Error('Layer plots must reuse the source coordinate.');
-  const options=inferCompositionOptions(source,spec.action,supplied,spec.inherit);
+  // The plot's options in its own words, so what it inherits fills what it lacks.
+  const options=inferCompositionOptions(source,spec.action,readRoleWords(program,spec.action,supplied),spec.inherit);
   if (['createLinePlot','createPolarLinePlot','createAreaPlot'].includes(spec.action)) {
     // A point's per-row color does not necessarily describe one whole path.
     // Reuse the native series contract before deciding whether omitted color
@@ -69,11 +110,15 @@ export function planLayerPlot(program,args={}) {
           thetaDomain:program.resolvedScales[source.channels.theta?.scale]?.domain});
       }
     };
-    try {validate();} catch (error) {
-      if (supplied.color!==undefined || options.color===undefined) throw error;
-      delete options.color;
-      delete path.encoding.color;
-      validate();
+    try {
+      try {validate();} catch (error) {
+        if (supplied.color!==undefined || options.color===undefined) throw error;
+        delete options.color;
+        delete path.encoding.color;
+        validate();
+      }
+    } catch (error) {
+      throw filteredSourceRefusal(program, source.owner, error);
     }
   }
   if(spec.action==='createRegressionPlot' && ['x','y'].some(axis=>source.channels[axis]?.fieldType!=='quantitative')) throw new Error('Regression requires two quantitative source axes.');

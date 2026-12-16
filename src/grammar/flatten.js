@@ -1,3 +1,4 @@
+import { outputFieldList } from "./outputFields.js";
 import { rejectUnknownProperties, requireStringValue } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 
@@ -6,7 +7,7 @@ const MAX_FIELDS = 64;
 const MAX_OUTPUT_ROWS = 10_000;
 
 export function normalizeFlattenTransform({ fields, as } = {}) {
-  const aliases = as === undefined ? fields : as;
+  const aliases = as === undefined ? fields : Array.isArray(fields) ? outputFieldList(as, fields, fields) : as;
   const transform = {
     type: "flatten",
     fields: Array.isArray(fields) ? [...fields] : fields,

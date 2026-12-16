@@ -1,0 +1,12 @@
+export type SelectorConditionWords = {
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  oneOf?: never; noneOf?: never; predicate?: never; range?: never;
+};
+/** A condition written in row-filter words, read by filterMarks and highlightMarks as their selector. */

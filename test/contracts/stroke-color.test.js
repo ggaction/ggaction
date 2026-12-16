@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { chart, render } from "../../src/index.js";
+import { inspectProgram } from "../../src/inspection.js";
 import { resolveStoredSelection } from
   "../../src/materialization/selection/state.js";
 import { renderToPDF } from "../../src/renderers/pdf.js";
@@ -15,6 +16,7 @@ import {
   createMockCanvasContext,
   findCanvasCalls
 } from "../support/canvas.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const canvas = Object.freeze({
   width: 900,
@@ -156,12 +158,12 @@ test("validates line stroke at final series grain before writing state", () => {
     .encodeGroup({ field: "series" })
     .encodeX({ field: "x" })
     .encodeY({ field: "y" });
-  const snapshot = JSON.stringify(mixed);
+  const snapshot = stateSnapshot(mixed);
   assert.throws(
     () => mixed.encodeStroke({ field: "outline" }),
     /one value within each series/
   );
-  assert.equal(JSON.stringify(mixed), snapshot);
+  assertStateUnchanged(mixed, snapshot);
   assert.equal(mixed.trace.children.at(-1).op, "encodeY");
 });
 
@@ -209,13 +211,13 @@ test("reassigns categorical and quantitative stroke with the correct legend fami
   const categorical = pointBase()
     .encodeStroke({ field: "strokeGroup" })
     .createLegend({ target: "points", channels: ["stroke"] });
-  const categoricalSnapshot = JSON.stringify(categorical);
+  const categoricalSnapshot = stateSnapshot(categorical);
   const quantitative = categorical.encodeStroke({
     field: "measure",
     fieldType: "quantitative"
   });
 
-  assert.equal(JSON.stringify(categorical), categoricalSnapshot);
+  assertStateUnchanged(categorical, categoricalSnapshot);
   assert.equal(
     quantitative.semanticSpec.scales.find(scale => scale.id === "stroke").type,
     "sequential"
@@ -247,12 +249,21 @@ test("reassigns categorical and quantitative stroke with the correct legend fami
       channels: ["stroke"],
       symbol: { layers: [{ type: "point", size: 9 }] }
     });
-  const customSnapshot = JSON.stringify(custom);
-  assert.throws(
-    () => custom.encodeStroke({ field: "measure", fieldType: "quantitative" }),
-    /cannot discard custom family settings/
-  );
-  assert.equal(JSON.stringify(custom), customSnapshot);
+  const customSnapshot = stateSnapshot(custom);
+  // The custom symbol has no place on a gradient: the switch runs, the symbol
+  // waits and inspectProgram says so with the call that brings it back.
+  const continuous = custom.encodeStroke({ field: "measure", fieldType: "quantitative" });
+  assert.deepEqual(Object.keys(continuous.guideConfigs.legend), ["strokeGradient"]);
+  assertStateUnchanged(custom, customSnapshot);
+  const waiting = inspectProgram(continuous).findings.filter(finding => finding.reason === "legend-setting-waiting");
+  assert.equal(waiting.length, 1);
+  assert.equal(waiting[0].use, "encodeStroke");
+  assert.match(waiting[0].message, /stroke legend settings .*\(symbol\) wait/);
+  // A categorical stroke again shows the symbol as written.
+  const backAgain = continuous.encodeStroke({ field: "strokeGroup", fieldType: "nominal" });
+  assert.equal(backAgain.guideConfigs.legend.stroke.symbol.layers[0].size, 9);
+  assert.equal(inspectProgram(backAgain).findings.filter(finding => finding.reason === "legend-setting-waiting").length, 0);
+  assert.deepEqual(backAgain.graphicSpec.objects.strokeLegendSymbolPoints, custom.graphicSpec.objects.strokeLegendSymbolPoints);
 });
 
 test("cleans field and constant ownership without disturbing fill", () => {
@@ -372,7 +383,7 @@ test("preserves Rule constant trace compatibility and rejects invalid requests a
   for (const options of invalid) {
     const before = JSON.stringify(point);
     assert.throws(() => point.encodeStroke(options));
-    assert.equal(JSON.stringify(point), before);
+    assertStateUnchanged(point, before);
   }
   const text = chart()
     .createCanvas(canvas)
@@ -414,7 +425,7 @@ test("edits compatible shared color and stroke scales and rejects incompatible e
     ]
   );
 
-  const before = JSON.stringify(shared);
+  const before = stateSnapshot(shared);
   assert.throws(
     () => shared.editStrokeScale({
       target: "points",
@@ -424,7 +435,7 @@ test("edits compatible shared color and stroke scales and rejects incompatible e
     }),
     /compatible|categorical|nominal|ordinal/i
   );
-  assert.equal(JSON.stringify(shared), before);
+  assertStateUnchanged(shared, before);
 });
 
 test("transitions both legends on a shared continuous color and stroke scale", () => {

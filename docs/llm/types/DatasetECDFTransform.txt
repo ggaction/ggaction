@@ -3,7 +3,7 @@ export interface DatasetECDFTransform {
   readonly field: string;
   readonly groupBy: readonly string[];
   readonly weight?: string;
-  readonly missing: "drop" | "error";
+  readonly missing: "drop" | "error" | MissingDropWord;
   readonly as: Readonly<ECDFOutputFields>;
   readonly resolved?: {
     readonly groups: readonly DatasetECDFResolvedGroup[];

@@ -106,6 +106,15 @@
     "createThetaAxisLine({ scale?, coordinate?, target?, color?, lineWidth? })"
   ],
   "snippet": "program.createThetaAxisLine({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createThetaAxisLine requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createThetaAxisLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, color, lineWidth)."
+    }
+  ],
   "route": "/reference/actions/guides/#createthetaaxisline"
 }

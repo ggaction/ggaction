@@ -2,3 +2,7 @@ export type RequestedDatasetTransform = RequestedTransform<Exclude<
   DatasetTransform,
   DatasetHorizonTransform | DatasetStatisticalReferenceTransform
 >>;
+/**
+ * What happens to datasets derived from the edited one. Default "recompute":
+ * they follow the edit. "reject" refuses the edit while any dataset depends on it.
+ */

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function pointSource() {
   return chart()
@@ -261,7 +262,7 @@ test("validates text source, content, formatting, and edit contracts", () => {
     () => text.encodeText({ field: "label", format: "fixed" }),
     /Text format/
   );
-  assert.throws(() => text.editTextMark({}), /at least one/);
+  assertLeavesChartUnchanged(text, () => text.editTextMark({}), "an edit that states nothing changes nothing");
   assert.throws(
     () => text.editTextMark({ align: "diagonal" }),
     /Unsupported text.textAlign/

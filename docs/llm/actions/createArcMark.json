@@ -167,6 +167,11 @@
     "createArcMark({ id?, data?, target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow? })"
   ],
   "snippet": "program.createArcMark({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createArcMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, blend, innerRadius, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createarcmark"
 }

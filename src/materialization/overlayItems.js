@@ -20,9 +20,7 @@ import { deriveAreaSeries, deriveCenteredAreaSeries, deriveDensityAreaSeries, la
 import { findUpstreamTransform } from "./dataProvenance.js";
 import { requireSemanticScale } from "../selectors/scales.js";
 import { uniqueFields, ownFields, channelMapFromRow } from "./selection/items/common.js";
-import { pointGraphicAnchor } from "../grammar/pointShapes.js";
-import { mapScaleConsumerValues } from "./scales/map.js";
-import { resolveDirectionValues } from "../grammar/direction.js";
+import { sourcePointAnchor } from "./pointAnchors.js";
 
 export function overlaySegments(group, binding) {
   const segments = [[]];
@@ -35,16 +33,6 @@ export function overlaySegments(group, binding) {
     segments.at(-1).push(point);
   }
   return segments.filter(points => points.length);
-}
-
-function sourcePointAnchor(program, source, item, graphics, appearance) {
-  const owner = program.graphicSpec.objects[source.id];
-  const graphic = graphics.get(item.graphicIds[0]);
-  const encoding = source.encoding.shape;
-  const shape = appearance?.shape ?? (encoding?.scale ? mapScaleConsumerValues([item.fields[encoding.field]], program.resolvedScales[encoding.scale], "shape")[0]
-    : program.markConfigs[source.id].shape ?? "circle");
-  const angle = appearance?.angle ?? resolveDirectionValues(item.members, source.encoding.angle)?.[0];
-  return pointGraphicAnchor({ ...graphic, type: graphic.type ?? owner.type }, shape, angle);
 }
 
 function mapPosition(program, source, channel, value) {
@@ -69,7 +57,16 @@ function itemGroups(items, source, binding) {
   return [...groups.values()];
 }
 
-export function resolveOverlaySeries(program, binding, { geometry = true, pointAppearance, resolvers } = {}) {
+// Points are read along the axis that names them: the one position that is
+// not a measure, or x when both are (the way a line through a scatter runs).
+// An order the author did not state follows the plot when it is turned.
+function pointOrder(source) {
+  const named = ["x", "y"].filter(channel => source.encoding?.[channel] !== undefined &&
+    source.encoding[channel].fieldType !== "quantitative");
+  return named.length === 1 ? named[0] : "x";
+}
+
+export function resolveOverlaySeries(program, binding, { geometry = true, pointAppearance, resolvers, includePositionBindings = false } = {}) {
   const source = requireLayer(program, binding.source);
   const dataset = applyItemMissingPolicy(source, requireMaterializedDataset(program, source.data));
   const density = findUpstreamTransform(program, dataset, 'density');
@@ -78,8 +75,8 @@ export function resolveOverlaySeries(program, binding, { geometry = true, pointA
   if (["bar", "point"].includes(source.mark.type)) {
     const itemResolvers = resolvers === undefined ? undefined : { ...resolvers, identityOnly: false };
     const bar = source.mark.type === "bar";
-    if (!bar && !binding.orderBy) throw new Error("Connecting point results requires explicit orderBy x or y.");
-    const channels = bar ? resolveBarChannels(source) : { category: binding.orderBy, measure: binding.orderBy === "y" ? "x" : "y" };
+    const order = binding.orderBy ?? pointOrder(source);
+    const channels = bar ? resolveBarChannels(source) : { category: order, measure: order === "y" ? "x" : "y" };
     // Scale domains need the new final item grain before source graphics have
     // been rebuilt (for example, after facet filtering). Geometry consumers
     // still resolve and validate the fully materialized source collections.
@@ -111,7 +108,7 @@ export function resolveOverlaySeries(program, binding, { geometry = true, pointA
           [itemSource.encoding[channels.category].field]: categoryValue } : {}) },
         channels: { ...item.channels, ...(bar ? { [channels.measure]: measure, [channels.category]: categoryValue } : {}) },
         ...(["point", "band", "ordinal"].includes(categoryScale.type) ? { categoryIndex: categoryScale.domain.indexOf(category) } : {}),
-        ...(bar && channels.category === "x" && itemSource.encoding.x.bin ? { bin: [category, categoryEnd] } : {}) };
+        ...(bar && itemSource.encoding[channels.category].bin ? { bin: [category, categoryEnd] } : {}) };
     }).filter(item => !geometry || Number.isFinite(item.x) && Number.isFinite(item.y));
     let groups = itemGroups(anchors, source, binding);
     if (bar && binding.series === "total") {
@@ -136,7 +133,7 @@ export function resolveOverlaySeries(program, binding, { geometry = true, pointA
     }
     return groups;
   }
-  if (hasConditionalLinePosition(source) || hasConditionalAreaPosition(source)) return conditionalPathOverlaySeries(program, binding, source, dataset, resolvers);
+  if (hasConditionalLinePosition(source) || hasConditionalAreaPosition(source)) return conditionalPathOverlaySeries(program, binding, source, dataset, resolvers, includePositionBindings);
   const x = source.encoding.x;
   const derived = source.mark.type === "line"
     ? deriveLineSeries(dataset.values, source, { scales: program.semanticSpec.scales,
@@ -166,11 +163,12 @@ export function resolveOverlaySeries(program, binding, { geometry = true, pointA
           [overlayPositionEncoding(source, "y").field]: endpoint(point, "y") },
         x: mapPosition(program, source, "x", endpoint(point, "x")),
         y: mapPosition(program, source, "y", endpoint(point, "y")),
-        channels: { x: endpoint(point, "x"), y: endpoint(point, "y") } })) };
+        channels: { x: endpoint(point, "x"), y: endpoint(point, "y") },
+        ...(includePositionBindings?{positionBindings:{x:source.encoding.x,y:source.encoding.y}}:{}) })) };
   });
 }
 
-function conditionalPathOverlaySeries(program, binding, source, dataset, resolvers) {
+function conditionalPathOverlaySeries(program, binding, source, dataset, resolvers, includePositionBindings) {
   const line = source.mark.type === "line";
   const result = line ? conditionalLinePositions(program, source, dataset, resolvers) : conditionalAreaValues(program, source, dataset, resolvers);
   if (binding.series === "total" && result.derived.series.length > 1) throw new Error("Total overlays currently require stacked bars; use source series for line or area results.");
@@ -202,7 +200,11 @@ function conditionalPathOverlaySeries(program, binding, source, dataset, resolve
         if (field !== undefined) fields[field] = endpoint(channel);
       }
       return { key: JSON.stringify([series.key, x, y]), members, fields,
-        x: mapped("x"), y: mapped("y"), channels: { x, y } };
+        x: mapped("x"), y: mapped("y"), channels: { x, y },
+        ...(includePositionBindings?{positionBindings:Object.fromEntries(["x","y"].map(channel=>{
+          const useSecondary=!line&&!( (template.layout?.mode??"overlay")==="overlay"&&Object.hasOwn(template.encoding[`${channel}2`]??{},"datum"));
+          return [channel,(useSecondary?chosen(`${channel}2`):undefined)?.binding??chosen(channel)?.binding??template.encoding[channel]];
+        }))}:{}) };
     }) };
   });
 }

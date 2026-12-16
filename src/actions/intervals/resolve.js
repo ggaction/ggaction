@@ -1,3 +1,5 @@
+import { currentDataId } from "../../selectors/datasets.js";
+import { exactlyOneOf } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import {
   resolveOptionalUserId,
@@ -10,6 +12,7 @@ import {
 import { readQuantitativeField, resolveTemporalUnit } from "../../grammar/scales/index.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { hasLayer, resolveEligibleLayer } from "../../selectors/layers.js";
+import { defaultIdHolder } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 
 const CHANNEL_OPTIONS = [
@@ -77,7 +80,7 @@ function resolveIntervalChannel(channels, sourceLayer, {
       hasAny(channels[channel], hints)
     );
     if (hinted.length > 1) {
-      throw new Error(`${operation} requires exactly one interval channel.`);
+      throw exactlyOneOf(`${operation} requires exactly one interval channel.`, hinted);
     }
     if (hinted.length === 1) return hinted[0];
   }
@@ -103,7 +106,7 @@ function resolveIntervalChannel(channels, sourceLayer, {
     return positional[0] === "x" ? "y" : "x";
   }
   if (sourceLayer !== undefined) {
-    throw new Error(ambiguousMessage);
+    throw exactlyOneOf(ambiguousMessage, ["x", "y"]);
   }
   return defaultIntervalChannel;
 }
@@ -264,7 +267,7 @@ export function resolveIntervalComposite(program, args, policy) {
       label: operation
     });
   }
-  const requested = args.data ?? sourceLayer?.data ?? program.context.currentData;
+  const requested = args.data ?? sourceLayer?.data ?? currentDataId(program);
   let dataset;
   if (requested !== undefined) {
     const dataId = validateUserId(requested, `${resourceLabel} dataset id`);
@@ -307,7 +310,8 @@ export function resolveIntervalComposite(program, args, policy) {
     operation,
     ambiguous: hasLayer(program, defaultId) ||
       program.graphicSpec.objects[defaultId] !== undefined ||
-      findDataset(program, `${defaultId}IntervalData`) !== undefined
+      findDataset(program, `${defaultId}IntervalData`) !== undefined,
+    ...defaultIdHolder(program, defaultId)
   });
   const generatedFields = policy.generatedFields ?? {
     center: `__${id}_center`,

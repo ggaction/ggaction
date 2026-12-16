@@ -105,6 +105,15 @@
     "encodeShape({ target?, conditions: [{ when, value }], otherwise })"
   ],
   "snippet": "program.encodeShape({ value: \"circle\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeShape requires exactly one of value or field.",
+      "fix": "Pass one of details.candidates (field, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeShape option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (field, target, fieldType, scale, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodeshape"
 }

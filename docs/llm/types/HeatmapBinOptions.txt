@@ -1,5 +1,7 @@
 export interface HeatmapBinOptions {
   bins?: number | Bin2DCounts;
+  /** The bin count as a histogram names it: read as `bins`. */
+  maxBins?: number | Bin2DCounts;
   extent?: Bin2DExtent;
   assignment?: "edges" | "step";
   includeEmpty?: boolean;

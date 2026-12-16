@@ -1,4 +1,7 @@
 import { axisGraphicIds, selectCartesianAxis } from "../../selectors/axes.js";
+import { resolveAxisLaneClearance } from "./axisClearance.js";
+import { raisesAuthoredGuideOffsets } from "./adoptedLayout.js";
+import { resolveGraphicBounds } from "../../layout/canvas.js";
 export { axisGraphicIds };
 import { localLegendPosition, localLegendPlacement } from "../legendGroups.js";
 import { resolveConcreteGraphicBounds, unionConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
@@ -13,7 +16,7 @@ export function hasPendingAxisTitleRematerialization(program, channel, axisId) {
 
 // Only domain-owned guides participate. Extension primitives may deliberately
 // overlap, and a combined categorical/size legend is one occupied group.
-export function resolveGuideCollisionBlocks(graphicSpec, guideConfigs, titleConfig, profile) {
+export function resolveGuideCollisionBlocks(graphicSpec, guideConfigs, titleConfig, profile, markConfigs) {
   const blocks = [];
   const append = (id, kind, position, ids) => {
     if (position === undefined) return;
@@ -70,9 +73,22 @@ export function resolveGuideCollisionBlocks(graphicSpec, guideConfigs, titleConf
     const ids = combined && policy === categorical
       ? [...policy.graphicIds, ...policies.find(item => item.kind === "size").graphicIds]
       : policy.graphicIds;
+    const length = blocks.length;
     append(`${policy.kind}${combined && policy === categorical ? "+size" : ""} legend`, "legend", localLegendPosition(config) ?? config.position, ids);
+    // This layout pins the legend to the Canvas edge: it does not follow the plot.
+    if (config.layout === "legacy-bottom" && blocks.length > length) blocks.at(-1).pinned = ids.filter(id => graphicSpec.objects[id] !== undefined);
+  }
+  // A gradient plot's density legend is a legend the plot draws itself: it
+  // has no legend config, and takes room at the right of the plot as one does.
+  for (const [owner, config] of Object.entries(markConfigs ?? {})) {
+    if (config?.gradientPlot?.materialized !== true) continue;
+    append(`${owner} density legend`, "legend", "right", densityLegendGraphicIds(owner));
   }
   return blocks;
+}
+
+export function densityLegendGraphicIds(owner) {
+  return [`${owner}DensityLegend`, `${owner}DensityLegendLabels`, `${owner}DensityLegendTitle`];
 }
 
 
@@ -208,22 +224,39 @@ function axisLaneBlocks(program) {
 }
 
 export function resolveLegendAxisOffset(program, config, plot) {
-  if (config.inferredOffset !== true || !["top", "bottom", "left", "right"].includes(config.position) || config.layout === "legacy-bottom") return config.offset;
-  const axes = axisLaneBlocks(program).filter(block => block.position === config.position);
-  const clearance = Math.max(0, ...axes.map(block => ({
-    bottom: block.bounds.bottom - plot.y - plot.height,
-    top: plot.y - block.bounds.top,
-    left: plot.x - block.bounds.left,
-    right: block.bounds.right - plot.x - plot.width
-  })[config.position]));
-  return config.offset + clearance;
+  if (!["top", "bottom", "left", "right"].includes(config.position) || config.layout === "legacy-bottom") return config.offset;
+  if (config.inferredOffset === true) return config.offset + resolveAxisLaneClearance(config.position, plot, axisLaneBlocks(program));
+  // An authored offset is a minimum for a block and for a group of blocks
+  // alike: one that would put the legend into the same-edge axis lane is
+  // placed past that lane, where an inferred offset would stand.
+  if (config.inferredOffset !== false || typeof config.offset !== "number" || plot === undefined ||
+      config.at !== undefined || !raisesAuthoredGuideOffsets(program)) return config.offset;
+  return Math.max(config.offset, resolveAxisLaneClearance(config.position, plot, axisLaneBlocks(program)) + ADOPTED_LEGEND_GAP);
 }
 
 export function effectiveLegendOffsetConfig(program, kind, config) {
+  return adoptedLegendOffsetConfig(program, inheritedLegendOffsetConfig(program, kind, config));
+}
+
+function inheritedLegendOffsetConfig(program, kind, config) {
   if (kind !== "size" || config.inheritPosition === false) return config;
   const categorical = ["series", "color", "stroke"].map(k=>program.guideConfigs.legend?.[k]).find(c=>c?.target === config.target);
   return categorical === undefined ? config : { ...config, position: categorical.position,
     offset: categorical.offset, inferredOffset: categorical.inferredOffset };
+}
+
+// In adopted layout and around an exact plot an authored outside offset is a minimum. One that would
+// put the legend into the same-edge axis lane is placed past that lane, the
+// way an inferred offset is.
+const ADOPTED_LEGEND_GAP = 8;
+function adoptedLegendOffsetConfig(program, config) {
+  if (!raisesAuthoredGuideOffsets(program) || config.inferredOffset !== false || typeof config.offset !== "number" ||
+      !["top", "bottom", "left", "right"].includes(config.position) || config.layout === "legacy-bottom") return config;
+  const plot = resolveGraphicBounds(program);
+  if (plot === undefined) return config;
+  const clearance = resolveAxisLaneClearance(config.position, plot, axisLaneBlocks(program));
+  return config.offset >= clearance + ADOPTED_LEGEND_GAP ? config
+    : { ...config, inferredOffset: true, offset: ADOPTED_LEGEND_GAP };
 }
 
 export function needsLegendAxisReflow(before, after) {

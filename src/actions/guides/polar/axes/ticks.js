@@ -1,3 +1,5 @@
+import { duplicateGuide, guideBinding } from "../../singular.js";
+import { mapPolarGuideValues } from "../../../../materialization/guides/tickValues.js";
 import { editGraphicProperties } from "../../../primitives/graphicProperties.js";
 import { action } from "../../../../core/action.js";
 import { validateNonNegativeFinite } from "../../../../core/validation.js";
@@ -7,15 +9,7 @@ import {
 } from "../../../../grammar/polarGuides.js";
 import { resolvePlotGraphicPlacement } from
   "../../../../materialization/graphicHierarchy.js";
-import {
-  mapPolarGuideValues,
-  normalizePolarTickMode,
-  POLAR_AXIS_DEFAULTS,
-  polarGuideNames,
-  resolvePolarFrameForProgram,
-  validatePolarLineStyle,
-  validatePolarTickConfig
-} from "../resolve.js";
+import { normalizePolarTickMode, POLAR_AXIS_DEFAULTS, polarGuideNames, resolvePolarFrameForProgram, validatePolarLineStyle, validatePolarTickConfig } from "../resolve.js";
 import {
   componentResources,
   operations,
@@ -92,7 +86,7 @@ function makeEditTicks(kind) {
     const previous = this.guideConfigs.axis?.[kind]?.ticks;
     if (this.graphicSpec.objects[names.ticks]?.type !== "line" ||
         previous === undefined) {
-      throw new Error(`${operation.edit} requires existing axis ticks.`);
+      return this[operation.create](args);
     }
     const resources = {
       scale: previous.scale,
@@ -130,7 +124,7 @@ function makeCreateTicks(kind) {
     validateModeOptions(args, operation.create);
     const names = polarGuideNames(kind);
     if (this.graphicSpec.objects[names.ticks] !== undefined) {
-      throw new Error(`${operation.create} requires missing axis ticks.`);
+      throw duplicateGuide(`${operation.create} requires missing axis ticks.`, operation.edit, guideBinding(this, "axis", kind, "ticks"));
     }
     const resources = componentResources(this, kind, args, operation.create);
     const angle = resolveAngle(this, kind, args);

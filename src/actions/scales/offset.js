@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -21,7 +22,7 @@ function createOffsetScaleEditor(channel) {
       validateOptionObject(args, ["target", ...EDITABLE], operation);
       const target = validateUserId(args.target, `${operation} target`);
       if (!EDITABLE.some(property => Object.hasOwn(args, property))) {
-        throw new Error(`${operation} requires at least one editable property.`);
+        throw nothingStated(new Error(`${operation} requires at least one editable property.`));
       }
       const layer = requireLayer(this, target, `${operation} target "${target}"`);
       const scaleId = layer.encoding?.[channel]?.scale;

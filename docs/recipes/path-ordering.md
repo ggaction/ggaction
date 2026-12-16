@@ -11,25 +11,36 @@ title: Path Ordering Recipe
 
 {% include runnable-recipe-note.html %}
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.
+
+<!-- snippet-context:end -->
+
 ```javascript
-import { chart } from "ggaction";
+import { chart, render } from "ggaction";
+
+const gapminder = await fetch("/gapminder.json").then(response => response.json());
+const values = gapminder.filter(row => ["China", "South Africa", "United States"].includes(row.country));
 
 const program = chart()
-  .createCanvas({ margin: { top: 60, right: 180, bottom: 70, left: 70 } })
-  .createData({ values: observations })
+  .createCanvas()
+  .createData({ values })
   .createLineMark()
   .encodeX({ field: "fertility" })
   .encodeY({ field: "life_expect" })
   .encodeColor({ field: "country" })
   .encodePathOrder({ field: "year", order: "ascending" })
   .createGuides();
+
+render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
 `observations` is an array of plain row objects. Source rows may be shuffled;
 the order field controls vertices independently inside each color/group series.
 Each row has finite `fertility`, `life_expect`, and `year`, plus a non-empty
-`country`. Provide several years per country. The explicit right margin is
-for the country legend; longer names may require a wider margin.
+`country`. Provide several years per country. The default layout makes room
+for the country legend.
 
 ## You must decide
 
@@ -49,3 +60,5 @@ Use `removePathOrder()` to return to the line's automatic topology.
 
 [Series Encodings](../api/series-encodings.md#explicit-path-topology) ·
 [Line-chart recipe](./line-chart.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

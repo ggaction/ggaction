@@ -102,13 +102,18 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"auto\" | \"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"auto\" | \"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     }
   ],
   "callPatterns": [
     "editLegendTitle({ target?, channel?, title?, color?, fontSize?, fontFamily?, fontWeight?, align? })"
   ],
   "snippet": "program.editLegendTitle({ channel: \"color\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editLegendTitle option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, title, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editlegendtitle"
 }

@@ -7,7 +7,7 @@ title: Line and Area Marks
 
 {% include chart-example.html id="line" lead=true %}
 
-Line and area marks materialize ordered backend-neutral paths. Lines connect
+Line and area marks draw values in order as paths. Lines connect
 values; areas close two edges or one density edge against a baseline.
 
 ## Line marks
@@ -18,7 +18,7 @@ This heading shows common options. For the full callable contract and all branch
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
+> **Runnable complete example.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
 
 <!-- snippet-context:end -->
 
@@ -57,7 +57,7 @@ Valid x values still contribute to the x domain when y is missing, and vice vers
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import ggaction in an ES module; all observations and required setup are included in this program.
+> **Runnable complete example.** Import ggaction in an ES module; all observations and required setup are included in this program.
 
 <!-- snippet-context:end -->
 
@@ -94,7 +94,7 @@ otherwise categories follow first appearance across the input rows.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -124,7 +124,7 @@ so an aggregate trend over aggregate bars needs no repeated `encodeX` or
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
+> **Runnable complete example.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
 
 <!-- snippet-context:end -->
 
@@ -148,12 +148,12 @@ This heading shows common options. For the full callable contract and all branch
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.editLineMark({
+const updated = program.editLineMark({
   curve: "monotone",
   stroke: "#7c3aed",
   strokeWidth: 4,
@@ -184,7 +184,7 @@ away from cardinal clears the previous tension.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -200,7 +200,8 @@ A temporal x field with a quantitative y field can also retain raw observations:
 omit `aggregate` to draw each row, or specify an aggregate such as `mean` to
 combine observations at each time. Both encoding orders have the same result.
 
-A constant `stroke` conflicts with field-driven `encodeColor`. Appearance is
+A constant `stroke` said after a field-driven `encodeColor` replaces it; lines
+that were split into series only by that color field stay split. Appearance is
 stored and reapplied whenever scale, Canvas, or grouping changes rebuild paths.
 `lineCap`, `lineJoin`, and `miterLimit` use the closed values and defaults in
 [Mark Style](../appearance/mark-style.md#stroke-caps-joins-and-rounded-rectangles).
@@ -214,7 +215,7 @@ produce a path until both are present.
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
+> **Runnable complete example.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
 
 <!-- snippet-context:end -->
 
@@ -243,7 +244,7 @@ This heading shows common options. For the full callable contract and all branch
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
+> **Runnable complete example.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
 
 <!-- snippet-context:end -->
 
@@ -265,7 +266,7 @@ when needed; a gradient cannot supply one inferred outline color.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -297,12 +298,12 @@ This heading shows common options. For the full callable contract and all branch
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.editAreaMark({
+const updated = program.editAreaMark({
   opacity: 0.35,
   stroke: "#334155",
   strokeWidth: 1.5,
@@ -311,8 +312,8 @@ program.editAreaMark({
 ```
 
 `stroke: false` removes both outline and stored width. A width-only edit
-requires an active outline. Constant fill cannot replace a field-driven color
-encoding. Complete paths rematerialize immediately; incomplete paths retain the
+requires an active outline. A constant fill said after a field-driven color
+encoding replaces it; areas split into series only by that field stay split. Complete paths rematerialize immediately; incomplete paths retain the
 configuration until their encodings become renderable. A later field color encoding
 uses its scale while retaining the fallback paint; removing that encoding reveals
 the stored fill. Without a field color, stroke-legend swatches preserve a gradient
@@ -325,7 +326,7 @@ Area stroke details use the same shared Mark Style contract as Line.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -380,7 +381,7 @@ domains. Completion edits rematerialize area consumers.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 

@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { inspectProgram } from "../../../../src/inspection.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { mapSequentialColors } from "../../../../src/grammar/scales/color.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const range = ["#000000", "#ffffff"];
 const rows = (values = [0, 25, 100]) => values.map((value, i) => ({ x:i + 1, y:i + 2, value, group:i < 2 ? "A" : "B" }));
@@ -14,7 +17,7 @@ function plot(values = [0, 25, 100], options = {}, guides = false, factory = cha
   return factory().createCanvas({ width:640, height:440, margin:100 }).createData({ values:rows(values) })
     .createScatterPlot({ id:"points", x:"x", y:"y", color:{ field:"value", fieldType:"quantitative", scale:scale(options) }, guides });
 }
-const close = (a,b) => assert.ok(Math.abs(a-b) < 1e-8, `${a} != ${b}`);
+const close = within(1e-8);
 
 test("square-root color stores raw data and domains while mapping signed square roots", () => {
   const p = plot();
@@ -84,23 +87,28 @@ test("square-root type transitions clean parameters and preserve source programs
   const q = p.editColorScale({type:"sqrt"});
   assert.equal(q.resolvedScales.color.base,undefined);
   assert.equal(q.semanticSpec.scales.find(s=>s.id==="color").exponent,undefined);
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
   assert.equal(q.editColorScale({type:"symlog"}).resolvedScales.color.constant,1);
   assert.equal(q.editColorScale({type:"sequential"}).resolvedScales.color.type,"sequential");
-  assert.throws(()=>q.editColorScale({type:"quantize",range:["red","blue"]}),/custom family settings/);
+  // The gradient's count has no place on a binned legend: it waits and is
+  // shown again when the scale is continuous again.
+  const binned=q.editColorScale({type:"quantize",range:["red","blue"]});
+  assert.deepEqual(Object.keys(binned.guideConfigs.legend),["interval"]);
+  assert.deepEqual(inspectProgram(binned).findings.filter(f=>f.reason==="legend-setting-waiting").map(f=>f.use),["encodeColor"]);
+  assert.equal(binned.editColorScale({type:"sqrt"}).guideConfigs.legend.gradient.count,3);
   assert.equal(q.removeLegend({}).editColorScale({type:"quantize",range:["red","blue"]}).resolvedScales.color.type,"quantize");
   assert.deepEqual(deserializeProgram(serializeProgram(q)).graphicSpec,q.graphicSpec);
 });
 
 test("square-root invalid parameters and temporal consumers reject atomically", () => {
-  const p = plot(), before = JSON.stringify(p);
+  const p = plot(), before = stateSnapshot(p);
   for (const patch of [{exponent:.5},{base:10},{constant:1},{midpoint:25},{domain:[0,0]},{domain:[0,Infinity]}]) {
-    assert.throws(()=>p.editColorScale(patch)); assert.equal(JSON.stringify(p),before);
+    assert.throws(()=>p.editColorScale(patch)); assertStateUnchanged(p, before);
   }
   for (const extra of [{exponent:.5},{base:10},{constant:1},{midpoint:25}]) assert.throws(()=>plot([0,25,100],extra));
   assert.throws(()=>p.encodeColor({field:"value",fieldType:"temporal",scale:scale()}),/quantitative/);
   assert.throws(()=>p.encodeStroke({field:"value",fieldType:"temporal",scale:scale()}),/quantitative/);
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
 });
 
 test("square-root direct numeric and color scales retain distinct range contracts", () => {

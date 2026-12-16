@@ -1,3 +1,5 @@
 export type ReferenceStatistic =
-  | { readonly op: "mean" | "median" | "min" | "max"; readonly p?: never }
-  | { readonly op: "quantile"; readonly p: number };
+  | { readonly op: "mean" | "median" | "min" | "max"; readonly p?: never; readonly probability?: never }
+  /** `probability` is the documented name; `p` is read as the same value. */
+  | { readonly op: "quantile"; readonly p: number; readonly probability?: never }
+  | { readonly op: "quantile"; readonly probability: number; readonly p?: never };

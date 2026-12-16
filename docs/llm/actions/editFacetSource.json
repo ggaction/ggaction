@@ -3,7 +3,7 @@
   "name": "editFacetSource",
   "layer": "user-facing",
   "domain": "composition",
-  "summary": "Reapply the current facet, grid, or repeat recipe to a revised complete unit program while preserving the partition dataset ID, ordered domains, layout, scale/guide policy, headers, and parent title.",
+  "summary": "Reapply the current facet, grid, or repeat recipe to a revised complete unit program while preserving the partition dataset ID, layout, scale/guide policy, headers, and parent title.",
   "signature": "editFacetSource(options: TargetedOptions<EditFacetSourceOptions>): ChartProgram;",
   "intents": [
     "edit facet source",
@@ -29,9 +29,12 @@
     "H3"
   ],
   "wraps": [
+    "editCanvas",
+    "facet",
+    "createTitle",
     "facetGrid",
     "removeTitle",
-    "createTitle"
+    "repeatCharts"
   ],
   "editableVia": [
     "editFacetSource"
@@ -77,6 +80,11 @@
     "editFacetSource({ target?, program?, action? })"
   ],
   "snippet": "program.editFacetSource({ program: chart().createCanvas({}).createData({ values: [] }) })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editFacetSource requires a composition ChartProgram.",
+      "fix": "Call details.use (facet)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editfacetsource"
 }

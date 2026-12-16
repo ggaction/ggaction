@@ -26,6 +26,8 @@
       "id",
       "data",
       "coordinate",
+      "xScale",
+      "yScale",
       "target"
     ]
   },
@@ -40,6 +42,9 @@
     "encodeColor"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark",
     "editDensity",
     "editAreaMark"
   ],
@@ -74,6 +79,14 @@
     {
       "input": "extent",
       "strategy": "documented-auto"
+    },
+    {
+      "input": "xScale",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "yScale",
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "target",
@@ -150,7 +163,7 @@
     {
       "name": "as",
       "required": false,
-      "type": "readonly [string, string] | undefined"
+      "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
     },
     {
       "name": "densityChannel",
@@ -168,6 +181,16 @@
       "type": "NonPointZeroSupportingPositionScaleOptions | undefined"
     },
     {
+      "name": "xScale",
+      "required": false,
+      "type": "DensityAxisScale | undefined"
+    },
+    {
+      "name": "yScale",
+      "required": false,
+      "type": "DensityAxisScale | undefined"
+    },
+    {
       "name": "color",
       "required": false,
       "type": "string | { field: string; fieldType?: \"nominal\" | \"ordinal\" | undefined; scale?: NonPointCategoricalColorScaleOptions | undefined; palette?: Palette | undefined; layout?: \"overlay\" | undefined; } | undefined"
@@ -183,9 +206,39 @@
       "type": "false | DensityPlotGuideOptions | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "y",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
     }
   ],
   "callPatterns": [
@@ -193,6 +246,15 @@
     "createDensityPlot({ field, groupBy, color, densityChannel? })"
   ],
   "snippet": "program.createDensityPlot({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createDensityPlot field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createDensityPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, field, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createdensityplot"
 }

@@ -203,7 +203,7 @@ test("validates aggregate and directional grid options", () => {
   );
 
   const created = program.createGrid();
-  assert.throws(() => created.createGrid(), /requires a missing grid/);
+  assert.deepEqual(created.createGrid().graphicSpec, created.graphicSpec);
   assert.throws(() => program.rematerializeGrid(), /existing grid/);
   assert.throws(() => created.rematerializeGrid({ force: true }), /does not accept/);
   assert.equal(program.semanticSpec.guides.grid, undefined);

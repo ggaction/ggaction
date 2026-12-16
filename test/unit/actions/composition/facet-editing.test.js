@@ -1,3 +1,4 @@
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -25,13 +26,16 @@ function pointBase(values = rows) {
     .encodeX({ field: "x", scale: { nice: false, zero: false } })
     .encodeY({ field: "y", scale: { nice: false, zero: false } })
     .encodeColor({ field: "category" })
-    .createGuides();
+    // The facet infers the legend these tests share or refuse; the unit's own
+    // colour legend (which a point colour field brings) is left out.
+    .createGuides({ legend: false });
 }
 
 test("parent-inferred facet legends stay outside child rederivation", () => {
   for (const fieldType of ["quantitative", "nominal"]) {
+    // The Canvas is the whole figure: two 280-wide cells and their gap.
     const base = chart().createCanvas({
-      width: 280, height: 320,
+      width: 580, height: 320,
       margin: { top: 36, right: 18, bottom: 50, left: 58 }
     }).createData({ values: [
       { g: "A", x: 1, y: 1, c: 10 }, { g: "A", x: 2, y: 2, c: 20 },
@@ -41,7 +45,7 @@ test("parent-inferred facet legends stay outside child rederivation", () => {
     });
     const options = { field: "g", columns: 2, gap: 20 };
     const before = base.facet({ ...options, guides: { axes: "outer", legend: "shared" } });
-    const snapshot = JSON.stringify(before);
+    const snapshot = stateSnapshot(before);
     const unchanged = before.editFacetGuides({ axes: "outer", legend: "shared" });
     assert.deepEqual(unchanged.graphicSpec, before.graphicSpec);
     const independent = before.editFacetScales({ x: "independent" });
@@ -59,7 +63,7 @@ test("parent-inferred facet legends stay outside child rederivation", () => {
       assert.equal(child.guideConfigs.legend, undefined);
     }
     assert.doesNotThrow(() => renderToSVG(restored));
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
   }
 });
 
@@ -69,11 +73,15 @@ function snapshotId(child, graphic) {
 
 test("edits facet columns while retaining children and rejecting concat dispatch", () => {
   const base = pointBase();
-  const faceted = base.facet({ field: "group", columns: 1, gap: 8 });
+  // The Canvas is the whole figure: two 300 by 220 cells in one column.
+  const faceted = base.editCanvas({ width: 300, height: 448 }).facet({ field: "group", columns: 1, gap: 8 });
   const children = faceted.children;
   const edited = faceted.editCompositionLayout({ columns: 2 });
 
-  assert.equal(edited.children, children);
+  // The same cells, shared out again in two columns.
+  assert.deepEqual(Object.keys(edited.children), Object.keys(children));
+  assert.equal(children["facet-cell-1"].graphicSpec.objects.canvas.properties.width, 300);
+  assert.ok(edited.children["facet-cell-1"].graphicSpec.objects.canvas.properties.width < 300);
   assert.equal(edited.compositionSpec.columns, 2);
   assert.equal(edited.compositionSpec.gap, 8);
   assert.deepEqual(edited.compositionSpec.facet.values, ["A", "B"]);
@@ -83,10 +91,9 @@ test("edits facet columns while retaining children and rejecting concat dispatch
     ),
     [10, 10]
   );
-  assert.ok(
-    edited.graphicSpec.objects.canvas.properties.height <
-      faceted.graphicSpec.objects.canvas.properties.height
-  );
+  // The figure keeps its size.
+  assert.deepEqual(edited.graphicSpec.objects.canvas.properties,
+    faceted.graphicSpec.objects.canvas.properties);
   assert.equal(faceted.compositionSpec.columns, 1);
   assert.throws(
     () => hconcat({ programs: [base, base] })
@@ -141,11 +148,14 @@ test("rederives every child for a partial shared-to-independent scale edit", () 
   ]);
   const actionNode = edited.trace.children.at(-1);
   assert.equal(actionNode.op, "editFacetScales");
-  assert.deepEqual(actionNode.children.map(node => node.op), [
-    "useProgram", "useProgram", "materializeComposition"
-  ]);
-  const childOps = edited.children["facet-cell-1"].trace.children.at(-1)
-    .children.map(node => node.op);
+  // The cells rederived, the figure is settled again toward the size asked of
+  // it; its share-outs are said to the facet source.
+  const ops = actionNode.children.map(node => node.op);
+  assert.deepEqual(ops.slice(0, 3), ["useProgram", "useProgram", "materializeComposition"]);
+  assert.ok(ops.slice(3).every(op => op === "editFacetSource"));
+  // The child's rederivation, before any share-out the figure settled with.
+  const opsOf = node => [node.op, ...(node.children ?? []).flatMap(opsOf)];
+  const childOps = edited.children["facet-cell-1"].trace.children.flatMap(opsOf);
   assert.ok(childOps.includes("filterData"));
   assert.ok(childOps.includes("rebindLayerData"));
   assert.equal(faceted.compositionSpec.facet.scales.x, "shared");
@@ -245,18 +255,14 @@ test("rejects invalid or incompatible facet policy edits atomically", () => {
     () => faceted.editFacetGuides({ legend: "shared" }),
     /incompatible resolved legend scale/
   );
-  assert.throws(
-    () => faceted.editFacetScales({ color: "independent" }),
-    /requires at least one channel policy change/
-  );
+  // Restating the policy the facet already has changes nothing.
+  assert.deepEqual(faceted.editFacetScales({ color: "independent" }).compositionSpec, faceted.compositionSpec);
   assert.throws(
     () => faceted.editFacetScales({ shape: "independent" }),
     /not used by an affected layer/
   );
-  assert.throws(
-    () => faceted.editFacetGuides({}),
-    /requires at least one guide policy/
-  );
+  assert.deepEqual(faceted.editFacetGuides({}).compositionSpec, faceted.compositionSpec,
+    "an edit that states nothing changes nothing");
   assert.throws(
     () => pointBase().editFacetScales({ x: "independent" }),
     /requires a composition ChartProgram/

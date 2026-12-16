@@ -26,7 +26,7 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "createDerivedData",
@@ -119,13 +119,19 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "editBin2DData({ target?, source?, x?, y?, bins?, extent?, assignment?, includeEmpty? })"
   ],
   "snippet": "program.editBin2DData({ x: \"x\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editBin2DData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, source, x, y, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editbin2ddata"
 }

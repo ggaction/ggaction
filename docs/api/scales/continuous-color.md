@@ -5,6 +5,8 @@ title: Continuous Color Scales
 
 # Continuous Color Scales
 
+Color quantitative values along a palette, from a named scheme or your own colors.
+
 {% include chart-example.html id="density" lead=true %}
 
 ## Named palettes
@@ -13,12 +15,12 @@ Use a name directly or an object with optional sampling controls:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: { name: "set2", count: 3 } }
 });
@@ -114,12 +116,12 @@ extrapolates it toward the beginning of each segment. The
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Acceleration",
   fieldType: "quantitative",
   scale: {
@@ -181,7 +183,7 @@ the domain runs from -2 to 8:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 

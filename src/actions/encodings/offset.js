@@ -22,6 +22,7 @@ import {
 } from "../../grammar/bars/policy.js";
 import { applyRequestedItemMissingPolicy } from
   "../../grammar/itemMissing.js";
+import { findUpstreamTransform } from "../../materialization/dataProvenance.js";
 
 const ENCODING_OPTIONS = Object.freeze([
   "field", "target", "fieldType", "scale", "paddingInner", "paddingOuter"
@@ -40,7 +41,7 @@ function createOffsetEncoding(channel) {
       const { id: target, dataset: sourceDataset, layer } = resolveTarget(
         this,
         args.target,
-        ["bar", "point", "rule"],
+        ["bar", "point", "rule", "area"],
         "offset-compatible mark"
       );
       assertIndependentOverlayGeometry(layer, operation);
@@ -57,6 +58,16 @@ function createOffsetEncoding(channel) {
           );
         }
 
+      } else if (layer.mark.type === "area") {
+        // A density per category and series (a violin of a series) stands in
+        // the series' slot of the category band; any other area has no band.
+        const placement = findUpstreamTransform(this, sourceDataset, "density")?.placement;
+        if (placement?.type !== "category" || placement.channel !== parentChannel ||
+            placement.series?.field !== args.field) {
+          throw new Error(
+            `${operation} on an area requires densities placed by ${parentChannel} category and taken per "${args.field}".`
+          );
+        }
       } else {
         const parent = commonPositionBinding(layer, parentChannel);
         if (

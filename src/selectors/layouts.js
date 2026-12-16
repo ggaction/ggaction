@@ -1,5 +1,17 @@
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, unresolvedResource } from "../core/diagnostics.js";
 import { requireStoredResource } from "./resources.js";
+
+// The call that makes a layout of the input and method asked for: a calendar
+// is laid out from rows, a flow from a graph by layoutFlow, any other graph
+// by layoutGraph, and a hierarchy by layoutHierarchy.
+function layoutMaker(inputKind, method) {
+  if (inputKind === "data") return "createCalendarLayout";
+  if (inputKind === "graph") {
+    const methods = Array.isArray(method) ? method : [method];
+    return methods.every(name => ["dag", "cyclic"].includes(name)) ? "layoutFlow" : "layoutGraph";
+  }
+  return "layoutHierarchy";
+}
 
 export function resolveLayoutResource(program, requested, inputKind, method, inputId) {
   const eligible = resource => resource.kind === "layout" && resource.inputs.length === 1 &&
@@ -16,8 +28,7 @@ export function resolveLayoutResource(program, requested, inputKind, method, inp
   const candidates = program.semanticSpec.resources.filter(eligible);
   const current = candidates.find(resource => resource.id === program.context.currentResources?.layout);
   if (current) return current;
-  if (candidates.length !== 1) throw annotateError(new Error("An explicit layout id is required unless one eligible resource exists."), {
-    code: candidates.length ? "ambiguous-resource" : "missing-resource", candidates: candidates.map(resource => resource.id)
-  });
+  if (candidates.length !== 1) throw unresolvedResource("An explicit layout id is required unless one eligible resource exists.",
+    candidates.map(resource => resource.id), { make: layoutMaker(inputKind, method) });
   return candidates[0];
 }

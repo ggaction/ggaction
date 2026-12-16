@@ -41,7 +41,11 @@
     "encodeColor",
     "createGuides"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default",
@@ -89,19 +93,24 @@
   },
   "options": [
     {
+      "name": "weight",
+      "required": false,
+      "type": "StatisticalWeight | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "\"horizontal\" | \"vertical\" | undefined"
+    },
+    {
       "name": "xScale",
       "required": false,
-      "type": "NonPointQuantitativePositionScaleOptions | undefined"
+      "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
     },
     {
       "name": "yScale",
       "required": false,
-      "type": "NonPointZeroSupportingPositionScaleOptions | undefined"
-    },
-    {
-      "name": "weight",
-      "required": false,
-      "type": "StatisticalWeight | undefined"
+      "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
     },
     {
       "name": "maxBins",
@@ -159,6 +168,31 @@
       "type": "false | (Omit<CartesianCategoricalGuideOptions, \"grid\"> & { grid?: false | ContinuousCartesianGridOptions | undefined; }) | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -169,6 +203,15 @@
     "createHistogram({ field, color?, stack?, guides? })"
   ],
   "snippet": "program.createHistogram({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createHistogram field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createHistogram option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, field, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createhistogram"
 }

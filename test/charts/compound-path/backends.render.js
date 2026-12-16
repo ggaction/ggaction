@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -18,9 +19,10 @@ import { startStaticServer } from "../../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from "../../support/browser.js";
 import { sceneSVG } from "../../support/svg-scene.js";
 import { ensureVariantMetadata } from "../../support/artifact-metadata.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const directory = path.join(root, ".artifacts/test/png/charts/path-geometry/compound-path");
+const directory = testOutputPath("charts/path-geometry/compound-path");
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const pixels = context => context.getImageData(0, 0, frame.width, frame.height).data;
 
@@ -40,8 +42,7 @@ function checkSamples(canvas, variant, backend) {
   return samplePixels(variant).map(sample => {
     const actual = [...canvas.getContext("2d").getImageData(...sample.pixel, 1, 1).data];
     // One byte is the existing cross-backend alpha quantization allowance.
-    for (let c = 0; c < 4; c++) assert.ok(Math.abs(actual[c] - sample.color[c]) <= (c === 3 ? 0 : 1),
-      JSON.stringify({ variant: variant.id, backend, sample: sample.name, actual, expected: sample.color }));
+    for (let c = 0; c < 4; c++) assertClose(actual[c], sample.color[c], { tolerance: (c === 3 ? 0 : 1), message: JSON.stringify({ variant: variant.id, backend, sample: sample.name, actual, expected: sample.color }) });
     return { name: sample.name, pixel: sample.pixel, expected: sample.color, actual };
   });
 }
@@ -51,7 +52,7 @@ test("compares compound paths through four product backends and both scenes", as
   const evidence = [];
   await mkdir(directory, { recursive: true });
   try {
-    server = await startStaticServer(root);
+    server = await startStaticServer(root, { dependencies: "repository" });
     browser = await chromium.launch({ headless: true });
     const opened = await openBrowserPage(browser, `${server.baseUrl}test/charts/compound-path/native.html`, {
       waitFor: () => document.querySelector("#status").textContent === "Ready"
@@ -66,7 +67,7 @@ test("compares compound paths through four product backends and both scenes", as
       drawPrimitive(reference.getContext("2d"), variant, { reference: true });
       assert.deepEqual(pixels(canvas.getContext("2d")), pixels(reference.getContext("2d")), `${variant.id}: independent native primitive equality`);
       const nativePNG = canvas.toBuffer("image/png");
-      await writeFile(path.join(output, "primitive.png"), nativePNG);
+      await writeFile(path.join(output, "primitive-node.png"), nativePNG);
       const svg = primitiveSVG(variant);
       await writeFile(path.join(output, "primitive.svg"), svg);
       const svgCanvas = await decode(Buffer.from(svg));
@@ -85,7 +86,7 @@ test("compares compound paths through four product backends and both scenes", as
       const productPNG = (await renderToPNGBuffer(program)).buffer;
       const productSVG = renderToSVG(program);
       const productPDF = (await renderToPDFBuffer(program)).buffer;
-      await writeFile(path.join(output, "user-facing.png"), productPNG);
+      await writeFile(path.join(output, "user-facing-node.png"), productPNG);
       await writeFile(path.join(output, "user-facing.svg"), productSVG);
       await writeFile(path.join(output, "user-facing.pdf"), productPDF);
       await equalPixels(productPNG, nativePNG, `${variant.id}: Node PNG pixels`);
@@ -141,7 +142,7 @@ test("compares compound paths through four product backends and both scenes", as
     for (let i = 0; i < variants.length; i++) {
       const x = i % 3 * frame.width, y = 55 + Math.floor(i / 3) * (frame.height + 38);
       context.font = "16px sans-serif"; context.fillStyle = "#172b4d"; context.fillText(variants[i].title, x + 16, y + 24);
-      context.drawImage(await loadImage(path.join(directory, variants[i].id, "primitive.png")), x, y + 38);
+      context.drawImage(await loadImage(path.join(directory, variants[i].id, "primitive-node.png")), x, y + 38);
     }
     await writeFile(path.join(directory, "contact-sheet.png"), sheet.toBuffer("image/png"));
     await writeFile(path.join(directory, "results.json"), JSON.stringify({ productIntegration: "passed", variants: evidence }, null, 2) + "\n");

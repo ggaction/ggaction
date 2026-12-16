@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const DETAILS = Object.freeze({
   lineCap: "round",
@@ -152,7 +153,7 @@ test("preserves requested stroke details while an outline is disabled", () => {
 
 test("rejects invalid and unsupported shape details before resolving targets", () => {
   const program = base();
-  const before = JSON.stringify(program);
+  const before = stateSnapshot(program);
 
   for (const [invoke, ErrorClass, message] of [
     [() => program.createLineMark({ lineCap: "flat" }), Error, /createLineMark lineCap/],
@@ -169,7 +170,7 @@ test("rejects invalid and unsupported shape details before resolving targets", (
       assert.match(error.message, message);
       return true;
     });
-    assert.equal(JSON.stringify(program), before);
+    assertStateUnchanged(program, before);
   }
 });
 
@@ -358,7 +359,7 @@ test("replays rounded highlighted bars through resize, reencode, theme, and face
     .highlightMarks({ selection: "largest", color: "#dc2626" });
   const snapshots = [];
   const remember = program => {
-    snapshots.push([program, JSON.stringify(program)]);
+    snapshots.push([program, stateSnapshot(program)]);
     return program;
   };
   const assertLifecycleStyle = program => {
@@ -439,6 +440,6 @@ test("replays rounded highlighted bars through resize, reencode, theme, and face
   assertLegendStyle(replayed);
   for (const child of Object.values(replayed.children)) assertLifecycleStyle(child);
   for (const [program, snapshot] of snapshots) {
-    assert.equal(JSON.stringify(program), snapshot);
+    assertStateUnchanged(program, snapshot);
   }
 });

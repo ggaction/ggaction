@@ -103,7 +103,12 @@ test("preserves positive fractional Canvas dimensions", () => {
 test("rejects duplicate and invalid createCanvas calls", () => {
   const program = chart().createCanvas();
 
-  assert.throws(() => program.createCanvas(), /without a canvas/);
+  // A chart has one Canvas: asking for it again revises it, and says nothing new when it names nothing.
+  assert.deepEqual(program.createCanvas().graphicSpec, program.graphicSpec);
+  assert.deepEqual(program.createCanvas({ width: 800, background: "#fafafa" }).graphicSpec,
+    program.editCanvas({ width: 800, background: "#fafafa" }).graphicSpec);
+  // A revision the Canvas refuses says why: the width, not the Canvas being there.
+  assert.throws(() => program.createCanvas({ width: -1 }), /Canvas width must be a positive finite number/);
   assert.throws(
     () => chart().createCanvas({ canvasId: "other" }),
     /Unknown createCanvas option/
@@ -114,10 +119,16 @@ test("rejects duplicate and invalid createCanvas calls", () => {
       /width must be a positive finite number/
     );
   }
+  // Exact layout refuses margins that leave no plot; the default lays the
+  // Canvas out from the size given and releases what cannot be kept.
   assert.throws(
-    () => chart().createCanvas({ margin: { left: 610 } }),
+    () => chart().createCanvas({ margin: { left: 610 }, layout: "strict" }),
     /horizontal margins/
   );
+  const cramped = chart().createCanvas({ margin: { left: 610 } })
+    .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 4 }] }).createScatterPlot({ x: "x", y: "y" });
+  assert.equal(cramped.graphicSpec.objects.canvas.properties.width, 640);
+  assert.ok(cramped.graphicSpec.objects.scatterPlot.items.every(item => item.properties.x > 0 && item.properties.x < 640));
   assert.throws(
     () => chart()
       .createGraphics({ id: "plot-main", type: "collection" })

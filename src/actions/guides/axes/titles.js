@@ -1,3 +1,5 @@
+import { annotateError } from "../../../core/diagnostics.js";
+import { resolveAxisTitleAlong, resolveAxisTitleGeometry } from "../../../grammar/axisGeometry.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
 import { compositionChannel } from "../../../selectors/plotComposition.js";
@@ -5,12 +7,16 @@ import { selectCartesianAxis, axisTargetArgs } from "../../../selectors/axes.js"
 import { axisGraphicIds } from "../../../materialization/guides/resources.js";
 import { materializeTextLines } from "../../../materialization/textLines.js";
 import { axisTitleTextLines as titleLines, validateAxisTextPlacement, axisTitleAllowsLabelOverlap,
-  isLabelRelativeTitleOffset, axisLabelHasText } from "../../../grammar/axisTextPlacement.js";
+  isLabelRelativeTitleOffset, axisLabelHasText, inferredTitleRequest } from "../../../grammar/axisTextPlacement.js";
 import { axisThemeTypography, axisThemeOffset } from "../../theme/state.js";
 import { canvasOverflowError } from "../../../layout/canvas.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
+import { keepsAuthoredGuideOffsets } from "../../../materialization/guides/adoptedLayout.js";
+import { guideTextFrame } from "../../../materialization/guides/canvas.js";
+import { wrapText } from "../../../layout/text.js";
 import { action } from "../../../core/action.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateKeys,
@@ -18,67 +24,29 @@ import {
 } from "../../../core/validation.js";
 import { axisScaleBindings, resolveCartesianAxisFrameBounds } from "../../../materialization/coordinateBounds.js";
 import {
-  isTransformedScaleType,
-  mapContinuousScaleValues,
-  mapOrdinalPositionValues
+  isTransformedScaleType
 } from "../../../grammar/scales/index.js";
 import { AXIS_TITLE_FONT_WEIGHT, AXIS_TITLE_FONT_SIZE, DEFAULT_COLORS, DEFAULT_FONT_FAMILY } from
   "../../../theme/defaults.js";
-import { findDataset } from "../../../selectors/datasets.js";
+import { fieldTitle, findDataset } from "../../../selectors/datasets.js";
 import { findUpstreamTransform } from "../../../materialization/dataProvenance.js";
 import { formatAggregateTitle } from "../../../grammar/aggregate.js";
-import { finiteMidpoint } from "../../../grammar/numeric.js";
-import {
-  defaultAxisPosition,
-  defaultAxisTitleRotation,
-  resolveAxisTitleGeometry,
-  validateAxisPosition
-} from "./policy.js";
+import { defaultAxisPosition, defaultAxisTitleRotation, validateAxisPosition } from "./policy.js";
 import { findCanvasGraphic, resolvePlotGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 import {
-  resolveTextBounds,
-  textBoundsFitCanvas,
-  textBoundsIntersect
+  measureTextWidth,
+  textBoundsFitCanvas
 } from "../../../core/textMetrics.js";
+import { axisTitleLabelCollision } from "../../../materialization/guides/axisTitleLayout.js";
 import { resolveConcreteGraphicBounds } from
   "../../../grammar/schemas/graphicBounds.js";
 import { validateAxisTextStyle } from "./labels.js";
+import { forgetWrittenAxisTitle, recordWrittenAxisTitle } from "./writtenTitle.js";
+import { titleMeetsLabelRow } from "../../../core/textMetrics.js";
 import { resolveRotation } from "../../../grammar/rotation.js";
-
-function titleBounds(geometry, config, text, profile) {
-  return resolveTextBounds({
-    ...geometry,
-    text,
-    lines: titleLines(text, config),
-    fontSize: config.fontSize,
-    fontFamily: config.fontFamily,
-    fontWeight: config.fontWeight,
-    textAlign: config.align ?? "center",
-    textBaseline: config.baseline ?? "middle",
-    rotation: config.rotation
-  }, profile);
-}
-
-function resolveTitleAlong(scale, config) {
-  const discrete = ["ordinal", "band", "point"].includes(scale?.type);
-  let along;
-  if (config.at === "center") {
-    along = finiteMidpoint(scale.range[0], scale.range[1]);
-  } else if (config.at === "start" || config.at === "end") {
-    along = scale.range[config.at === "start" ? 0 : 1];
-  } else {
-    if (discrete) {
-      if (!scale.domain.includes(config.at)) throw new RangeError("Axis title at value must be inside the scale domain.");
-      along = mapOrdinalPositionValues([config.at], scale)[0];
-    } else {
-      const low = Math.min(...scale.domain), high = Math.max(...scale.domain);
-      if (config.at < low || config.at > high) throw new RangeError("Axis title at value must be inside the scale domain.");
-      along = mapContinuousScaleValues([config.at], scale)[0];
-    }
-  }
-  return along + (config.alongOffset ?? 0);
-}
+import { axisTitleBounds as titleBounds, resolveInferredAxisTitleOffset,
+  resolveLabelRelativeAxisTitleOffset } from "../../../materialization/guides/axisTitleLayout.js";
 
 function axisLabelBounds(program, channel, axisId = channel) {
   const id = axisGraphicIds(channel, axisId)[2], labels = program.graphicSpec.objects[id];
@@ -88,72 +56,92 @@ function axisLabelBounds(program, channel, axisId = channel) {
   return labels?.items?.map(item => bounds(item.id)) ?? (labels ? [bounds(id)] : []);
 }
 
-function inferredTitleOffset(program, channel, config, axisId = channel) {
-  const plot = resolveCartesianAxisFrameBounds(program, channel, config.position, config.scale, axisId);
+// A layout that sizes its own guides wraps a title longer than the Canvas side
+// it runs along to that side; around an exact plot that side is the plot and
+// the margins its author gave. The semantic title keeps its single line, so a
+// larger Canvas shows it whole again.
+const TITLE_EDGE_CLEARANCE = 16;
+function displayedTitle(program, config, text) {
+  const frame = guideTextFrame(program);
+  if (frame === undefined || text === "" || /[\r\n]/u.test(text)) return text;
+  const along = Math.abs(Math.cos(config.rotation)) * frame.width + Math.abs(Math.sin(config.rotation)) * frame.height;
+  const style = { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight };
+  const profile = program.materializationConfigs.textMetrics;
+  // A title that fits stays one line. Measured text widths are estimates, so a
+  // wrapped line keeps a small reserve.
+  if (measureTextWidth(text, style, profile) <= along - TITLE_EDGE_CLEARANCE) return text;
+  const room = (along - TITLE_EDGE_CLEARANCE) * 0.88;
+  if (!(room > config.fontSize * 4)) return text;
+  return wrapText(text, { maxWidth: room, mode: "word", style, profile }).join("\n");
+}
+const semanticTitle = (program, axisId) => program.semanticSpec.guides.axis?.[axisId]?.title ?? "";
+
+// An authored offset outside the axis, on its labels' side, is a minimum:
+// labels that grew into its row move the title outward, as they move an
+// inferred one, and the layout makes the room it then needs. A title clear of
+// its labels' row, or written inside the plot, stays where written. An exact layout
+// keeps the offset as written and refuses a title placed onto its labels.
+function placedTitleOffset(program, channel, config, axisId, frame, along) {
+  if (config.inferredOffset === true || axisTitleAllowsLabelOverlap(config) || keepsAuthoredGuideOffsets(program) ||
+    !(config.offset >= 0) || program.guideConfigs.axis?.[axisId]?.labels?.position !== config.position) return config.offset;
+  const written = titleBounds(resolveAxisTitleGeometry({ bounds: frame, channel, position: config.position, along, offset: config.offset }),
+    config, displayedTitle(program, config, semanticTitle(program, axisId)), program.materializationConfigs.textMetrics);
+  // The label row, not only each label: a title between two labels is still
+  // printed in their row.
+  if (!titleMeetsLabelRow(written, axisLabelBounds(program, channel, axisId))) return config.offset;
+  return inferredTitleOffset(program, channel, config, axisId, config.offset, true);
+}
+
+function inferredTitleOffset(program, channel, config, axisId = channel, authored, minimum = false) {
+  const frame = resolveCartesianAxisFrameBounds(program, channel, config.position, config.scale, axisId);
   const canvas = findCanvasGraphic(program)?.properties;
   const labels = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[2]]
     ? resolveConcreteGraphicBounds(program.graphicSpec, axisGraphicIds(channel, axisId)[2], program.materializationConfigs.textMetrics)
     : undefined;
-  const preferred = axisThemeOffset(program.materializationConfigs.theme, "title") ?? (channel === "x" ? 42 : 52);
-  if (!plot || !canvas || !labels) return preferred;
-  const horizontal = channel === "x";
-  const positive = config.position === (horizontal ? "bottom" : "right");
-  const near = horizontal ? "top" : "left";
-  const far = horizontal ? "bottom" : "right";
-  const bounds = titleBounds(resolveAxisTitleGeometry({
-    bounds: plot,
-    channel,
-    position: config.position,
-    along: 0,
-    offset: preferred
-  }), config, program.semanticSpec.guides.axis?.[axisId]?.title ?? "", program.materializationConfigs.textMetrics);
-  const needed = positive
-    ? labels[far] + 4 - bounds[near]
-    : bounds[far] - labels[near] + 4;
-  const available = positive
-    ? canvas[horizontal ? "height" : "width"] - bounds[far]
-    : bounds[near];
-  // Font ink can extend beyond the one-em layout box, especially after
-  // rotating a middle-baseline title. Keep inferred edge-clamped placement
-  // inside the Canvas; explicit offsets retain their exact geometry.
-  const inkClearance = channel === "y" &&
-    Math.abs(Math.cos(config.rotation)) < 1e-10
-    ? config.fontSize / 4 : 0;
-  if (program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined) {
-    return preferred + Math.max(0, needed);
-  }
-  const legacyAdjustment = Math.min(available, Math.max(0, needed));
-  if (inkClearance === 0) return preferred + legacyAdjustment;
-  const adjustment = Math.min(available - inkClearance, Math.max(0, needed));
-  const candidateBounds = titleBounds(resolveAxisTitleGeometry({
-    bounds: plot, channel, position: config.position,
-    along: resolveTitleAlong(program.resolvedScales[config.scale], config),
-    offset: preferred + adjustment
-  }), config, program.semanticSpec.guides.axis?.[axisId]?.title ?? "", program.materializationConfigs.textMetrics);
-  // Optional ink reserve must not introduce a label collision.
-  return preferred + (axisLabelBounds(program, channel, axisId).some(label => label && textBoundsIntersect(candidateBounds, label))
-    ? legacyAdjustment : adjustment);
+  const preferred = authored ?? axisThemeOffset(program.materializationConfigs.theme, "title") ?? (channel === "x" ? 42 : 52);
+  return resolveInferredAxisTitleOffset({ channel, config, frame, canvas, labels, preferred,
+    text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics,
+    scale: program.resolvedScales[config.scale], labelBounds: axisLabelBounds(program, channel, axisId),
+    unclamped: minimum || program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined });
+}
+
+// A title measured from its labels is measured from the label ink on its own
+// side of the axis. Where that side shows none (the labels are removed, all
+// empty, or drawn on the other side) it is measured from what the axis still
+// draws there: the end of its ticks, or its line. The request is kept, so
+// labels that return are measured from again.
+function axisRelativeTitleOffset(program, channel, config, axisId, frame, along) {
+  const tickConfig = program.guideConfigs.axis?.[axisId]?.ticks;
+  const ticks = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[1]] === undefined ||
+    tickConfig?.position !== config.position ? 0 : tickConfig.length ?? 0;
+  const { x, y } = resolveAxisTitleGeometry({ bounds: frame, channel, position: config.position, along, offset: 0 });
+  const outward = ["bottom", "right"].includes(config.position) ? ticks : -ticks;
+  const edge = channel === "x"
+    ? { left: x, right: x, top: Math.min(y, y + outward), bottom: Math.max(y, y + outward) }
+    : { top: y, bottom: y, left: Math.min(x, x + outward), right: Math.max(x, x + outward) };
+  return resolveLabelRelativeAxisTitleOffset({ channel, config, frame, along, labelPosition: config.position, labelBounds: [edge],
+    text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics });
 }
 
 function labelRelativeTitleOffset(program, channel, config, axisId, frame, along) {
   const labels = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[2]];
-  if (program.guideConfigs.axis?.[axisId]?.labels?.position !== config.position) {
-    throw new Error("Label-relative title offset requires labels on the same axis side.");
-  }
-  const items = labels?.items ?? (labels ? [labels] : []);
-  const bounds = items.filter(item => axisLabelHasText(item.properties)).map(item =>
+  const labelPosition = program.guideConfigs.axis?.[axisId]?.labels?.position;
+  const items = labels === undefined || labelPosition !== config.position ? [] : labels.items ?? [labels];
+  const labelBounds = items.filter(item => axisLabelHasText(item.properties)).map(item =>
     resolveConcreteGraphicBounds(program.graphicSpec, item.id, program.materializationConfigs.textMetrics));
-  if (bounds.length === 0) throw new Error("Label-relative title offset requires nonempty axis labels.");
-  const near = channel === "x" ? "top" : "left", far = channel === "x" ? "bottom" : "right";
-  const positive = config.position === (channel === "x" ? "bottom" : "right");
-  const zero = titleBounds(resolveAxisTitleGeometry({ bounds: frame, channel,
-    position: config.position, along, offset: 0 }), config,
-  program.semanticSpec.guides.axis?.[axisId]?.title ?? "", program.materializationConfigs.textMetrics);
-  const offset = positive
-    ? Math.max(...bounds.map(bound => bound[far])) + config.offset.gap - zero[near]
-    : zero[far] - Math.min(...bounds.map(bound => bound[near])) + config.offset.gap;
-  if (!Number.isFinite(offset)) throw new RangeError("Label-relative title offset must resolve to a finite distance.");
-  return offset;
+  if (labelBounds.length === 0) return axisRelativeTitleOffset(program, channel, config, axisId, frame, along);
+  return resolveLabelRelativeAxisTitleOffset({ channel, config, frame, along, labelPosition, labelBounds,
+    text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics });
+}
+
+// The offsets a request gives back to the layout, and the request without them.
+function resetOffsets(args) {
+  const offset = args.offset === "auto", alongOffset = args.alongOffset === "auto";
+  if (!offset && !alongOffset) return { args, offset, alongOffset };
+  const { offset: statedOffset, alongOffset: statedAlong, ...rest } = args;
+  return { offset, alongOffset, args: { ...rest,
+    ...(offset || statedOffset === undefined ? {} : { offset: statedOffset }),
+    ...(alongOffset || statedAlong === undefined ? {} : { alongOffset: statedAlong }) } };
 }
 
 const CREATE_OPTIONS = ["target",
@@ -181,7 +169,12 @@ function validateConfig(channel, config) {
   validateAxisTextStyle(config, "Axis title");
 }
 
-export function inferAxisTitleText(program, channel, scaleId) {
+// The title the axis infers now, which an authored title is written for.
+function writtenFor(program, channel, scale) {
+  try { return inferAxisTitleText(program, channel, scale); } catch { return undefined; }
+}
+
+export function inferAxisTitleText(program, channel, scaleId, displayed) {
   const titles = new Set();
   const primaryTitles = new Set();
   for (const layer of positionGuideLayers(program, [channel])) {
@@ -231,9 +224,11 @@ export function inferAxisTitleText(program, channel, scaleId) {
         const aggregate = transform.aggregates.find(value => value.as === encoding.field);
         if (aggregate) derivedTitle = formatAggregateTitle(aggregate.op, aggregate.field);
       }
+      // A field is shown by the title its data declared (fieldDisplay), or its name.
+      const shown = fieldTitle(program, layer.data, encoding.field);
       const title = encoding.title ?? derivedTitle ?? (encoding.aggregate === undefined
-        ? encoding.field
-        : formatAggregateTitle(encoding.aggregate, encoding.field));
+        ? shown
+        : formatAggregateTitle(encoding.aggregate, shown));
       titles.add(title);
       if (layer.mark?.type === "point") primaryTitles.add(title);
     }
@@ -254,8 +249,13 @@ export function inferAxisTitleText(program, channel, scaleId) {
           layer.encoding[channel].title!==compositionChannel(program,layer.encoding[channel],layer.data)?.field))
       return [...new Set(meanings.map(meaning=>meaning.field))].join(' / ');
   }
-  if (titles.size !== 1) throw new Error(`Axis title text cannot be inferred for scale "${scaleId}".`);
-  return [...titles][0];
+  // Constant-only consumers (a literal reference line) name no field. The axis
+  // keeps the title it already displays until a field-bearing consumer returns.
+  if (titles.size === 0 && displayed !== undefined) return displayed;
+  if (titles.size === 0) throw new Error(`Axis title text cannot be inferred for scale "${scaleId}".`);
+  // Marks that share an axis and measure different things are each named: a
+  // second plot must not fail because the first one titled the axis.
+  return [...titles].join(" / ");
 }
 
 function resolveGeometry(program, channel, config, axisId = channel) {
@@ -264,8 +264,14 @@ function resolveGeometry(program, channel, config, axisId = channel) {
   if ((
     !["linear", "time", "ordinal", "band", "point"].includes(scale?.type) &&
     !isTransformedScaleType(scale?.type)
-  ) || !bounds) throw new Error("Axis title requires a supported resolved scale and Canvas bounds.");
-  const along = resolveTitleAlong(scale, config);
+  ) || !bounds) {
+    // A chart without that position has no such axis to title.
+    throw annotateError(new Error("Axis title requires a supported resolved scale and Canvas bounds." +
+      (scale === undefined ? ` The chart has no ${channel} axis: its marks have no ${channel} position.` : "")),
+    scale === undefined ? { code: "missing-resource", reason: "missing-resource", channel }
+      : { code: "incompatible-resource", reason: "unsupported-request", channel });
+  }
+  const along = resolveAxisTitleAlong(scale, config);
   const geometry = resolveAxisTitleGeometry({
     bounds,
     channel,
@@ -273,12 +279,12 @@ function resolveGeometry(program, channel, config, axisId = channel) {
     along,
     offset: isLabelRelativeTitleOffset(config.offset)
       ? labelRelativeTitleOffset(program, channel, config, axisId, bounds, along)
-      : config.offset
+      : placedTitleOffset(program, channel, config, axisId, bounds, along)
   });
   const resolvedBounds = titleBounds(
     geometry,
     config,
-    program.semanticSpec.guides.axis?.[axisId]?.title ?? ""
+    displayedTitle(program, config, semanticTitle(program, axisId))
   , program.materializationConfigs.textMetrics);
   const canvas = findCanvasGraphic(program)?.properties;
   if (!canvas || program.context.responsiveMeasuring !== true && !textBoundsFitCanvas(resolvedBounds, canvas)) {
@@ -288,8 +294,8 @@ function resolveGeometry(program, channel, config, axisId = channel) {
     throw canvasOverflowError(`The ${channel}-axis title does not fit the Canvas margin.`, [resolvedBounds], canvas);
   }
   const labelBounds = axisLabelBounds(program, channel, axisId);
-  if (!axisTitleAllowsLabelOverlap(config) && labelBounds.some(bounds => bounds && textBoundsIntersect(resolvedBounds, bounds))) {
-    throw new Error(`The ${channel}-axis title overlaps the axis labels.`);
+  if (!axisTitleAllowsLabelOverlap(config) && titleMeetsLabelRow(resolvedBounds, labelBounds)) {
+    throw axisTitleLabelCollision(channel);
   }
   return geometry;
 }
@@ -303,13 +309,19 @@ function makeEdit(channel) {
   const operation = names(channel);
   return action({ op: operation.edit, description: `Edit the ${channel}-axis title.` }, withGuideLayoutValidation(function (args = {}) {
       validateKeys(args, EDIT_OPTIONS, operation.edit);
+    const requested = args;
     const selected = selectCartesianAxis(this, channel, args, { create: false });
     const axisId = selected.id; args = selected.options;
     const graphic = axisGraphicIds(channel, axisId)[3];
     validateAxisTextPlacement(args, { title: true });
-    if (this.graphicSpec.objects[graphic]?.type !== "text") throw new Error(`${operation.edit} requires an existing axis title.`);
+    if (this.graphicSpec.objects[graphic]?.type !== "text") return this[operation.create](requested);
     const previous = this.guideConfigs.axis?.[axisId]?.title;
     if (!previous) throw new Error(`${operation.edit} requires title configuration.`);
+    // "auto" gives an offset back to the layout: the title is measured from
+    // its labels again, as it was before an offset was stated.
+    const reset = resetOffsets(args);
+    const auto = inferredTitleRequest(reset.args);
+    args = auto.args;
     const { text, rotation: requestedRotation, ...appearance } = args;
     const explicitText = Object.hasOwn(args, "text");
     const explicitRotation = Object.hasOwn(args, "rotation");
@@ -327,17 +339,18 @@ function makeEdit(channel) {
           ? resolveRotation(requestedRotation, "Axis title rotation")
           : previous.rotation,
       inferredRotation,
-      inferredOffset: Object.hasOwn(args, "offset")
+      inferredOffset: reset.offset ? true : Object.hasOwn(args, "offset")
         ? false
         : previous.inferredOffset === true,
-      ...(explicitText ? { inferredText: false } : {})
+      ...(explicitText ? { inferredText: false } : auto.inferred ? { inferredText: true } : {})
     };
+    if (reset.alongOffset) delete config.alongOffset;
     validateConfig(channel, config);
     let next = this;
     const resolvedTitle = explicitText
       ? validateText(text)
       : config.inferredText === true
-        ? inferAxisTitleText(this, channel, config.scale)
+        ? inferAxisTitleText(this, channel, config.scale, this.semanticSpec.guides.axis?.[axisId]?.title)
         : this.semanticSpec.guides.axis?.[axisId]?.title;
     if (resolvedTitle !== this.semanticSpec.guides.axis?.[axisId]?.title) {
       next = next.editSemantic({
@@ -345,7 +358,9 @@ function makeEdit(channel) {
         value: validateText(resolvedTitle)
       });
     }
-    const resolvedText = validateText(next.semanticSpec.guides.axis?.[axisId]?.title);
+    next = config.inferredText === false ? recordWrittenAxisTitle(next, axisId, channel, resolvedTitle,
+      writtenFor(this, channel, config.scale)) : forgetWrittenAxisTitle(next, axisId);
+    const resolvedText = displayedTitle(next, config, validateText(next.semanticSpec.guides.axis?.[axisId]?.title));
     if (config.inferredOffset) {
       config.offset = inferredTitleOffset(next, channel, config, axisId);
     }
@@ -373,6 +388,7 @@ function makeCreate(channel) {
     const axisId = selected.id; args = selected.options;
     const graphic = axisGraphicIds(channel, axisId)[3];
     validateAxisTextPlacement(args, { title: true });
+    args = inferredTitleRequest(resetOffsets(args).args).args;
     const {
       text: requestedText,
       scale: requestedScale,
@@ -383,7 +399,7 @@ function makeCreate(channel) {
     const scale = validateUserId(requestedScale ?? channel, "Scale id");
     const guideScale = this.semanticSpec.guides.axis?.[axisId]?.scale;
     if (guideScale && guideScale !== scale) throw new Error(`${operation.create} conflicts with the existing axis scale.`);
-    if (this.graphicSpec.objects[graphic]) throw new Error(`${operation.create} requires a missing axis title.`);
+    if (this.graphicSpec.objects[graphic]) throw duplicateGuide(`${operation.create} requires a missing axis title.`, operation.edit, guideBinding(this, "axis", axisId, "title"));
     const inferredText = !Object.hasOwn(args, "text");
     const text = validateText(
       requestedText ?? inferAxisTitleText(this, channel, scale)

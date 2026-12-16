@@ -27,6 +27,7 @@
       "source",
       "data",
       "coordinate",
+      "selection",
       "target"
     ]
   },
@@ -35,19 +36,18 @@
     "H2"
   ],
   "wraps": [
-    "createScale",
     "createTextMark",
     "encodeText",
     "encodeX",
-    "encodeY"
+    "encodeY",
+    "createMarkLabels",
+    "editSemantic",
+    "createGraphics",
+    "createScale"
   ],
   "editableVia": [
-    "encodeText",
-    "editTextMark",
-    "layoutLabels",
-    "removeLabelLayout",
-    "editScale",
-    "removeMark"
+    "editAnnotation",
+    "removeAnnotation"
   ],
   "supports": {
     "entryPoints": [
@@ -83,6 +83,10 @@
     },
     {
       "input": "coordinate",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "selection",
       "strategy": "explicit-current-unique-or-error"
     },
     {
@@ -150,7 +154,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "fill",
@@ -185,7 +189,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "baseline",
@@ -233,6 +237,11 @@
       "type": "\"plot-center\" | undefined"
     },
     {
+      "name": "space",
+      "required": false,
+      "type": "\"data\" | \"plot\" | \"screen\" | undefined"
+    },
+    {
       "name": "x",
       "required": false,
       "type": "unknown"
@@ -241,11 +250,6 @@
       "name": "y",
       "required": false,
       "type": "unknown"
-    },
-    {
-      "name": "space",
-      "required": false,
-      "type": "\"data\" | \"plot\" | undefined"
     },
     {
       "name": "source",
@@ -263,6 +267,16 @@
       "type": "string | undefined"
     },
     {
+      "name": "select",
+      "required": false,
+      "type": "MarkSelector | undefined"
+    },
+    {
+      "name": "selection",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -273,6 +287,15 @@
     "createAnnotation({ text, anchor: \"plot-center\" })"
   ],
   "snippet": "program.createAnnotation({ text: \"Peak\", x: 8, y: 9 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"text\": createAnnotation requires text.",
+      "fix": "Pass one of details.candidates (text)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createAnnotation option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, text, format, anchor, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createannotation"
 }

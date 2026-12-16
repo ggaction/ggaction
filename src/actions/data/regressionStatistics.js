@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { requireDataset, resolveDatasetReference, hasDataset, hasDatasetOwner } from "../../selectors/datasets.js";
@@ -7,6 +8,7 @@ import {
   regressionStatisticsRows
 } from "../../grammar/regression/statistics.js";
 import { requireDerivedDataset } from "./shared.js";
+import { datasetTaken } from "./taken.js";
 import { resolveDerivedDataOwner, reviseDerivedData } from "./edit.js";
 
 function ensureFitStatistics(program, source) {
@@ -23,7 +25,7 @@ function statisticsOwner(program, target) {
   if (target !== undefined) return resolveDerivedDataOwner(program, target, "regressionStatistics");
   const records = Object.entries(program.materializationConfigs.data?.regressionStatistics ?? {})
     .map(([owner, config]) => ({ owner, current: config.current }));
-  const current = records.filter(record => record.current === program.context.currentData);
+  const current = records.filter(record => record.current === currentDataId(program));
   const candidate = current.length === 1 ? current[0] : records.length === 1 ? records[0] : undefined;
   if (candidate === undefined) throw new Error(records.length === 0
     ? "No standalone regression statistics dataset is available."
@@ -45,7 +47,7 @@ export const createRegressionStatisticsData = /* @__PURE__ */ closedAction(
   { op: "createRegressionStatisticsData", description: "Create counts, coefficients and R-squared from a linear regression dataset." }, ["id", "source"],
   function (args = {}) {
     const id = validateUserId(args.id, "Regression statistics dataset id");
-    if (hasDataset(this, id) || hasDatasetOwner(this, id)) throw new Error(`Dataset "${id}" already exists.`);
+    if (hasDataset(this, id) || hasDatasetOwner(this, id)) throw datasetTaken(this, id);
     const source = resolveDatasetReference(this,
       validateUserId(args.source, "Regression statistics source id"), "Regression statistics source");
     const next = ensureFitStatistics(this, source)

@@ -19,7 +19,9 @@ function cellReservation(layout, side) {
   return ["left", "top"].includes(side) ? amounts[0] : amounts.at(-1);
 }
 
-export function prepareFacetHeaderTitles({ roles, descriptors, space, headerLayout, profile, ids }) {
+// `room` makes a written title offset the least the title stands off its
+// plots: it moves out with the headers it names when they make room.
+export function prepareFacetHeaderTitles({ roles, descriptors, space, headerLayout, profile, ids, room }) {
   const titles = [];
   for (const [role, header] of roles) {
     if (header.title === undefined) continue;
@@ -30,7 +32,8 @@ export function prepareFacetHeaderTitles({ roles, descriptors, space, headerLayo
     const labelDistance = Math.max(0, ...descriptors.filter(item => item.config.side === side && item.text !== "")
       .map(item => thickness(item.text, item.config, side, profile) + item.config.offset +
         (item.clearance?.[side] ?? 0)));
-    config.offset = title.offset ?? Math.max(space[side], labelDistance) + 8;
+    config.offset = title.offset === undefined ? Math.max(space[side], labelDistance) + 8
+      : room ? Math.max(title.offset, labelDistance + 8) : title.offset;
     const required = config.offset + thickness(title.text, config, side, profile);
     headerLayout.outer[side] = Math.max(headerLayout.outer[side],
       required - space[side] - cellReservation(headerLayout, side), 0);

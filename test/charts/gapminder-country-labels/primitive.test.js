@@ -4,17 +4,22 @@ import test from "node:test";
 import { loadGapminder } from "../../support/data.js";
 import {
   enumerateLabelOffsets,
-  oracleTextBounds,
-  oracleTextWidth,
-  resolveLabelLayoutOracle,
+  resolveLabelLayoutOracle as resolveWithMeasure,
   resolveLeaderSegment
 } from "../../oracles/label-layout.js";
+import { productionTextBounds, productionTextWidth } from "../../support/text-bounds.js";
+
+// The oracle places labels whose extents the library's own metrics give.
+const resolveLabelLayoutOracle = options => resolveWithMeasure(options, productionTextBounds);
 import { LABEL_LAYOUT } from "./fixture.js";
 import { createGapminderCountryLabelPrimitiveResult } from "./primitive.program.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
-test("locks independent text metrics and displacement candidate order", () => {
-  assert.equal(Math.abs(oracleTextWidth("Wi", 10) - 10.9) < 1e-12, true);
-  const bounds = oracleTextBounds({
+test("locks the measured text extents and displacement candidate order", () => {
+  assertClose(productionTextWidth("Wi", 10), 10.9, { tolerance: 1e-12 });
+  // Digits are as wide as capitals, the narrow class is i, l, I and punctuation.
+  assertClose(productionTextWidth("10", 10), 12.2, { tolerance: 1e-12 });
+  const bounds = productionTextBounds({
       x: 50,
       y: 20,
       text: "Wi",
@@ -22,8 +27,8 @@ test("locks independent text metrics and displacement candidate order", () => {
       textAlign: "center",
       textBaseline: "middle"
   });
-  assert.equal(Math.abs(bounds.left - 44.55) < 1e-12, true);
-  assert.equal(Math.abs(bounds.right - 55.45) < 1e-12, true);
+  assertClose(bounds.left, 44.55, { tolerance: 1e-12 });
+  assertClose(bounds.right, 55.45, { tolerance: 1e-12 });
   assert.equal(bounds.top, 15);
   assert.equal(bounds.bottom, 25);
   assert.deepEqual(

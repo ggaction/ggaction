@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function encodedProgram() {
   return chart()
@@ -102,8 +103,5 @@ test("validates aggregate and nested options", () => {
     () => program.createXAxisTicksAndLabels({ labels: [] }),
     /plain object/
   );
-  assert.throws(
-    () => program.editXAxisTicksAndLabels({}),
-    /at least one option/
-  );
+  assertLeavesChartUnchanged(program, () => program.editXAxisTicksAndLabels({}), "an edit that states nothing changes nothing");
 });

@@ -168,7 +168,9 @@ test("keeps every local Markdown link and anchor valid", async () => {
   ];
 
   for (const file of markdownFiles) {
-    const markdown = readFileSync(file, "utf8");
+    // Code is not a link: `program[scale.edit]({ ... })` in a fenced block
+    // matches the link pattern but is a call.
+    const markdown = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "");
     for (const match of markdown.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)) {
       const target = match[1];
       if (/^(https?:|mailto:)/.test(target) || target.startsWith("#")) continue;
@@ -477,7 +479,7 @@ test("keeps task pages visual and chart figures canonical", async () => {
     const relativeImage = example.image.replace(/^\//, "docs/");
     assert.equal(existsSync(path.join(root, relativeImage)), true, id);
     const imageId = path.basename(example.image, ".png");
-    const generated = manifest.charts[imageId] ?? manifest.tutorials[imageId];
+    const generated = manifest.showcase[imageId] ?? manifest.charts[imageId] ?? manifest.tutorials[imageId];
     assert.notEqual(generated, undefined, `${id} generated image`);
     assert.equal(Number(example.width), generated.width, `${id} width`);
     assert.equal(Number(example.height), generated.height, `${id} height`);
@@ -600,9 +602,10 @@ test("routes entry documentation to the canonical example indexes", () => {
   );
   assert.match(read("docs/gallery.md"), /where: "gallery_featured", true/);
   assert.match(read("docs/gallery\/all.md"), /site\.data\.chart_examples/);
+  // Nine common charts plus eleven real-data showcase charts appear on the home page.
   assert.equal(
     [...catalog.values()].filter(example => example.featured === true).length,
-    9
+    20
   );
   assert.match(read("docs/index.md"), /where: "featured", true/);
   assert.match(read("docs/index.md"), /toc: false/);
@@ -807,7 +810,8 @@ test("keeps the compact search index generated and action-aware", async () => {
     ["maxDisplacement", ["/api/marks/text/", "/recipes/annotations/", "/reference/actions/marks/"]],
     ["axis label rotation", ["/api/axes/"]],
     ["logarithmic scale", ["/api/scales/"]],
-    ["tooltip", ["/supported-features/"]],
+    ["tooltip", ["/api/live/"]],
+    ["choropleth", ["/api/geometry/"]],
     ["responsive canvas", ["/responsive-charts/"]],
     ["high dpi", ["/api/rendering/"]],
     ["serialize svg", ["/api/rendering/"]],
@@ -1119,4 +1123,14 @@ test("keeps concise and full LLM documentation synchronized", async () => {
     sanitizeMarkdown('<div><strong>Scale</strong><span>maps values</span></div>'),
     "Scale maps values"
   );
+});
+
+test("lists every version 2 expression function in the expression guide", async () => {
+  const { getExpressionFunctions } = await import("../../src/inspection.js");
+  const page = read("docs/api/data/expressions-and-normalization.md");
+  const table = page.slice(page.indexOf("| Group | Functions (argument count) |"));
+  for (const { name, min, max } of getExpressionFunctions()) {
+    const count = min === max ? String(min) : `${min}–${max}`;
+    assert.ok(table.includes(`\`${name}\` (${count})`), `${name} (${count})`);
+  }
 });

@@ -1,10 +1,2 @@
-export type CreateIntervalPlotOptions = IntervalPlotBaseOptions & (
-  | {
-      x: string | ErrorBarPositionChannel;
-      y: string | ErrorBarIntervalChannel;
-    }
-  | {
-      x: string | ErrorBarIntervalChannel;
-      y: string | ErrorBarPositionChannel;
-    }
-);
+export type CreateIntervalPlotOptions = WithRoleWords<CreateIntervalPlotOwnOptions & PlotSeriesRoleWords<"split">, "x" | "y",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole<"mean" | "median">> & PlotSummaryRoleWords<"mean" | "median">>;

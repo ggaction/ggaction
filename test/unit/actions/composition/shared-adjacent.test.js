@@ -177,7 +177,8 @@ test("adjacent views inherit theme and may select a prepared dataset explicitly"
   assert.equal(area.semanticSpec.layers[0].data, "prepared");
   assert.equal(area.graphicSpec.objects.area.items[0].properties.fill, "#ff0000");
   assert.equal(area.materializationConfigs.theme.frames.at(-1).tokens.fontFamily, "Arial");
-  assert.throws(() => source.createAdjacentPlot({ plot: { action: "createLinePlot", options: { id: "ignored" } } }), /top-level id/);
+  // The plot's own id names the view, as a top-level id would.
+  assert.ok(source.createAdjacentPlot({ plot: { action: "createLinePlot", options: { id: "named" } } }).children.named !== undefined);
   const inferred=source.createAdjacentPlot({plot:{action:"createAreaPlot"}});
   assert.equal(inferred.children.adjacent.semanticSpec.layers[0].encoding.y.field,"y");
 });

@@ -3,7 +3,8 @@ export type RadialEncodingOptions = {
   fieldType?: "quantitative";
   coordinate?: string;
 } & (
-  | { field: string; datum?: never; mapping?: false; aggregate?: never; scale?: RadiusScaleOptions }
+  /** `field` is optional once the radius is encoded: the encoded field is kept. */
+  | { field?: string; datum?: never; mapping?: false; aggregate?: never; scale?: RadiusScaleOptions }
   /** Constant polar distances are supported by Point marks. */
   | { field?: never; datum: number; mapping?: never; aggregate?: never; scale?: RadiusScaleOptions }
   | { field: string; mapping?: never; aggregate: "sum"; scale?: RadiusScaleOptions }

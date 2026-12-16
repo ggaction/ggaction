@@ -6,14 +6,15 @@ import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { render } from "../../../../src/renderers/canvas/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { createMockCanvasContext, findCanvasCalls } from "../../../support/canvas.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 function base() {
-  return chart().createCanvas({ width: 600, height: 500, margin: 110 })
+  return chart().createCanvas({ layout: "strict", width: 600, height: 500, margin: 110 })
     .createData({ values: [{ x: 0, y: 0, panel: "A" }, { x: 10, y: 10, panel: "B" }] })
     .createScatterPlot({ x: "x", y: "y", guides: false });
 }
 const title = (p, channel) => p.graphicSpec.objects[`${channel}AxisTitle`].properties;
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const close = within(1e-9);
 const cases = [["x", "bottom"], ["x", "top"], ["y", "left"], ["y", "right"]];
 for (const [channel, position] of cases) {
   const action = channel === "x" ? "createXAxisTitle" : "createYAxisTitle";
@@ -85,7 +86,7 @@ test("facet snapshots retain translated axis-title lines through persistence and
 
 test("a short multiline block fits where a falsely concatenated estimate would overflow", () => {
   const words = "A moderately long description";
-  const p = chart().createCanvas({ width: 320, height: 300, margin: 45 })
+  const p = chart().createCanvas({ layout: "strict", width: 320, height: 300, margin: 45 })
     .createData({ values: [{ x: 0, y: 0 }, { x: 10, y: 10 }] })
     .createScatterPlot({ x: "x", y: "y", guides: false });
   assert.doesNotThrow(() => p.createYAxisTitle({ text: `${words}\n${words}`, fontSize: 11, offset: 30 }));

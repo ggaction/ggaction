@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertLeavesChartUnchanged, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const parts = ["line", "ticks", "labels", "title"];
 const rows = [
@@ -22,7 +23,7 @@ function objects(p) {
 
 test("edits field-owned recipes and semantic title through Canvas, scale, and dimension reordering", () => {
   const p = base();
-  const snapshot = JSON.stringify(p);
+  const snapshot = stateSnapshot(p);
   const args = { field: "b", line: { color: "#7c3aed", lineWidth: 3 },
     ticksAndLabels: { values: [10, 15, 20], ticks: { length: 10 }, labels: { format: { decimals: 1 }, fontWeight: 600 } },
     title: { text: "Selected B", offset: 24, fontWeight: 700 } };
@@ -39,7 +40,7 @@ test("edits field-owned recipes and semantic title through Canvas, scale, and di
   assert.equal(reordered.graphicSpec.objects.parallelAxisTitles.items[0].properties.text, "Selected B");
   assert.equal(reordered.graphicSpec.objects.parallelAxisLines.items[0].properties.strokeWidth, 3);
   assert.deepEqual(config(reordered, "b"), config(q, "b"));
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   assert.deepEqual(args.ticksAndLabels.values, [10, 15, 20]);
 });
 
@@ -109,7 +110,7 @@ test("supports exact ordinal values and quantitative formatting with meaningful 
 
 test("validates selectors, whole proposals, missing components, and Basic boundaries atomically", () => {
   const p = base();
-  for (const args of [{}, { field: "missing" }, { field: "a", target: "missing", line: {} },
+  for (const args of [{ field: "missing" }, { field: "a", target: "missing", line: {} },
     { field: "a", line: { lineWidth: -1 } }, { field: "a", labels: { fontSize: 0 } },
     { field: "a", ticksAndLabels: false, ticks: {} }, { field: "a", ticksAndLabels: { ticks: false } },
     { field: "a", ticks: { count: 10001 } }, { field: "a", ticks: { count: 2, values: [0, 10] } },
@@ -124,11 +125,13 @@ test("validates selectors, whole proposals, missing components, and Basic bounda
   const empty = base(["a", "b"], false);
   assertAtomicFailures(empty, [
     { operation: () => empty.createParallelAxis({ field: "a", line: false, ticksAndLabels: false, title: false }) },
-    { operation: () => empty.editParallelAxis({ field: "a", line: {} }) },
-    { operation: () => empty.removeParallelAxes() }
+    { operation: () => empty.editParallelAxis({ field: "a", line: {} }) }
   ]);
+  // Removing Parallel axes that are not there changes nothing; nor does an edit that states nothing.
+  assertLeavesChartUnchanged(empty, () => empty.removeParallelAxes());
+  assert.throws(() => p.editParallelAxis({}), /field must be a non-empty string/);
   for (const operation of ["createParallelAxes", "createParallelAxis", "editParallelAxis", "removeParallelAxis", "removeParallelAxes"]) {
-    assert.equal(basicChart()[operation], undefined);
+    assert.equal(hasAction(basicChart(), operation), false);
   }
 });
 

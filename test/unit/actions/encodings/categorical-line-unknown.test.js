@@ -9,6 +9,7 @@ import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createCanvas } from "@napi-rs/canvas";
 import { render } from "../../../../src/index.js";
 import { exportAccessibleData } from "../../../../src/accessibility.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 const scale = Object.freeze({domain: ["Regression", "Reference"], range: ["firebrick", "black"], unknown: "transparent"});
 const missing = [{x: 0, y: 0}, {x: 1, y: 1}];
@@ -23,11 +24,7 @@ function line(values = missing, factory = chart) {
 function colored(values = missing, factory = chart) {
   return line(values, factory).encodeColor({field: "kind", scale});
 }
-function atomic(program, operation, expected) {
-  const before = serializeProgram(program);
-  assert.throws(() => operation(program), expected);
-  assert.equal(serializeProgram(program), before);
-}
+const atomic = assertRefusedUntouched;
 
 test("missing line colors preserve raw vertices and an explicit two-sample legend in Full and Basic", () => {
   for (const factory of [chart, basicChart]) {
@@ -72,7 +69,7 @@ test("facade, bulk, reused scale, and color-before-position produce identical pa
 });
 
 test("strict defaults, malformed categories, missing positions and unsupported grains reject atomically", () => {
-  atomic(line(), p => p.encodeColor({field: "kind"}), /nominal/);
+  atomic(line(), p => p.encodeColor({field: "kind"}), /not a column of the data/);
   for (const value of [{}, [], NaN, Infinity, -Infinity]) {
     atomic(line(missing.map(row => ({...row, kind: value}))), p => p.encodeColor({field: "kind", scale}), /nominal/);
   }
@@ -98,7 +95,7 @@ test("explicit groups stay strict and require one raw color value within each se
   const p = line(values).encodeGroup({field: "group"}).encodeColor({field: "kind", scale});
   assert.equal(paths(p).length, 1);
   assert.deepEqual(paths(p).map(path => path.stroke), ["transparent"]);
-  atomic(p, q => q.encodeGroup({field: "kind"}), /nominal/);
+  atomic(p, q => q.encodeGroup({field: "kind"}), /nominal|not a column of the data/);
   const mixed = line([{x: 0, y: 0, group: "one"}, {x: 1, y: 1, group: "one", kind: null}]).encodeGroup({field: "group"});
   atomic(mixed, q => q.encodeColor({field: "kind", scale}), /one value/);
 });
@@ -127,7 +124,7 @@ test("scale, appearance, canvas and grouping edits retain fallback ownership wit
   assert.equal(paths(changed)[0].stroke, "transparent");
   assert.deepEqual(changed.semanticSpec.datasets[0].values, values);
   atomic(p, q => q.editColorScale({domain: "auto"}), /explicit ordinal domain/);
-  atomic(p, q => q.editScale({id: "color", unknown: undefined}), /nominal/);
+  atomic(p, q => q.editScale({id: "color", unknown: undefined}), /nominal|not a column of the data/);
   const valid = colored(missing.map(row => ({...row, kind: "Reference"}))).editScale({id: "color", unknown: undefined});
   assert.deepEqual(paths(valid).map(path => path.stroke), ["black"]);
 });

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 function dataset(program, id) {
   return program.semanticSpec.datasets.find(candidate => candidate.id === id);
@@ -98,7 +99,7 @@ test("createCompleteData rejects ambiguous or oversized definitions atomically",
     assert.throws(() => source.createCompleteData({
       id: `invalid${index}`, ...options
     }), error);
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   });
 });
 
@@ -184,7 +185,7 @@ test("createImputedData rejects invalid values and method contracts atomically",
   const before = JSON.stringify(source);
   invalid.forEach(([options, error], index) => {
     assert.throws(() => source.createImputedData({ id: `invalid${index}`, ...options }), error);
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   });
 
   const duplicate = chart().createData({ id: "source", values: [

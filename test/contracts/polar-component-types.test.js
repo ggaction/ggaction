@@ -48,8 +48,10 @@ p.createRadialAxisTitle({align:"left"});
 p.editParallelAxis({field:"A",labels:{align:"center"},title:{align:"right"}});
 // @ts-expect-error Alignment is a closed vocabulary
 p.editTitle({titleStyle:{align:"justify"}});
-// @ts-expect-error Alignment is a closed vocabulary
+// A side is taken under both its names.
 p.editLegend({labels:{align:"start"}});
+// @ts-expect-error Alignment is a closed vocabulary
+p.editLegend({labels:{align:"justify"}});
 // @ts-expect-error Alignment is a closed vocabulary
 p.editParallelAxis({field:"A",labels:{align:"bottom"}});
 // @ts-expect-error Theta complete creation has no radial-axis angle

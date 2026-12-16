@@ -1,4 +1,5 @@
 import { cloneAndFreeze } from "../../core/immutable.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
 import { validateCompleteScaleType } from "./types.js";
 
@@ -21,14 +22,24 @@ export function validateIncreasingScaleArray(value, label) {
   return value;
 }
 
-export function validatePair(value, label) {
+function checkFinitePair(value, label) {
   if (
     !Array.isArray(value) ||
     value.length !== 2 ||
     !value.every(Number.isFinite)
   ) {
-    throw new TypeError(`${label} must be "auto" or two finite numbers.`);
+    throw annotateError(new TypeError(`${label} must be "auto" or two finite numbers.`), { code: "invalid-value" });
   }
+}
+
+// Validation only; callers that retain the pair use validatePair's owned copy.
+export function readFinitePair(value, label) {
+  checkFinitePair(value, label);
+  return [value[0], value[1]];
+}
+
+export function validatePair(value, label) {
+  checkFinitePair(value, label);
   return cloneAndFreeze(value);
 }
 

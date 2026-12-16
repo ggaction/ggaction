@@ -63,6 +63,11 @@
     "removeMarkFilter({ target? })"
   ],
   "snippet": "program.removeMarkFilter({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeMarkFilter option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removemarkfilter"
 }

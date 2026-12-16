@@ -71,6 +71,14 @@
       "strategy": "documented-auto"
     },
     {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
+    },
+    {
+      "input": "offset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "rowPadding",
       "strategy": "documented-auto"
     },
@@ -121,7 +129,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "direction",
@@ -136,12 +144,12 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "titlePosition",
@@ -168,6 +176,11 @@
     "editLegendLayout({ target?, channel?, layout?, position?, blockLayout?, at?, align?, direction? })"
   ],
   "snippet": "program.editLegendLayout({ channel: \"color\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editLegendLayout option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, position, layout, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editlegendlayout"
 }

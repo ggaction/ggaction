@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import { chart } from '../../src/index.js';
 import { createTransitionScene } from '../../src/scene.js';
 import { renderToSVG } from '../../src/renderers/svg.js';
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 const rows=[{x:1,y:3,c:'a'},{x:2,y:5,c:'b'},{x:1,y:3,c:'a'}];
 const base=()=>chart().createCanvas({plot:{width:300,height:250},margin:{left:70,right:160,top:30,bottom:70}}).createData({id:'d',values:rows});
 const scatter=()=>base().createScatterPlot({id:'p',data:'d',x:{field:'x'},y:{field:'y'}}).createGuides();
 const points=s=>s.nodes.filter(n=>n.type==='circle');
 test('scene is immutable, cloneable, cached and preserves native primitive count',()=>{
- const p=scatter(),before=JSON.stringify(p),s=createTransitionScene(p);
+ const p=scatter(),before=stateSnapshot(p),s=createTransitionScene(p);
  assert.equal(s.version,1);assert.equal(s,createTransitionScene(p));assert.deepEqual(structuredClone(s),s);
  assert.equal(points(s).length,3);assert.equal(new Set(s.nodes.map(n=>n.key)).size,s.nodes.length);
- assert.equal(JSON.stringify(p),before);assert.throws(()=>s.nodes.push({}));
+ assertStateUnchanged(p, before);assert.throws(()=>s.nodes.push({}));
  assert.equal((renderToSVG(p).match(/<circle /g)??[]).length,points(s).length);
 });
 test('style changes retain correspondence, including duplicate records',()=>{

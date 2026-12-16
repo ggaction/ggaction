@@ -6,11 +6,12 @@ import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { realisticRecordView } from "../support/scenarios/realistic-data.js";
 import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
+import { within } from "../support/numeric-assertions.js";
 
 const datasets = ["tt-penguins", "tt-london-marathon-winners", "tt-astronauts", "tt-us-births", "tt-chocolate-ratings"];
 const actions = ["createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"];
 const witnesses = new Map(actions.map(action => [action, new Map()]));
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8 * Math.max(1, Math.abs(b)), `${a} != ${b}`);
+const near = within(1e-8, { relative: true });
 for (const dataset of datasets) for (const recipe of ["viewport", "reflection", "source-order"]) {
   test(`${dataset} ${recipe} geographic marks retain authentic measurements and final feature identity`, () => {
     try {

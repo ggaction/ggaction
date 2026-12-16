@@ -1,4 +1,6 @@
 export interface TreemapPlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and the value that sizes a cell. */
+  data?: string; category?: string | readonly string[]; value?: string;
   cells?: HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] }; labels?: false | HierarchyLabelsOptions;
 }

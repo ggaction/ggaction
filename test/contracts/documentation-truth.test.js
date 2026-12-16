@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { BROWSER_BUNDLE_GZIP_LIMITS } from "../../scripts/browser-bundle-size.js";
+import { staleCeilingDocuments } from "../../scripts/record-release-sizes.js";
 
 function read(relativePath) {
   return readFileSync(new URL(`../../${relativePath}`, import.meta.url), "utf8");
@@ -51,21 +52,18 @@ test("documents each shipped renderer entry at the package boundary", () => {
 });
 
 test("keeps documented browser bundle ceilings synchronized with package checks", () => {
+  // The table and the README sentence are written by the script that records
+  // release sizes; each ceiling in them is the one the package checks derive.
+  assert.deepEqual(staleCeilingDocuments(), []);
   const architecture = read("agent_docs/SECOND_ARCHITECTURE.md");
-  const budgetSection = architecture.slice(
-    architecture.indexOf("### Browser bundle regression ceilings"),
-    architecture.indexOf("## `ChartProgram`의 canonical state")
-  );
-  const documented = Object.fromEntries([...budgetSection.matchAll(
-    /^\| `([^`]+)` \| ([\d,]+) bytes \|$/gm
+  const documented = Object.fromEntries([...architecture.matchAll(
+    /^\| `(ggaction[^`]*)` \| [\d,]+ bytes \| ([\d,]+) bytes \|$/gm
   )].map(match => [match[1], Number(match[2].replaceAll(",", ""))]));
-
   assert.deepEqual(documented, BROWSER_BUNDLE_GZIP_LIMITS);
   assert.match(
     read("README.md"),
     new RegExp(
-      `at or below the current ${BROWSER_BUNDLE_GZIP_LIMITS["ggaction/basic"].toLocaleString("en-US")}` +
-      "-byte gzip regression ceiling"
+      `at most ${BROWSER_BUNDLE_GZIP_LIMITS["ggaction/basic"].toLocaleString("en-US")} bytes gzipped`
     )
   );
 });

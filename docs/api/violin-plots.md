@@ -15,7 +15,7 @@ gradient plots, then infers orientation from the complete field pair.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -39,7 +39,7 @@ role unambiguous.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -65,7 +65,7 @@ For weighted observations, put the definition inside `density`:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -86,7 +86,7 @@ same weighted rules determine unit/count density and automatic bandwidth.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -110,11 +110,38 @@ the left or top half and the second owns the right or bottom half. When the
 domain is omitted, ggaction uses first-appearance order only if exactly two
 values are observed.
 
+## Violins side by side by a series
+
+A `color` field that is neither the category nor the split field is the plot's
+series: each category gets one violin per series value, standing side by side
+in the category band, with any number of series values.
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
+```javascript
+.createViolinPlot({
+  x: "category",
+  y: "value",
+  color: "period"
+})
+```
+
+Each category and series value has its own density, and each violin takes its
+`density.width` fraction of its own slot of the band. The same split is made
+later by `encodeColor({ target, field })` on the violin owner or by
+`editPlot({ target, color })`; `removeEncoding({ target, channel: "color" })`
+returns to one violin per category, and `editPlot({ orientation })` moves the
+slots to the other axis. Use `split` for two halves of one violin instead.
+
 ## Appearance and guides
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -129,9 +156,9 @@ values are observed.
 ```
 
 When `strokeWidth` is supplied without a constant stroke, each outline follows
-its materialized fill. A category-color legend is omitted by default because
-the categorical axis already identifies the same field; request
-`guides: { legend: {} }` to show it explicitly.
+its materialized fill. A color field brings its color legend whenever guides
+are on, as on every other mark, even when the categorical axis already names
+the same field; pass `guides: { legend: false }`, as above, to leave it out.
 The `area` style also accepts `lineCap`, `lineJoin`, and `miterLimit` from the
 shared [Mark Style](./appearance/mark-style.md#stroke-caps-joins-and-rounded-rectangles)
 contract.
@@ -143,7 +170,7 @@ roles together:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "violins"`; `data: "revised"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "violins"`; `data: "revised"`.
 
 <!-- snippet-context:end -->
 
@@ -167,7 +194,7 @@ highlights. Use the lower actions for a single resource decision:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -190,7 +217,7 @@ complete density paths.
 ## Current boundary
 
 - Exactly one categorical and one quantitative position role
-- At most two split values
+- At most two split values (a series has no such limit)
 - Cartesian coordinates only
 - No raincloud raw-point/box components, adaptive bandwidth, or Polar violin
 

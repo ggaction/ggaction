@@ -25,6 +25,12 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/{{ si
 
 ## Complete program
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
@@ -33,20 +39,16 @@ if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 720,
-    height: 460,
-    margin: { top: 90, right: 40, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 720, height: 460 })
   .createData({ values: cars })
   .createPointMark()
   .encodeX({ field: "Origin", fieldType: "ordinal" })
   .encodeY({ field: "Acceleration" })
   .encodeColor({ field: "Origin" })
-  .encodeRadius({ value: 3 })
+  .encodePointRadius({ value: 3 })
   .encodeOpacity({ value: 0.18 })
   .createErrorBar()
-  .createGuides()
+  .createGuides({ legend: false })
   .createTitle({
     text: "Acceleration by Origin",
     subtitle: "Observations and 95% mean confidence intervals"
@@ -55,9 +57,11 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The default layout makes room for the guides this chart draws.
+
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | Point encodings | One observation layer grouped by Origin | Translucent colored observations |
 | `createErrorBar` | Immutable grouped interval rows and three rule layers | Main intervals and two 8px caps per Origin |
@@ -66,11 +70,19 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 The first dataset ID, error-bar ID, source, coordinate, grouping, statistic,
 and interval appearance are inferred from the encoded point layer.
+`createGuides({ legend: false })` leaves out the colour legend the Origin
+colour would bring, because the x axis already names each Origin.
 
 ## Add intervals to an existing layer
 
 If a compatible layer already has x and y encodings, the shortest call is
 `createErrorBar()`:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
 
 ```javascript
 const overlay = chart()
@@ -102,6 +114,8 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-error-bar/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/cars-error-bar/`.
 - Read the exact [error-bar options](../api/error-bars.md).
 - Use [Data](../api/data.md) when interval rows are needed independently.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

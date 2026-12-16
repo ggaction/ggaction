@@ -17,7 +17,7 @@ jobs:
     strategy:
       matrix:
         node-version: [20, 22, 24]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository
@@ -35,6 +35,20 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test installed JavaScript, extension, PNG, and TypeScript consumers
         run: node scripts/run-check.js test-package -- npm run test:package
+      # Installs the packed package into native-family consumers (up to 15
+      # minutes), so it runs once, not on every Node version or in npm test.
+      - name: Test installed native families against the packed package
+        if: ${{ matrix.node-version == 22 }}
+        run: node scripts/run-check.js test-installed -- npm run test:installed
+      - name: Keep the measured sizes for release size records
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: sizes-node-${{ matrix.node-version }}
+          path: .artifacts/sizes
+          if-no-files-found: ignore
+          retention-days: 30
+          overwrite: true
       - name: Collect bounded failure evidence
         if: ${{ failure() }}
         continue-on-error: true
@@ -49,8 +63,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  test:
-    runs-on: ubuntu-latest
+  # npm test runs on Node 20 here, on Node 24 in node-spread and, instrumented,
+  # on Node 22 in coverage. One runner needs most of an hour and a half for the
+  # whole suite, which is the limit of one check, so the files are dealt over
+  # four runners here and in node-spread. Coverage measures one whole run.
+  test-shards:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository
@@ -67,7 +89,50 @@ jobs:
       - name: Install Chromium for documentation and browser tests
         run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and documentation tests
-        run: node scripts/run-check.js test -- npm test
+        run: node scripts/run-check.js test -- npm test -- --shard=${{ matrix.shard }}/4
+      - name: Collect bounded failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: node scripts/collect-failure-artifacts.js
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
+          path: .artifacts/ci-evidence
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # What a browser and the pixel comparisons check, and the generated editing
+  # scenarios: on Node 20, beside the test shards.
+  rendering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium for documentation and browser tests
+        run: npx playwright install --with-deps chromium
+      # npm test runs the generated append-only sequences on seeds 1-60 and on
+      # every seed in FOUND_SEEDS (test/support/appendOnly/knownFailures.js).
+      # 300 new seeds a day run in append-only-search.yml, on a schedule.
+      - name: Run the offline deep generated scenarios
+        # The per-scenario limit catches a scenario that never finishes. A
+        # facet that grows for its headers and guides lays its cells out many
+        # times: about 5 s on a fast machine and, on a busy runner, once over
+        # a minute. The limit here is well over that, and over the 8 s default,
+        # which suits a development machine.
+        run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2 --timeout=180000
       - name: Test browser examples and the packed browser entry
         run: node scripts/run-check.js test-browser -- npm run test:browser
       - name: Install PDF pixel-test decoder
@@ -88,8 +153,62 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  test:
+    if: ${{ always() }}
+    needs: [test-shards, rendering]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Require every test shard and the rendering checks
+        env:
+          GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
+        run: node scripts/test-sharding.js --check-jobs test-shards rendering
+
+  node-spread:
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [24]
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium for documentation tests
+        run: npx playwright install --with-deps chromium
+      - name: Run unit, acceptance, and documentation tests
+        run: node scripts/run-check.js test-node-spread -- npm test -- --shard=${{ matrix.shard }}/4
+      - name: Collect bounded failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: node scripts/collect-failure-artifacts.js
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
+          path: .artifacts/ci-evidence
+          if-no-files-found: ignore
+          retention-days: 7
   realistic-data:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository
@@ -127,7 +246,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository
@@ -171,7 +290,7 @@ jobs:
   realistic-required:
     if: ${{ always() }}
     needs: [realistic-data, realistic]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository
@@ -202,7 +321,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     defaults:
@@ -241,7 +360,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
       run:
@@ -276,8 +395,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  coverage:
-    runs-on: ubuntu-latest
+  coverage-shards:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository
@@ -293,16 +416,18 @@ jobs:
         run: npm ci
       - name: Install Chromium for documentation source tests
         run: npx playwright install --with-deps chromium
-      - name: Enforce coverage thresholds
-        run: node scripts/run-check.js test-coverage -- npm run test:coverage
-      - name: Retain complete coverage evidence
-        if: ${{ always() }}
+      - name: Record what this shard of the suite covers
+        # One instrumented run of the whole suite takes a runner over an hour.
+        # Each shard records what its files execute; the report job joins them.
+        run: node scripts/run-check.js test-coverage -- npm run test:coverage -- --shard=${{ matrix.shard }}/4
+      - name: Hand the recorded coverage to the report
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-${{ github.job }}-${{ github.run_attempt }}
-          path: .artifacts/coverage
-          if-no-files-found: warn
-          retention-days: 14
+          name: coverage-raw-${{ matrix.shard }}
+          path: .artifacts/coverage/raw
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
       - name: Collect bounded failure evidence
         if: ${{ failure() }}
         continue-on-error: true
@@ -317,8 +442,47 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  coverage:
+    if: ${{ always() }}
+    needs: coverage-shards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Require every coverage shard
+        env:
+          GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
+        run: node scripts/test-sharding.js --check-jobs coverage-shards
+      - name: Install dependencies
+        run: npm ci
+      - name: Collect what every shard recorded
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-raw-*
+          path: .artifacts/coverage/raw
+          merge-multiple: true
+      - name: Enforce coverage thresholds
+        run: node scripts/run-check.js test-coverage-report -- npm run test:coverage -- --join=4
+      - name: Retain complete coverage evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ github.job }}-${{ github.run_attempt }}
+          path: |
+            .artifacts/coverage
+            !.artifacts/coverage/raw
+          if-no-files-found: warn
+          retention-days: 14
+
   documentation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository
@@ -372,26 +536,3 @@ jobs:
           path: .artifacts/ci-evidence
           if-no-files-found: ignore
           retention-days: 7
-
-  peer-compatibility:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Qualify the latest compatible native peer
-        env:
-          GGACTION_PEER_MODE: latest
-        run: node scripts/run-check.js test-peer-latest -- npm run test:platform
-      - name: Retain peer compatibility receipt
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: peer-compatibility-${{ github.run_attempt }}
-          path: .artifacts/checks
-          if-no-files-found: warn
-          retention-days: 14

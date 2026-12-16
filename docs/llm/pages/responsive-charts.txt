@@ -1,10 +1,15 @@
 # Responsive Charts
 
 A ggaction `ChartProgram` has concrete logical Canvas dimensions. Responsive
-behavior belongs to the host: measure a container, rebuild the immutable
-program with the new width and height, then render again. CSS-only stretching
+behavior belongs to the host: measure a container, append
+`editCanvas({ width, height })` to the program, then render the program it
+returns. The chart is not rebuilt from its rows. CSS-only stretching
 changes displayed pixels without recomputing scales, marks, guides, wrapping,
 or collision layout and is therefore not chart layout.
+
+With [`ggaction/live`](../../api/live/), `chart.addCanvas(element).autoResize()`
+follows the container width for you. The pattern below does the same with an
+immutable program.
 
 ## Complete browser pattern
 
@@ -48,7 +53,17 @@ draw();
 
 `editCanvas` returns a new program and rematerializes connected chart
 resources. The unchanged `base` remains available, so repeated resize events
-do not accumulate revisions or mutate caller-owned rows.
+do not accumulate revisions or mutate caller-owned rows. The explicit `margin`
+is a minimum, not a requirement: the layout gives guides the room they need at
+every size.
+
+When the measured size is too small for the guides and a readable plot, the
+call is not rejected. Crowded axis labels wrap, turn, and thin, and after that
+the Canvas grows past the size you asked for. The size you asked for is then
+kept in `program.materializationConfigs.canvas.requestedSize`, and the drawn
+size is `program.graphicSpec.objects.canvas.properties`. A later
+`editCanvas` with a size that fits returns to exactly that size. To receive an
+error instead of a larger Canvas, create it with `layout: "strict"`.
 
 ## Size and density are separate
 
@@ -64,8 +79,8 @@ the CSS box looks reasonable.
 
 SVG retains logical dimensions and a matching `viewBox`. Make the embedded SVG
 responsive with host CSS only when preserving its aspect ratio is intended;
-rebuild the program when labels, margins, or mark layout must adapt to a new
-logical width.
+append `editCanvas({ width, height })` when labels, margins, or mark layout must
+adapt to a new logical width.
 
 ## Resize policy
 
@@ -74,8 +89,10 @@ logical width.
  content. Do not leave it implicit.
 - Coalesce duplicate measurements. Add animation-frame throttling only if
  profiling shows resize bursts are expensive.
-- Rebuild from a stable base program or from source rows. Do not append edits
- indefinitely to model a live viewport.
+- Derive each size from a stable base program, as `base.editCanvas(...)` does
+ above. Appending every resize to the previous result draws the same chart,
+ but each append adds one action to the program's trace, so a live viewport
+ would lengthen it without limit.
 - Disconnect observers and discard stale async results when the host view is
  removed.
 

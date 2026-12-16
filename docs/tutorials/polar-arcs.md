@@ -5,6 +5,10 @@ title: Polar Arc Tutorial
 
 # Polar Arc Tutorial
 
+> **Polar charts in three steps:** [points and guides](polar-points.md) ·
+> [lines and radar charts](polar-lines.md) ·
+> [pie, donut, rose, and radial bar charts](polar-arcs.md).
+
 Arc marks turn Polar positions into closed sector paths. Map a quantitative
 theta field directly to proportional sectors, aggregate categorical theta by
 count or weighted sum, or combine categorical theta bands with a quantitative
@@ -17,11 +21,17 @@ radius for rose charts and radial bars.
 Use `createPiePlot` for a complete category count or explicitly weighted pie.
 This is the count variant of the canonical `examples/pie-plot/program.js`:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
 const program = chart()
-  .createCanvas({ width: 1000, height: 700, margin: 150 })
+  .createCanvas({ width: 1000, height: 700 })
   .createData({ id: "source", values: [
     { category: "A", value: 2 }, { category: "A", value: 3 },
     { category: "B", value: 5 }
@@ -37,7 +47,7 @@ field, replace the last chart action with
 the totals are then 5 and 5. Add `arc: { innerRadius: 0.55, padAngle: 2 }` to that
 call for the canonical donut variant. The hole and padding do not change those totals.
 
-The facade requires a category even for numeric category labels. It defaults
+`createPiePlot` requires a category even for numeric category labels. It defaults
 to a category color legend without axes or grid. For one fill color, set
 `color: false` and `arc: { fill: "#4c78a8" }`. The full package provides this
 action; it is not part of `ggaction/basic`. The lower actions below remain
@@ -47,6 +57,12 @@ available for direct row weights, rose charts and independent editing.
 
 When each row already contains one category and its final numeric value, pass
 that value field directly to `encodeTheta`:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "Search"`; `source: "Direct"`; `source: "Social"`; `source: "Referral"`.
+
+<!-- snippet-context:end -->
 
 ```javascript
 const data = [
@@ -86,6 +102,12 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/{{ si
 
 ## Complete program
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
@@ -94,11 +116,7 @@ if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 640,
-    height: 500,
-    margin: { top: 55, right: 190, bottom: 55, left: 55 }
-  })
+  .createCanvas({ width: 640, height: 500 })
   .createData({ values: cars })
   .createArcMark({ innerRadius: 0.56, padAngle: 1.5 })
   .encodeTheta({ field: "Origin", aggregate: "count" })
@@ -124,14 +142,16 @@ Use `aggregate: "sum"` when each source row contributes a numeric weight rather
 than one count. This example filters Gapminder to one year and partitions the
 donut by the total population in each cluster:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `gapminder` from that setup.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const clusterOrder = [0, 1, 2, 3, 4, 5];
 const populationByCluster = chart()
-  .createCanvas({
-    width: 680,
-    height: 520,
-    margin: { top: 65, right: 200, bottom: 55, left: 55 }
-  })
+  .createCanvas({ width: 680, height: 520 })
   .createData({ values: gapminder.filter(row => row.year === 2005) })
   .createArcMark({ innerRadius: 0.5, padAngle: 1.25 })
   .encodeTheta({
@@ -151,7 +171,7 @@ const populationByCluster = chart()
 
 Repeated categories and fractional weights are valid. Every weight must be a
 non-negative finite number, and the total must be positive. Invalid input fails
-before semantic state or trace changes; source rows are never expanded.
+before the chart or its trace changes; source rows are never expanded.
 
 ## Measured rose and radial bar plots
 
@@ -161,10 +181,16 @@ before semantic state or trace changes; source rows are never expanded.
 `createRadialBarPlot` makes length from the inner edge proportional to the same
 measure. This is the canonical `examples/radial-sectors/program.js` rose-hole variant:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 const program = chart()
-  .createCanvas({ width: 1000, height: 700, margin: 150 })
+  .createCanvas({ width: 1000, height: 700 })
   .createData({ id: "source", values: [
     { category: "A", value: 2 }, { category: "B", value: 3 }, { category: "C", value: 4 }
   ] })
@@ -194,6 +220,12 @@ share each month band. The following fragment continues from an imported `chart`
 function and a loaded `nightingaleRows` array containing one row per month and
 cause.
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const monthOrder = [
   "April", "May", "June", "July", "August", "September",
@@ -204,11 +236,7 @@ const causeOrder = [
 ];
 
 const rose = chart()
-  .createCanvas({
-    width: 780,
-    height: 640,
-    margin: { top: 80, right: 210, bottom: 80, left: 80 }
-  })
+  .createCanvas({ width: 780, height: 640 })
   .createData({ values: nightingaleRows })
   .createArcMark({ padAngle: 1, opacity: 0.9, strokeWidth: 0.5 })
   .encodeTheta({
@@ -250,13 +278,15 @@ Radial bars use the same position pair without an overlay group. This fragment
 assumes `chart`, the selected `countryRows`, and their explicit `countryOrder`
 are already available:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const radialBars = chart()
-  .createCanvas({
-    width: 780,
-    height: 640,
-    margin: { top: 75, right: 190, bottom: 75, left: 75 }
-  })
+  .createCanvas({ width: 780, height: 640 })
   .createData({ values: countryRows })
   .createArcMark({ innerRadius: 0.18, padAngle: 2, opacity: 0.94 })
   .encodeTheta({
@@ -289,6 +319,12 @@ uses that same baseline instead of drawing through the empty center.
 
 `editArcMark` updates geometry or appearance and rematerializes every sector:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `radialBars` from that setup.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const tighter = radialBars.editArcMark({
   innerRadius: 0.24,
@@ -302,3 +338,5 @@ const tighter = radialBars.editArcMark({
 [Arc mark reference](../api/marks/line-area.md#arc-marks) ·
 [Position encodings](../api/position-encodings.md) ·
 [Polar guides](./polar-points.md#add-polar-guides)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

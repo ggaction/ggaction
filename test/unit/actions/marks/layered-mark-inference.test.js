@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [
   { country: "A", value: 20 },
@@ -173,9 +174,7 @@ test("inherits a shared mean grain from temporal bars into a line", () => {
   assert.equal(trend.encoding.y.stack, undefined);
   assert.equal(commands.length, bars.length);
   bars.forEach((bar, index) => {
-    assert.ok(Math.abs(
-      bar.properties.x + bar.properties.width / 2 - commands[index].x
-    ) < 1e-9);
+    assertClose(bar.properties.x + bar.properties.width / 2, commands[index].x, { tolerance: 1e-9 });
     assert.equal(bar.properties.y, commands[index].y);
   });
   assert.equal(source.semanticSpec.layers.some(layer => layer.id === "trend"), false);

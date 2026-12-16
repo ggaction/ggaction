@@ -1,3 +1,4 @@
+import { resolveAxisLineGeometry, resolveAxisLineRange } from "../../../grammar/axisGeometry.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
 import { selectCartesianAxis, axisTargetArgs } from "../../../selectors/axes.js";
@@ -7,6 +8,7 @@ import { editGraphicProperties } from "../../primitives/graphicProperties.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { action } from "../../../core/action.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateKeys,
@@ -15,11 +17,7 @@ import {
 } from "../../../core/validation.js";
 import { axisScaleBindings, resolveCartesianAxisFrameBounds } from "../../../materialization/coordinateBounds.js";
 import { DEFAULT_COLORS } from "../../../theme/defaults.js";
-import {
-  defaultAxisPosition,
-  resolveAxisLineGeometry,
-  validateAxisPosition
-} from "./policy.js";
+import { defaultAxisPosition, validateAxisPosition } from "./policy.js";
 import { resolvePlotGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 
@@ -31,20 +29,6 @@ const EDIT_OPTIONS = Object.freeze(["target", "position", "color", "lineWidth"])
 function validateStyle({ color, lineWidth }) {
   validateNonEmptyString(color, "Axis line color");
   validateNonNegativeFinite(lineWidth, "Axis lineWidth");
-}
-
-function resolveLineRange(resolvedScale, bounds, channel, explicitRange) {
-  const range = resolvedScale?.range;
-  if (
-    explicitRange || resolvedScale?.type !== "time" ||
-    !Number.isFinite(resolvedScale.bandwidth)
-  ) return range;
-  const plotRange = channel === "x"
-    ? [bounds.x, bounds.x + bounds.width]
-    : [bounds.y + bounds.height, bounds.y];
-  return Math.sign(range[1] - range[0]) === Math.sign(plotRange[1] - plotRange[0])
-    ? plotRange
-    : plotRange.reverse();
 }
 
 function resolveGeometry(program, channel, scaleId, position, axisId = channel) {
@@ -77,7 +61,7 @@ function resolveGeometry(program, channel, scaleId, position, axisId = channel) 
     bounds,
     channel,
     position,
-    resolveLineRange(resolvedScale, bounds, channel, Array.isArray(requireSemanticScale(program, scaleId).range))
+    resolveAxisLineRange(resolvedScale, bounds, channel, Array.isArray(requireSemanticScale(program, scaleId).range))
   );
 }
 
@@ -95,13 +79,14 @@ function createEditAxisLine(channel) {
     { op: operation, description: `Edit the concrete ${channel}-axis line.` },
     withGuideLayoutValidation(function (args = {}) {
       validateKeys(args, EDIT_OPTIONS, operation);
+      const requested = args;
       const selected = selectCartesianAxis(this, channel, args, { create: false });
       const axisId = selected.id; args = selected.options;
       const { graphic } = axisIds(channel, axisId);
       const line = this.graphicSpec.objects[graphic];
 
       if (line?.type !== "line") {
-        throw new Error(`${operation} requires an existing ${channel}-axis line.`);
+        return this[channel === "x" ? "createXAxisLine" : "createYAxisLine"](requested);
       }
 
       const previous = this.guideConfigs.axis?.[axisId]?.line;
@@ -157,7 +142,8 @@ function createAxisLine(channel) {
       const { graphic, guidePath } = axisIds(channel, axisId);
 
       if (this.graphicSpec.objects[graphic] !== undefined) {
-        throw new Error(`${operation} requires a missing ${channel}-axis line.`);
+        throw duplicateGuide(`${operation} requires a missing ${channel}-axis line.`,
+          channel === "x" ? "editXAxisLine" : "editYAxisLine", guideBinding(this, "axis", axisId, "line"));
       }
 
     assertAxisFrame(previewAxisFrame(this, channel, axisId, { scale }, { line: true }));

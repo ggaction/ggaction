@@ -5,6 +5,8 @@ title: Statistical Data Transforms
 
 # Statistical Data Transforms
 
+Compute regression fits, densities, and other statistics from a dataset, as new rows a chart can draw.
+
 {% include chart-example.html id="regression" lead=true %}
 
 ## `createRegressionData({ id, source?, x, y, groupBy?, method?, degree?, span?, confidenceMethod?, level?, confidence?, interval?, predict?, missing? })`
@@ -16,12 +18,12 @@ an advanced data action used by higher-level regression chart actions.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createRegressionData({
+const updated = program.createRegressionData({
   id: "regressionData",
   x: "Displacement",
   y: "Acceleration",
@@ -77,7 +79,7 @@ This advanced data action is available in the full entry.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `source: "fit"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "fit"`.
 
 <!-- snippet-context:end -->
 
@@ -117,12 +119,12 @@ mark.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createIntervalData({
+const updated = program.createIntervalData({
   id: "accelerationIntervals",
   field: "Acceleration",
   groupBy: "Origin"
@@ -161,12 +163,12 @@ action used by higher-level density-chart encodings.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createDensityData({
+const updated = program.createDensityData({
   id: "accelerationDensity",
   field: "Acceleration",
   groupBy: "Origin",

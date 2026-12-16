@@ -141,6 +141,15 @@
     "encodeHorizon({ target?, source?, x?, y?, groupBy?, bands?, baseline?, extent? })"
   ],
   "snippet": "program.encodeHorizon({ x: \"x\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": Horizon area requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createHorizonPlot)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeHorizon option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, source, x, y, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodehorizon"
 }

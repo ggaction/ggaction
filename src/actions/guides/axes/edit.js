@@ -1,4 +1,5 @@
 import { assertAxisFrame, previewEditAxisFrame } from "./frame.js";
+import { axisWords } from "./words.js";
 import { splitGuideVisibility, patchGuideVisibility } from "../../../materialization/guides/visibility.js";
 import { resolveAxisTickEditConfig } from "./ticks.js";
 import { resolveAxisLabelEditConfig } from "./labels.js";
@@ -16,24 +17,23 @@ import {
   AXIS_COMPONENTS,
   axisComponentId as graphicId,
   hasAxisComponent as hasComponent,
-  assertRemovableAxisComponent as assertRemovable,
   removeAxisComponent as removeComponent
 } from "./components.js";
 
 const OPTIONS = Object.freeze([
   "target", "position", "line", "ticks", "labels", "ticksAndLabels", "title", "offset", "underlay"
 ]);
-const LINE_OPTIONS = Object.freeze(["color", "lineWidth"]);
-const TICK_OPTIONS = Object.freeze([
+export const LINE_OPTIONS = Object.freeze(["color", "lineWidth"]);
+export const TICK_OPTIONS = Object.freeze([
   "count", "values", "rounding", "length", "color", "lineWidth", "alongOffset", "strokeDash", "strokeDashMap"
 ]);
-const LABEL_OPTIONS = Object.freeze([
+export const LABEL_OPTIONS = Object.freeze([
   "count", "values", "rounding", "offset", "format", "color", "fontSize",
   "fontFamily", "fontWeight", "rotation", "maxWidth", "wrap",
   "lineHeight", "overlap", "alongOffset", "labelMap", "flush", "flushThreshold", "colorMap", "align", "responsive"
 ]);
 const GROUP_OPTIONS = Object.freeze(["count", "values", "rounding", "ticks", "labels"]);
-const TITLE_OPTIONS = Object.freeze([
+export const TITLE_OPTIONS = Object.freeze([
   "text", "at", "offset", "rotation", "color", "fontSize",
   "fontFamily", "fontWeight", "alongOffset", "align", "baseline", "overlap"
 ]);
@@ -84,6 +84,7 @@ function names(channel) {
   const prefix = channel === "x" ? "X" : "Y";
   return {
     operation: `edit${prefix}Axis`,
+    create: `create${prefix}Axis`,
     line: `edit${prefix}AxisLine`,
     ticks: `edit${prefix}AxisTicks`,
     labels: `edit${prefix}AxisLabels`,
@@ -93,10 +94,13 @@ function names(channel) {
   };
 }
 
+// A component that is missing is created by its leaf edit, which validates
+// the creation itself; only existing components have an edit to preflight.
 function validateNestedEditConfig(program, channel, args, axisId) {
-  if (isPlainObject(args.ticks)) resolveAxisTickEditConfig(program, channel, args.ticks, axisId);
-  if (isPlainObject(args.labels)) resolveAxisLabelEditConfig(program, channel, args.labels, axisId);
-  if (isPlainObject(args.ticksAndLabels)) {
+  const has = component => hasComponent(program, channel, component, axisId);
+  if (isPlainObject(args.ticks) && has("ticks")) resolveAxisTickEditConfig(program, channel, args.ticks, axisId);
+  if (isPlainObject(args.labels) && has("labels")) resolveAxisLabelEditConfig(program, channel, args.labels, axisId);
+  if (isPlainObject(args.ticksAndLabels) && has("ticks") && has("labels")) {
     validateAxisTickGroupEditConfig(program, channel, args.ticksAndLabels, axisId);
   }
 }
@@ -108,8 +112,8 @@ function buildPlan(program, channel, args, operation, axisId = channel) {
   const addLeaf = (component, edit) => {
     const value = args[component];
     if (value === false) {
-      assertRemovable(program, channel, component, operation.operation, axisId);
-      plan.push({ kind: "remove", component });
+      // Removing a component that is not there changes nothing.
+      if (hasComponent(program, channel, component, axisId)) plan.push({ kind: "remove", component });
     } else if (value !== undefined) {
       plan.push({ kind: "edit", operation: edit, args: { ...shared, ...value } });
     } else if ((args.position !== undefined || Object.hasOwn(args, "offset") || Object.hasOwn(args, "underlay")) && hasComponent(program, channel, component, axisId)) {
@@ -119,12 +123,9 @@ function buildPlan(program, channel, args, operation, axisId = channel) {
 
   addLeaf("line", operation.line);
   if (args.ticksAndLabels === false) {
-    assertRemovable(program, channel, "ticks", operation.operation, axisId);
-    assertRemovable(program, channel, "labels", operation.operation, axisId);
-    plan.push(
-      { kind: "remove", component: "ticks" },
-      { kind: "remove", component: "labels" }
-    );
+    for (const component of ["ticks", "labels"]) {
+      if (hasComponent(program, channel, component, axisId)) plan.push({ kind: "remove", component });
+    }
   } else if (args.ticksAndLabels !== undefined) {
     plan.push({
       kind: "edit",
@@ -137,7 +138,15 @@ function buildPlan(program, channel, args, operation, axisId = channel) {
   }
   addLeaf("title", operation.title);
 
-  if (plan.length === 0) {
+  const removesOnly = ["line", "ticks", "labels", "ticksAndLabels", "title"].some(key => args[key] === false) &&
+    !["position", "offset", "underlay"].some(key => Object.hasOwn(args, key));
+  if (plan.length === 0 && !removesOnly) {
+    // An axis that is not there and is told where to stand is made there.
+    if (!AXIS_COMPONENTS.some(component => hasComponent(program, channel, component, axisId)) && axisId === channel) {
+      const frame = Object.fromEntries(["position", "offset", "underlay"].filter(key => Object.hasOwn(args, key))
+        .map(key => [key, args[key]]));
+      return [{ kind: "create", args: frame }];
+    }
     throw new Error(`${operation.operation} requires an existing ${channel}-axis component.`);
   }
   return plan;
@@ -162,6 +171,11 @@ function applyPlan(program, channel, plan, operation, axisId = channel) {
   // Keep removals in their established order and retain wrapped leaf actions.
   for (let index = 0; index < ordered.length;) {
     const step = ordered[index];
+    if (step.kind === "create") {
+      next = next[operation.create](step.args);
+      index += 1;
+      continue;
+    }
     if (step.kind === "remove") {
       next = removeComponent(next, channel, step.component, axisId);
       index += 1;
@@ -195,6 +209,7 @@ function makeEditAxis(channel) {
       description: `Edit selected existing ${channel}-axis components.`
     },
     withGuideLayoutValidation(function (args = {}) {
+      args = axisWords(args);
       if (this.actionStack.length === 1) assertAxisFrame(previewEditAxisFrame(this, channel, args));
       const split = splitGuideVisibility(args);
       args = split.args;
@@ -218,9 +233,6 @@ function makeEditAxis(channel) {
         : source._withGuideConfig(axisId, "frame", frame);
       const plan = buildPlan(source, channel, args, operation, axisId);
 
-      // Run the complete proposal against an immutable speculative branch so a
-      // later leaf failure cannot begin the returned action trace or state.
-      applyPlan(source, channel, plan, operation, axisId);
       return applyPlan(source, channel, plan, operation, axisId);
     })
   );

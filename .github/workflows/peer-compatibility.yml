@@ -1,0 +1,40 @@
+name: Peer compatibility
+
+# The newest native peers a release range admits change without a commit of
+# ours, so this check runs on a schedule rather than gating every pull request.
+# Baseline qualification in CI stays lockfile-pinned.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: peer-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  peer-compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Qualify the latest compatible native peer
+        env:
+          GGACTION_PEER_MODE: latest
+        run: node scripts/run-check.js test-peer-latest -- npm run test:platform
+      - name: Retain peer compatibility receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: peer-compatibility-${{ github.run_attempt }}
+          path: .artifacts/checks
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,9 +1,11 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { ownRecord } from "../../core/ownData.js";
 import { normalizeContourStyle, CONTOUR_STYLE_FIELDS } from "../../grammar/contour/plot.js";
 import { resolveContourResource } from "../../selectors/contours.js";
 import { findCoordinate, resolveCartesianCoordinate } from "../../selectors/coordinates.js";
 import { requireLayer, resolveEligibleLayer } from "../../selectors/layers.js";
+import { findSemanticScale } from "../../selectors/scales.js";
 import { resolveContourPlot } from "../../materialization/contour/plot.js";
 import { resolveMarkGraphicPlacement } from "../../materialization/graphicHierarchy.js";
 import { applyMaterializationPlan, planLayerDataRematerialization } from "../../materialization/dependencies.js";
@@ -37,7 +39,7 @@ function facade(editing) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} line or filled contours from stored geometry.` },
     [editing ? "target" : "id", "geometry", "coordinate", "mode", "x", "y", "color", ...CONTOUR_STYLE_FIELDS], function (args = {}) {
       if (Object.values(args).some(value => value === undefined)) throw new TypeError("Contour options cannot be undefined.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Contour mark edit requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Contour mark edit requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "contour", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "contour", label: "Contour mark id", markType: "contour", operation: op });
       if (!editing) assertMarkAvailable(this, id);
@@ -70,12 +72,16 @@ function facade(editing) {
         let next = findCoordinate(candidate, coordinate.id) ? candidate : candidate.createCoordinate(coordinate);
         next = next.editSemantic({ property: `layer[${id}].mark.type`, value: "contour" })
           .editSemantic({ property: `layer[${id}].coordinate`, value: coordinate.id })
-          .editSemantic({ property: `layer[${id}].contourBinding`, value: layer.contourBinding })._withMarkConfig(id, { contour: config });
+          .editSemantic({ property: `layer[${id}].contourBinding`, value: layer.contourBinding })._withMarkConfig(id, { ...this.markConfigs[id], contour: config });
         if (previous?.encoding.color !== undefined && color === false) next = next.editSemantic({ property: `layer[${id}].encoding.color`, remove: true });
         for (const [channel, value] of Object.entries(encoding)) for (const [property, field] of Object.entries(value)) {
           next = next.editSemantic({ property: `layer[${id}].encoding.${channel}.${property}`, value: field });
         }
-        for (const [channel, definition] of Object.entries(definitions)) next = applyEncodingScale(next, definition, options[channel], { reassignment: editing });
+        const added = [], existing = [];
+        for (const entry of Object.entries(definitions)) (findSemanticScale(next, entry[1].id) === undefined ? added : existing).push(entry);
+        // Editing a live scale can rematerialize this mark immediately. All of
+        // its newly assigned scale references must exist before that happens.
+        for (const [channel, definition] of [...added, ...existing]) next = applyEncodingScale(next, definition, options[channel], { reassignment: editing });
         next = applyMaterializationPlan(next, [
           ...planLayerDataRematerialization(next, id),
           ...(hasMaterializedLegend(next) ? [{ op: "rematerializeLegend" }] : [])

@@ -1,10 +1,11 @@
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chart}from'../../../../src/index.js';
 import {serializeProgram,deserializeProgram}from'../../../../src/persistence.js';
 const seed=()=>chart().createCanvas({width:1000,height:800,margin:250}).createData({values:[{g:'A',x:1},{g:'B',x:2}]}).createPointMark({id:'p'}).encodeShape({field:'g',scale:{range:['circle','square']}});
 test('explicit recipe opacity owns only its layer and reset restores omitted graphics',()=>{
- const omitted=seed().createLegend({channels:['shape']}),before=JSON.stringify(omitted);
+ const omitted=seed().createLegend({channels:['shape']}),before=stateSnapshot(omitted);
  for(const opacity of [0,.7,1]){
   const p=seed().createLegend({channels:['shape'],symbol:{layers:[{type:'line',opacity},{type:'point',opacity}]}});
   for(const item of p.graphicSpec.objects.seriesLegendSymbolPoints.items){assert.equal(item.properties.opacity,opacity);assert.equal(item.properties.blend,'normal');}
@@ -14,7 +15,7 @@ test('explicit recipe opacity owns only its layer and reset restores omitted gra
   assert.deepEqual(p.editCanvas({width:1100}).editCanvas({width:1000}).graphicSpec,p.graphicSpec);
  }
  for(const opacity of [-.01,1.01,NaN,Infinity,'0.7',null])assert.throws(()=>omitted.editLegendSymbols({symbol:{layers:[{type:'point',opacity}]}}),/opacity/);
- assert.equal(JSON.stringify(omitted),before);
+ assertStateUnchanged(omitted, before);
  const cfg=structuredClone(omitted.materializationConfigs);cfg.guides.legend.series.symbol.layers[0].opacity=2;
  assert.throws(()=>serializeProgram(omitted._clone({materializationConfigs:cfg})),/opacity/);
 });

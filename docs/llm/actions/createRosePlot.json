@@ -39,7 +39,11 @@
     "encodeColor",
     "createGuides"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"
@@ -124,12 +128,27 @@
     {
       "name": "value",
       "required": false,
-      "type": "string | undefined"
+      "type": "string | { aggregate: \"count\"; } | { field: string; aggregate?: \"sum\" | undefined; } | undefined"
     },
     {
       "name": "aggregate",
       "required": false,
       "type": "\"count\" | \"sum\" | undefined"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "\"count\" | \"sum\" | undefined"
+    },
+    {
+      "name": "theta",
+      "required": false,
+      "type": "PieCategory | undefined"
+    },
+    {
+      "name": "radius",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<\"sum\"> | undefined"
     },
     {
       "name": "target",
@@ -141,6 +160,15 @@
     "createRosePlot({ category, id?, data?, coordinate?, target?, color?, radiusScale?, arc? })"
   ],
   "snippet": "program.createRosePlot({ category: \"category\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createRosePlot category must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRosePlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createroseplot"
 }

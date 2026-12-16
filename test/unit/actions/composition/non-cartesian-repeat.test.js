@@ -8,8 +8,8 @@ const rows = Object.freeze([
   Object.freeze({ angle: 90, bearing: 20, radius: 2, distance: 20, a: 1, b: 200, c: 6 })
 ]);
 
-function source() {
-  return chart().createCanvas({ width: 240, height: 220, margin: 30 })
+function source(canvas = {}) {
+  return chart().createCanvas({ width: 240, height: 220, margin: 30, ...canvas })
     .createData({ id: "values", values: rows });
 }
 
@@ -99,7 +99,8 @@ test("repeats exactly one Parallel dimension and preserves sibling roles", () =>
 });
 
 test("repeats a Polar role together with its attached label lifecycle", () => {
-  const base = source().createPolarScatterPlot({
+  // The Canvas is the whole figure: two 240 by 220 cells and their gap.
+  const base = source({ width: 496 }).createPolarScatterPlot({
     id: "mark",
     theta: "angle",
     radius: { field: "radius", scale: { zero: false, nice: false } },

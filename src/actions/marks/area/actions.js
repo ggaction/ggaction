@@ -1,3 +1,6 @@
+import { currentDataId } from "../../../selectors/datasets.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -90,7 +93,7 @@ const createAreaMark = /* @__PURE__ */ action(
     const inherited = resolveLayeredMarkInheritance(this, args, "area");
     const { data } = resolveMarkData(this, {
       ...args,
-      ...(args.data === undefined && this.context.currentData === undefined &&
+      ...(args.data === undefined && currentDataId(this) === undefined &&
         inherited?.data !== undefined ? { data: inherited.data } : {})
     });
     const missing = validateAreaMissing(args.missing);
@@ -262,9 +265,7 @@ const editAreaMark = /* @__PURE__ */ action(
       ...STROKE_STYLE_PROPERTIES
     ];
     if (!changes.some(key => Object.hasOwn(args, key))) {
-      throw new Error(
-        "editAreaMark requires fill, opacity, stroke, strokeWidth, or curve."
-      );
+      throw nothingStated(new Error("editAreaMark requires fill, opacity, stroke, strokeWidth, or curve."));
     }
     const target = Object.hasOwn(args, "target")
       ? validateUserId(args.target, "Area mark id")
@@ -274,19 +275,8 @@ const editAreaMark = /* @__PURE__ */ action(
       predicate: candidate => candidate.mark?.type === "area",
       label: "area mark"
     });
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw new Error(
-        "editAreaMark fill cannot be combined with a color encoding."
-      );
-    }
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editAreaMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
-    if (Object.hasOwn(args, "opacity") && layer.encoding?.opacity !== undefined) {
-      throw new Error("editAreaMark opacity conflicts with a field encoding; use encodeOpacity with value to replace it.");
-    }
+    assertConstantsUnencoded("editAreaMark", layer, args,
+      { fill: ["color"], stroke: ["stroke"], opacity: ["opacity"] });
     if (args.stroke === false && Object.hasOwn(args, "strokeWidth")) {
       throw new Error("editAreaMark cannot set strokeWidth while removing stroke.");
     }

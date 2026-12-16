@@ -16,4 +16,7 @@ export type DatumPositionEncodingOptions =
       }
     );
 
-/** Constant primary position accepted by Rule, Rect, Area, Point, Tick, and independent Text policies. */
+/**
+ * Constant primary position accepted by Rule, Rect, Area, Point, Tick, and independent Text policies.
+ * A Rule field may omit `fieldType` when its values agree on one type.
+ */

@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "marks",
   "summary": "Edit whole-bar appearance and rematerialize every concrete rectangle.",
-  "signature": "editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: \"error\" | \"skip\"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
+  "signature": "editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
   "intents": [
     "edit bar mark",
     "edit",
@@ -33,7 +33,8 @@
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [
@@ -123,7 +124,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "fill",
@@ -155,6 +156,11 @@
     "editBarMark({ target?, lineCap?, lineJoin?, miterLimit?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight? })"
   ],
   "snippet": "program.editBarMark({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editBarMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, target, clip, missing, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editbarmark"
 }

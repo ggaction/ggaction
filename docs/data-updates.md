@@ -6,18 +6,41 @@ title: Data Updates and Live Refresh
 # Data Updates and Live Refresh
 
 Source dataset values are immutable after creation. `createData` copies and freezes
-caller-owned rows. Use `reviseData` to add a fresh source snapshot and update its
-dependent chart, or rebuild a program from application-owned rows.
+caller-owned rows. To change what a chart shows, append
+`reviseData({ values })`: it adds a fresh source snapshot and updates the chart
+that reads it. The chart does not have to be rebuilt from its first call.
 
 ## Choose an update path
 
 | Change | Action or workflow | Prerequisite |
 | --- | --- | --- |
 | CSV/JSON, named, or URL data | `prepareDataUpdate` then `applyDataUpdate` | Explicit host loader and current request token |
-| New rows with compatible fields | `reviseData({ source, id, values })` | Existing source ID and fresh revision ID; dependent transforms remain valid |
-| Field names, types, or chart topology change | Rebuild from application-owned rows | Update affected encodings and transform definitions together |
+| New rows with compatible fields | `reviseData({ values })` | The chart reads one source, or `source` names it; dependent transforms remain valid |
+| Large compatible row refresh | `reviseDataInSlices(program, options, { sliceMs?, signal? })` | Same as `reviseData`; await the promise |
+| Scalar input change | `editParameter({ target, value })`, or a prepared parameter request for URL sources | Existing parameter |
+| Attached live chart | `setData(rows)` from [`ggaction/live`](./api/live.md) | Runs `reviseData` and animates the change |
+| New rows carry another field to show | `reviseData({ values })`, then `editPlot({ value: field })` or an `encode*` call | The rows still have every field the chart reads |
+| Field names change | `createData({ id, values })`, then `editPlot({ data: id, category, value })` naming the new fields | A new dataset `id`; `reviseData` rejects rows that lack a field the chart reads |
+| The chart should be another kind | `switchMark({ to })` | A plot made by a `create*Plot` action; see [Editing a Chart](./editing-charts.md#revise-or-redraw-any-plot) |
 | Transform parameters change | The owning `edit*Data` action | Existing logical transform ID and valid options |
 | One mark should use independent data | `createData` then the mark's data editor | Explicit target and a compatible replacement schema |
+
+## The common case: replace the rows
+
+Most updates replace the rows of a chart with new rows that have the same
+fields:
+
+- On a page with an attached [live chart](./api/live.md), call
+  `chart.setData(rows)`. It finds the current data for you and animates the
+  change.
+- With an immutable program, call `program.reviseData({ values: rows })` and
+  render the returned program. Every later update is the same call: it revises
+  the data the chart reads now, whatever updates came before it.
+
+Give the rows a `keyField` in `createData` when the marks should move between
+updates. Without keys, an animated update fades the old marks out and the new
+ones in. Use the prepared path below only when the data arrives as CSV or JSON
+text, comes from a URL, or must be loaded and checked before it is applied.
 
 ## Prepare and apply source data {#prepare-and-apply-source-data}
 
@@ -73,10 +96,19 @@ for parsing, callback payloads, keys, abort and scope rules.
 
 ## Revise a source and its dependent chart
 
-`reviseData({ source, id, values })` is a Full-entry action. Both IDs are required:
-`source` names an existing materialized original dataset, and `id` is a fresh,
-distinct dataset ID. The action retains the original rows and creates an immutable
-revision. Derived transforms, marks, scales, guides, labels, selections, and
+`reviseData({ values })` is a Full-entry action. It revises the data the chart
+is drawn from, so a call does not need to know which revision is current:
+
+- `source` names the data. Omit it when the chart's marks read one source.
+  The ID of an earlier revision means its current revision, so
+  `reviseData({ source: "sales", values })` keeps working after earlier updates.
+  A chart that reads several sources needs `source`; the error lists them in
+  `candidates`.
+- `id` names the new revision. Omit it and the revision is named after the
+  source's first ID (`sales`, then `sales2`, `sales3`). A given `id` must be
+  fresh.
+
+The action retains the original rows and creates an immutable revision. Derived transforms, marks, scales, guides, labels, selections, and
 highlights follow the new source while stable chart IDs and explicit styles remain.
 
 ```javascript
@@ -87,22 +119,54 @@ const before = chart()
   .createData({ id: "sales", values: [{ quarter: "Q1", revenue: 12 }] })
   .createBarPlot({ x: "quarter", y: "revenue", guides: false });
 const after = before.reviseData({
-  source: "sales",
-  id: "salesUpdated",
   values: [{ quarter: "Q1", revenue: 15 }, { quarter: "Q2", revenue: 20 }]
 });
+// The same revision with both IDs spelled out:
+// before.reviseData({ source: "sales", id: "sales2", values: [...] });
 ```
 
 Invalid rows, missing fields, incompatible selections, or failed materialization
-reject the whole revision; `before` remains usable. Follow-up refreshes use the
-current source ID and another fresh ID. Old source snapshots are not deleted
-automatically. Standalone derived-data definitions keep their existing logical
+reject the whole revision; `before` remains usable. Old source snapshots are not
+deleted automatically. Standalone derived-data definitions keep their existing logical
 editor targets.
+
+`reviseDataInSlices(program, options, { sliceMs?, signal? })` from `ggaction`
+returns the same revision, or rejects with the same error, as
+`program.reviseData(options)`. Large revisions run in synchronous slices and
+yield to the host between them; `sliceMs` is an integer from 1 to 1000 (default
+40). Aborting `signal` rejects with its reason and leaves `program` unchanged.
+Unit charts revise their rows, derived data, scales and point marks in batches
+of 1,024 rows. Other mark families and facet revisions each run as one step, so
+their pause grows with the row count. A slice ends at the first batch boundary
+after `sliceMs`, so a pause can exceed `sliceMs` by one batch plus host garbage
+collection. Plain data options, rows included, are copied and frozen before the
+call returns, so later changes to them do not affect the pending revision. The
+copy counts toward the first slice, which can therefore exceed `sliceMs` for
+very large inputs. See [Performance](./performance.md#keep-large-updates-responsive)
+for measured limits.
+
+```javascript
+import { chart, reviseDataInSlices } from "ggaction";
+
+const program = chart()
+  .createCanvas()
+  .createData({ id: "sales", values: [{ quarter: "Q1", revenue: 12 }] })
+  .createBarPlot({ x: "quarter", y: "revenue", guides: false });
+const revised = await reviseDataInSlices(program, {
+  source: "sales",
+  id: "salesUpdated",
+  values: [{ quarter: "Q1", revenue: 15 }, { quarter: "Q2", revenue: 20 }]
+}, { sliceMs: 10 });
+```
 
 Retained-source facets, facet grids, and repeats rederive their cells using the
 existing recipe, including its selected values and fields. They do not add new
-facet categories automatically. For concat, revise an explicit child and pass it
-to `replaceCompositionChild({ target, program })`.
+facet categories automatically. On a concat parent, `reviseData({ values })`
+with no view named revises every child view that accepts the rows, as other
+appended calls do (see
+[Compositions of charts](./editing-charts.md#compositions-of-charts)). To put a
+separately built program in a child's place, pass it to
+`replaceCompositionChild({ target, program })`.
 
 An unused source dataset can be removed with
 [`removeData`](./api/data/revisions-and-removal.md#removedata-id); removing the resource does
@@ -110,9 +174,16 @@ not mutate its values in an earlier snapshot.
 
 ## Rebuild from source rows
 
+No row update requires a rebuild: `reviseData({ values })` and the calls in the
+table above are appended to the program you have. Building the whole chart in
+one function is still a reasonable host pattern when that function is the only
+place the chart is defined, for example when every refresh also passes a new
+logical width.
+
 In this integration example, `loadSales()` and the 2D `context` are supplied
 by the host application; `chart`, `render`, and the immutable program are the
-ggaction boundary.
+ggaction boundary. The explicit `margin` is optional; the default layout makes
+room for the legend without it.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -162,8 +233,11 @@ labels, selections, and highlights before returning the revised program.
 Composite charts keep their source changes in the corresponding aggregate edit
 action so all owned layers change together.
 
-Use `reviseData` when new rows retain compatible field meanings. Rebuild when the
-new schema or intended chart structure requires a different authoring flow.
+Use `reviseData` when the new rows still have the fields the chart reads. When
+they do not, `reviseData` is rejected and the earlier program stays valid: add
+the rows with `createData({ id, values })` and append
+`editPlot({ data: id, ... })` with the new field names. When the chart itself
+should change, append `editPlot` or `switchMark`.
 
 ## Async update policy
 
@@ -172,17 +246,23 @@ new schema or intended chart structure requires a different authoring flow.
 - Validate rows before committing the new snapshot. A failed action leaves the
   previous program untouched.
 - Debounce high-frequency feeds according to the product's acceptable
-  staleness; ggaction is a static snapshot authoring library, not a streaming
-  scene graph.
-- Rebuild once for a batch. Do not call `createData` once per row or grow a
-  trace as an event log.
+  staleness. Each update produces a new immutable snapshot; even
+  [`ggaction/live`](./api/live.md) and interaction sessions commit whole
+  revisions rather than streaming individual rows. For an attached browser
+  chart, `setData(rows)` revises and animates the change; use
+  [`planTransition`](./api/animation.md) to animate between two revisions yourself.
+- Only `reviseDataInSlices` and `loadProgramInSlices` yield during work.
+  `applyDataUpdate`, parameter and derived-data edits, and `ggaction/live`
+  `setData`/`load` run synchronously.
+- Revise once for a batch, with one `reviseData({ values })` that carries all
+  rows. Do not call `createData` once per row or grow a trace as an event log.
 - Keep the current logical size in host state so data refresh and responsive
   layout use the same build function.
 
 ## Derived data
 
 Derived datasets record one normalized transform and source provenance.
-Higher-level materializers create concrete derived values. For compatible source updates, `reviseData` replays dependent transforms and rematerializes consumers in a new snapshot. Rebuild explicitly when changing the schema or topology beyond its contract. Use a focused transform editor to change its configuration, or `bindMarkData` to attach an independent dataset. Earlier snapshots remain immutable.
+Higher-level materializers create concrete derived values. For compatible source updates, `reviseData` replays dependent transforms and rematerializes consumers in a new snapshot. Rows that lack a field a transform or encoding reads are rejected; add them as a new dataset and point the plot at it with `editPlot({ data, ... })`. Use a focused transform editor to change its configuration, or `bindMarkData` to attach an independent dataset. Earlier snapshots remain immutable.
 
 ## Save and restore snapshots
 
@@ -215,12 +295,33 @@ const svg = renderToSVG(renderOnly);
 
 `serializeProgram(program): string` accepts a built-in Full or Basic program.
 `deserializeProgram(text): ChartProgram` returns an immutable **Full** program,
-including when the original used Basic. It preserves semantic state, concrete
+including when the original used Basic: the full entry has every Basic action,
+so nothing the saved program could do is lost. It preserves semantic state, concrete
 graphics, resolved scales, materialization settings, context, trace, retained
 children, and composition state. It does not replay actions or recalculate the
 chart. Subsequent edits use the restored settings and leave the saved snapshot
 unchanged. Partial authoring states can be saved; restoring one does not supply
 missing Canvas dimensions or other prerequisites.
+
+`loadProgramInSlices(text, { sliceMs?, signal? }): Promise<ChartProgram>`
+restores the same editable snapshot in short synchronous slices so a large
+chart does not block the page. It returns the same program, and rejects with
+the same error, as `deserializeProgram`. Validation and restoration run in
+batches of 1,024 rows; a slice ends at the first batch boundary after `sliceMs`
+(an integer from 1 to 1000, default 40) and then yields to the host before
+continuing. Host garbage-collection pauses are included, so at 100,000 rows
+expect occasional pauses above 50 ms (see [Performance](./performance.md#known-limits)). Aborting `signal` rejects with its reason and returns
+no program. The snapshot text is a string and cannot change during the load.
+
+```javascript
+import { chart } from "ggaction";
+import { serializeProgram, loadProgramInSlices } from "ggaction/persistence";
+
+const saved = serializeProgram(chart().createCanvas()
+  .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 5 }] })
+  .createScatterPlot({ x: "x", y: "y" }));
+const program = await loadProgramInSlices(saved, { sliceMs: 20 });
+```
 
 `serializeGraphic(program): string` accepts an object with `graphicSpec`.
 `deserializeGraphic(text): Readonly<Pick<ChartProgram, "graphicSpec">>` returns
@@ -234,7 +335,13 @@ functions validate the envelope, and editable restoration additionally checks
 resource references, owner identities, trace structure, and registered
 extensions. Import required extension packages before restoring their programs.
 Unknown extensions, unregistered custom subclasses or trace operations, and
-open action stacks are rejected. The format cannot load code, import packages,
+open action stacks are rejected; a trace operation this version does not have
+is `unsupported-format` with `reason: "unknown-action"`. A program keeps only
+its current resources between calls (`currentData`, `currentMark`,
+`currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`,
+`currentResources`, and a composition's `compositionCollectedLegends`); any
+other `context` key is rejected with `reason: "unknown-context"`, so a flag an
+action sets for its own steps never changes what a restored program does. The format cannot load code, import packages,
 or execute saved trace arguments. Custom subclass restoration adapters are not
 available.
 
@@ -310,7 +417,8 @@ not as an object-identity graph.
 
 [Source and derived data](./api/data/source-and-derived.md) ·
 [ChartProgram and immutability](./concepts/chart-program.md) ·
-[Responsive charts](./responsive-charts.md) · [Errors and recovery](./errors-and-recovery.md)
+[Responsive charts](./responsive-charts.md) · [Errors and recovery](./errors-and-recovery.md) ·
+[Live charts](./api/live.md) · [Animation](./api/animation.md)
 
 Full row contributions add storage proportional to the actual lineage. Shared
 arrays avoid duplicating complete source tables across facets. The regression

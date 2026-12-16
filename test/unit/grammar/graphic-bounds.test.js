@@ -6,6 +6,7 @@ import {
   resolvePathCommandBounds
 } from
   "../../../src/grammar/schemas/graphicBounds.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function pathSpec(commands, strokeWidth = 20, details = {}) {
   return {
@@ -29,14 +30,8 @@ test("includes an acute path miter without expanding unrelated sides", () => {
 
   assert.equal(bounds.left, 40);
   assert.equal(bounds.top, 90);
-  assert.equal(
-    Math.abs(bounds.bottom - (150 + 5 * Math.sqrt(3))) < 1e-12,
-    true
-  );
-  assert.equal(
-    Math.abs(bounds.right - (140 + 10 * (2 + Math.sqrt(3)))) < 1e-12,
-    true
-  );
+  assertClose(bounds.bottom, (150 + 5 * Math.sqrt(3)), { tolerance: 1e-12 });
+  assertClose(bounds.right, (140 + 10 * (2 + Math.sqrt(3))), { tolerance: 1e-12 });
 });
 
 test("falls back to a bevel when the requested miter limit is exceeded", () => {

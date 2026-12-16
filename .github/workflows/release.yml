@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   candidate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -72,7 +72,11 @@ jobs:
 
   verify-source:
     needs: candidate
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -106,7 +110,56 @@ jobs:
       - name: Install Chromium for browser consumers
         run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and contract tests
-        run: node scripts/run-check.js test -- npm test
+        run: node scripts/run-check.js test -- npm test -- --shard=${{ matrix.shard }}/4
+      - name: Collect bounded failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: node scripts/collect-failure-artifacts.js
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
+          path: .artifacts/ci-evidence
+          if-no-files-found: ignore
+          retention-days: 7
+
+  verify-rendering:
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the requested tag
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          package-manager-cache: false
+      - name: Install exact dependencies
+        run: npm ci
+      - name: Download the canonical candidate
+        uses: actions/download-artifact@v8
+        with:
+          name: ggaction-${{ inputs.tag }}
+          path: .artifacts/release
+      - name: Verify and select the exact candidate for package consumers
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          node scripts/release-candidate.js --verify .artifacts/release/candidate.json "$RELEASE_TAG"
+          node --input-type=module -e '
+            import { readFileSync, appendFileSync } from "node:fs";
+            import path from "node:path";
+            const candidate = JSON.parse(readFileSync(".artifacts/release/candidate.json", "utf8"));
+            appendFileSync(process.env.GITHUB_ENV, `GGACTION_PACKAGE_SPEC=${path.resolve(".artifacts/release", candidate.filename)}\n`);
+          '
+      - name: Install Chromium for browser consumers
+        run: npx playwright install --with-deps chromium
       - name: Test browser package consumers
         run: node scripts/run-check.js test-browser -- npm run test:browser
       - name: Install PDF pixel-test decoder
@@ -129,7 +182,11 @@ jobs:
 
   verify-coverage:
     needs: candidate
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -162,16 +219,18 @@ jobs:
           '
       - name: Install Chromium for browser consumers
         run: npx playwright install --with-deps chromium
-      - name: Enforce coverage thresholds
-        run: node scripts/run-check.js test-coverage -- npm run test:coverage
-      - name: Retain complete coverage evidence
-        if: ${{ always() }}
+      - name: Record what this shard of the suite covers
+        # One instrumented run of the whole suite takes a runner over an hour.
+        # Each shard records what its files execute; the report job joins them.
+        run: node scripts/run-check.js test-coverage -- npm run test:coverage -- --shard=${{ matrix.shard }}/4
+      - name: Hand the recorded coverage to the report
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-${{ github.job }}-${{ github.run_attempt }}
-          path: .artifacts/coverage
-          if-no-files-found: warn
-          retention-days: 14
+          name: coverage-raw-${{ matrix.shard }}
+          path: .artifacts/coverage/raw
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
       - name: Collect bounded failure evidence
         if: ${{ failure() }}
         continue-on-error: true
@@ -186,9 +245,49 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  verify-coverage-report:
+    if: ${{ always() }}
+    needs: verify-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the requested tag
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Require every coverage shard
+        env:
+          GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
+        run: node scripts/test-sharding.js --check-jobs verify-coverage
+      - name: Install dependencies
+        run: npm ci
+      - name: Collect what every shard recorded
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-raw-*
+          path: .artifacts/coverage/raw
+          merge-multiple: true
+      - name: Enforce coverage thresholds
+        run: node scripts/run-check.js test-coverage-report -- npm run test:coverage -- --join=4
+      - name: Retain complete coverage evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ github.job }}-${{ github.run_attempt }}
+          path: |
+            .artifacts/coverage
+            !.artifacts/coverage/raw
+          if-no-files-found: warn
+          retention-days: 14
+
   verify-package:
     needs: candidate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -239,7 +338,7 @@ jobs:
 
   verify-documentation:
     needs: candidate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -287,15 +386,17 @@ jobs:
             assert.equal((await buildDocProvenance()).status, "published-release");
           '
           node scripts/run-check.js test-docs -- npm run test:docs
-          # Native Canvas PNG bytes vary across supported operating systems.
-          # Their sources, manifest, dimensions, and rendered output remain
-          # covered by documentation and render tests; all other generated
-          # documentation must stay byte-identical to the release tag.
+          # Native Canvas raster bytes (PNG figures and animated GIFs) vary
+          # across supported operating systems. Their sources, manifest,
+          # dimensions, frame counts, and rendered output remain covered by
+          # documentation and render tests; all other generated documentation
+          # must stay byte-identical to the release tag.
           git diff --exit-code -- \
             docs \
             examples/README.md \
             knowledge/action-cards.json \
-            ':(exclude)docs/assets/images/*.png'
+            ':(exclude)docs/assets/images/*.png' \
+            ':(exclude)docs/assets/images/*.gif'
       - name: Build documentation with Jekyll
         run: node scripts/run-check.js docs-build -- npm run docs:build
       - name: Check built documentation
@@ -318,7 +419,7 @@ jobs:
 
   realistic-data:
     needs: candidate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -362,7 +463,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -431,7 +532,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     defaults:
@@ -490,7 +591,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
       run:
@@ -546,8 +647,8 @@ jobs:
 
   verify:
     if: ${{ always() }}
-    needs: [candidate, verify-source, verify-coverage, verify-package, verify-documentation, realistic-data, verify-realistic, verify-platform, verify-browsers]
-    runs-on: ubuntu-latest
+    needs: [candidate, verify-source, verify-rendering, verify-coverage, verify-coverage-report, verify-package, verify-documentation, realistic-data, verify-realistic, verify-platform, verify-browsers]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -562,7 +663,7 @@ jobs:
       - name: Require every verification job to succeed
         env:
           GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
-        run: node scripts/test-sharding.js --check-jobs candidate verify-source verify-coverage verify-package verify-documentation realistic-data verify-realistic verify-platform verify-browsers
+        run: node scripts/test-sharding.js --check-jobs candidate verify-source verify-rendering verify-coverage verify-coverage-report verify-package verify-documentation realistic-data verify-realistic verify-platform verify-browsers
       - name: Collect bounded failure evidence
         if: ${{ failure() }}
         continue-on-error: true
@@ -579,7 +680,7 @@ jobs:
 
   publish:
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     environment:
       name: npm-release
@@ -659,7 +760,7 @@ jobs:
 
   pages-build:
     needs: publish
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
       contents: read
@@ -717,7 +818,7 @@ jobs:
 
   pages-deploy:
     needs: pages-build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
       contents: read

@@ -5,6 +5,8 @@ import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {resolveConcreteGraphicBounds} from '../../../../src/grammar/schemas/graphicBounds.js';
 import {renderToSVG} from '../../../../src/renderers/svg.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 function base(channel='color',scale={domain:[0,10],range:['black','white']}){
  let p=chart().createCanvas({width:1200,height:1000,margin:300})
   .createData({values:[{x:0,y:0,v:1},{x:1,y:1,v:10}]}).createPointMark({id:'points'})
@@ -39,7 +41,7 @@ test('bottom title clears the complete strip/tick/label union by exactly twelve 
  for(const position of placements)for(const direction of ['horizontal','vertical']){
   const p=base().createLegend({position,direction,titlePosition:'bottom',title:'First\n\nLast',gradient:{length:120,thickness:16}});
   const b=bodyBounds(p,'colorGradient'),t=resolveConcreteGraphicBounds(p.graphicSpec,'colorGradientTitle');
-  assert.ok(Math.abs(t.top-b.bottom-12)<1e-10,`${position}/${direction}: ${t.top-b.bottom}`);
+  assertClose(t.top-b.bottom, 12, { tolerance: 1e-10, message: `${position}/${direction}: ${t.top-b.bottom}` });
   assert.ok(renderToSVG(p).includes('First'));
  }
  const created=base().createLegend({position:'right',direction:'horizontal',titlePosition:'bottom'});
@@ -74,7 +76,7 @@ test('side lanes preserve horizontal and bottom-title gradient internal alignmen
   const p=base().encodeSize({field:'v'}).createLegend({position})
     .editLegendLayout({channel:'color',direction,titlePosition:'bottom'});
   const body=bodyBounds(p,'colorGradient'),title=resolveConcreteGraphicBounds(p.graphicSpec,'colorGradientTitle');
-  assert.ok(Math.abs(title.top-body.bottom-12)<1e-10);
+  assertClose(title.top-body.bottom, 12, { tolerance: 1e-10 });
   for(const label of p.graphicSpec.objects.colorGradientLabels.items){
    assert.equal(label.properties.textAlign,direction==='horizontal'?'center':position==='left'?'right':'left');
   }
@@ -96,15 +98,18 @@ test('group, shared facet and transformed ramps keep orientation, positions and 
    .editLegend({channel:'color',direction:'horizontal',titlePosition:'bottom',titleStyle:{align}});
   const t=p.graphicSpec.objects.colorGradientTitle.properties,b=bodyBounds(p,'colorGradient');
   const tb=resolveConcreteGraphicBounds(p.graphicSpec,'colorGradientTitle');
-  assert.equal(t.textAlign,align);assert.ok(Math.abs(tb.top-b.bottom-12)<1e-10);
+  assert.equal(t.textAlign,align);assertClose(tb.top-b.bottom, 12, { tolerance: 1e-10 });
   assert.deepEqual(p.rematerializeLegend().graphicSpec,p.graphicSpec);
   assert.deepEqual(p.editCanvas({width:1250}).editCanvas({width:1200}).graphicSpec,p.graphicSpec);
  }
  const unit=base().createLegend({position:'right',direction:'horizontal',titlePosition:'bottom'});
  const facet=unit.facet({field:'v',guides:{legend:'shared'}});
  assert.deepEqual(deserializeProgram(serializeProgram(facet)).graphicSpec,facet.graphicSpec);
- const before=JSON.stringify(unit);
+ const before=stateSnapshot(unit);
  assert.throws(()=>unit.editLegendTitle({titleStyle:{fontSize:2000}}));
- assert.equal(JSON.stringify(unit),before);
- assert.throws(()=>unit.editScale({id:'color',type:'quantize',range:['red','blue']}),/custom family settings/);
+ assertStateUnchanged(unit, before);
+ // The gradient's direction and title below wait while the legend is binned.
+ const binned=unit.editScale({id:'color',type:'quantize',range:['red','blue']});
+ const back=binned.editScale({id:'color',type:'sequential',range:['red','blue']}).guideConfigs.legend.gradient;
+ assert.deepEqual([back.gradientDirection,back.titlePosition],['horizontal','bottom']);
 });

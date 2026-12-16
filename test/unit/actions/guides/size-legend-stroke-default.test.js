@@ -3,6 +3,7 @@ import test from 'node:test';
 import {chart} from '../../../../src/index.js';
 import {renderToSVG} from '../../../../src/renderers/svg.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(type='linear',position='right'){
  const domain=type==='ordinal'?['small','large']:[0,2];
@@ -17,9 +18,9 @@ function base(type='linear',position='right'){
 function symbols(p){return p.graphicSpec.objects.sizeLegendSymbols.items.map(i=>i.properties);}
 for(const type of['linear','ordinal','quantize'])for(const position of['right','top-left']){
  test(`size block stroke defaults render through ${type} ${position} refresh and persistence`,()=>{
-  const p=base(type,position),snapshot=JSON.stringify(p),input={target:'scatterPlot',channel:'size',symbol:{fill:'orange',opacity:.7,stroke:'transparent'}},saved=structuredClone(input);
+  const p=base(type,position),snapshot=stateSnapshot(p),input={target:'scatterPlot',channel:'size',symbol:{fill:'orange',opacity:.7,stroke:'transparent'}},saved=structuredClone(input);
   const q=p.editLegendBlock(input);
-  assert.deepEqual(input,saved);assert.equal(JSON.stringify(p),snapshot);
+  assert.deepEqual(input,saved);assertStateUnchanged(p, snapshot);
   assert(symbols(q).every(s=>s.stroke==='transparent'&&s.strokeWidth===0));
   assert.match(renderToSVG(q),/<svg/);
   const replay=q.editCanvas({width:750}).editSizeScale({target:'scatterPlot',range:[4,64]});
@@ -30,15 +31,15 @@ for(const type of['linear','ordinal','quantize'])for(const position of['right','
   const replaced=explicit.editLegendBlock({target:'scatterPlot',channel:'size',symbol:{stroke:'orange'}});
   assert(symbols(replaced).every(s=>s.stroke==='orange'&&s.strokeWidth===0));assert.match(renderToSVG(replaced),/<svg/);
   const cleared=q.editLegendBlock({target:'scatterPlot',channel:'size',symbol:{}});
-  assert.deepEqual(cleared.graphicSpec,p.graphicSpec);assert.equal(JSON.stringify(p),snapshot);
+  assert.deepEqual(cleared.graphicSpec,p.graphicSpec);assertStateUnchanged(p, snapshot);
  });
 }
 test('omitted size stroke retains the exact existing unoutlined sample properties',()=>{
  const p=base(),q=p.editLegendBlock({target:'scatterPlot',channel:'size',symbol:{fill:'orange'}});
  assert(symbols(q).every(s=>s.stroke===undefined&&s.strokeWidth===undefined));assert.match(renderToSVG(q),/<svg/);
- const before=JSON.stringify(p);
+ const before=stateSnapshot(p);
  for(const width of[-1,Infinity,NaN])assert.throws(()=>p.editLegendBlock({target:'scatterPlot',channel:'size',symbol:{stroke:'black',strokeWidth:width}}));
- assert.equal(JSON.stringify(p),before);
+ assertStateUnchanged(p, before);
 });
 
 test('inferred zero size sample outline matches explicit zero in SVG and native Canvas PNG',async()=>{

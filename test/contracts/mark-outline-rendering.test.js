@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { assertClose, within } from "../support/numeric-assertions.js";
 import { createCanvas } from "@napi-rs/canvas";
 import { chart, render } from "../../src/index.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
@@ -24,9 +25,7 @@ const textGlyph = opacity => primitive("text", { x: 20, y: 90, text: "WW", fill:
   outline: { color: "red", width: 8 }, opacity });
 function draw(p) { const c = createCanvas(1, 1); render(p, c.getContext("2d")); return c; }
 function sample(c, x, y) { return [...c.getContext("2d").getImageData(x, y, 1, 1).data]; }
-function near(actual, expected, tolerance = 1) {
-  assert.ok(actual.every((value, i) => Math.abs(value - expected[i]) <= tolerance), `${actual} != ${expected}`);
-}
+const near = within(1);
 
 test("outline draws behind fill and whole-glyph opacity attenuates intrinsic alpha once", () => {
   const p = rect(.5), c = draw(p);
@@ -49,7 +48,7 @@ test("Text outline preserves actual native glyph overhang, holes and single opac
   let outsideEstimated = 0, ink = 0;
   for (let y = 0; y < 160; y++) for (let x = 0; x < 240; x++) {
     const i = (y * 240 + x) * 4;
-    assert.ok(Math.abs(b[i + 3] - Math.round(a[i + 3] * .5)) <= 1, `alpha at ${x},${y}`);
+    assertClose(b[i + 3], Math.round(a[i + 3] * .5), { tolerance: 1, message: `alpha at ${x},${y}` });
     if (a[i + 3] > 0) { ink++; if (x > 100) outsideEstimated++; }
   }
   assert.ok(ink > 1000 && outsideEstimated > 100);
@@ -92,8 +91,8 @@ test("pattern-filled circle and path outlines compose their contour and fill onc
     render(p, context);
     const edge = [...context.getImageData(62, 40, 1, 1).data];
     assert.deepEqual(edge.slice(0, 3), [255, 255, 255]);
-    assert.ok(Math.abs(edge[3] - 127.5) <= .5);
-    assert.ok(Math.abs(context.getImageData(40, 40, 1, 1).data[3] - 127.5) <= .5);
+    assertClose(edge[3], 127.5, { tolerance: .5 });
+    assertClose(context.getImageData(40, 40, 1, 1).data[3], 127.5, { tolerance: .5 });
     assert.equal(context.getImageData(65, 40, 1, 1).data[3], 0);
   }
 });

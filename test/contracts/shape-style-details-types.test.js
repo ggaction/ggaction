@@ -57,8 +57,9 @@ p.editBarMark({blend:"difference"}).editBarMark({blend:"multiply"}).editBarMark(
 p.editBarMark({blend:"overlay"});
 p.createBarMark({blend:"difference"});
 p.editPointMark({blend:"difference"});
-// @ts-expect-error Basic has no public bar editor
 basic.editBarMark({blend:"difference"});
+// @ts-expect-error the Basic bar editor has the same closed blend vocabulary
+basic.editBarMark({blend:"overlay"});
 p.createBarPlot({ x: "category", y: { lower: "lo", upper: "hi" } });
 p.createBarPlot({ x: { lower: "lo", upper: "hi" }, y: "category" });
 // @ts-expect-error both channels cannot be intervals

@@ -97,6 +97,11 @@
     "editTreemapPlot({ target?, layout?, origin?, clip?, cells?, labels? })"
   ],
   "snippet": "program.editTreemapPlot({ target: \"treemap\", cells: { opacity: 0.8 } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editTreemapPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, layout, origin, clip, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#edittreemapplot"
 }

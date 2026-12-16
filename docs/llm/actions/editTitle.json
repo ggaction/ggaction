@@ -31,7 +31,8 @@
     "editSemantic"
   ],
   "editableVia": [
-    "editTitle"
+    "editTitle",
+    "removeTitle"
   ],
   "supports": {
     "entryPoints": [
@@ -57,6 +58,14 @@
     }
   ],
   "inference": [
+    {
+      "input": "offset",
+      "strategy": "documented-auto"
+    },
+    {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
+    },
     {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
@@ -88,17 +97,17 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "gap",
@@ -145,6 +154,11 @@
     "editTitle({ target?, text?, subtitle?, position?, align?, offset?, alongOffset?, gap? })"
   ],
   "snippet": "program.editTitle({ text: \"Chart title\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"text\": editTitle needs text because the chart has no title yet:",
+      "fix": "Pass one of details.candidates (text)."
+    }
+  ],
   "route": "/reference/actions/guides/#edittitle"
 }

@@ -92,7 +92,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"break\" | \"connect\" | undefined"
+      "type": "\"break\" | \"connect\" | \"drop\" | \"drop-row\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "orderBy",
@@ -124,6 +124,15 @@
     "createOverlay({ id?, source?, target?, basis?, series?, missing?, orderBy?, type? })"
   ],
   "snippet": "program.createOverlay({ source: \"bars\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"source\": overlay source requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createOverlay option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, type, basis, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createoverlay"
 }

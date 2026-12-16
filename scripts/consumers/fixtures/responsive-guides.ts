@@ -13,13 +13,16 @@ const layout = inspectProgram(p).layouts?.[0];
 if(layout){const stage:'native'|'wrap'|'skip'|'rotate'=layout.labels[0].result.stage;const width:number=layout.result.snapshot.plot.right;
 // @ts-expect-error read-only inspection
 layout.result.snapshot.plot.left=0;}
-// @ts-expect-error fixed closed fallback order
+// The steps may be written in any order; they are tried as wrap, skip, rotate.
 p.createXAxisLabels({responsive:{sequence:['skip','wrap','rotate']}});
+// @ts-expect-error the fallback steps are closed
+p.createXAxisLabels({responsive:{sequence:['skip','spin','rotate']}});
 // @ts-expect-error minimum dimensions are a coupled required pair
 p.createCanvas({responsive:{minPlotSize:{width:1}}});
 // @ts-expect-error boolean true is not an authored policy
 p.editCanvas({responsive:true});
 // @ts-expect-error automatic fallback applies to Cartesian labels only
 p.createThetaAxisLabels({responsive:{}});
-// @ts-expect-error Basic has no Canvas editing action
 basic().editCanvas({responsive:{}});
+// @ts-expect-error Basic Canvas editing takes the same policies
+basic().editCanvas({responsive:true});

@@ -2,6 +2,7 @@ import { resolveItemSelection } from "../selection/itemSelection.js";
 import { concreteProperties } from "../selection/items/common.js";
 import { memberRowReferences } from "../selection/rows.js";
 import { validateWorkLimit } from "../../core/validation.js";
+import { annotateError } from "../../core/diagnostics.js";
 
 export function applyGraphView(program, resolved, view) {
   if (view === undefined || view.recompute !== undefined) return resolved;
@@ -13,6 +14,15 @@ export function applyGraphView(program, resolved, view) {
     rows: needsRows ? memberRowReferences(program, item.members, item.dataset.id, item.memberKeys) : []
   }));
   for (const selector of view.selectors) {
+    const field = selector.field;
+    if (typeof field === "string" && !field.startsWith("attribute:") &&
+      // Where the plain name reads the attribute, it is the attribute.
+      nodes.some(item => Object.hasOwn(item.fields, `attribute:${field}`) &&
+        !Object.is(item.fields[field], item.fields[`attribute:${field}`]))) {
+      throw annotateError(new Error(`Graph node field "${field}" names both the graph's ${field} and a node attribute. ` +
+        `Name the attribute as "attribute:${field}".`), { code: "invalid-value", reason: "ambiguous-field", optionPath: "field",
+        field, candidates: [`attribute:${field}`, field], use: "filterMarks" });
+    }
     const selected = new Set(resolveItemSelection(program, nodes, selector).keys);
     nodes = nodes.filter(item => selected.has(item.key));
   }

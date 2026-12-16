@@ -51,9 +51,10 @@ for (const method of ["tree", "treemap"]) test(`${method}, retained image and ou
   assert.deepEqual(revisedItems.map(item => item.rows.map(row => row.rowKey)), originalItems.map(item => item.rows.map(row => row.rowKey)));
   assert.ok(revisedItems.every(item => item.rows.every(row => row.data === "next" && row.revision === 1)));
   assert.ok(revised.graphicSpec.objects.dots.items.every(item => item.properties.outline.width === 8));
-  const untouched = createCanvas(3, 4);
-  assert.throws(() => render(revised, untouched.getContext("2d"), { images }), error => error.assetCode === "stale-result");
-  assert.deepEqual([untouched.width, untouched.height], [3, 4]);
+  // The revision keeps the image: the images prepared for it are read by content.
+  const redrawn = createCanvas(3, 4);
+  render(revised, redrawn.getContext("2d"), { images });
+  assert.notDeepEqual([redrawn.width, redrawn.height], [3, 4]);
   const restored = deserializeProgram(serializeProgram(revised)), svg = renderToSVG(restored);
   assert.equal(svg, renderToSVG(revised));
   assert.match(svg, /paint-order="stroke fill"/); assert.match(svg, /data:image\/svg\+xml;base64,/);

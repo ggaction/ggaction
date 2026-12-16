@@ -14,6 +14,8 @@ const ARC_OPTIONS = [
 ];
 const RADIUS_OPTIONS = ["id", "type", "domain", "range", "zero", "nice", "reverse", "clamp"];
 
+// The arguments arrive in the action's own words: the shared role reader has
+// already read `value: { field, aggregate }` as `value` and `aggregate`.
 export function createArcPlot(program, args, { operation, defaultId, mapping }) {
   const measured = mapping !== undefined;
   validateFacadeOptions(args, [...OPTIONS, measured ? "radiusScale" : "radius"], operation);

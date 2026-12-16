@@ -4,6 +4,8 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 0, y: 0, group: "A" }),
@@ -11,7 +13,7 @@ const rows = Object.freeze([
   Object.freeze({ x: 2, y: 1, group: "A" })
 ]);
 const layout = Object.freeze({ width: 420, height: 320, margin: 40 });
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 
 // Independent stroke geometry: an inset rect centerline keeps all four painted
 // outer edges on the declared plot rectangle, without changing its dimensions.
@@ -67,18 +69,19 @@ test("Full and Basic Canvas omit borders by default and accept immutable explici
     const before = JSON.stringify(args);
     const program = create().createCanvas(args);
     assertBorder(program, { color: "navy", lineWidth: 2 });
-    assert.equal(JSON.stringify(args), before);
+    assertStateUnchanged(args, before);
     assert.equal(Object.isFrozen(style), true);
   }
 });
 
-test("Canvas border edits preserve omission, replace complete styles, and remove cleanly", () => {
+test("Canvas border edits preserve omission, patch the authored style, and remove cleanly", () => {
   const initial = chart().createCanvas({ ...layout, plotBorder: { color: "navy", lineWidth: 4 } });
   const before = serializeProgram(initial);
   assertBorder(initial.editCanvas({ background: "ivory" }), { color: "navy", lineWidth: 4 });
-  assertBorder(initial.editCanvas({ plotBorder: { color: "red" } }), { color: "red", lineWidth: 1 });
-  assertBorder(initial.editCanvas({ plotBorder: { lineWidth: 2 } }), { color: "#ddd", lineWidth: 2 });
-  assertBorder(initial.editCanvas({ plotBorder: {} }));
+  // A partial border patches the authored one: what it omits stays (FLOW-15).
+  assertBorder(initial.editCanvas({ plotBorder: { color: "red" } }), { color: "red", lineWidth: 4 });
+  assertBorder(initial.editCanvas({ plotBorder: { lineWidth: 2 } }), { color: "navy", lineWidth: 2 });
+  assertBorder(initial.editCanvas({ plotBorder: {} }), { color: "navy", lineWidth: 4 });
   const removed = initial.editCanvas({ plotBorder: false });
   assert.equal(removed.graphicSpec.objects.plotBorder, undefined);
   assert.ok(!removed.graphicSpec.objects["plot-main"].children.includes("plotBorder"));
@@ -163,7 +166,8 @@ test("scale edits, source revisions, and persistence retain the Canvas border", 
 });
 
 test("facet child replay preserves one correctly inset border per cell", () => {
-  const initial = scaffold(chart().createCanvas({ ...layout, plotBorder: {} }));
+  // The Canvas is the whole figure: two cells of the 420 by 320 layout and their gap.
+  const initial = scaffold(chart().createCanvas({ ...layout, width: 2 * layout.width + 16, plotBorder: {} }));
   const stored = serializeProgram(initial);
   const faceted = initial.facet({ field: "group", guides: { axes: "each", legend: false } });
   assert.equal(Object.keys(faceted.children).length, 2);
@@ -187,9 +191,9 @@ test("invalid border declarations fail atomically without mutating caller input"
   const stored = serializeProgram(initial);
   for (const value of invalid) {
     const args = Object.freeze({ plotBorder: value });
-    const input = JSON.stringify(args);
+    const input = stateSnapshot(args);
     assert.throws(() => initial.editCanvas(args));
-    assert.equal(JSON.stringify(args), input);
+    assertStateUnchanged(args, input);
     assert.equal(serializeProgram(initial), stored);
   }
   // The previous 2px stroke cannot fit a newly declared 2px inner height.

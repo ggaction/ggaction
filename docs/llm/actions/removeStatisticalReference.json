@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 3,
+  "name": "removeStatisticalReference",
+  "layer": "user-facing",
+  "domain": "marks",
+  "summary": "Remove one note of the kind the matching create action made, through removeMark.",
+  "signature": "removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;",
+  "intents": [
+    "remove statistical reference",
+    "remove",
+    "delete",
+    "graphical mark",
+    "mark appearance",
+    "statistical reference",
+    "interval"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing statistical reference"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark"
+  ],
+  "editableVia": [],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing statistical reference"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    }
+  ],
+  "callPatterns": [
+    "removeStatisticalReference({ target? })"
+  ],
+  "snippet": "program.removeStatisticalReference({})",
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeStatisticalReference option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
+  "route": "/reference/actions/marks/#removestatisticalreference"
+}

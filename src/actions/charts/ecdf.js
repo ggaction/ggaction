@@ -1,31 +1,22 @@
-import { positionScaleBindings, withPositionScaleBindings } from "../encodings/position/scope.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { isPlainObject } from "../../core/immutable.js";
+import { framePositionScaleId } from "../encodings/position/frameScale.js";
+import { positionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
-import { previewMarkRemovalFrame } from "../marks/remove.js";
+import { plotKindEditor, registerPlotAdmission } from "./plots.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { action } from "../../core/action.js";
 import { resolveConfiguredOwner } from "../../selectors/layers.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
 import { normalizeGroupFields } from "../../grammar/pathSeries.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
-import {
-  applyFacadeGuides,
-  retainFacadeAxisPresence,
-  normalizeAppearance,
-  normalizeCategoricalColor,
-  normalizeGuides,
-  resolveFacadeData,
-  resolveFacadeId,
-  targetArgs,
-  validateFacadeOptions
-} from "./shared.js";
+import { applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, normalizeGuides, resolveFacadeData, resolveFacadeId, targetArgs, validateFacadeOptions, seriesFromColor } from "./shared.js";
 
 const OPTIONS = Object.freeze([
   "id", "data", "coordinate", "field", "groupBy", "weight", "missing",
   "as", "color", "line", "labels", "guides"
 ]);
-const EDIT_OPTIONS = Object.freeze([
-  "target", "data", "coordinate", "field", "groupBy", "weight", "missing", "as", "color"
-]);
+// The editor takes every option its create action takes: editPlot under the plot's own name.
 const LINE_OPTIONS = Object.freeze([
   "clip",   "strokeWidth", "stroke", "opacity", ...STROKE_STYLE_PROPERTIES
 ]);
@@ -63,10 +54,19 @@ function normalizeOutputs(value, id, operation) {
 
 
 
-function ecdfPositions(id, as, scales = {}) {
+// A rebuild binds the scales it already owns by id: their definition, including
+// a domain the author revised, is not a decision of the replacement.
+// A frame that already has a scale for a position is read as it stands: the
+// defaults below are those of a scale this plot makes for itself.
+function ecdfPositions(id, as, scales = {}, frame = {}) {
+  const definition = (channel, fallback, defaults) =>
+    scales.retained?.includes(channel) ? { id: scales[channel] }
+      : scales[channel] === undefined && frame[channel] !== undefined ? { id: frame[channel] }
+        : { id: scales[channel] ?? fallback, ...defaults };
   return {
-    x: { field: as.value, fieldType: "quantitative", scale: { id: scales.x ?? `${id}Value`, zero: false, nice: false } },
-    y: { field: as.probability, fieldType: "quantitative", scale: { id: scales.y ?? `${id}Probability`, domain: [0, 1], zero: true, nice: false } }
+    x: { field: as.value, fieldType: "quantitative", scale: definition("x", `${id}Value`, { zero: false, nice: false }) },
+    y: { field: as.probability, fieldType: "quantitative",
+      scale: definition("y", `${id}Probability`, { domain: [0, 1], zero: true, nice: false }) }
   };
 }
 
@@ -75,9 +75,12 @@ export const createECDFPlot = /* @__PURE__ */ action(
     op: "createECDFPlot",
     description: "Create a right-continuous empirical cumulative distribution plot."
   },
-  function (args = {}) {
+  function (given = {}) {
     const operation = "createECDFPlot";
-    validateFacadeOptions(args, OPTIONS, operation);
+    validateFacadeOptions(given, OPTIONS, operation);
+    // A weight is named as every weight option names it: a field string or `{ field }`.
+    const args = seriesFromColor(isPlainObject(given.weight) && Object.keys(given.weight).every(key => ["field", "kind"].includes(key))
+      ? { ...given, weight: given.weight.field } : given);
     const id = resolveFacadeId(this, args.id, { defaultId: "ecdfPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);
     validateNonEmptyString(args.field, `${operation} field`);
@@ -88,14 +91,17 @@ export const createECDFPlot = /* @__PURE__ */ action(
       ? undefined
       : normalizeCategoricalColor(args.color, `${operation} color`);
     if (color !== undefined && !groupBy.includes(color.field)) {
-      throw new Error(`${operation} color field must be included in groupBy.`);
+      throw annotateError(new Error(`${operation} color field must be included in groupBy: each curve is one group. ` +
+        `Name it there too, such as groupBy: "${color.field}".`),
+      { code: "invalid-option", reason: "role-missing", optionPath: "groupBy", field: color.field, candidates: [color.field] });
     }
     const line = normalizeAppearance(args.line, LINE_OPTIONS, `${operation} line`);
     const labels = normalizeLabels(args.labels, operation);
     const guides = normalizeGuides(args.guides, operation);
     const dataId = `${id}ECDFData`;
 
-    const bindings = ecdfPositions(id, as, positionScaleBindings(args));
+    const bindings = ecdfPositions(id, as, positionScaleBindings(args), Object.fromEntries(["x", "y"].map(channel =>
+      [channel, framePositionScaleId(this, { coordinate: args.coordinate, channel, fieldType: "quantitative" })])));
     assertFacadeBindingFrame(this, { id, data: dataId, mark: { type: "line" }, coordinate: args.coordinate, bindings, guides });
     let next = this
       .createECDFData({
@@ -146,32 +152,43 @@ export const createECDFPlot = /* @__PURE__ */ action(
   }
 );
 
-export const editECDFPlot = /* @__PURE__ */ action(
-  {
-    op: "editECDFPlot",
-    description: "Atomically revise an ECDF plot's source or statistical roles."
-  },
-  function (args = {}) {
-    validateFacadeOptions(args, EDIT_OPTIONS, "editECDFPlot");
-    const changes = Object.keys(args).filter(key => key !== "target");
-    if (changes.length === 0) {
-      throw new Error("editECDFPlot requires at least one ECDF option.");
-    }
-    const owner = resolveConfiguredOwner(this, args.target, { config: "ecdfPlot", operation: "editECDFPlot", kind: "ECDF", article: "an" }, validateUserId);
-    const current = this.markConfigs[owner.id].ecdfPlot;
-    const revised = { ...current.options, guides: retainFacadeAxisPresence(this, owner, current.options.guides) };
-    for (const key of changes) {
+// A revision is admitted against the frame its rebuild will meet, as the
+// create action admits its request (registered with revisePlot).
+// The rebuilt plot binds the scales the plot reads now (a layered ECDF shares
+// its probability scale) unless the request names others.
+registerPlotAdmission("createECDFPlot", (frame, options, operation, owner) => {
+  const scales = { ...Object.fromEntries(["x", "y"].map(channel => [channel, owner.encoding?.[channel]?.scale])),
+    ...positionScaleBindings(options) };
+  assertFacadeBindingFrame(frame, { id: options.id, data: `${options.id}ECDFData`, mark: { type: "line" },
+    coordinate: options.coordinate, bindings: ecdfPositions(options.id, normalizeOutputs(options.as, options.id, operation), scales),
+    guides: normalizeGuides(options.guides, operation) });
+});
+
+// editECDFPlot is editPlot under the ECDF's name. Its own spellings are read
+// into the create action's options: `false` takes a weight, a grouping or a
+// colour away (a grouping taken away takes its colour along unless the colour
+// is restated), and a colour names the grouping it needs.
+export const editECDFPlot = /* @__PURE__ */ plotKindEditor({
+  op: "editECDFPlot",
+  description: "Atomically revise an ECDF plot's source or statistical roles.",
+  owner: (program, target) => resolveConfiguredOwner(program, target,
+    { config: "ecdfPlot", operation: "editECDFPlot", kind: "ECDF", article: "an" }, validateUserId),
+  restate: (program, args, layer) => {
+    const current = program.markConfigs[layer.id].ecdfPlot;
+    const revised = { ...current.options };
+    for (const key of Object.keys(args)) {
       if (key === "groupBy" && args[key] === false) {
         delete revised.groupBy;
         if (!Object.hasOwn(args, "color")) delete revised.color;
       }
-      else if (key === "weight" && args[key] === false) delete revised.weight;
-      else if (key === "color" && args[key] === false) delete revised.color;
+      else if ((key === "weight" || key === "color") && args[key] === false) delete revised[key];
       else revised[key] = args[key];
     }
-    const scales = Object.fromEntries(["x", "y"].map(channel => [channel, owner.encoding[channel].scale]));
-    assertFacadeBindingFrame(previewMarkRemovalFrame(this, owner.id), { id: owner.id, data: current.data,
-      mark: { type: "line" }, coordinate: revised.coordinate, bindings: ecdfPositions(owner.id, revised.as, scales), guides: revised.guides });
-    return withPositionScaleBindings(revised, scales, options => this.removeMark({ target: owner.id }).createECDFPlot(options));
+    Object.assign(revised, seriesFromColor(revised));
+    const stated = {};
+    for (const key of new Set([...Object.keys(current.options), ...Object.keys(revised)])) {
+      if (Object.hasOwn(args, key) || key !== "guides" && revised[key] !== current.options[key]) stated[key] = revised[key];
+    }
+    return stated;
   }
-);
+});

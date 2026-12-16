@@ -134,6 +134,11 @@
     "editVerticalGrid({ target?, visible?, strokeDashMap?, alongOffset?, zIndex?, bandPosition?, count?, values? })"
   ],
   "snippet": "program.editVerticalGrid({ visible: true })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editVerticalGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (visible, count, values, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editverticalgrid"
 }

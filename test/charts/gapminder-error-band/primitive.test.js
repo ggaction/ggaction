@@ -10,6 +10,7 @@ import {
   ERROR_BAND_FIELDS,
   createGapminderErrorBandReferenceValues
 } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function flattenActions(node) {
   return [node, ...(node.children ?? []).flatMap(flattenActions)];
@@ -36,17 +37,17 @@ test("locks independent year by cluster confidence intervals", () => {
     row.year === 1955 && row.cluster === 1
   );
   assert.equal(clusterOne1955.count, 19);
-  assert.ok(Math.abs(clusterOne1955.mean - 66.48263157894736) < 1e-12);
-  assert.ok(Math.abs(clusterOne1955.lower - 63.277896931216496) < 1e-12);
-  assert.ok(Math.abs(clusterOne1955.upper - 69.68736622667822) < 1e-12);
+  assertClose(clusterOne1955.mean, 66.48263157894736, { tolerance: 1e-12 });
+  assertClose(clusterOne1955.lower, 63.277896931216496, { tolerance: 1e-12 });
+  assertClose(clusterOne1955.upper, 69.68736622667822, { tolerance: 1e-12 });
 
   const clusterFour2005 = values.intervals.find(row =>
     row.year === 2005 && row.cluster === 4
   );
   assert.equal(clusterFour2005.count, 9);
-  assert.ok(Math.abs(clusterFour2005.mean - 76.18333333333334) < 1e-12);
-  assert.ok(Math.abs(clusterFour2005.lower - 71.78316530054533) < 1e-12);
-  assert.ok(Math.abs(clusterFour2005.upper - 80.58350136612134) < 1e-12);
+  assertClose(clusterFour2005.mean, 76.18333333333334, { tolerance: 1e-12 });
+  assertClose(clusterFour2005.lower, 71.78316530054533, { tolerance: 1e-12 });
+  assertClose(clusterFour2005.upper, 80.58350136612134, { tolerance: 1e-12 });
 
   for (const row of values.rows) {
     assert.ok(row[ERROR_BAND_FIELDS.lower] <= row[ERROR_BAND_FIELDS.center]);

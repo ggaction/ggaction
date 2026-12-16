@@ -1,3 +1,9 @@
+import { currentDataId } from "../../../selectors/datasets.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated, annotateError } from "../../../core/diagnostics.js";
+import { defaultMarkLabelContent, defaultMarkLabelOffset } from "../../../grammar/markLabels.js";
+import { normalizeScreenAnnotationAnchor } from "../../../grammar/screenAnnotation.js";
+import { isGeoLabelSource } from "../../../grammar/geo/mark.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { selectionPredicate } from "../../../materialization/selection/state.js";
@@ -32,7 +38,8 @@ import { rematerializeLabelsBeforeHighlights } from
   "../../selection/actions.js";
 import { normalizeLabelSelectionCreate } from
   "../../../grammar/markLabelSelection.js";
-import { findLayer, resolveEligibleLayer } from "../../../selectors/layers.js";
+import { findLayer, resolveEligibleLayer, selectImplicitLayer } from "../../../selectors/layers.js";
+import { plotLabelAnchor, plotOwner } from "../../../selectors/markOwners.js";
 import {
   applyLayeredMarkInheritance,
   assertMarkAvailable,
@@ -45,7 +52,7 @@ import {
   resolveFacadeData,
   resolveFacadeId
 } from "../../charts/shared.js";
-import { resolveMarkGraphicPlacement } from
+import { resolveMarkGraphicPlacement, resolveCanvasGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 import { validateItemMissing } from "../../../grammar/itemMissing.js";
 
@@ -55,7 +62,7 @@ const EDIT_OPTIONS = Object.freeze(["blend", "target", "missing", "textOverrides
 const REMATERIALIZE_OPTIONS = Object.freeze(["id", "replayLayout"]);
 
 function sourceMatchesData(program, layer, requestedData) {
-  if (requestedData === undefined || layer?.data === requestedData) return true;
+  if (isGeoLabelSource(layer) || requestedData === undefined || layer?.data === requestedData) return true;
   return program.markConfigs[layer.id]?.gradientPlot?.source === requestedData;
 }
 
@@ -64,7 +71,9 @@ function eligibleSource(program, layer, requestedData) {
     !isTextSource(layer) ||
     !sourceMatchesData(program, layer, requestedData)
   ) return false;
+  if (isGeoLabelSource(layer)) return canMaterializeTextSource(program, layer);
   if (["x", "y", "theta", "radius"].some(channel => layer.conditionals?.[channel] !== undefined)) return canMaterializeTextSource(program, layer);
+  if (layer.mark.type === "trail") return canMaterializeTextSource(program, layer);
   if (layer.mark.type === "arc") return canMaterializeArc(program, layer);
   if (
     layer.mark.type === "point" &&
@@ -79,7 +88,7 @@ function eligibleSource(program, layer, requestedData) {
   return encodings.x !== undefined && encodings.y !== undefined;
 }
 
-function resolveTextInheritance(program, args) {
+function resolveTextInheritance(program, args, { anyData = false } = {}) {
   if (Object.hasOwn(args, "source")) {
     if (Object.hasOwn(args, "data")) {
       throw new Error("createTextMark source and data are mutually exclusive.");
@@ -91,16 +100,11 @@ function resolveTextInheritance(program, args) {
     }));
   }
   if (Object.hasOwn(args, "data")) return undefined;
-  const requestedData = program.context.currentData;
+  const requestedData = anyData ? undefined : currentDataId(program);
   const candidates = program.semanticSpec.layers.filter(layer =>
     eligibleSource(program, layer, requestedData)
   );
-  const current = findLayer(program, program.context.currentMark);
-  const source = eligibleSource(program, current, requestedData)
-    ? current
-    : candidates.length === 1
-      ? candidates[0]
-      : undefined;
+  const source = selectImplicitLayer(program, candidates);
   if (source === undefined && candidates.length > 1) {
     throw new Error(
       "Text source inference is ambiguous; provide source, or data and encode its position explicitly."
@@ -115,7 +119,7 @@ function textInheritance(program, source) {
     source: source.id,
     data: source.data,
     coordinate: source.coordinate,
-    encoding: source.mark.type === "arc" ||
+    encoding: isGeoLabelSource(source) || source.mark.type === "trail" || source.mark.type === "arc" ||
       (source.mark.type === "point" &&
         findCoordinate(program, source.coordinate)?.type === "polar")
       ? {}
@@ -130,6 +134,19 @@ function requireTextLayer(program, requested, operation) {
     predicate: layer => layer.mark?.type === "text",
     label: `${operation} text mark`
   });
+}
+
+function createTextLayer(program, id, data, inherited, args, annotationAnchor) {
+  let next = program.editSemantic({ property: `layer[${id}].mark.type`, value: "text" });
+  if (data !== undefined) next = next.editSemantic({ property: `layer[${id}].data`, value: data });
+  if (annotationAnchor !== undefined) next = next.editSemantic({ property: `layer[${id}].annotationAnchor`, value: annotationAnchor });
+  if (Object.hasOwn(args, "missing")) next = next.editSemantic({ property: `layer[${id}].mark.missing`, value: validateItemMissing(args.missing, "Text missing") });
+  if (inherited?.source !== undefined) next = next.editSemantic({ property: `layer[${id}].source`, value: inherited.source });
+  next = applyMarkBlend(next, id, args);
+  return applyLayeredMarkInheritance(next, id, inherited)
+    .createGraphics({ id, type: "text", length: 0,
+      ...(annotationAnchor === undefined ? resolveMarkGraphicPlacement(next, { data, markType: "text" }) : resolveCanvasGraphicPlacement(next)) })
+    ._withMarkConfig(id, { ...DEFAULT_TEXT_MARK, fillExplicit: false });
 }
 
 const createTextMark = /* @__PURE__ */ action(
@@ -151,38 +168,15 @@ const createTextMark = /* @__PURE__ */ action(
     if (Object.hasOwn(args, "missing") && inherited?.source !== undefined) {
       throw new Error("Text missing policy requires a row-backed text mark, not source-owned labels.");
     }
-    const { data } = resolveMarkData(this, {
+    const data = inherited?.source !== undefined && inherited.data === undefined ? undefined : resolveMarkData(this, {
       ...args,
       ...(args.data === undefined && inherited?.data !== undefined
         ? { data: inherited.data }
         : {})
-    });
+    }).data;
     assertMarkAvailable(this, id);
 
-    let next = this
-      .editSemantic({ property: `layer[${id}].mark.type`, value: "text" })
-      .editSemantic({ property: `layer[${id}].data`, value: data });
-    if (Object.hasOwn(args, "missing")) {
-      next = next.editSemantic({
-        property: `layer[${id}].mark.missing`,
-        value: validateItemMissing(args.missing, "Text missing")
-      });
-    }
-    if (inherited?.source !== undefined) {
-      next = next.editSemantic({
-        property: `layer[${id}].source`,
-        value: inherited.source
-      });
-    }
-    next = applyMarkBlend(next, id, args);
-    next = applyLayeredMarkInheritance(next, id, inherited)
-      .createGraphics({
-        id,
-        type: "text",
-        length: 0,
-        ...resolveMarkGraphicPlacement(next, { data, markType: "text" })
-      })
-      ._withMarkConfig(id, { ...DEFAULT_TEXT_MARK, fillExplicit: false });
+    let next = createTextLayer(this, id, data, inherited, args);
 
     const style = Object.fromEntries(
       STYLE_OPTIONS.filter(option => Object.hasOwn(args, option))
@@ -205,6 +199,7 @@ const LABEL_OPTIONS = Object.freeze([
 
 const ANNOTATION_OPTIONS = Object.freeze([
   "id", "text", "format", "anchor", "x", "y", "space", "source", "data", "coordinate", "layout",
+  "select", "selection",
   ...STYLE_OPTIONS
 ]);
 
@@ -231,9 +226,16 @@ function resolveAnnotationBinding(program, args) {
   if (!hasX || !hasY) {
     throw new Error("createAnnotation coordinate anchor requires both x and y.");
   }
+  if (Object.hasOwn(args, "select") || Object.hasOwn(args, "selection")) {
+    throw new Error("createAnnotation membership requires a source-owned item anchor.");
+  }
   const space = args.space ?? "data";
+  if (space === "screen") {
+    if (["source", "data", "coordinate"].some(key => Object.hasOwn(args, key))) throw new TypeError("Screen annotation cannot bind source, data or coordinate.");
+    return { mode: "screen", anchor: normalizeScreenAnnotationAnchor({ space, x: args.x, y: args.y }) };
+  }
   if (space !== "data" && space !== "plot") {
-    throw new Error("createAnnotation space must be data or plot.");
+    throw new Error("createAnnotation space must be data, plot or screen.");
   }
   if (space === "plot") {
     if (Object.hasOwn(args, "source")) {
@@ -290,7 +292,8 @@ const createAnnotation = /* @__PURE__ */ action(
       args = { ...args, space: "plot", x: 0.5, y: 0.5, align: "center", baseline: "middle" };
     }
     if (!Object.hasOwn(args, "text")) {
-      throw new Error("createAnnotation requires text.");
+      throw annotateError(new Error("createAnnotation requires text."),
+        { code: "invalid-option", reason: "required-option", optionPath: "text", candidates: ["text"] });
     }
     const id = resolveFacadeId(this, args.id, {
       defaultId: "annotation",
@@ -310,10 +313,19 @@ const createAnnotation = /* @__PURE__ */ action(
         return program.createMarkLabels({
           id,
           ...(args.source === undefined ? {} : { source: args.source }),
+          ...(Object.hasOwn(args, "select") ? { select: args.select } : {}),
+          ...(Object.hasOwn(args, "selection") ? { selection: args.selection } : {}),
           ...style,
           ...text,
           ...(layout === undefined ? {} : { layout })
         });
+      }
+      if (binding.mode === "screen") {
+        assertMarkAvailable(program, id);
+        let next = createTextLayer(program, id, undefined, undefined, style, binding.anchor);
+        if (Object.keys(style).length) next = next.editTextMark({ target: id, ...style });
+        next = next.encodeText({ target: id, ...text });
+        return layout === undefined ? next : next.layoutLabels({ ...layout, target: id });
       }
       const xScale = binding.mode === "plot" ? `${id}-x` : binding.x.scale;
       const yScale = binding.mode === "plot" ? `${id}-y` : binding.y.scale;
@@ -349,8 +361,6 @@ const createAnnotation = /* @__PURE__ */ action(
         ? next
         : next.layoutLabels({ ...layout, target: id });
     };
-    // Validate the full lower action chain before committing any child effect.
-    apply(this);
     return apply(this);
   }
 );
@@ -362,9 +372,29 @@ const createMarkLabels = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateMarkOptions(args, LABEL_OPTIONS, "createMarkLabels");
-    const inherited = resolveTextInheritance(this, args);
+    // Labels always attach to a mark: when no mark reads the data in view
+    // (a dataset was added since), they attach to the chart's mark.
+    const inherited = resolveTextInheritance(this, args) ??
+      (Object.hasOwn(args, "data") ? undefined : resolveTextInheritance(this, args, { anyData: true }));
     if (inherited === undefined) {
-      throw new Error("createMarkLabels requires an eligible source mark; provide source explicitly.");
+      throw annotateError(new Error("createMarkLabels requires an eligible source mark; provide source explicitly."),
+        { code: "missing-resource", optionPath: "source" });
+    }
+    // With no content named, a plot's labels are read from the mark that
+    // carries what the plot stands for: its owner, or the centre line of the
+    // range it draws. A mark the author names inside a plot is taken as named.
+    const inferredContent = !["field", "value", "content"].some(option => Object.hasOwn(args, option));
+    if (inferredContent) {
+      const plot = plotOwner(this, inherited.source);
+      const anchor = plotLabelAnchor(this, plot);
+      const named = Object.hasOwn(args, "source") && inherited.source !== plot;
+      if (anchor !== inherited.source && !named && isTextSource(findLayer(this, anchor))) {
+        return this.createMarkLabels({
+          ...args,
+          source: anchor,
+          id: args.id === undefined ? `${plot}-labels` : args.id
+        });
+      }
     }
     const id = validateUserId(args.id === undefined ? `${inherited.source}-labels` : args.id, "Text mark id");
     assertMarkAvailable(this, id);
@@ -403,22 +433,28 @@ const createMarkLabels = /* @__PURE__ */ action(
         .filter(option => Object.hasOwn(args, option))
         .map(option => [option, args[option]])
     );
-    if (!["field", "value", "content"].some(option => Object.hasOwn(args, option))) {
-      encoding.content = "value";
-    }
+    // With no content named, the label shows what its mark stands for and is
+    // placed clear of it; any placement the author gives replaces that.
+    const inferred = !["field", "value", "content"].some(option => Object.hasOwn(args, option));
+    const sourceLayer = findLayer(this, inherited.source);
+    if (inferred) Object.assign(encoding, defaultMarkLabelContent(sourceLayer));
+    const clear = inferred && encoding.content === undefined && placement === undefined &&
+      !["align", "baseline", "dx", "dy"].some(option => Object.hasOwn(args, option))
+      ? defaultMarkLabelOffset(sourceLayer) : {};
     const layout = args.layout === undefined || args.layout === false ? undefined : args.layout;
     if (layout !== undefined && Object.hasOwn(layout ?? {}, "target")) {
       throw new Error("createMarkLabels layout target is owned by the created label layer.");
     }
     const apply = program => {
       let next = program.createTextMark({
-        id, source: inherited.source, align: "center", baseline: "middle", ...style
+        id, source: inherited.source, align: "center", baseline: "middle", ...clear, ...style
       });
       next = next._withMarkConfig(id, {
         ...next.markConfigs[id],
         labelAuthoring: {
           selection,
-          ...(placement === undefined ? {} : { placement })
+          ...(placement === undefined ? {} : { placement }),
+          ...(inferred ? { inferred } : {})
         }
       });
       next = next.encodeText({ target: id, ...encoding });
@@ -434,8 +470,6 @@ const createMarkLabels = /* @__PURE__ */ action(
       // Validate object shape before spreading it into the child action's options.
       validateMarkOptions(layout, TEXT_LABEL_LAYOUT_OPTIONS, "createMarkLabels layout");
     }
-    // Validate all child effects on a discarded immutable branch, as scale edits do.
-    apply(this);
     return apply(this);
   }
 );
@@ -498,7 +532,7 @@ const editTextMark = /* @__PURE__ */ action(
     validateRequestedMarkBlend(args, "text");
     requestedMarkClip(args);
     if (!["missing", "textOverrides", ...STYLE_OPTIONS].some(option => Object.hasOwn(args, option))) {
-      throw new Error("editTextMark requires at least one editable property.");
+      throw nothingStated(new Error("editTextMark requires at least one editable property."));
     }
     const layer = requireTextLayer(this, args.target, "editTextMark");
     if (Object.hasOwn(args, "missing") && layer.source !== undefined) {
@@ -507,9 +541,7 @@ const editTextMark = /* @__PURE__ */ action(
     if (args.inheritColor && layer.source === undefined) {
       throw new Error("Text inheritColor requires a source-owned label.");
     }
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw new Error("Text fill conflicts with its color encoding.");
-    }
+    assertConstantsUnencoded("editTextMark", layer, args, { fill: ["color"] });
     validateMarkClipCoordinate(this, layer, args.clip ?? this.markConfigs[layer.id]?.clip);
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({

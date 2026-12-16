@@ -91,6 +91,15 @@
     "encodeParallelCoordinates({ dimensions, target?, coordinate?, key?, missing? })"
   ],
   "snippet": "program.encodeParallelCoordinates({ dimensions: [\"a\", \"b\"] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": line mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createLineMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeParallelCoordinates option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, coordinate, dimensions, key, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodeparallelcoordinates"
 }

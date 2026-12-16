@@ -9,7 +9,7 @@ import { resolveFacetProgramLayout } from "../../../../src/materialization/facet
 import { namespaceGraphicId } from "../../../../src/materialization/compositionSnapshot.js";
 
 const rows = Object.freeze([{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 3 }]);
-const base = () => chart().createCanvas({ width: 600, height: 400, margin: 80 })
+const base = () => chart().createCanvas({ layout: "strict", width: 600, height: 400, margin: 80 })
   .createData({ id: "rows", values: rows })
   .createScatterPlot({ x: "x", y: "y", guides: false });
 const axis = (p = base(), options = {}) => p.createYAxis({ id: "share", position: "right", ...options });
@@ -88,7 +88,7 @@ test("aggregate named arrays are nonempty, ordered, atomic and usable through cr
     assert.throws(() => source.createAxes({ x: false, y }));
     assert.equal(snapshot(source), saved);
   }
-  const facade = chart().createCanvas({ width: 600, height: 400, margin: 80 })
+  const facade = chart().createCanvas({ layout: "strict", width: 600, height: 400, margin: 80 })
     .createData({ id: "rows", values: rows })
     .createScatterPlot({ x: "x", y: "y", guides: { axes: options, grid: false, legend: false } });
   assertEquivalentMeaning(facade.graphicSpec, p.graphicSpec);
@@ -177,8 +177,7 @@ test("data, encoding reassignment, and mark removal refresh every named consumer
   assert.equal(rebound.guideConfigs.axis.share.labels.scale, "nextY");
   const revised = p.reviseData({ source: "rows", id: "revised", values: rows.map(row => ({ ...row, y: row.y * 10 })) });
   assert.ok(revised.graphicSpec.objects.axis_share__Labels.items.some(item => item.properties.text === "40"));
-  const removedEncoding = p.removeEncoding({ target: "scatterPlot", channel: "y" });
-  assert.equal(removedEncoding.semanticSpec.guides.axis, undefined);
+  assert.throws(() => p.removeEncoding({ target: "scatterPlot", channel: "y" }), /cannot remove the y position/);
   const removedMark = p.removeMark({ target: "scatterPlot" });
   assert.equal(removedMark.semanticSpec.guides.axis, undefined);
 });
@@ -197,7 +196,7 @@ test("named axis theme typography and explicit appearance remain independent own
 });
 
 function facetedSource(side = "right") {
-  return chart().createCanvas({ width: 320, height: 260, margin: 65 })
+  return chart().createCanvas({ layout: "strict", width: 320, height: 260, margin: 65 })
     .createData({ id: "rows", values: Array.from({ length: 5 }, (_, index) => ({
       x: index + 1, y: index + 2, z: index + 3, panel: `Panel ${index}`, row: index < 3 ? "A" : "B", column: index % 3
     })) })
@@ -256,7 +255,7 @@ test("standalone named grid resources require an explicit scale when encoded and
   assert.equal(grid.guideConfigs.grid.vertical.scale, "ratio");
   assert.deepEqual(deserializeProgram(snapshot(grid)).editCanvas({ height: 500 }).graphicSpec,
     grid.editCanvas({ height: 500 }).graphicSpec);
-  const standalone = chart().createCanvas({ width: 600, height: 400, margin: 80 })
+  const standalone = chart().createCanvas({ layout: "strict", width: 600, height: 400, margin: 80 })
     .createCoordinate({ id: "main", type: "cartesian" })
     .createScale({ id: "ratio", type: "linear", domain: [0, 1] })
     .createYAxis({ id: "share", position: "right", scale: "ratio", coordinate: "main", title: false })

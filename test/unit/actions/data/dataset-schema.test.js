@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { getDatasetSchema } from "../../../../src/inspection.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const numericSchema = {
   fields: [
@@ -79,13 +80,13 @@ test("source revision rejects a removed field atomically", () => {
     .createPointMark({ id: "points" })
     .encodeX({ field: "x" })
     .encodeY({ field: "y" });
-  const before = JSON.stringify(program);
+  const before = stateSnapshot(program);
 
   assert.throws(
     () => program.reviseData({ source: "source", id: "revision", values: [{ x: 1 }] }),
     /does not contain field "y"/
   );
-  assert.equal(JSON.stringify(program), before);
+  assertStateUnchanged(program, before);
 });
 
 test("empty-domain preservation follows a validated source revision identity", () => {

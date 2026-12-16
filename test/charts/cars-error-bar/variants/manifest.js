@@ -108,10 +108,10 @@ const encodedLayerInferenceCallChain = `chart()
   .encodeX({ field: "Origin", fieldType: "ordinal" })
   .encodeY({ field: "Acceleration" })
   .encodeColor({ field: "Origin" })
-  .encodeRadius({ value: 3 })
+  .encodePointRadius({ value: 3 })
   .encodeOpacity({ value: 0.18 })
   .createErrorBar()
-  .createGuides()
+  .createGuides({ legend: false })
   .createTitle({
     text: "Acceleration by Origin",
     subtitle: "Observations and 95% mean confidence intervals"

@@ -5,6 +5,10 @@ title: Polar Point Chart Tutorial
 
 # Polar Point Chart Tutorial
 
+> **Polar charts in three steps:** [points and guides](polar-points.md) ·
+> [lines and radar charts](polar-lines.md) ·
+> [pie, donut, rose, and radial bar charts](polar-arcs.md).
+
 {% include chart-example.html id="polar" lead=true %}
 
 This tutorial maps car acceleration to angle, horsepower to distance from the
@@ -21,6 +25,12 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/{{ si
 
 ## Complete program
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
@@ -35,7 +45,7 @@ const rows = cars.filter(row =>
 );
 
 const program = chart()
-  .createCanvas({ width: 520, height: 520, margin: 48 })
+  .createCanvas({ width: 520, height: 520 })
   .createData({ values: rows })
   .createPointMark()
   .encodeTheta({ field: "Acceleration" })
@@ -48,13 +58,19 @@ render(program, document.querySelector("canvas").getContext("2d"));
 
 `encodeTheta` and `encodeR` infer the current point mark, create the `polar`
 coordinate, and create scales named `theta` and `radius`. You can call them in
-either order. Until both channels exist, the semantic assignment is retained
+either order. Until both channels exist, the assignment is retained
 but no visible point position is produced.
 
 ## Scale control
 
 Theta uses `[0, 360]` by default. An explicit range may be reversed, but its
 absolute span cannot exceed 360 degrees:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
 
 ```javascript
 const reversed = program.editScale({ id: "theta", reverse: true });
@@ -63,6 +79,12 @@ const reversed = program.editScale({ id: "theta", reverse: true });
 Radius uses `[0, min(plot width, plot height) / 2]` by default. Explicit radial
 ranges are logical Canvas pixels, must be non-negative, and must fit the current
 plot bounds. Canvas size and margin edits recompute automatic radial ranges.
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
 
 ```javascript
 const zoomed = program.editScale({
@@ -73,25 +95,32 @@ const zoomed = program.editScale({
 ```
 
 `encodePointRadius` controls glyph size. It is an alias of `encodeRadius` and is
-separate from semantic radial position in `encodeR`.
+separate from the data radial position in `encodeR`.
 
 ## Add Polar guides
 
 {% include chart-example.html id="polar-guides" %}
 
 Call `createGuides()` after both position encodings to infer theta/radius axes
-and grids:
+and grids. The Origin colour would also bring a colour legend; this example
+passes `legend: false` to keep the plain polar picture:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
 
 ```javascript
 const guided = chart()
-  .createCanvas({ width: 620, height: 620, margin: 78 })
+  .createCanvas({ width: 620, height: 620 })
   .createData({ values: rows })
   .createPointMark({ opacity: 0.78 })
   .encodeTheta({ field: "Acceleration" })
   .encodeR({ field: "Horsepower", scale: { zero: true } })
   .encodeColor({ field: "Origin" })
   .encodePointRadius({ value: 3 })
-  .createGuides();
+  .createGuides({ legend: false });
 ```
 
 The default radial axis points right at `90` degrees. Theta spokes and radial
@@ -104,11 +133,14 @@ radial axis together, or a focused edit such as
 
 Polar point marks support ordinary color, size, shape, opacity, filtering,
 selection, highlighting, theta/radius axes, and both Polar grid families.
-Polar lines and closed radar paths use the same position and guide system; arc
-marks remain outside this slice.
+Polar lines and closed radar paths use the same position and guide system; see
+the [polar line tutorial](polar-lines.md). Pie, donut, rose and radial bar
+charts use arc marks; see the [polar arc tutorial](polar-arcs.md).
 
 ## Related
 
 [Position encodings](../api/position-encodings.md) ·
 [Polar lines](./polar-lines.md) · [Coordinates](../api/coordinates.md) ·
 [Scale options](../api/scales.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

@@ -3,12 +3,18 @@ layout: default
 title: Compare Ordered Stages
 ---
 
-# Compare ordered stages
+# Compare Ordered Stages
 
 These three observations count visits, trials and returns. The order expresses
 the process. Pyramid keeps it even if a later count exceeds an earlier one.
 
 {% include chart-example.html id="pyramid" %}
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Import the Full ggaction package; this example declares its ordered stage observations. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
+<!-- snippet-context:end -->
 
 ```javascript
 import { chart } from "ggaction";
@@ -37,12 +43,13 @@ the direction of progress; it does not sort the source rows. A pointed ending
 is an explicit `lastStage: "point"` choice for width mode.
 
 The [shared example source](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/pyramid/program.js)
-drives the browser examples, primitive comparisons and generated images.
+draws the figures on this page.
 See [Pyramid plots](../api/pyramid.md) for labels, percentages, color, selection
 and editing options.
 
 ## Key action trace
 
-`createPyramidPlot` records its stage/value meaning, then explicitly calls
-`materializePyramidPlot` and the graphic primitives. `editPyramidPlot` validates
-the whole candidate before applying the same materializer.
+`createPyramidPlot` records which fields are the stages and values, then draws
+the stages. `editPyramidPlot` checks the whole edited chart before redrawing it.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

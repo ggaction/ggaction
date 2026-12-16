@@ -48,6 +48,7 @@ function scaleBindingSignature(channel, consumers, { comparable = false } = {}) 
     data: comparable
       ? comparableDataIdentity(consumer.layer.data)
       : consumer.layer.data,
+    ...(consumer.layer.geoBinding?.geometry === undefined ? {} : { geometry: consumer.layer.geoBinding.geometry.id }),
     ...(consumer.layer.calendarBinding === undefined ? {} : { layout: consumer.layer.calendarBinding.layout.id }),
     ...(consumer.layer.contourBinding === undefined ? {} : { geometry: consumer.layer.contourBinding.geometry.id }),
     field: consumer.encoding.field,
@@ -347,14 +348,21 @@ export function resolveScaleMaterialization(options) {
   const categoryOrderDomain = isDiscretizedColor
     ? undefined
     : resolveCategoryOrderDomain(valuesByConsumer);
-  if (categoryOrderDomain !== undefined && scale.domain !== "auto") {
-    throw new Error(
-      `Scale "${id}" cannot combine an explicit domain with category order.`
-    );
-  }
+  // An explicit domain decides which categories the scale holds; a category
+  // order decides their sequence. Neither discards the other.
+  // A category another mark on the scale draws, and the order's rows do not
+  // hold (a filter of one plot), follows the ordered ones.
+  const orderedDomain = categoryOrderDomain === undefined
+    ? undefined
+    : scale.domain === "auto"
+    ? [...categoryOrderDomain, ...new Set(allValues.filter(value => !categoryOrderDomain.includes(value)))]
+    : [
+        ...categoryOrderDomain.filter(value => scale.domain.includes(value)),
+        ...scale.domain.filter(value => !categoryOrderDomain.includes(value))
+      ];
   const domain = isDiscretizedColor
     ? discretizedScale.domain
-    : resolveMeasuredRadiusDomain({ scale, channel, allValues }) ?? categoryOrderDomain ?? binnedDomain ?? seriesDomain ?? resolveDefaultDomain({
+    : resolveMeasuredRadiusDomain({ scale, channel, allValues }) ?? orderedDomain ?? binnedDomain ?? seriesDomain ?? resolveDefaultDomain({
         scale,
         allValues,
         isOrdinalAppearance,
@@ -409,7 +417,7 @@ export function resolveScaleMaterialization(options) {
       : isDiscretePosition
         ? resolveDiscretePositionScale({
             type: scale.type,
-            domain: categoryOrderDomain ?? scale.domain,
+            domain: orderedDomain ?? scale.domain,
             values: allValues,
             range: channel === "theta" && consumers.every(
               consumer => consumer.layer.mark?.type === "arc"
@@ -427,7 +435,7 @@ export function resolveScaleMaterialization(options) {
           })
         : isOrdinalPosition
           ? resolveOrdinalPositionScale({
-              domain: categoryOrderDomain ?? scale.domain,
+              domain: orderedDomain ?? scale.domain,
               values: allValues,
               range: scale.range,
               channel,

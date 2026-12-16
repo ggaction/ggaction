@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { mapReferencePosition, partitionReference, splitReferenceSegments } from "../../oracles/series-area.js";
 import { areaReference, barReference } from "./reference-values.js";
+import { within } from "../../support/numeric-assertions.js";
 
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
+const close = within(1e-10);
 
 test("series partitions match literal endpoints and preserve thickness", () => {
   assert.deepEqual(partitionReference([2, 1], "stack"), [[0, 2], [2, 3]]);

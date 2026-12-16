@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 3,
+  "name": "applyGraphEdgeRoutesUpdate",
+  "layer": "user-facing",
+  "domain": "core",
+  "summary": "Apply an authentic prepared native update on its exact original Full receiver.",
+  "signature": "applyGraphEdgeRoutesUpdate(options: ApplyGraphEdgeRoutesUpdateOptions): ChartProgram;",
+  "intents": [
+    "apply graph edge routes update",
+    "apply",
+    "set defaults",
+    "chart setup",
+    "data and scales",
+    "prepared native route update",
+    "layout and route revision"
+  ],
+  "lifecycle": "Immutable create-only",
+  "resources": {
+    "prerequisites": [
+      "authentic prepared native route update",
+      "exact original Full unit receiver"
+    ],
+    "owns": [
+      "native layout revision and affected consumers"
+    ],
+    "idOptions": []
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "editLayout"
+  ],
+  "editableVia": [
+    "applyGraphEdgeRoutesUpdate",
+    "editEdgeRoute",
+    "removeResource"
+  ],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "authentic prepared native route update",
+      "exact original Full unit receiver"
+    ],
+    "allowsEmpty": true
+  },
+  "options": [
+    {
+      "name": "prepared",
+      "required": true,
+      "type": "PreparedGraphEdgeRoutesUpdate",
+      "advanced": true
+    },
+    {
+      "name": "requestToken",
+      "required": true,
+      "type": "string",
+      "advanced": true
+    }
+  ],
+  "callPatterns": [
+    "applyGraphEdgeRoutesUpdate({ prepared, requestToken })"
+  ],
+  "snippet": "program.applyGraphEdgeRoutesUpdate({ prepared: preparedRouteUpdate, requestToken: currentToken })",
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"prepared\": Expected an authentic prepared edge route update.",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown prepared route update property \"unknownOption\".",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    }
+  ],
+  "route": "/reference/actions/charts-data/#applygraphedgeroutesupdate"
+}

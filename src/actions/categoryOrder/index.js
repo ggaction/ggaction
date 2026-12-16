@@ -1,8 +1,9 @@
+import { categoryOrderDataset, unfilteredMarkDataset } from "../../selectors/datasets.js";
+import { resolveCategoryOrderAssignment } from "../../materialization/categoryOrder.js";
 import { closedAction } from "../../core/action.js";
-import { validateUserId } from "../../core/identifiers.js";
+import { annotateError, nothingThere } from "../../core/diagnostics.js";
+import { compositionChannel } from "../../selectors/plotComposition.js";
 
-import { findDataset } from "../../selectors/datasets.js";
-import { resolveEligibleLayer } from "../../selectors/layers.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/index.js";
 import {
   applyMaterializationPlan,
@@ -14,7 +15,7 @@ import {
 } from "../../materialization/marks/index.js";
 import { buildMaterializationPlan } from "../../materialization/planner.js";
 import {
-  CATEGORY_ORDER_CHANNELS,
+  CATEGORY_ORDER_AGGREGATES,
   normalizeCategoryOrder,
   resolveCategoryOrder
 } from "../../grammar/categoryOrder.js";
@@ -22,39 +23,30 @@ import {
 const ORDER_OPTIONS = Object.freeze(["target", "channel", "values", "by", "direction"]);
 const REMOVE_OPTIONS = Object.freeze(["target", "channel"]);
 
-function resolveAssignment(program, args, operation, { activeOnly = false } = {}) {
-  if (!CATEGORY_ORDER_CHANNELS.includes(args.channel)) {
-    throw new Error(`${operation} channel must be x, y, or theta.`);
+
+const MEASURE_CHANNEL = Object.freeze({ x: "y", y: "x", theta: "radius" });
+
+// What a plot draws for each category, said the way a category order says it.
+// A request that names no order means this one: the bars sorted by their own
+// height, the slices by their own share.
+function ownMeasure(program, layer, channel) {
+  const category = layer.encoding[channel];
+  if (channel === "theta" && category.aggregate === "count") return "count";
+  if (channel === "theta" && category.aggregate === "sum" && typeof category.weight === "string") {
+    return { field: category.weight, aggregate: "sum" };
   }
-  const requested = args.target === undefined
-    ? undefined
-    : validateUserId(args.target, "Mark id");
-  const layer = resolveEligibleLayer(program, {
-    target: requested,
-    label: "categorical position mark",
-    predicate: candidate => {
-      const encoding = candidate.encoding?.[args.channel];
-      return ["nominal", "ordinal"].includes(encoding?.fieldType) &&
-        typeof encoding.field === "string" && encoding.scale !== undefined &&
-        (!activeOnly || encoding.categoryOrder !== undefined);
-    }
-  });
-  const encoding = layer.encoding[args.channel];
-  const dataset = findDataset(program, layer.data);
-  if (dataset === undefined) {
-    throw new Error(`Mark "${layer.id}" requires an existing dataset.`);
+  const measure = layer.encoding[MEASURE_CHANNEL[channel]];
+  const meaning = measure === undefined ? undefined : compositionChannel(program, measure, layer.data);
+  const operations = meaning?.measurement.operations ?? [];
+  if (operations.length === 1 && operations[0] === "count") return "count";
+  if (operations.length === 1 && typeof meaning.field === "string" && CATEGORY_ORDER_AGGREGATES.includes(operations[0])) {
+    return { field: meaning.field, aggregate: operations[0] };
   }
-  const consumers = findScaleConsumers(program, encoding.scale);
-  const incompatible = consumers.find(consumer =>
-    consumer.layer.id !== layer.id &&
-    (consumer.layer.data !== layer.data || consumer.encoding.field !== encoding.field)
-  );
-  if (incompatible !== undefined) {
-    throw new Error(
-      `Category order scale "${encoding.scale}" has an incompatible shared consumer.`
-    );
-  }
-  return { layer, encoding, dataset };
+  const field = typeof meaning?.field === "string" ? `"${meaning.field}"` : "<field>";
+  throw annotateError(new Error(
+    `Category order requires exactly one of values or by. Mark "${layer.id}" draws no single summary for each category: ` +
+    `pass by: { field: ${field}, aggregate } with ${CATEGORY_ORDER_AGGREGATES.join(", ")}, or by: "category".`
+  ), { code: "invalid-option", optionPath: "by", use: "orderCategories", candidates: CATEGORY_ORDER_AGGREGATES });
 }
 
 function rematerializeAssignment(program, scaleId) {
@@ -82,35 +74,47 @@ function rematerializeAssignment(program, scaleId) {
 export const orderCategories = /* @__PURE__ */ closedAction(
   { op: "orderCategories", description: "Assign semantic order to a categorical position." }, ORDER_OPTIONS,
   function (args = {}) {
-    const { layer, encoding, dataset } = resolveAssignment(this, args, "orderCategories");
-    const order = normalizeCategoryOrder(args);
-    resolveCategoryOrder(dataset.values, encoding.field, order);
+    const { layer, encoding, dataset, channel } = resolveCategoryOrderAssignment(this, args, "orderCategories");
+    // `by: "value"` is the value the plot draws, which an order that names nothing follows too.
+    const follows = args.values === undefined && (args.by === undefined || args.by === "value");
+    const order = normalizeCategoryOrder(follows ? { ...args, by: ownMeasure(this, layer, channel) } : args);
+    // Only a list the author states is checked against the data; one a rebuild
+    // hands back is the stored list, whose absent values are skipped. A list
+    // orders the field's categories: one a mark filter hides is still one.
+    const unfiltered = order.values === undefined ? undefined : unfilteredMarkDataset(this, layer);
+    const rows = unfiltered?.values?.some(row => row?.[encoding.field] !== undefined) ? unfiltered
+      : categoryOrderDataset(this, layer, dataset, order);
+    resolveCategoryOrder(rows.values, encoding.field, order, { strict: this.actionStack.length === 1 });
     const edited = this.editSemantic({
-      property: `layer[${layer.id}].encoding.${args.channel}.categoryOrder`,
+      property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,
       value: order
     });
-    return rematerializeAssignment(edited, encoding.scale);
+    // An order that names nothing follows what the plot draws: a revision that
+    // changes the plot's statistic or measure orders the categories by the new one.
+    return rematerializeAssignment(follows
+      ? edited._withMaterializationConfig(["measureOrders", layer.id, channel], { measure: true })
+      : edited._withoutMaterializationConfig(["measureOrders", layer.id, channel]), encoding.scale);
   }
 );
 
 export const removeCategoryOrder = /* @__PURE__ */ closedAction(
   { op: "removeCategoryOrder", description: "Restore automatic category order." }, REMOVE_OPTIONS,
   function (args = {}) {
-    const { layer, encoding } = resolveAssignment(
+    const { layer, encoding, channel } = resolveCategoryOrderAssignment(
       this,
       args,
       "removeCategoryOrder",
       { activeOnly: args.target === undefined }
     );
     if (encoding.categoryOrder === undefined) {
-      throw new Error(
-        `Mark "${layer.id}" ${args.channel} encoding has no category order assignment.`
+      throw nothingThere(
+        `Mark "${layer.id}" ${channel} encoding has no category order assignment.`
       );
     }
     const edited = this.editSemantic({
-        property: `layer[${layer.id}].encoding.${args.channel}.categoryOrder`,
+        property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,
         remove: true
-      });
+      })._withoutMaterializationConfig(["measureOrders", layer.id, channel]);
     return rematerializeAssignment(edited, encoding.scale);
   }
 );

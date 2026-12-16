@@ -1,3 +1,6 @@
+import { fieldTitle, shownLabels } from "../../../../selectors/datasets.js";
+import { duplicateGuide, guideBinding } from "../../singular.js";
+import { assertLegendBoundsInsideCanvas, formatContinuousValues, resolveContinuousBounds, resolveLegendBackgroundFromBounds, resolveLegendTextBounds } from "../../../../materialization/guides/legendLayout.js";
 import { alignLegendLabels } from "../../../../layout/legendText.js";
 import{validateLegendClip}from"../../../../grammar/legendClip.js";
 import{hasLegendClipGraphics,applyLegendClipGraphics}from"../../../../materialization/legendClip.js";
@@ -12,24 +15,11 @@ import { validateKeys } from "../../../../core/validation.js";
 import { mapLinearValues } from "../../../../grammar/scales/index.js";
 import { measureTextWidth } from "../../../../core/textMetrics.js";
 import { DEFAULT_COLORS } from "../../../../theme/defaults.js";
-import {
-  assertLegendBoundsInsideCanvas,
-  editLegendBackground,
-  formatContinuousValues,
-  normalizeContinuousLegend,
-  requireResolvedLegendScale,
-  resolveContinuousBounds,
-  resolveContinuousLegendLayer,
-  resolveLegendBackgroundFromBounds,
-  resolveLegendTextBounds,
-  styleContinuousText,
-  validateNonNegative,
-  validatePositive
-} from "./common.js";
+import { editLegendBackground, normalizeContinuousLegend, requireResolvedLegendScale, resolveContinuousLegendLayer, styleContinuousText, validateNonNegative, validatePositive } from "./common.js";
 import { resolveLegendGraphicPlacement } from
   "../../../../materialization/graphicHierarchy.js";
-import { resolveLegendSampleValues } from "../sampling.js";
-import { resolveEffectiveLegendBlockConfig } from "../blocks.js";
+import { resolveLegendSampleValues } from "../../../../grammar/legendSampling.js";
+import { resolveEffectiveLegendBlockConfig } from "../../../../materialization/guides/legendConfig.js";
 import { legendLabelLineHeight } from "../../../../layout/legend.js";
 
 const SYMBOL_OPTIONS = Object.freeze([
@@ -86,7 +76,8 @@ function resolveOpacityConfig(program, config) {
       ...config,
       target: layer.id,
       scale: encoding.scale,
-      title: config.inferredTitle ? encoding.field : config.title,
+      title: config.inferredTitle ? fieldTitle(program, layer.data, encoding.field) : config.title,
+      labels: shownLabels(program, layer.data, encoding.field, config.labels),
       domain: scale.domain
     }
   };
@@ -391,9 +382,7 @@ export const createOpacityLegend = /* @__PURE__ */ action(
     const resolved = resolveOpacityLegendCreation(this, args);
     resolveOpacityLayout(this, resolved.config, resolved.scale);
     if (this.graphicSpec.objects.opacityLegendSymbols !== undefined) {
-      throw new Error(
-        "createOpacityLegend requires a missing opacity legend."
-      );
+      throw duplicateGuide("createOpacityLegend requires a missing opacity legend.", "editLegend", guideBinding(this, "legend", "opacity"));
     }
     return createOpacityLegendFromConfig(this, resolved.config);
   }

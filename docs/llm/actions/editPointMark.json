@@ -3,8 +3,8 @@
   "name": "editPointMark",
   "layer": "user-facing",
   "domain": "marks",
-  "summary": "Change constant point shape, fill, opacity, or outline appearance and rematerialize its concrete items.",
-  "signature": "editPointMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: \"error\" | \"skip\"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
+  "summary": "Change point shape, appearance, or maxItems capacity and rematerialize its concrete items.",
+  "signature": "editPointMark(options: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
   "intents": [
     "edit point mark",
     "edit",
@@ -33,7 +33,8 @@
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [
@@ -76,6 +77,11 @@
       "type": "number | undefined"
     },
     {
+      "name": "maxItems",
+      "required": false,
+      "type": "number | undefined"
+    },
+    {
       "name": "blend",
       "required": false,
       "type": "BlendMode | undefined"
@@ -98,7 +104,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "shape",
@@ -132,9 +138,14 @@
     }
   ],
   "callPatterns": [
-    "editPointMark({ target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow?, clip?, missing? })"
+    "editPointMark({ target?, lineCap?, lineJoin?, miterLimit?, maxItems?, blend?, shadow?, clip? })"
   ],
   "snippet": "program.editPointMark({ fill: \"#f28e2b\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editPointMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, target, maxItems, clip, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editpointmark"
 }

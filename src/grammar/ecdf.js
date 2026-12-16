@@ -1,4 +1,5 @@
-import { requireStringValue as nonEmptyString } from "../core/validation.js";
+import { annotateError } from "../core/diagnostics.js";
+import { requireStringValue as nonEmptyString, unknownOption } from "../core/validation.js";
 import { isGroupValue as groupValue } from "./transformKeys.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { stableDecimal } from "./numeric.js";
@@ -59,7 +60,7 @@ export function validateECDFTransform(transform) {
   }
   const unknown = Object.keys(transform).find(key => !TRANSFORM_KEYS.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown ECDF transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown ECDF transform property "${unknown}".`), unknown);
   }
   if (transform.type !== "ecdf") {
     throw new Error(`Unsupported ECDF transform "${transform.type}".`);
@@ -72,7 +73,9 @@ export function validateECDFTransform(transform) {
   if (transform.weight !== undefined) {
     nonEmptyString(transform.weight, "ECDF weight field");
     if (transform.weight === transform.field || groupBy.includes(transform.weight)) {
-      throw new Error("ECDF weight field must be distinct from value and grouping fields.");
+      throw annotateError(new Error("ECDF weight field must be distinct from value and grouping fields."),
+        { code: "invalid-value", reason: "bad-value", optionPath: "weight",
+          expected: "a quantitative field other than the value and grouping fields" });
     }
   }
   if (!["drop", "error"].includes(transform.missing)) {

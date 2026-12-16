@@ -1,4 +1,4 @@
-import { annotateError } from "../core/diagnostics.js";
+import { unresolvedResource } from "../core/diagnostics.js";
 import { requireStoredResource } from "./resources.js";
 
 export function resolveProjectionResource(program, target) {
@@ -6,8 +6,7 @@ export function resolveProjectionResource(program, target) {
   const candidates = program.semanticSpec.resources.filter(resource => resource.kind === "projection");
   const current = candidates.find(resource => resource.id === program.context.currentResources?.projection);
   if (current !== undefined) return current;
-  if (candidates.length !== 1) throw annotateError(new Error("An explicit projection id is required unless one projection exists."), {
-    code: candidates.length ? "ambiguous-resource" : "missing-resource", candidates: candidates.map(resource => resource.id)
-  });
+  if (candidates.length !== 1) throw unresolvedResource("An explicit projection id is required unless one projection exists.",
+    candidates.map(resource => resource.id), { make: "createProjection" });
   return candidates[0];
 }

@@ -7,9 +7,10 @@ import { bundleDensityRoutes, normalizeDensityRouteOptions } from "../../../../.
 import { compactRouteKernel, routeDensitySamples, directionChannels, createRouteDensityField, routeDensityAt, routeGridGradient, sampleRouteGradient, advectDensityRoute } from "../../../../../src/grammar/graph/routes/densityField.js";
 import { denseRouteDensity, denseRouteGradient } from "../../../../oracles/edge-routes.js";
 import { getErrorDetails } from "../../../../../src/core/diagnostics.js";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 const p = (x, y) => ({ x, y });
-const near = (a, b, tolerance = 1e-12) => assert.ok(Math.abs(a - b) <= tolerance, `${a} != ${b}`);
+const near = (a, b, tolerance = 1e-12) => assertClose(a, b, { tolerance: tolerance, message: `${a} != ${b}` });
 const bounds = { x: -1, y: -1, width: 1.75, height: 1.75 };
 function field(samples, options = {}, region = bounds) {
   return createRouteDensityField(samples, region, { size: 8, bandwidth: 1, directed: false, ...options }, createRouteBudget());

@@ -1,3 +1,6 @@
+import { fieldTitle, shownLabels } from "../../../../selectors/datasets.js";
+import { duplicateGuide, guideBinding } from "../../singular.js";
+import { assertLegendBoundsInsideCanvas, resolveContinuousBounds, resolveLegendBackgroundFromBounds } from "../../../../materialization/guides/legendLayout.js";
 import { legendThemeGap } from "../../../theme/state.js";
 import { intrinsicLegendConfig } from "../../../../materialization/legendGroups.js";
 import { resolveLegendItemLayout } from "../../../../layout/legendItems.js";
@@ -11,25 +14,10 @@ import {
 import { formatDiscretizedIntervals } from "../../../../grammar/scales/index.js";
 import { DEFAULT_COLORS, DEFAULT_FONT_FAMILY } from
   "../../../../theme/defaults.js";
-import {
-  assertLegendBoundsInsideCanvas,
-  editGraphicProperties,
-  editLegendBackground,
-  normalizeInitialLegendTitle,
-  normalizeLegendBorder,
-  normalizeItemLegendLayout,
-  normalizeLegendTextOptions,
-  normalizeLegendTitleOptions,
-  resolveContinuousBounds,
-  resolveContinuousColorLayer,
-  resolveLegendBackgroundFromBounds,
-  styleContinuousText,
-  validateNonNegative,
-  validatePositive
-} from "./common.js";
+import { editGraphicProperties, editLegendBackground, normalizeInitialLegendTitle, normalizeLegendBorder, normalizeItemLegendLayout, normalizeLegendTextOptions, normalizeLegendTitleOptions, resolveContinuousColorLayer, styleContinuousText, validateNonNegative, validatePositive } from "./common.js";
 import { resolveLegendGraphicPlacement } from
   "../../../../materialization/graphicHierarchy.js";
-import { resolveEffectiveLegendBlockConfig } from "../blocks.js";
+import { resolveEffectiveLegendBlockConfig } from "../../../../materialization/guides/legendConfig.js";
 
 const OPTIONS = [
   "target", "channels", "position", "align", "offset", "title",
@@ -101,7 +89,9 @@ export function resolveIntervalConfig(program, stored, channel = "color") {
       ...stored,
       target: layer.id,
       scale: encoding.scale,
-      title: stored.inferredTitle ? encoding.field : stored.title
+      ...(typeof encoding.field === "string" ? { field: encoding.field } : {}),
+      title: stored.inferredTitle ? fieldTitle(program, layer.data, encoding.field) : stored.title,
+      labels: shownLabels(program, layer.data, encoding.field, stored.labels)
     } };
 }
 
@@ -109,7 +99,7 @@ export function resolveIntervalLayout(program, config, scale, label = "Interval 
   config = intrinsicLegendConfig(program, config);
   const { plot, canvas } = resolveContinuousBounds(program);
   const labels = formatDiscretizedIntervals(scale.thresholds, config.labels.format);
-  const layout = resolveLegendItemLayout(plot, config, labels, config.symbol, undefined, program.materializationConfigs.textMetrics);
+  const layout = resolveLegendItemLayout(plot, config, labels, config.symbol, canvas, program.materializationConfigs.textMetrics);
   const occupiedBounds = layout.bounds;
   assertLegendBoundsInsideCanvas(
     occupiedBounds,
@@ -233,7 +223,7 @@ export const createIntervalLegend = /* @__PURE__ */ action(
     const resolved = resolveIntervalConfig(this, config);
     resolveIntervalLayout(this, resolved.config, resolved.scale);
     if (this.graphicSpec.objects.colorLegendSymbols !== undefined) {
-      throw new Error("createIntervalLegend requires a missing interval legend.");
+      throw duplicateGuide("createIntervalLegend requires a missing interval legend.", "editLegend", guideBinding(this, "legend", "interval"));
     }
     return createIntervalLegendFromConfig(this, resolved.config);
   }

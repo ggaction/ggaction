@@ -122,6 +122,15 @@
     "createImputedData({ id, fields, method: \"forward\" | \"backward\" | \"linear\", sortBy, source?, groupBy? })"
   ],
   "snippet": "program.createImputedData({ id: \"imputed\", fields: \"amount\", groupBy: \"series\", sortBy: [{ field: \"period\" }], method: \"linear\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Imputed dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createImputedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, fields, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createimputeddata"
 }

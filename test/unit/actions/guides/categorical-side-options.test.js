@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function source(factory, kind) {
-  let p = factory().createCanvas({ width: 1800, height: 1400, margin: 450 })
+  let p = factory().createCanvas({ layout: "strict", width: 1800, height: 1400, margin: 450 })
     .createData({ values: [{ x: 0, y: 0, g: "A" }, { x: 1, y: 1, g: "A" },
       { x: 2, y: 2, g: "B" }, { x: 3, y: 3, g: "B" }] });
   p = kind === "line" ? p.createLineMark().encodeGroup({ field: "g" }) : p.createPointMark();
@@ -26,13 +27,11 @@ test("categorical sides default to vertical one-column top-title options in Full
       const guides = base.createGuides({ axes: false, grid: false, legend: options });
       assert.deepEqual(guides.graphicSpec, p.graphicSpec);
       for (const patch of [{ direction: "horizontal" }, { titlePosition: "left" }]) {
-        const before = JSON.stringify(base);
-        assert.throws(() => base.createLegend({ position, ...patch }), /Side legends require/);
-        assert.equal(JSON.stringify(base), before);
+        assertRefusedUntouched(base, () => base.createLegend({ position, ...patch }), /Side legends require/);
         if (factory === chart) {
           const snapshot = JSON.stringify(p);
           assert.throws(() => p.editLegendLayout(patch), /Side legends require/);
-          assert.equal(JSON.stringify(p), snapshot);
+          assertStateUnchanged(p, snapshot);
         }
       }
     }
@@ -54,7 +53,7 @@ test("categorical grids move to either side with explicit compatible options", (
 });
 
 function manyCategories(factory = chart) {
-  return factory().createCanvas({ width: 1000, height: 900, margin: { top: 60, bottom: 60, left: 350, right: 350 } })
+  return factory().createCanvas({ layout: "strict", width: 1000, height: 900, margin: { top: 60, bottom: 60, left: 350, right: 350 } })
     .createData({ values: Array.from({ length: 21 }, (_, i) => ({
       x: i, y: i % 5, year: String(1980 + i), amount: i + 1
     })) }).createPointMark({ id: "points" })
@@ -120,9 +119,9 @@ test("side grids remain intact beside an independently created size legend", () 
 
 test("side grids report insufficient width without changing the source", () => {
   const base = manyCategories().editCanvas({ margin: { top: 60, bottom: 60, left: 40, right: 40 } });
-  const snapshot = JSON.stringify(base);
+  const snapshot = stateSnapshot(base);
   for (const position of ["left", "right"]) {
     assert.throws(() => base.createLegend({ position, columns: 3 }), /Canvas|margin|space/);
   }
-  assert.equal(JSON.stringify(base), snapshot);
+  assertStateUnchanged(base, snapshot);
 });

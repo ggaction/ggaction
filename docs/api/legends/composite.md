@@ -5,6 +5,8 @@ title: Composite Legend Symbols
 
 # Composite Legend Symbols
 
+Build legend symbols from lines, points, and swatches, so a legend entry looks like the marks it stands for.
+
 {% include chart-example.html id="regression" lead=true %}
 
 ## Layered symbols
@@ -14,12 +16,12 @@ layers. The default line shorthand remains supported:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `lineProgram`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `lineProgram` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-lineProgram.createLegend({
+const updated = lineProgram.createLegend({
   symbol: { length: 32, lineWidth: 2 }
 });
 ~~~
@@ -35,12 +37,12 @@ Use layers for a composite symbol:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `lineProgram`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `lineProgram` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-lineProgram.createLegend({
+const updated = lineProgram.createLegend({
   symbol: {
     layers: [
       { type: "line", length: 32, lineWidth: 2 },
@@ -54,12 +56,12 @@ The same recipe works in top and bottom item grids:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `lineProgram`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `lineProgram` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-lineProgram.createLegend({
+const updated = lineProgram.createLegend({
   position: "bottom",
   align: "right",
   direction: "horizontal",
@@ -77,7 +79,7 @@ Supported layers are:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -128,12 +130,12 @@ object with color, lineWidth, padding, and background.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   border: {
     color: "#cbd5e1",
     lineWidth: 1,

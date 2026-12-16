@@ -135,6 +135,15 @@
     "createGraphData({ id, nodes, edges, nodeKey, source, target, edgeKey?, weight? })"
   ],
   "snippet": "program.createGraphData({ id: \"network\", nodes: \"nodes\", edges: \"edges\", nodeKey: \"name\", source: \"from\", target: \"to\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Graph id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGraphData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, nodes, edges, nodeKey, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#creategraphdata"
 }

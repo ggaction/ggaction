@@ -11,17 +11,27 @@ title: Error Bar Recipe
 
 {% include runnable-recipe-note.html %}
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.
+
+<!-- snippet-context:end -->
+
 ```javascript
-import { chart } from "ggaction";
+import { chart, render } from "ggaction";
+
+const cars = await fetch("/cars.json").then(response => response.json());
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createErrorBar({
-    x: { field: "group", fieldType: "nominal" },
-    y: { field: "value" }
+    x: { field: "Origin", fieldType: "nominal" },
+    y: { field: "Acceleration" }
   })
   .createGuides();
+
+render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
 ## You must decide
@@ -44,3 +54,5 @@ options to reuse its fields, data, coordinate, and scales.
 
 [Error-bar tutorial](../tutorials/error-bar.md) ·
 [Error-bar API](../api/error-bars.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

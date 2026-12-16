@@ -16,6 +16,7 @@ import {
   createGapminderHorizonValues,
   prepareKenyaRows
 } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const gapminder = loadGapminder();
 
@@ -78,10 +79,7 @@ test("preserves amplitude and deterministic sign-band-segment order", () => {
           .map(point => point.amplitude)
         : []
     );
-    assert.ok(Math.abs(
-      amplitudes.reduce((sum, value) => sum + value, 0) -
-      Math.abs(row.life_expect - HORIZON_BASELINE)
-    ) < 1e-9);
+    assertClose(amplitudes.reduce((sum, value) => sum + value, 0), Math.abs(row.life_expect - HORIZON_BASELINE), { tolerance: 1e-9 });
   }
 });
 

@@ -11,21 +11,33 @@ title: Gradient Plot Recipe
 
 {% include runnable-recipe-note.html %}
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.
+
+<!-- snippet-context:end -->
+
 ```javascript
-import { chart } from "ggaction";
+import { chart, render } from "ggaction";
+
+const cars = await fetch("/cars.json").then(response => response.json());
 
 const program = chart()
-  .createCanvas({ margin: { top: 70, right: 150, bottom: 70, left: 70 } })
+  .createCanvas()
   .createData({ values: cars })
   .createGradientPlot({
     x: { field: "Origin", fieldType: "nominal" },
     y: { field: "Acceleration", fieldType: "quantitative" }
   })
   .encodeColor({ field: "Origin" });
+
+render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The default layout makes room for the guides this chart draws.
+
 `cars` contains plain rows with non-empty categorical `Origin` and finite
-numeric `Acceleration`. Use axis option objects for this facade; the nominal
+numeric `Acceleration`. Use axis option objects for this plot; the nominal
 and quantitative roles determine the orientation. Provide several observations
 per origin so each density profile describes a distribution.
 
@@ -48,3 +60,5 @@ or center statistic without rebuilding the program manually.
 
 [Gradient Plots API](../api/gradient-plots.md) ·
 [Box-plot recipe](./box-plot.md) · [Violin-plot recipe](./violin-plot.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

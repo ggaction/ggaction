@@ -2,8 +2,18 @@ import { cloneAndFreeze } from "../core/immutable.js";
 import { canonicalJSON } from "../core/contentDigest.js";
 import { ownArray, ownRecord } from "../core/ownData.js";
 import { validateGeneratedItemLimit, validateKeys, validatePositiveFinite, validateNonEmptyString } from "../core/validation.js";
+import { RESPONSIVE_ITERATIONS } from "../core/vocabulary.js";
 
 export const MINIMUM_PLOT_SIZE = Object.freeze({ width: 160, height: 120 });
+// A view that shares a figure gives its plot up to the guides down to this
+// much before the figure grows for it: a tenth of a chart's own minimum.
+export const LEAST_SHARED_PLOT = Object.freeze({ width: MINIMUM_PLOT_SIZE.width / 10, height: MINIMUM_PLOT_SIZE.height / 10 });
+export { RESPONSIVE_ITERATIONS };
+// An adopted layout may release each authored margin down to this much when
+// the guides and the minimum plot cannot share the Canvas otherwise.
+export const RELEASED_MARGIN = 8;
+export const releasedMargin = margin => Object.fromEntries(
+  ["top", "right", "bottom", "left"].map(side => [side, Math.min(margin[side], RELEASED_MARGIN)]));
 
 export function normalizeResponsiveCanvas(value) {
   if (value === false) return undefined;
@@ -42,7 +52,7 @@ export function validateResponsiveCanvasState(config, canvas) {
   validateKeys(result, ["status", "reason", "iterations", "change", "requiredBounds", "requiredPlotSize", "snapshot"], "Responsive result");
   normalizeResponsiveCanvas({ minPlotSize: result.requiredPlotSize });
   if (result.status !== "satisfied" || result.reason !== "converged" ||
-      !Number.isInteger(result.iterations) || result.iterations < 2 || result.iterations > 4 ||
+      !Number.isInteger(result.iterations) || result.iterations < 2 || result.iterations > RESPONSIVE_ITERATIONS ||
       !Number.isFinite(result.change) || result.change < 0 || result.change > 0.1 ||
       canonicalJSON(result.requiredPlotSize) !== canonicalJSON(policy.minPlotSize)) {
     throw new Error("Stored responsive result must describe a bounded, satisfied solve.");
@@ -74,8 +84,9 @@ export function validateResponsiveCanvasState(config, canvas) {
     }
   }
   const plot = snapshot.plot;
-  if (plot.left < config.margin.left || plot.top < config.margin.top ||
-      plot.right > canvas.width - config.margin.right || plot.bottom > canvas.height - config.margin.bottom ||
+  const margin = config.adoptedLayout === true ? releasedMargin(config.margin) : config.margin;
+  if (plot.left < margin.left || plot.top < margin.top ||
+      plot.right > canvas.width - margin.right || plot.bottom > canvas.height - margin.bottom ||
       plot.right - plot.left < policy.minPlotSize.width || plot.bottom - plot.top < policy.minPlotSize.height) {
     throw new Error("Stored responsive plot must preserve authored margins and minimum size.");
   }

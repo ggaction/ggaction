@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,13 +58,14 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "groupBy",
@@ -84,12 +85,12 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "empty",
       "required": false,
-      "type": "\"identity\" | \"null\" | undefined"
+      "type": "\"identity\" | \"null\" | \"omit\" | undefined"
     },
     {
       "name": "weight",
@@ -98,9 +99,18 @@
     }
   ],
   "callPatterns": [
-    "editSummaryData({ target, dependents?, groupBy?, aggregates?, members?, missing?, empty?, weight? })"
+    "editSummaryData({ target?, dependents?, groupBy?, aggregates?, members?, missing?, empty?, weight? })"
   ],
   "snippet": "program.editSummaryData({ target: \"summary\", aggregates: [{ op: \"count\", as: \"count\" }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editSummaryData requires target.",
+      "fix": "Call details.use (createSummaryData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editSummaryData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, groupBy, aggregates, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editsummarydata"
 }

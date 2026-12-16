@@ -27,6 +27,19 @@ test("isolates npm pack from the caller's global cache", () => {
   });
 });
 
+test("installed consumers do not inherit test-runner coverage", async () => {
+  const { installedConsumerEnvironment } = await import("../../scripts/consumers/runtime.js");
+  assert.deepEqual(installedConsumerEnvironment({
+    HOME: "/users/example",
+    NODE_V8_COVERAGE: "/tmp/node-coverage",
+    NPM_CONFIG_CACHE: "/tmp/consumer-cache"
+  }), {
+    HOME: "/users/example",
+    NODE_V8_COVERAGE: "",
+    NPM_CONFIG_CACHE: "/tmp/consumer-cache"
+  });
+});
+
 test("publishes only the bounded public package artifact", async () => {
   const compactJsonPaths = [
     "knowledge/action-card.schema.json",
@@ -52,9 +65,12 @@ test("publishes only the bounded public package artifact", async () => {
 
   assert.equal(manifest.name, "ggaction");
   assert.equal(manifest.version, packageVersion);
-  assert.ok(manifest.entryCount <= PACKAGE_LIMITS.entries);
-  assert.ok(manifest.size <= PACKAGE_LIMITS.packedBytes);
-  assert.ok(manifest.unpackedSize <= PACKAGE_LIMITS.unpackedBytes);
+  assert.ok(manifest.entryCount <= PACKAGE_LIMITS.entries,
+    `package entry count ${manifest.entryCount} exceeds ${PACKAGE_LIMITS.entries} (scripts/size-ceilings.js)`);
+  assert.ok(manifest.size <= PACKAGE_LIMITS.packedBytes,
+    `packed size ${manifest.size} exceeds ${PACKAGE_LIMITS.packedBytes} bytes (scripts/size-ceilings.js)`);
+  assert.ok(manifest.unpackedSize <= PACKAGE_LIMITS.unpackedBytes,
+    `unpacked size ${manifest.unpackedSize} exceeds ${PACKAGE_LIMITS.unpackedBytes} bytes (scripts/size-ceilings.js)`);
   assert.ok(paths.every(path =>
     ["CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES", "licenses/geometry-math.json", "README.md", "package.json"].includes(path) ||
     path.startsWith("src/") || path.startsWith("types/") || [
@@ -241,12 +257,17 @@ test("installed fixture modules and their case manifest are exhaustive", async (
   const ids = [];
   assert.deepEqual((await readdir(directory)).filter(file => file.endsWith(".mjs")).sort(), manifest.map(entry => entry.file).sort());
   for (const entry of manifest) {
+    assert.deepEqual(Object.keys(entry).sort(), (Object.hasOwn(entry, "isolation") ? ["cases", "file", "isolation"] : ["cases", "file"]));
+    if (Object.hasOwn(entry, "isolation")) assert.equal(entry.isolation, "case");
     const source = await readFile(new URL(entry.file, directory), "utf8");
     const ast = parse(source, { ecmaVersion: "latest", sourceType: "module" });
     const cases = ast.body.find(node => node.type === "ExportNamedDeclaration").declaration.declarations[0].init.elements;
     assert.deepEqual(cases.map(node => node.properties.find(property => property.key.name === "id").value.value), entry.cases.map(item => item.id));
+    assert.deepEqual(cases.map(node => node.properties.find(property => property.key.name === "run").value.body.body.length), entry.cases.map(item => item.statements), "Statement counts come from each current fixture run body.");
+    for (const item of entry.cases) assert.deepEqual(Object.keys(item).sort(), ["id", "statements"]);
     assert.doesNotMatch(source, /from ["'].*src\//, "Fixtures consume installed public exports");
     ids.push(...entry.cases.map(item => item.id));
   }
   assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(manifest.filter(entry => entry.isolation).map(entry => entry.file), ["hit-preparation.mjs", "geographic-capacity.mjs"]);
 });

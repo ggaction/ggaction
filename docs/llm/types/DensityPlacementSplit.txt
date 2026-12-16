@@ -2,3 +2,8 @@ export interface DensityPlacementSplit {
   field: string;
   domain?: readonly [unknown, unknown];
 }
+/**
+ * One more field the densities of each category are taken by. Each value has
+ * its own density; an `encodeXOffset`/`encodeYOffset` of the same field on the
+ * category axis stands each in its slot of the band (a violin plot's series).
+ */

@@ -5,12 +5,9 @@ title: Grids
 
 # Grids
 
-Cartesian grid creators and editors accept `strokeDashMap: [{ value, strokeDash }]`
-alongside the uniform `strokeDash` pattern. A matching raw typed value overrides only
-that line; unmatched values use the uniform pattern. `strokeDashMap: "auto"` or `[]`
-clears only the overrides. Entries do not add grid values. Patterns are even-length
-arrays of finite non-negative lengths, with `[]` solid. Duplicate typed keys are errors.
-Band-boundary grids use the first selected band's pattern for a shared edge.
+Grid lines run behind the marks at the axis ticks, so values are easier to read
+across the plot. `createGrid()` adds them, `editGrid` changes their count, values,
+or style, and `removeGrid` takes a direction away.
 
 {% include chart-example.html id="histogram" lead=true %}
 
@@ -21,6 +18,15 @@ Band-boundary grids use the first selected band's pattern for a shared edge.
 | `createGrid` | `createGrid()` | Cartesian horizontal or applicable Polar families | Concrete guides behind related marks |
 | `editGrid` | `editGrid({ horizontal: { count: 6 } })` | Existing selected directions | One or both directions rematerialized |
 | `removeGrid` | `removeGrid({ vertical: true })` | Existing selected directions | Semantic, graphic, and stored grid state removed |
+
+## Dashed lines per value
+
+Cartesian grid creators and editors accept `strokeDashMap: [{ value, strokeDash }]`
+alongside the uniform `strokeDash` pattern. A matching raw typed value overrides only
+that line; unmatched values use the uniform pattern. `strokeDashMap: "auto"` or `[]`
+clears only the overrides. Entries do not add grid values. Patterns are even-length
+arrays of finite non-negative lengths, with `[]` solid. Duplicate typed keys are errors.
+Band-boundary grids use the first selected band's pattern for a shared edge.
 
 ## `createGrid(options?)`
 
@@ -40,22 +46,22 @@ create both families.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGrid();
+const updated = program.createGrid();
 ```
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGrid({
+const updated = program.createGrid({
   horizontal: {
     color: "#e2e8f0",
     lineWidth: 1,
@@ -86,7 +92,7 @@ Direction options are:
 | `strokeDash` | Even-length non-negative dash array; default `[]` |
 
 When values and count are omitted, a grid reuses compatible existing axis
-ticks. Without an axis it uses histogram bin boundaries for a binned x scale,
+ticks. Without an axis it uses histogram bin boundaries for a binned x or y scale,
 or five nice ticks for another continuous scale. Explicit values and count
 always take precedence.
 
@@ -124,12 +130,12 @@ Use the direction-specific edit actions after that grid exists:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .editHorizontalGrid({ count: 6, color: "#cbd5e1" })
   .editVerticalGrid({ values: [50, 100, 150], strokeDash: [4, 2] });
 ```
@@ -142,12 +148,12 @@ Use `editGrid()` to update both directions through one aggregate action:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.editGrid({
+const updated = program.editGrid({
   horizontal: { count: 6, color: "#cbd5e1" },
   vertical: { values: [50, 100, 150], strokeDash: [4, 2] }
 });
@@ -176,7 +182,7 @@ booleans:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 

@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const values = Object.freeze([
   Object.freeze({ angle: 0, distance: 10, category: "A" }),
@@ -52,14 +54,8 @@ test("encodes Polar angle and radius into final Cartesian point geometry", () =>
     { x: 120, y: 20 }
   ];
   for (let index = 0; index < expectedPositions.length; index += 1) {
-    assert.equal(
-      Math.abs(resolvedPositions[index].x - expectedPositions[index].x) < 1e-10,
-      true
-    );
-    assert.equal(
-      Math.abs(resolvedPositions[index].y - expectedPositions[index].y) < 1e-10,
-      true
-    );
+    assertClose(resolvedPositions[index].x, expectedPositions[index].x, { tolerance: 1e-10 });
+    assertClose(resolvedPositions[index].y, expectedPositions[index].y, { tolerance: 1e-10 });
   }
   assert.equal(
     Object.hasOwn(program.graphicSpec.objects.points.items[0].properties, "theta"),
@@ -180,7 +176,7 @@ test("rejects mixed coordinate families and unsupported Polar contracts atomical
     () => base().encodeTheta({ field: "angle", scale: { type: "log" } }),
     /Unsupported position scale type/
   );
-  assert.equal(JSON.stringify(polar), before);
+  assertStateUnchanged(polar, before);
 });
 
 test("exposes encodePointRadius as a traced alias of encodeRadius", () => {
@@ -244,13 +240,13 @@ test("rejects an explicit radial range that no longer fits Canvas bounds", () =>
     .encodeTheta({ field: "angle" })
     .encodeR({ field: "distance", scale: { range: [0, 70] } })
     .encodePointRadius({ value: 3 });
-  const before = JSON.stringify(program);
+  const before = stateSnapshot(program);
 
   assert.throws(
     () => program.editCanvas({ width: 100, height: 100, margin: 20 }),
     /fit within the available radius 30/
   );
-  assert.equal(JSON.stringify(program), before);
+  assertStateUnchanged(program, before);
 });
 
 test("filters, selects, and highlights final Polar point items", () => {

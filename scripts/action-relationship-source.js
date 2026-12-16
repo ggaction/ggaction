@@ -1,7 +1,9 @@
+import { nativeRouteUpdateCase } from "../test/support/native-route-update.js";
 import { programTraceOwners } from "../test/support/program-traces.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { withRestatedSteps } from "../src/core/action.js";
 
 import { chart, prepareDataUpdate, prepareImageResource, prepareFontResource, prepareTextMetrics } from "../src/index.js";
 import {
@@ -426,6 +428,18 @@ function collectDirectRelationships(trace, directNames, relationships, observed)
   }
 }
 
+function annotationEditingPrograms() {
+  const base = chart().createCanvas().createData({values:[{x:1,y:2},{x:2,y:3}]})
+    .createPointMark().encodeX({field:'x'}).encodeY({field:'y'});
+  const datum = base.createAnnotation({id:'note',text:'Old',x:1,y:2})
+    .editAnnotation({target:'note',text:'New',x:2,y:3,dx:4,layout:{maxDisplacement:0}})
+    .editAnnotation({target:'note',layout:false});
+  const attached = base.createAnnotation({id:'labels',text:'Old'})
+    .editAnnotation({target:'labels',placement:{anchor:'center'},text:'New'})
+    .editAnnotation({target:'labels',select:{items:[]}}).editAnnotation({target:'labels',all:true});
+  return [datum,attached,chart().createCanvas().createAnnotation({space:"screen",x:12,y:24,text:"Screen"}).editAnnotation({x:30})];
+}
+
 async function imageResourcePrograms() {
   const base = chart().createCanvas({width: 100, height: 80, margin: 0});
   const bytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="1"><rect width="2" height="1" fill="red"/></svg>');
@@ -454,7 +468,14 @@ async function fontResourcePrograms() {
     .removeResource({ kind: "font", id: "font", cascade: true })];
 }
 
-export async function buildActionRelationships() {
+// Which actions an action calls is read from the steps it records. A call that
+// restates a recorded request keeps one node in an ordinary program, so its
+// steps are recorded here.
+export function buildActionRelationships() {
+  return withRestatedSteps(collectActionRelationships);
+}
+
+async function collectActionRelationships() {
   const catalog = JSON.parse(await readFile(catalogFile, "utf8"));
   const actionNames = catalog.actions.map(action => action.name);
   const directNames = new Set(actionNames);
@@ -463,7 +484,7 @@ export async function buildActionRelationships() {
   const preparedBase = chart();
   const prepared = await prepareDataUpdate(preparedBase, { kind: "create", id: "received",
     source: { kind: "inline", values: [{ x: 1 }] } }, { requestToken: "received" });
-  const programs = [...await fontResourcePrograms(), ...await imageResourcePrograms(), preparedBase.applyDataUpdate({ prepared, requestToken: "received" }), ...buildActionRelationshipPrograms(), chart()
+  const programs = [(await nativeRouteUpdateCase()).result, ...annotationEditingPrograms(), ...await fontResourcePrograms(), ...await imageResourcePrograms(), preparedBase.applyDataUpdate({ prepared, requestToken: "received" }), ...buildActionRelationshipPrograms(), chart()
     .createCanvas({ width: 500, height: 400, margin: 70 })
     .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 3 }] })
     .createScatterPlot({ x: "x", y: "y" })
@@ -512,6 +533,25 @@ export function buildActionRelationshipPrograms() {
       .createBarPlot({ id: "bars", x: "x", y: "y", guides: false })
       .createOverlay({ id: "trend", source: "bars" })
       .editOverlay({ target: "trend", missing: "connect" }),
+    chart().createCanvas({ width: 400, height: 300, margin: 40 })
+      .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 9 }] })
+      .createScatterPlot({ id: "points", x: "x", y: "y", guides: false })
+      .createRegression()
+      .removeRegression({ target: "points" }),
+    chart().createCanvas({ width: 400, height: 300, margin: 40 })
+      .createData({ values: [{ x: 1, y: 2, g: "A" }, { x: 2, y: 4, g: "B" }] })
+      .createScatterPlot({ id: "points", x: "x", y: "y", guides: false })
+      .facet({ field: "g" })
+      .removeFacet(),
+    chart().createCanvas({ width: 400, height: 300, margin: 40 })
+      .createData({ values: [{ x: "A", y: 2, g: "p" }, { x: "B", y: 4, g: "q" }] })
+      .createBarPlot({ id: "bars", x: "x", y: "y", color: "g" })
+      .createReferenceLine({ id: "line", y: 3 }).removeReferenceLine({ target: "line" })
+      .createReferenceBand({ id: "band", y: [2, 3] }).removeReferenceBand({ target: "band" })
+      .createStatisticalReference({ id: "mean", source: "bars", axis: "y" }).removeStatisticalReference({ target: "mean" })
+      .createAnnotation({ id: "note", text: "note", x: "A", y: 3 }).removeAnnotation({ target: "note" })
+      .removeAxes()
+      .removeGuides(),
     ...[false, true].map(band => chart()
       .createCanvas({ width: 400, height: 300, margin: 40 })
       .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 4 }] })
@@ -546,6 +586,17 @@ export function buildActionRelationshipPrograms() {
       .createPiePlot({ category: "category", radius: { field: "amount", aggregate: "sum" }, guides: false }),
     chart().createCanvas().createData({ values: [{ stage: "A", role: "delta", value: 3 }] }).createWaterfallPlot({ x: "stage", role: "role", value: "value", guides: false }).editWaterfallPlot({ connectors: false }),
     chart().createCanvas().createData({ values: [{ x: "A", low: 1, high: 8, open: 3, close: 6 }] }).createOHLCPlot({ x: "x", low: "low", high: "high", open: "open", close: "close", guides: false }).editOHLCPlot({ labels: {} }),
+    chart().createCanvas().createData({ values: [{ team: "A", score: 2 }, { team: "B", score: 3 }] })
+      .createSummaryData({ id: "scores", groupBy: ["team"], aggregates: [{ field: "score", op: "sum", as: "total" }] })
+      .createBarPlot({ x: "team", y: "total", guides: false })
+      .orderCategories({ channel: "x", values: ["B", "A"] })
+      .switchCategoryMark({ to: "point" }).switchCategoryMark({ to: "bar" }),
+    chart().createCanvas().createData({ values: [{ team: "A", score: 1 }, { team: "A", score: 3 }] })
+      .createBarPlot({ x: "team", y: "score", guides: false })
+      .switchCategoryMark({ to: "point", radius: 5 }).switchCategoryMark({ to: "bar" }),
+    chart().createCanvas().createData({ values: [{ team: "A", score: 1 }, { team: "A", score: 3 }, { team: "B", score: 4 }] })
+      .createBarPlot({ x: "team", y: { field: "score", aggregate: "sum" } })
+      .editPlot({ y: { aggregate: "mean" } }).switchMark({ to: "lollipop" }).switchMark({ to: "bar" }),
     ...selectionLifecyclePrograms(),
     ...focusedScaleEditorPrograms(),
     ...atomicEncodingPrograms(),
@@ -584,6 +635,8 @@ export function buildActionRelationshipPrograms() {
       .editEdgeRoute({ options: { exponent: 3 } }).editCanvas({ width: 650 })
       .editLayout({ target: "network-layout", options: { radius: 80 } })
       .editGraphData({ definition: { directed: true } }),
+    chart().createCanvas({ width: 400, height: 300, margin: 0 }).createProjection({ id: "camera", type: "identity" })
+      .navigateProjection({ operation: { type: "resize", canvas: { width: 800, height: 600 }, scaling: "fit" } }),
     chart().createCanvas().createGeometryData({ id: "geoPoints", format: "geojson", coordinateKind: "planar", values: { type: "MultiPoint", coordinates: [[10, 10], [30, 20]] } })
       .createProjection({ id: "geoPlane", type: "identity" }).createCoordinate({ id: "geo", type: "geo", projection: "geoPlane" })
       .createGeoShapeMark({ id: "geoShape", coordinate: "geo", geometry: "geoPoints" }).editGeoShapeMark({ opacity: .8 })
@@ -593,6 +646,13 @@ export function buildActionRelationshipPrograms() {
       .createProjection({ id: "geoSphere", type: "equirectangular", translatePx: [200, 150] })
       .createCoordinate({ id: "sphere", type: "geo", projection: "geoSphere" }).createGraticule({ id: "geoGrid", coordinate: "sphere" })
       .editGraticule({ opacity: .3 }).editProjection({ target: "geoPlane", scalePx: 2 }).editCoordinate({ target: "geo", projection: "geoPlane" }),
+    chart().createData({ id: "routeNodes", values: [{ id: "a" }, { id: "b" }] })
+      .createData({ id: "routeEdges", values: [{ id: "ab", source: "a", target: "b" }] })
+      .createGraphData({ id: "routeGraph", nodes: "routeNodes", edges: "routeEdges", nodeKey: "id", edgeKey: "id", source: "source", target: "target" })
+      .layoutGraph({ id: "routeLayout", method: "fixed", options: { positions: [{ key: "a", x: 10, y: 20 }, { key: "b", x: 30, y: 40 }] } })
+      .bundleGraphEdges({ id: "routes", method: "edge-path" })
+      .createGeoRouteData({ id: "routeGeometry", routes: "routes", coordinateKind: "geographic" })
+      .editGeoRouteData({ target: "routeGeometry", routes: "routes" }),
     chart().createData({ id: "measurements", values: [{ code: "place", value: 10 }] })
       .createGeometryData({ id: "geometry", format: "geojson", coordinateKind: "planar", featureKey: "id",
         values: { type: "Feature", id: "place", properties: {}, geometry: { type: "Point", coordinates: [10, 20] } } })
@@ -607,6 +667,11 @@ export function buildActionRelationshipPrograms() {
         { id: "county", geometry: "fine", parents: [{ key: "c", parent: "s" }], enterZoom: 4.2, exitZoom: 3.8 }], zoom: 5 })
       .createProjection({ id: "detailFit", type: "identity", fit: { width: 100, height: 100 } })
       .createCoordinate({ type: "geo" }).createGeoPointMark({ id: "details" }).editGeoLODData({ zoom: 3 }),
+    chart().createCanvas().createGeometryData({ id: "featureFields", format: "geojson", coordinateKind: "planar", values: { type: "Feature", properties: { value: 1, category: "A" }, geometry: { type: "Point", coordinates: [20, 30] } } })
+      .createProjection({ id: "fieldMap", type: "identity" }).createCoordinate({ type: "geo" }).createGeoPointMark({ id: "fieldPoints" })
+      .encodeColor({ field: "category" }).encodeSize({ field: "value" }).encodeColor({ value: "red" }).encodeSize({ value: 100 }),
+    chart().createCanvas().createProjection({ id: "noteMap", type: "identity" }).createCoordinate({ type: "geo" })
+      .createGeoAnnotation({ anchor: { type: "position", position: [20, 30] }, text: "Location" }).editGeoAnnotation({ text: "Updated", dx: 5 }),
     chart().createGeometryData({ id: "fitShape", format: "geojson", coordinateKind: "planar",
       values: { type: "LineString", coordinates: [[0, 0], [10, 20]] } })
       .createProjection({ id: "fittedMap", type: "identity", fit: { geometry: "fitShape", width: 100, height: 100 } })

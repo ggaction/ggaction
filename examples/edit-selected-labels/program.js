@@ -2,7 +2,7 @@ import { chart, hconcat } from "../../src/index.js";
 
 export function createSelectedLabelsWorkflow() {
   const before = chart()
-    .createCanvas({ width: 420, height: 320, margin: 70 })
+    .createCanvas({ width: 420, height: 320 })
     .createData({ values: [
       { category: "A", value: 2 }, { category: "A", value: 3 },
       { category: "B", value: 9 }, { category: "C", value: 7 }

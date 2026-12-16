@@ -54,7 +54,10 @@ test("spacing validation and failed guide placement preserve the old program and
     assert.throws(() => p.applyTheme({ theme: { base: "light", tokens: { [token]: value } } }));
   }
   assert.throws(() => p.applyTheme({ theme: { base: "light", tokens: { legendItemGap: 0 } } }));
-  assert.throws(() => p.applyTheme({ theme: { base: "light", tokens: { axisLabelGap: 1e4 } } }), /bounds|Canvas|overlap|space/i);
+  // Exact layout refuses a gap wider than the Canvas; the default grows the Canvas for it.
+  const strict = p.editCanvas({ layout: "strict" }), strictBefore = serializeProgram(strict);
+  assert.throws(() => strict.applyTheme({ theme: { base: "light", tokens: { axisLabelGap: 1e4 } } }), /bounds|Canvas|overlap|space/i);
+  assert.equal(serializeProgram(strict), strictBefore);
   assert.equal(serializeProgram(p), before);
 });
 

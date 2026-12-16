@@ -83,6 +83,15 @@
     "editMarkLabelSelection({ target, select | selection | all: true })"
   ],
   "snippet": "program.editMarkLabelSelection({ target: \"labels\", all: true })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": editMarkLabelSelection requires target.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editMarkLabelSelection option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, select, selection, all)."
+    }
+  ],
   "route": "/reference/actions/marks/#editmarklabelselection"
 }

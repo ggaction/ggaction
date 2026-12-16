@@ -120,6 +120,15 @@
     "encodeYOffset({ target?, scale?, conditions?, otherwise?, field?, fieldType?, paddingInner?, paddingOuter? })"
   ],
   "snippet": "program.encodeYOffset({ field: \"series\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": offset-compatible mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createBarMark)."
+    },
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": encodeYOffset requires a complete bar with a y category encoding.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodeyoffset"
 }

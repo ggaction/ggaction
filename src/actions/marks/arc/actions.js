@@ -1,3 +1,6 @@
+import { currentDataId } from "../../../selectors/datasets.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -123,7 +126,7 @@ const createArcMark = /* @__PURE__ */ action(
     const inherited = resolveLayeredMarkInheritance(this, args, "arc");
     const { data } = resolveMarkData(this, {
       ...args,
-      ...(args.data === undefined && this.context.currentData === undefined &&
+      ...(args.data === undefined && currentDataId(this) === undefined &&
         inherited?.data !== undefined ? { data: inherited.data } : {})
     });
     assertMarkAvailable(this, id);
@@ -265,9 +268,7 @@ const editArcMark = /* @__PURE__ */ action(
     validateRequestedMarkBlend(args, "arc");
     const strokeDetails = requestedStrokeDetails(args, "editArcMark");
     if (Object.keys(args).every(key => key === "target")) {
-      throw new Error(
-        "editArcMark requires innerRadius, padAngle, fill, opacity, stroke, or strokeWidth."
-      );
+      throw nothingStated(new Error("editArcMark requires innerRadius, padAngle, fill, opacity, stroke, or strokeWidth."));
     }
     const target = Object.hasOwn(args, "target")
       ? validateUserId(args.target, "Arc mark id")
@@ -277,14 +278,7 @@ const editArcMark = /* @__PURE__ */ action(
       predicate: candidate => candidate.mark?.type === "arc",
       label: "arc mark"
     });
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw new Error("editArcMark fill cannot be combined with a color encoding.");
-    }
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editArcMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
+    assertConstantsUnencoded("editArcMark", layer, args, { fill: ["color"], stroke: ["stroke"] });
     if (args.stroke === false && Object.hasOwn(args, "strokeWidth")) {
       throw new Error(
         "editArcMark cannot set strokeWidth while removing stroke."

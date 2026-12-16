@@ -1,6 +1,13 @@
+import { annotateError } from "../core/diagnostics.js";
+import { validateGeoGraphicCapacity } from "../grammar/geo/capacity.js";
 import { assertProgramSingleY } from "../materialization/frameState.js";
+import { validateTableBinding } from "../grammar/tablePlot.js";
+import { deriveTableData } from "../grammar/tableData.js";
+import { validateTrailBinding } from "../grammar/trailPlot.js";
+import { deriveTrailSeries } from "../grammar/trailSeries.js";
+import { validateScreenAnnotationLayer } from "../grammar/screenAnnotation.js";
 import { validateResponsiveCanvasState } from "../grammar/responsiveCanvas.js";
-import { validateResponsiveLabelState } from "../grammar/responsiveLabels.js";
+import { canvasAdoptsLabelFallback, validateResponsiveLabelState } from "../grammar/responsiveLabels.js";
 import { normalizeMarkShadow, MARK_SHADOW_TYPES } from "../grammar/markShadow.js";
 import { normalizeMarkOutline, MARK_OUTLINE_TYPES } from "../grammar/markOutline.js";
 import { validateFillPaint } from "../grammar/paint.js";
@@ -44,7 +51,7 @@ import { isSizeShapeChannels, resolveSizeShapeMapping } from "../grammar/legendC
 import { describeLegendBlock, validateLegendChannels } from "../grammar/legendBlocks.js";
 import { localLegendPosition } from "../grammar/legendGroups.js";
 import { normalizeLegendBorderDash } from "../grammar/legendBorder.js";
-import { validateGraphicItemLimit } from "../core/validation.js";
+import { validateGraphicItemLimit, validatePointItemCapacity } from "../core/validation.js";
 import { LEGEND_TITLE_STYLE_KEYS, validateLegendTitleAlignment } from "../grammar/legendTitleStyle.js";
 import { validateGuideDash, normalizeGuideDashMap } from "../grammar/guideDash.js";
 import { validateAxisLabelFlushThreshold, validateAxisTextPlacement,
@@ -53,7 +60,7 @@ import { validateTickSelectionRounding, axisTickSelection } from "../grammar/tic
 import { validateAreaPaintConfig } from "../grammar/areaPaint.js";
 import { validateOptionObject, validateKeys, validatePositiveFinite, validateNonNegativeFinite, validateNonEmptyString, validateGeneratedItemLimit } from "../core/validation.js";
 import { validateRegressionFitStatistics, requireRegressionStatisticsSource, regressionStatisticsRows } from "../grammar/regression/statistics.js";
-import { resolveGraphicItemCapacity } from "../selectors/graphicCapacity.js";
+import { resolveGraphicItemCapacity, resolveGraphicGeoBinding } from "../selectors/graphicCapacity.js";
 import { isContinuousColorScaleType } from "../grammar/scales/types.js";
 import { validateTickColorChannels } from "../grammar/scales/colorConsumers.js";
 import { normalizeColorInterpolationOptions } from "../grammar/scales/color.js";
@@ -77,7 +84,8 @@ import { validateGraphicType, isGraphicContainerType } from "../grammar/schemas/
 import { validateConcreteGraphicProperties } from "../grammar/schemas/concreteGraphic.js";
 import { walkGraphicTreeEvents } from "../grammar/schemas/graphicTree.js";
 import { invalidSnapshot } from "./codec.js";
-import { DATA_IDENTITY_FIELDS, validateSourceIdentity } from "../core/itemIdentity.js";
+import { DATA_IDENTITY_FIELDS, validateSourceIdentityStages } from "../core/itemIdentity.js";
+import { drainStages, STAGE_ROWS } from "../core/stages.js";
 import { validateDatasetLineage } from "../grammar/rowLineage.js";
 import { validateResourceGraph } from "../materialization/resourceState.js";
 import { validateDataSourceState } from "../materialization/dataSourceState.js";
@@ -110,6 +118,11 @@ export function requireObject(value, path) {
   if (!isPlainObject(value)) throw invalidSnapshot(`${path} must be a plain object.`, path);
 }
 
+function exactKeysOf(value, keys) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+}
+
 export function exactKeys(value, keys, path) {
   requireObject(value, path);
   if (Object.keys(value).length !== keys.length || keys.some(key => !Object.hasOwn(value, key))) {
@@ -123,9 +136,14 @@ function requireArray(value, path) {
   }
 }
 
-export function validateGraphic(graphic, path = "payload.graphicSpec", { legacy = false } = {}) {
+export function validateGraphic(graphic, path = "payload.graphicSpec", options = {}) {
+  return drainStages(validateGraphicStages(graphic, path, options));
+}
+
+export function* validateGraphicStages(graphic, path = "payload.graphicSpec", { legacy = false } = {}) {
   const validateProperties = (type, properties) => {
     validateConcreteGraphicProperties(type, properties);
+    if (legacy && Object.hasOwn(properties, "maxCommands")) throw invalidSnapshot("Path maxCommands requires editable snapshot version 4.", path);
     if (legacy && Object.hasOwn(properties, "fillRule")) throw invalidSnapshot("Path fillRule requires editable snapshot version 4.", path);
     if (legacy && properties.commands !== undefined) validateLegacyPathCommands(properties.commands);
   };
@@ -151,9 +169,11 @@ export function validateGraphic(graphic, path = "payload.graphicSpec", { legacy 
     }
     if (object.properties !== undefined) validateProperties(object.type, object.properties);
     if (object.items !== undefined) {
-      if (object.type === "canvas" || object.properties !== undefined) throw invalidSnapshot(`Invalid item owner "${id}".`, path);
+      if (object.type === "canvas" || object.type === "circle-batch" || object.type === "path-batch" || object.properties !== undefined) throw invalidSnapshot(`Invalid item owner "${id}".`, path);
       requireArray(object.items, `${path}.objects.${id}.items`);
+      let rows = 0;
       for (const item of object.items) {
+        if (++rows % STAGE_ROWS === 0) yield;
         exactKeys(item, [...(object.type === "collection" ? ["id", "type", "properties"] : ["id", "properties"]), ...(item.identity === undefined ? [] : ["identity"])], path);
         if (item.identity !== undefined) validateGraphicIdentity(item.identity);
         if (typeof item.id !== "string" || !item.id.length || ids.has(item.id)) throw invalidSnapshot(`Duplicate or invalid graphic item ID "${item.id}".`, path);
@@ -176,10 +196,20 @@ export function validateGraphic(graphic, path = "payload.graphicSpec", { legacy 
   walkGraphicTreeEvents(graphic, {});
 }
 
+const PERSISTED_CONTEXT_KEYS = new Set(["currentData", "currentMark", "currentCoordinate", "currentScale", "currentGuide",
+  "currentSelection", "currentResources", "compositionCollectedLegends"]);
+
 export function validateTrace(trace, ProgramClass, extensions, path = "payload.trace") {
   const seen = new Set();
   function visit(node, root) {
-    exactKeys(node, ["id", "op", "description", "args", "children"], path);
+    // `resolved` records the target an untargeted request acted on.
+    // `request` records the options a request was written with, when replayable.
+    exactKeys(node, ["id", "op", "description", "args", "children", ...(root || !Object.hasOwn(node, "resolved") ? [] : ["resolved"]),
+      ...(root || !Object.hasOwn(node, "request") ? [] : ["request"])], path);
+    if (Object.hasOwn(node, "request") && node.request !== null) requireObject(node.request, `${path}.request`);
+    if (Object.hasOwn(node, "resolved") && (!exactKeysOf(node.resolved, ["target"]) || typeof node.resolved.target !== "string" || node.resolved.target.length === 0)) {
+      throw invalidSnapshot(`Invalid resolved target of trace node "${node.id}".`, path);
+    }
     if (typeof node.description !== "string" || typeof node.op !== "string" ||
         (root ? node.id !== "program" || node.op !== "program" : !/^a[1-9]\d*$/.test(node.id) || node.op === "program") || seen.has(node.id)) {
       throw invalidSnapshot(`Invalid or duplicate trace node "${node.id}".`, path);
@@ -187,7 +217,11 @@ export function validateTrace(trace, ProgramClass, extensions, path = "payload.t
     seen.add(node.id);
     requireObject(node.args, `${path}.args`);
     requireArray(node.children, `${path}.children`);
-    const extension = requiredTraceExtension(ProgramClass, node.op);
+    let extension;
+    try { extension = requiredTraceExtension(ProgramClass, node.op); } catch (error) {
+      throw annotateError(invalidSnapshot(`${error.message} The snapshot names an action this version does not have.`, path),
+        { reason: "unknown-action", resourceId: node.op });
+    }
     if (extension !== undefined) extensions.add(extension);
     node.children.forEach(child => visit(child, false));
   }
@@ -211,7 +245,11 @@ function validateSemanticProperties(program, value, property) {
   validateStoredSemanticValue(program, parsed, value);
 }
 
-export function validateProgramState(program, path, { allowMissingLookupSchemas = false, legacy = false } = {}) {
+export function validateProgramState(program, path, options = {}) {
+  return drainStages(validateProgramStateStages(program, path, options));
+}
+
+export function* validateProgramStateStages(program, path, { allowMissingLookupSchemas = false, legacy = false } = {}) {
   const semantic = program.semanticSpec;
   exactKeys(semantic, ["datasets", "layers", "scales", "coordinates", "guides", "title", ...(legacy ? [] : ["resources"])], `${path}.semanticSpec`);
   if (!legacy) validateDatasetLineage(semantic.datasets);
@@ -266,9 +304,21 @@ export function validateProgramState(program, path, { allowMissingLookupSchemas 
     resources.set(referenceKind, entries);
     for (const resource of entries.values()) {
       if (kind === "dataset" && !legacy && resource.source === undefined && Array.isArray(resource.values)) {
-        validateSourceIdentity(resource);
+        yield* validateSourceIdentityStages(resource);
       }
-      if (kind === "layer") { validateTickColorChannels(resource); validateImageBinding(program, resource);
+      if (kind === "layer") { validateTickColorChannels(resource); validateImageBinding(program, resource); if (resource.annotationAnchor !== undefined) validateScreenAnnotationLayer(resource);
+        if (resource.mark?.type === "table") {
+          validateTableBinding(resource, program.markConfigs[resource.id]?.tablePlot);
+          const dataset = findDataset(program, resource.data);
+          if (dataset === undefined) throw new TypeError("Table requires an existing dataset.");
+          deriveTableData(dataset.values, dataset.rowKeys, resource.table);
+        }
+        if (resource.mark?.type === "trail") {
+          validateTrailBinding(resource, program.markConfigs[resource.id]?.trailPlot);
+          const dataset = findDataset(program, resource.data);
+          if (dataset === undefined) throw new TypeError("Trail requires an existing dataset.");
+          deriveTrailSeries(dataset.values, resource, { scales: semantic.scales });
+        }
         if (resource.mark?.type === "waterfall") {
           validateWaterfallBinding(resource, program.markConfigs[resource.id]?.waterfallPlot);
           const dataset = findDataset(program, resource.data);
@@ -313,6 +363,15 @@ export function validateProgramState(program, path, { allowMissingLookupSchemas 
   for (const key of ["responsivePlot", "responsiveMeasuring"]) {
     if (Object.hasOwn(program.context, key)) throw invalidSnapshot("Responsive calculation context cannot be persisted.", path);
   }
+  // A program at rest keeps only what the next request reads by default: the
+  // current resources. Flags an action sets for its own steps never persist,
+  // and a key this version does not know is not restored into behaviour.
+  for (const key of Object.keys(program.context)) {
+    if (PERSISTED_CONTEXT_KEYS.has(key)) continue;
+    throw annotateError(invalidSnapshot(`Context key "${key}" cannot be persisted: a program keeps only ` +
+      `${[...PERSISTED_CONTEXT_KEYS].join(", ")} between requests.`, `${path}.context.${key}`),
+    { reason: "unknown-context", candidates: [...PERSISTED_CONTEXT_KEYS] });
+  }
   for (const key of ["marks", "guides"]) requireObject(program.materializationConfigs[key], `${path}.materializationConfigs.${key}`);
   if (program.compositionSpec?.type === "facet" && isPlainObject(program.compositionSpec.facet.guides.legend)) {
     validateAuthoredFacetLegend(program, program.compositionSpec.facet.guides.legend);
@@ -340,8 +399,14 @@ export function validateProgramState(program, path, { allowMissingLookupSchemas 
   }
   validateResponsiveCanvasState(program.materializationConfigs.canvas, program.graphicSpec.objects.canvas?.properties);
   const cartesianOwners = cartesianAxisOwners(program);
+  // A facet keeps the axis configs of the chart it draws; their label layout
+  // was found on the cells' Canvas, which the facet's own composed Canvas is not.
+  const labelCanvases = program.compositionSpec?.type === "facet"
+    ? program.compositionSpec.children.map(id => program.children?.[id]?.materializationConfigs.canvas)
+    : [program.materializationConfigs.canvas];
+  const labelsAdopted = labelCanvases.some(canvasAdoptsLabelFallback);
   for (const [id, axis] of Object.entries(program.guideConfigs.axis ?? {})) {
-    validateResponsiveLabelState(axis?.labels);
+    validateResponsiveLabelState(axis?.labels, { adopted: labelsAdopted });
     if (axis?.labels?.responsive !== undefined && !cartesianOwners.some(owner => owner.id === id)) {
       throw invalidSnapshot("Responsive labels require a Cartesian axis owner.", path);
     }
@@ -674,6 +739,12 @@ export function validateProgramState(program, path, { allowMissingLookupSchemas 
     }
     const markConfig = program.markConfigs[id];
     const markType = resources.get("mark").get(id).mark.type;
+    if (Object.hasOwn(markConfig, "maxItems")) {
+      if (markType !== "point" || markConfig.maxItems === undefined) {
+        throw invalidSnapshot(`Mark config "${id}" maxItems requires an explicit point capacity.`, path);
+      }
+      validatePointItemCapacity(markConfig.maxItems);
+    }
     if (markConfig.outline !== undefined && (!MARK_OUTLINE_TYPES.includes(markType) || markType === "bar") ||
         markConfig.barAppearance?.outline !== undefined && markType !== "bar") {
       throw invalidSnapshot(`Mark config "${id}" has an unsupported outline owner.`, path);
@@ -710,11 +781,14 @@ export function validateProgramState(program, path, { allowMissingLookupSchemas 
     }
     for (const resource of resources.get(kind).values()) visit(resource);
   }
-  validateGraphic(program.graphicSpec, `${path}.graphicSpec`, { legacy });
+  yield* validateGraphicStages(program.graphicSpec, `${path}.graphicSpec`, { legacy });
   assertProgramSingleY(program, { materialized: true });
   validateConcreteFontBindings(program);
   for (const [id, graphic] of Object.entries(program.graphicSpec.objects)) {
+    validateGeoGraphicCapacity(resolveGraphicGeoBinding(program, id), graphic);
+    let rows = 0;
     if (!legacy) for (const item of graphic.items ?? []) {
+      if (++rows % STAGE_ROWS === 0) yield;
       if (item.identity !== undefined) resolveGraphicLineage(program, item.identity);
     }
     if (graphic.items !== undefined) validateGraphicItemLimit(graphic.items.length, resolveGraphicItemCapacity(program, {

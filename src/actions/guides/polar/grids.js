@@ -1,3 +1,5 @@
+import { duplicateGuide, guideBinding } from "../singular.js";
+import { mapPolarGuideValues } from "../../../materialization/guides/tickValues.js";
 import { withGuideVisibilityPaint } from "../../../materialization/guides/visibility.js";
 import { editGraphicProperties } from "../../primitives/graphicProperties.js";
 import { action } from "../../../core/action.js";
@@ -12,15 +14,7 @@ import {
   resolveRadialCircles,
   resolveThetaSpokes
 } from "../../../grammar/polarGuides.js";
-import {
-  POLAR_GRID_DEFAULTS,
-  mapPolarGuideValues,
-  normalizePolarTickMode,
-  polarGuideNames,
-  resolvePolarFrameForProgram,
-  resolvePolarGuideResources,
-  validatePolarTickConfig
-} from "./resolve.js";
+import { POLAR_GRID_DEFAULTS, normalizePolarTickMode, polarGuideNames, resolvePolarFrameForProgram, resolvePolarGuideResources, validatePolarTickConfig } from "./resolve.js";
 
 const CREATE_OPTIONS = Object.freeze([
   "scale", "coordinate", "count", "values", "color", "lineWidth",
@@ -191,7 +185,7 @@ function makeCreate(kind) {
     const graphic = polarGuideNames(kind).grid;
     if (this.semanticSpec.guides.grid?.[kind] !== undefined ||
         this.graphicSpec.objects[graphic] !== undefined) {
-      throw new Error(`${operations.create} requires a missing grid.`);
+      throw duplicateGuide(`${operations.create} requires a missing grid.`, operations.edit, guideBinding(this, "grid", kind));
     }
     const resources = resolvePolarGuideResources(
       this,
@@ -231,7 +225,7 @@ function makeEdit(kind) {
     validatePolarGridOptions(args, operations.edit, false);
     const previous = this.guideConfigs.grid?.[kind];
     if (previous === undefined) {
-      throw new Error(`${operations.edit} requires an existing grid.`);
+      return this[operations.create](args);
     }
     const resources = { scale: previous.scale, coordinate: previous.coordinate };
     const config = resolveConfig(this, kind, args, resources, previous);

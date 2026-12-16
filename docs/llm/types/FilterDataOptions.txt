@@ -1,4 +1,5 @@
-export type FilterDataOptions = { id: string; source?: string } & (
+export type FilterDataOptions = { id?: string; source?: string; target?: string } & (
   | ({ field: string; nulls?: "include" | "exclude"; where?: never } & FilterModeOptions)
+  | ({ field: string; nulls?: "include" | "exclude"; where?: never } & SelectorConditionWords)
   | ExpressionFilterOptions
 );

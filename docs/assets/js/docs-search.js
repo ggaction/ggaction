@@ -1,3 +1,217 @@
+// Ranking is a pure function of the index and the query, exposed as
+// globalThis.ggactionDocsSearch so documentation tests run the same code.
+(() => {
+  const STOPWORDS = new Set(["how", "do", "i", "the", "a", "an", "can", "my"]);
+  // Words a task query carries that name no topic of their own.
+  const FILLERS = new Set([
+    "make", "chart", "charts", "plot", "graph", "it", "to", "of", "in", "on", "for",
+    "please", "want", "this", "is", "be", "with", "into", "from", "me", "its"
+  ]);
+  // A task word maps to the word the documentation uses for the same request.
+  const SYNONYMS = new Map([
+    ["bigger", "resize"], ["larger", "resize"], ["smaller", "resize"], ["size", "resize"],
+    ["enlarge", "resize"], ["shrink", "resize"], ["rename", "edit"], ["modify", "edit"],
+    ["change", "edit"], ["update", "edit"], ["set", "edit"], ["reorder", "order"],
+    ["sort", "order"], ["arrange", "order"], ["kind", "type"], ["colour", "color"],
+    ["delete", "remove"], ["hide", "remove"], ["drop", "remove"],
+    ["record", "row"], ["observation", "row"], ["swap", "switch"], ["convert", "switch"]
+  ]);
+  // Guides, recipes, and tutorials answer a task; references list exact shapes.
+  const KIND_WEIGHT = { Guide: 3, Recipe: 3, Tutorial: 2, API: 2, Concept: 1, Action: 1, Reference: 0 };
+
+  function searchable(value) {
+    return String(value)
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\bcolors\b/g, "color")
+      .split(" ")
+      .filter(token => token && !STOPWORDS.has(token))
+      .join(" ");
+  }
+
+  function stem(token) {
+    if (token.length > 4 && token.endsWith("ies")) return `${token.slice(0, -3)}y`;
+    if (token.length > 5 && token.endsWith("ing")) return token.slice(0, -3);
+    if (token.length > 4 && token.endsWith("ed") && !token.endsWith("eed")) return token.slice(0, -2);
+    if (token.length > 3 && token.endsWith("s") && !/(ss|us|is)$/.test(token)) return token.slice(0, -1);
+    return token;
+  }
+
+  function term(token) {
+    const stemmed = stem(token);
+    return SYNONYMS.get(token) ?? SYNONYMS.get(stemmed) ?? stemmed;
+  }
+
+  // The topic words of a text: stemmed, synonyms folded, filler removed.
+  function terms(value) {
+    return searchable(value).split(" ").filter(token => token && !FILLERS.has(token)).map(term);
+  }
+
+  // A documented message template: its literal parts, in order, with each
+  // placeholder (<id>, <action>, …) standing for any words.
+  function messageParts(message) {
+    return message.split(/<[^>]*>|…|\.\.\./).map(searchable).filter(Boolean);
+  }
+
+  // How well a pasted message matches one documented template: Infinity when
+  // the message contains the template (each placeholder standing for any words,
+  // followed by any recovery sentence; a template of two literal words only when
+  // the query is a sentence, as a thrown message is), otherwise the longest run of words
+  // the two share, or the share of the query's words in the template when
+  // only part of a message was pasted.
+  function messageFit(parts, query, queryTokens, sentence) {
+    const literal = parts.join(" ").split(" ");
+    if (literal.length >= 3 || (sentence && literal.length === 2)) {
+      const padded = ` ${query} `;
+      let from = 0;
+      const contained = parts.every(part => {
+        const at = padded.indexOf(` ${part} `, from);
+        if (at === -1) return false;
+        from = at + part.length + 1;
+        return true;
+      });
+      if (contained) return Infinity;
+    }
+    let longest = 0;
+    for (const part of parts) {
+      const words = part.split(" ");
+      for (let start = 0; start < queryTokens.length; start += 1) {
+        for (let at = 0; at < words.length; at += 1) {
+          let run = 0;
+          while (queryTokens[start + run] !== undefined && queryTokens[start + run] === words[at + run]) run += 1;
+          if (run > longest) longest = run;
+        }
+      }
+    }
+    const words = new Set(literal);
+    const share = queryTokens.length >= 3 &&
+      queryTokens.filter(token => words.has(token)).length >= queryTokens.length * 0.75;
+    return share ? Math.max(longest, 3) : longest;
+  }
+
+  // Text shaped like a thrown message: a sentence of five or more words, or
+  // words that quote a name.
+  function messageShaped(raw) {
+    const text = String(raw).trim();
+    const words = text.split(/\s+/).length;
+    return (words >= 5 && /[.:!)]$/.test(text)) || (words >= 2 && /"[^"]+"/.test(text));
+  }
+
+  // What a query is compared with, computed once per index entry.
+  const preparedSections = new WeakMap();
+  function prepared(section) {
+    let entry = preparedSections.get(section);
+    if (entry) return entry;
+    const pageTitle = searchable(section.pageTitle);
+    const sectionTitle = searchable(section.sectionTitle ?? "");
+    const keywordValues = section.keywords.map(searchable);
+    const combined = `${sectionTitle} ${pageTitle} ${keywordValues.join(" ")} ${searchable(section.summary)}`;
+    entry = {
+      pageTitle,
+      sectionTitle,
+      keywordValues,
+      compactKeywordValues: keywordValues.map(value => value.replaceAll(" ", "")),
+      combined,
+      compact: combined.replaceAll(" ", ""),
+      combinedTerms: new Set(terms(combined)),
+      titleTerms: new Set(terms(section.sectionTitle ?? section.pageTitle)),
+      aliasTexts: (section.taskAliases ?? []).map(searchable),
+      aliasKeys: (section.taskAliases ?? []).map(alias => new Set(terms(alias))),
+      messageParts: (section.messages ?? []).map(messageParts),
+      reasonTexts: (section.reasons ?? []).map(searchable)
+    };
+    preparedSections.set(section, entry);
+    return entry;
+  }
+
+  // A task phrase answers a query that states the same request: the same
+  // topic words, or two or more of them all within the phrase.
+  function aliasCovers(alias, query) {
+    if (query.size === 0) return false;
+    const within = [...query].every(token => alias.has(token));
+    return within && (query.size >= 2 || alias.size === 1);
+  }
+
+  function rank(sections, raw, { limit = 8, perPage = 3 } = {}) {
+    const query = searchable(raw);
+    if (query.length < 2) return [];
+    const queryCompact = query.replaceAll(" ", "");
+    const queryTokens = query.split(" ");
+    const queryTerms = terms(raw);
+    const querySet = new Set(queryTerms);
+    const pasted = messageShaped(raw);
+    const sentence = /[.!]$/.test(String(raw).trim());
+    const ranked = sections
+      .map(section => {
+        const {
+          pageTitle, sectionTitle, keywordValues, compactKeywordValues, combined, compact,
+          combinedTerms, titleTerms, aliasKeys, aliasTexts, messageParts: templates, reasonTexts
+        } = prepared(section);
+        const sameTopic = querySet.size >= 2 && titleTerms.size === querySet.size &&
+          [...querySet].every(token => titleTerms.has(token));
+        const allTokens = queryTokens.every(token => combined.includes(token)) ||
+          (queryTerms.length > 0 && queryTerms.every(token => combinedTerms.has(token)));
+        const aliasMatch = aliasTexts.includes(query) || aliasKeys.some(alias => aliasCovers(alias, querySet));
+        // A pasted message goes to the error table whose template fits it
+        // best; any message-shaped text reaches an error table.
+        const messageRun = templates.reduce((best, parts) => Math.max(best, messageFit(parts, query, queryTokens, sentence)), 0);
+        const messageMatch = messageRun >= 3 || (pasted && templates.length > 0);
+        // A heading about exactly the query's topic outranks a task phrase.
+        const score = section.actionName?.toLowerCase() === queryCompact
+          ? 100
+          : sameTopic ? 21
+          : aliasMatch ? 20
+          : messageMatch || reasonTexts.includes(query) ? 15
+          : sectionTitle === query || sectionTitle.replaceAll(" ", "") === queryCompact
+          ? 12
+          : pageTitle === query || pageTitle.replaceAll(" ", "") === queryCompact
+            ? 11
+            : keywordValues.includes(query) || compactKeywordValues.includes(queryCompact)
+              ? 10
+              : sectionTitle.includes(query) || sectionTitle.replaceAll(" ", "").includes(queryCompact)
+                ? 9
+                : pageTitle.includes(query) || pageTitle.replaceAll(" ", "").includes(queryCompact)
+                  ? 8
+                  : keywordValues.some(value => value.includes(query)) ||
+                      compactKeywordValues.some(value => value.includes(queryCompact))
+                    ? 7
+                    : allTokens || compact.includes(queryCompact)
+                      ? 2
+                      : 0;
+        // Among equal scores: the share of the task's words in the heading,
+        // then a page that answers a task over a reference listing.
+        const titleShare = queryTerms.length
+          ? queryTerms.filter(token => titleTerms.has(token)).length / queryTerms.length
+          : 0;
+        const titleMatch = pageTitle.includes(query) || sectionTitle.includes(query);
+        return {
+          ...section, score, titleShare, titleMatch, messageRun, kindWeight: KIND_WEIGHT[section.kind] ?? 0
+        };
+      })
+      .filter(section => section.score > 0)
+      .sort((left, right) =>
+        right.score - left.score ||
+        right.messageRun - left.messageRun ||
+        Number(right.titleMatch) - Number(left.titleMatch) ||
+        right.titleShare - left.titleShare ||
+        right.kindWeight - left.kindWeight ||
+        left.pageTitle.localeCompare(right.pageTitle) ||
+        (left.sectionTitle ?? "").localeCompare(right.sectionTitle ?? "")
+      );
+    const pageCounts = new Map();
+    return ranked.filter(section => {
+      const pageUrl = section.url.split("#")[0];
+      const count = pageCounts.get(pageUrl) ?? 0;
+      if (count >= perPage) return false;
+      pageCounts.set(pageUrl, count + 1);
+      return true;
+    }).slice(0, limit);
+  }
+
+  globalThis.ggactionDocsSearch = { searchable, terms, rank };
+})();
+
 (() => {
   const input = document.querySelector("#docs-search-input");
   const results = document.querySelector("#docs-search-results");
@@ -20,16 +234,7 @@
   retry.hidden = true;
   (input.closest(".docs-search__control") ?? input).after(status, retry);
 
-  function searchable(value) {
-    return value
-      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .replace(/\bcolors\b/g, "color")
-      .replace(/\b(how|do|i|the|a|an|can|my)\b/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
+  const { searchable, rank } = globalThis.ggactionDocsSearch;
 
   function setBusy(busy) {
     input.setAttribute("aria-busy", String(busy));
@@ -119,59 +324,7 @@
     if (query.length < 2) { clearResults(); return; }
     if (!searchableSections) return;
 
-    const queryCompact = query.replaceAll(" ", "");
-    const queryTokens = query.split(" ");
-
-    const ranked = searchableSections
-      .map(section => {
-        const pageTitle = searchable(section.pageTitle);
-        const sectionTitle = searchable(section.sectionTitle ?? "");
-        const keywordValues = section.keywords.map(searchable);
-        const keywords = keywordValues.join(" ");
-        const content = searchable(section.summary);
-        const combined = `${sectionTitle} ${pageTitle} ${keywords} ${content}`;
-        const compact = combined.replaceAll(" ", "");
-        const allTokens = queryTokens.every(token => combined.includes(token));
-        const compactKeywordValues = keywordValues.map(value => value.replaceAll(" ", ""));
-        const score = section.actionName?.toLowerCase() === queryCompact
-          ? 100
-          : (section.taskAliases ?? []).map(searchable).includes(query) ? 20
-          : sectionTitle === query || sectionTitle.replaceAll(" ", "") === queryCompact
-          ? 12
-          : pageTitle === query || pageTitle.replaceAll(" ", "") === queryCompact
-            ? 11
-            : keywordValues.includes(query) || compactKeywordValues.includes(queryCompact)
-              ? 10
-              : sectionTitle.includes(query) || sectionTitle.replaceAll(" ", "").includes(queryCompact)
-                ? 9
-                : pageTitle.includes(query) || pageTitle.replaceAll(" ", "").includes(queryCompact)
-                  ? 8
-                  : keywordValues.some(value => value.includes(query)) ||
-                      compactKeywordValues.some(value => value.includes(queryCompact))
-                    ? 7
-                    : allTokens || compact.includes(queryCompact)
-                      ? 2
-                      : 0;
-        // Prefer a named topic over an equally ranked action intent alias.
-        const titleMatch = pageTitle.includes(query) || sectionTitle.includes(query);
-        return { ...section, score, titleMatch };
-      })
-      .filter(section => section.score > 0)
-      .sort((left, right) =>
-        right.score - left.score ||
-        Number(right.titleMatch) - Number(left.titleMatch) ||
-        left.pageTitle.localeCompare(right.pageTitle) ||
-        (left.sectionTitle ?? "").localeCompare(right.sectionTitle ?? "")
-      );
-
-    const pageCounts = new Map();
-    const matches = ranked.filter(section => {
-      const pageUrl = section.url.split("#")[0];
-      const count = pageCounts.get(pageUrl) ?? 0;
-      if (count >= 3) return false;
-      pageCounts.set(pageUrl, count + 1);
-      return true;
-    }).slice(0, 8);
+    const matches = rank(searchableSections, input.value);
 
     results.replaceChildren();
     activeIndex = -1;

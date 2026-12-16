@@ -3,7 +3,7 @@ import { chart } from "../../src/index.js";
 export function createFacetSourceWorkflow() {
   function source(values) {
     return chart()
-      .createCanvas({ width: 320, height: 300, margin: { top: 55, right: 25, bottom: 95, left: 65 } })
+      .createCanvas({ width: 640, height: 300 })
       .createData({ id: "rows", values })
       .createScatterPlot({ id: "points", x: "x", y: "y", color: "kind",
         guides: { legend: false } });

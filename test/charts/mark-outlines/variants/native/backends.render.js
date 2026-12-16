@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../../../support/test-output.js";
 import { createMarkOutlineExample } from "../../../../../examples/mark-outlines/program.js";
 import { renderToPNGBuffer } from "../../../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
@@ -10,7 +11,7 @@ import {variants,frame} from "./manifest.js";import {fontFamily,fontSHA256} from
 import {startStaticServer} from "../../../../support/static-server.js";
 import {openBrowserPage,assertNoBrowserErrors,closeBrowserWithEvidence,saveBrowserEvidence} from "../../../../support/browser.js";
 import {ensureVariantMetadata} from "../../../../support/artifact-metadata.js";
-const root=fileURLToPath(new URL("../../../../../",import.meta.url)),directory=path.join(root,".artifacts/test/png/charts/mark-outlines/native"),fontPath=path.join(root,"test/fixtures/fonts/metric-fixture.ttf");
+const root=fileURLToPath(new URL("../../../../../",import.meta.url)),directory=testOutputPath("charts/mark-outlines/native"),fontPath=path.join(root,"test/fixtures/fonts/metric-fixture.ttf");
 function assertIndependentPixels(actual,expected,fixture,label){ const differences=Array.from(actual,(value,i)=>Math.abs(value-expected[i])); const maximum=differences.reduce((maximum,value)=>Math.max(maximum,value),0); assert.ok(maximum<=(fixture.opacity<1?1:0),`${label}: maximum byte difference ${maximum}`); return maximum; }
 const hash=b=>createHash("sha256").update(b).digest("hex"),bytes=s=>Buffer.from(s.split(",")[1],"base64");
 async function decode(buffer){const image=await loadImage(buffer);assert.equal(image.width,frame.width);assert.equal(image.height,frame.height);const canvas=createCanvas(frame.width,frame.height);canvas.getContext("2d").drawImage(image,0,0);return canvas;}
@@ -31,7 +32,7 @@ test("compares public and explicit mark outlines across Canvas, SVG, PNG and PDF
  try{
   const font=await readFile(fontPath);assert.equal(hash(font),fontSHA256);key=GlobalFonts.registerFromPath(fontPath,fontFamily);assert.ok(key);const fontURL="data:font/ttf;base64,"+font.toString("base64");
   const measure=createCanvas(1,1).getContext("2d");measure.font=`60px "${fontFamily}"`;assert.equal(measure.measureText("AB").width,84);
-  server=await startStaticServer(root);browser=await chromium.launch({headless:true});const opened=await openBrowserPage(browser,`${server.baseUrl}test/charts/mark-outlines/variants/native/browser.html`,{waitFor:()=>document.getElementById("status").textContent==="Ready"});
+  server=await startStaticServer(root,{dependencies:"repository"});browser=await chromium.launch({headless:true});const opened=await openBrowserPage(browser,`${server.baseUrl}test/charts/mark-outlines/variants/native/browser.html`,{waitFor:()=>document.getElementById("status").textContent==="Ready"});
   for(const variant of variants){
    const output=path.join(directory,variant.variant);await mkdir(output,{recursive:true});await ensureVariantMetadata({scope:"charts",capability:"mark-outlines",chart:variant.chart,variant:variant.variant,kind:"primitive",title:variant.title,userFacingCallChain:variant.callChain});
    const prepared=await prepareGroup(variant,output),canvas=createCanvas(frame.width,frame.height);variant.primitive(canvas.getContext("2d"),variant.fixture,prepared.image);const svg=variant.svg(variant.fixture,fontURL,prepared.groupURL);await writeFile(path.join(output,"primitive.png"),canvas.toBuffer("image/png"));await writeFile(path.join(output,"primitive.svg"),svg);

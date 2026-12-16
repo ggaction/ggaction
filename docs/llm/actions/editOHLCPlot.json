@@ -172,6 +172,11 @@
     "editOHLCPlot({ target?, data?, coordinate?, yScale?, x?, low?, high?, open? })"
   ],
   "snippet": "program.editOHLCPlot({ target: \"ohlc\", doji: \"none\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editOHLCPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editohlcplot"
 }

@@ -79,6 +79,15 @@
     "encodeBarWidth({ target?, band?, pixels?, interval? })"
   ],
   "snippet": "program.encodeBarWidth({ band: 1 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": bar mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createBarMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeBarWidth option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (band, pixels, interval, target)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodebarwidth"
 }

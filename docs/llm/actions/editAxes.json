@@ -30,14 +30,24 @@
   ],
   "wraps": [
     "editXAxis",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle",
+    "editYAxisLine",
+    "editYAxisTicks",
+    "editYAxisLabels",
+    "editYAxisTitle",
     "editYAxis"
   ],
   "editableVia": [
-    "editAxes"
+    "editAxes",
+    "removeAxes"
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [],
@@ -91,6 +101,11 @@
     "editAxes({ target?, x?, y?, theta?, radius?, parallel? })"
   ],
   "snippet": "program.editAxes({ x: { labels: { fontSize: 11 } }, y: { labels: { fontSize: 11 } } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editAxes option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (x, y, theta, radius, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editaxes"
 }

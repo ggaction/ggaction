@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,13 +58,14 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "field",
@@ -99,7 +100,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
@@ -108,9 +109,18 @@
     }
   ],
   "callPatterns": [
-    "editIntervalData({ target, dependents?, field?, groupBy?, center?, extent?, method?, level? })"
+    "editIntervalData({ target?, dependents?, field?, groupBy?, center?, extent?, method?, level? })"
   ],
   "snippet": "program.editIntervalData({ target: \"interval\", center: \"median\", extent: \"iqr\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editIntervalData requires target.",
+      "fix": "Call details.use (createIntervalData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editIntervalData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, field, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editintervaldata"
 }

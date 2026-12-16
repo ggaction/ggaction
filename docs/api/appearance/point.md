@@ -5,6 +5,8 @@ title: Point Appearance
 
 # Point Appearance
 
+Set the size of every point to one radius, or let a field decide each point's size.
+
 {% include chart-example.html id="regression" lead=true %}
 
 ## `encodeRadius({ value, target? })`
@@ -13,12 +15,12 @@ Broadcast a non-negative finite graphical radius to a point mark.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeRadius({ value: 3 });
+const updated = program.encodeRadius({ value: 3 });
 ```
 
 `encodePointRadius({ value, target? })` is available in default and Basic entries.
@@ -39,7 +41,7 @@ is not a Polar radial position channel.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -49,19 +51,21 @@ const defaultSized = program.removePointRadius();
 
 The point must have an explicit constant radius. The action removes that
 graphical config and rematerializes every glyph at the theme radius `3`; it
-does not remove or edit semantic Polar `radius`. An ambiguous target or a point
-without an explicit radius is an error.
+does not remove or edit semantic Polar `radius`. An ambiguous target is an
+error; when no point has an explicit radius the program is returned unchanged.
+`removeEncoding({ channel: "radius" })` does the same when no mark encodes a
+Polar radius.
 
 ## Point field encodings
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeSize({ field: "Acceleration" })
   .encodeShape({ field: "Origin" })
   .encodeOpacity({ value: 0.27 });

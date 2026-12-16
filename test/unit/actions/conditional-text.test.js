@@ -130,7 +130,8 @@ test("conditional color materializes before concrete text validation for rows an
   const source = chart().createCanvas().createData({ values: [{ x: 1, y: 2 }, { x: 3, y: 4 }] })
     .createPointMark({ id: "points" }).encodeX({ field: "x" }).encodeY({ field: "y" })
     .createMarkLabels({ id: "text", source: "points", field: "x" });
-  assert.deepEqual(glyphs(source.encodeColor(condition({ value: "red" }, { value: "blue" }))).map(item => item.fill), ["blue", "red"]);
+  // Labels belong to their mark: coloring the labels names them.
+  assert.deepEqual(glyphs(source.encodeColor({ target: "text", ...condition({ value: "red" }, { value: "blue" }) })).map(item => item.fill), ["blue", "red"]);
 });
 
 test("labels on conditional stacked measures use each selected aggregate and its mapped endpoint", () => {

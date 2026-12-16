@@ -2,6 +2,36 @@
 
 Current direct-action contracts for this domain. Shared notation and lifecycle rules live in [`../README.md`](../README.md).
 
+## Refusals at the action boundary
+
+최상위 built-in action(`DEFAULT_ACTION_METHODS`)이 호출자에게 던지는 모든 거부는 `action-failed`가 아닌 구체적
+`code`와 `docs/errors-and-recovery.md`에 나열된 `reason`을 가진다(`stateRefusal`, `src/core/refusals.js`, `src/core/action.js`).
+- 던진 곳이 `code`/`reason`을 말했으면 그대로 둔다. `reason`만 말했으면 그 reason의 code(layout reason은
+  `incompatible-resource`, `metrics-unprepared`는 `stale-result`), `code`만 말했으면 그 code의 family reason
+  (`invalid-option`→`bad-option`, `invalid-value`→`bad-value`, `incompatible-resource`→`unsupported-request`,
+  `ambiguous-resource`→`ambiguous-target`, 그 밖은 code 자신)을 붙인다. 아무것도 말하지 않은 오류는 class로 분류한다:
+  `TypeError`/`RangeError`/`SyntaxError`는 `invalid-value`/`bad-value`, 그 밖은 `incompatible-resource`/
+  `unsupported-request`. 메시지 문자열은 읽지 않는다.
+- Details는 `types/diagnostics.d.ts`의 `ErrorDetails` key만 남긴다. `optionPath`는 요청 안의 경로(`margin.top`)이며,
+  validator가 말로 쓴 이름("Canvas plot width")은 요청의 경로로 읽고 읽을 수 없으면 뺀다(`resource-limit`은 측정량 이름 유지).
+- `layout: "strict"` Canvas에서 공간 reason(`guide-space`, `canvas-overflow`, `guide-collision`, `label-overlap`)에 `use`가
+  없으면 `use: "editCanvas"`와 `editCanvas({ layout: "auto" })` 문장을 덧붙인다. 폭이 결정하는 거부(왼쪽·오른쪽
+  `canvasOverflow`, 또는 `guide-collision`/`label-overlap`)에서 prepared text metrics(schemaVersion 2)가 없으면 폭이
+  추정값이라는 문장과 `applyTextMetrics({ profile })`를 덧붙인다. Strict는 metrics가 있으면 그 측정 폭으로 판단한다
+  (`test/unit/layout/strict-measured-text.test.js`).
+- Extension action(`action()`으로 등록)은 계속 `action-failed`를 받는다.
+- Evidence: `test/contracts/refusal-contract.test.js`, `test/contracts/diagnostics.test.js`.
+
+- Option vocabulary: 같은 뜻의 option은 모든 action에서 이름·값 집합·reset 단어가 하나다. 이웃 단어는
+  `src/core/optionAliases.js`의 한 table에서 읽는다(id/target, data/source, color→fill→stroke, lineWidth/strokeWidth,
+  text/title, value가 맞을 때의 order/direction·order/values, action/method, step/binStep, boundaries/binBoundaries,
+  group `bin`·`predicate`·`where`의 flat/object 양방향, `<channel>Scale`→`channel.scale`, `<x>Size`→`<x>Width`+`<x>Height`).
+  중첩 option object 안에도 같은 읽기를 적용하고, 읽기가 쓴 단어는 다시 읽지 않는다. 값 이웃: `missing`의
+  skip/drop/drop-row/omit/break와 null/empty, `align`의 center/middle·left/start·right/end. `null`은 reset marker로
+  `"auto"`로 읽고, `text: false`(title 편집)는 title 제거다. 두 단어를 함께 쓰면 `option-renamed`다. 모든 unknown
+  option/property 거부는 `invalid-option`/`unknown-option`으로 typed다. Action이 pair의 두 단어를 모두 받는 경우는
+  `test/contracts/option-vocabulary.test.js`에 뜻과 함께 적혀 있어야 한다.
+- Value format: format을 받는 모든 곳은 numeric `[$][,][.precision][f|%|e]`(예: `"$,.0f"`, `".1%"`)와 UTC `%` pattern을 받는다.
 ## Shared Cartesian admission
 
 최상위 Full/Basic action은 최종 immutable candidate의 Cartesian frame을
@@ -13,8 +43,14 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 
 ## `createCanvas`
 
-- Signature: `createCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive? })`
-- 목적과 필수 state: Canvas가 없는 program에 logical Canvas와 plot bounds를 만든다.
+- Signature: `createCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive?, layout? })`
+- 목적과 필수 state: Canvas가 없는 program에 logical Canvas와 plot bounds를 만든다. Canvas가 이미 있으면 같은
+  option의 `editCanvas`로 그 Canvas를 고치고, option이 없으면 program을 그대로 반환한다(`agent_docs/contract/LIFECYCLE.md`의
+  "하나뿐인 resource" 규칙). Evidence: `test/unit/actions/canvas/create-canvas.test.js`, `test/contracts/error-guidance.test.js`.
+- `layout`
+  - Status: Implemented. `"auto" | "strict"`, 기본값 `"auto"`. 고정 외부 크기 Canvas에서 guide가 authored
+    margin에 들어가지 않을 때의 정책이다. 아래 "Guide space on a fixed Canvas"가 전체 계약이다.
+  - Effect: `"strict"`만 `materializationConfigs.canvas.layout`에 저장한다. 생략/`"auto"`는 저장하지 않는다.
 - `width`
   - Status: Implemented. 양의 finite number이며 기본값은 `640`이다.
   - Effect: `canvas.properties.width`와 plot width를 결정한다. 이후 auto-range scale,
@@ -26,8 +62,9 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
   - Status: Implemented. 비어 있지 않은 color string이며 기본값은 `"white"`다.
   - Effect: concrete Canvas background만 바꾸며 semantic state에는 들어가지 않는다.
 - `margin`
-  - Status: Implemented. non-negative finite scalar 또는 `{ top?, right?, bottom?, left? }`다.
-    scalar는 네 방향에 broadcast되고 partial object는 기본 margin의 나머지 방향을 유지한다.
+  - Status: Implemented. non-negative finite scalar, `"auto"` 또는 `{ top?, right?, bottom?, left? }`다.
+    scalar는 네 방향에 broadcast되고 partial object는 기본 margin의 나머지 방향을 유지한다. `"auto"`(전체 또는
+    방향별)는 기본 margin이다. Reset marker `null`은 option alias table에서 `"auto"`로 읽힌다.
   - Effect: graphical materialization config의 plot bounds를 결정한다. Canvas 생성 시 아직
     consumer가 없으므로 rematerialization은 발생하지 않는다.
 - `plot`
@@ -61,8 +98,9 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 
 ### Formal values — `createCanvas`
 
-- Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
-- Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto"; margin?: "auto" }`
+- Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin | "auto"; responsive?: false | ResponsiveCanvasOptions; plot?: false | { width: PositiveFinite; height: PositiveFinite }; layout?: "auto" | "strict"; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
+- Implemented: `margin`을 생략하면 margin은 axis, title, legend를 측정해서 정해진다 (`margin: "auto"`와 `null`도 같은 의미이며, `editCanvas({ margin: "auto" })`는 적어 둔 margin을 되돌린다). `layout: "auto"`(기본)는 outer size를 유지하고 부족하면 plot 공간을 줄이거나 Canvas를 키우며, `layout: "strict"`는 margin을 정확히 유지하고 `canvas-overflow`로 거부한다.
+- Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto" }`
 
 ### Value coverage — `createCanvas`
 
@@ -75,19 +113,252 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
   - No proposal: 현재 arbitrary Canvas-compatible color string으로 충분하다.
 - `margin`
   - ✅ Covered: 생략, scalar, partial/full object, zero, negative/non-finite rejection, plot보다 큰 margin rejection.
-  - 🟣 Proposed: `"auto"` margin. guide/title text measurement가 생기기 전에는 안전하게 계산할 수 없다.
+  - ✅ Covered: `"auto"`(전체 또는 방향별)와 `null`은 측정된 기본 margin이다.
+- `layout`
+  - ✅ Covered: 기본 Canvas의 성장(측정된 부족분만큼, 모자란 변만), `requestedSize` 기록과 복귀, 16384px 상한과 그
+    메시지, exact-inner `plot`의 정수 pixel 외부 크기, `"strict"`의 기존 거부 유지.
 - Evidence: `test/unit/actions/canvas/create-canvas.test.js`,
-  `test/unit/grammar/layout/canvas-layout.test.js`.
+  `test/unit/grammar/layout/canvas-layout.test.js`, `test/unit/actions/canvas/plot-space-growth.test.js`,
+  `test/unit/layout/canvas-space.test.js`.
 
 ### Responsive fixed Canvas
 
 `createCanvas`(Full/Basic)와 `editCanvas`(Full)는 `responsive: false | { minPlotSize?: { width: PositiveFinite, height: PositiveFinite } }`를 지원한다. 기본 minimum은 기존 fitCanvas와 같은160×120이다. Omission은 intent 보존, false는 policy/result 제거다. Exact-inner `plot`과 함께 쓰지 않는다. Outer width/height와 authored margin은 고정이며 `materializationConfigs.canvas.responsiveResult.snapshot.plot`에 derived reservation을 저장한다. 최종 bounds는 공통 `resolveGraphicBounds`만 읽는다.
 
-기존 guide transaction과 scale/source/font dependency plan이 명시적으로 최대4회 측정한다. 최초 후보는 authored margin에서 시작하고 필요한 reservation은 기존0.25px 격자로 위쪽 반올림한다. 인접 plot·occupied·guide 경계의 최대 차이가0.1px 이내이고 minimum 및 containment를 만족해야 성공한다. Containment에는 계산 roundoff용16ULP만 허용하며 crop tolerance는 없다. A-B-A 반복,4회 미수렴, 공간 부족은 `layout-unsatisfied`와 reason/required bounds를 반환하고 이전 program/trace를 보존한다. 중간 측정 context는 반환·저장되지 않는다. Background-only edit는 결과를 보존한다.
+기존 guide transaction과 scale/source/font dependency plan이 명시적으로 최대8회 측정한다. 최초 후보는 authored margin에서 시작하고 필요한 reservation은 기존0.25px 격자로 위쪽 반올림한다. 인접 plot·occupied·guide 경계의 최대 차이가0.1px 이내이고 minimum 및 containment를 만족해야 성공한다. Containment에는 계산 roundoff용16ULP만 허용하며 crop tolerance는 없다. A-B-A 반복,4회 미수렴, 공간 부족은 `layout-unsatisfied`와 reason/required bounds를 반환하고 이전 program/trace를 보존한다. 중간 측정 context는 반환·저장되지 않는다. Background-only edit는 결과를 보존한다.
 
 `inspectProgram().layouts`는 childPath별 policy/result와 Cartesian label 선택을 read-only로 반환하며 layout을 실행하지 않는다. Editable restore는 closed shape·finite geometry·minimum·bounds를 검사하고 renderer는 저장된 concrete output만 읽는다. 정확 font profile의 누락 query는 기존 `metrics-required`이며 준비 closure가 bounded replay로 수집한다. Polar/Parallel은 기존 label 의미를 유지하고 Canvas의 예약 공간 계산에 참여한다. Concat child는 명시적으로 편집한 child를 `replaceCompositionChild`로 교체한다.
 
 Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-lifecycle.test.js`, `test/unit/grammar/responsive-state.test.js`, `test/unit/layout/responsive-policy.test.js`, `test/contracts/responsive-layout-types.test.js`, `test/charts/responsive-guides/`, `test/browser/responsive-guides.browser.js`.
+
+### Guide space on a fixed Canvas
+
+고정 외부 크기 Canvas(`plot`도 `responsive`도 없는 기본 모드)는 guide를 authored margin 안에 배치한다.
+들어가면 기존과 완전히 같은 geometry다. 들어가지 않을 때의 동작이 `layout` 정책이다.
+
+- `layout: "auto"`(기본): 편집을 실패시키지 않는다. Guide transaction은 아래 순서로 시도하고 처음 성공한 결과를 쓴다.
+  1. Authored margin 그대로 배치한다.
+  2. 실패 원인이 guide 공간일 때(`reason`이 `canvas-overflow`, `guide-space`, `guide-collision`, `label-overlap`,
+     `layout-unsatisfied` 중 하나) 같은 action을 measured layout으로 다시 실행한다. 외부 `width`/`height`는
+     유지하고, authored margin은 최소 reservation이 되며, 측정된 guide 크기만큼 plot이 공간을 내준다.
+     Guide ink와 Canvas 가장자리 사이에는 4px을 둔다.
+  3. 그래도 실패하면 authored margin을 최소값에서 풀고(각 변 `min(authored, 8)`) 다시 측정한다. Legend를 다른
+     변으로 옮겨 비게 된 margin이 plot을 막지 않게 한다.
+  4. 그래도 실패하면 Canvas가 모자란 만큼 커진다(아래 "Canvas 성장"). 편집은 거부되지 않는다.
+- 채택 상태: `materializationConfigs.canvas`에 `responsive: { minPlotSize }`와 `adoptedLayout: true`로 남고 이후
+  편집은 2–4단계를 쓴다. 최소 plot은 `min(160, width / 2) × min(120, height / 2)`이며 저자가 준 Canvas 크기에서
+  계산한다(커진 크기에서 계산하지 않는다). Action trace에는 저자의 action만 남는다(채택은 layout 결정이지
+  authoring action이 아니다).
+- Canvas 성장: 저자가 준 크기에서 guide와 최소 plot을 함께 담을 수 없을 때의 마지막 단계다. 아무것도 버리거나
+  자르지 않는다.
+  - 다음 크기는 실패한 layout이 측정한 값으로 정한다. 해석기가 unsatisfied로 끝난 마지막 pass의 `requiredBounds`
+    (error detail `requiredCanvas`)와 실패 원인이 실은 plot 부족분(error detail `plotShortfall: { width, height }`)
+    중 큰 쪽에 4px을 더한다. **모자란 변만 커진다.** 이미 맞는 변은 저자가 준 길이를 유지한다. 측정값은 잰 그대로
+    쓴다(걸음 크기로 자르지 않는다; 한 변 16384px 상한만 있다). 단일 chart는 측정값으로 자라므로(실패한 layout이 잰 변,
+    4px 여유, 측정이 두 변을 말하면 두 변) 몫으로 그려지는 view처럼 가장 작은 정수 pixel까지 이분하지는 않는다.
+  - 한쪽만 커진 결과가 치우치면 요청한 모양을 함께 시도한다. 성공한 크기에서 두 변의 성장 배율
+    (`width / requestedSize.width`, `height / requestedSize.height`) 중 큰 쪽이 작은 쪽의 2배를 넘으면, 같은 넓이의
+    요청 종횡비 크기(`scale = sqrt(두 배율의 곱)`, 각 변 `ceil(requested × scale)`)를 시도한다. 담지 못하면 `scale`을
+    1.25배씩 키워 다시 시도하되, 긴 변이 한쪽만 커진 크기의 긴 변 이상이 되거나, 넓이가 한쪽만 커진 크기의 2배를
+    넘거나(`SHAPE_AREA`), 16384px에 닿으면 멈추고 한쪽만 커진 크기를 그대로 쓴다. 담는 크기를 찾으면 마지막으로 실패한 `scale`(처음에는 1) 쪽으로 세 번 이분해 담는 가장 작은
+    크기를 쓴다. 그래서
+    다른 방향의 공간을 얻으면 다시 감기는 내용(여러 열로 감기는 legend, 줄바꿈되는 title)은 더 작고 요청한 모양에
+    가까운 Canvas를 얻고, 그렇지 않은 내용(row가 많은 table, 변을 따라 멀리 옮긴 title)은 모자란 변만 커진다(예: 200×140
+    chart의 title을 `alongOffset: -10000`으로 옮기면 10196×174이지 10154×7108이 아니다). 이 규칙은 chart 종류나 guide
+    위치를 보지 않는다. 16384px 상한, 정수 pixel, `requestedSize`, `canvas-grown` finding은 그대로다.
+  - 측정값이 더 요구하지 않거나 측정으로 세 번 시도해도 모자라면 각 변을 `max(1.5배, +64px)`로 키우고, 성공하면
+    실패했던 크기 쪽으로 두 번 절반씩 되돌린다. 측정값에 따른 성장이 한 변에서 64px을 넘었을 때도(넓어진 Canvas에서
+    side legend가 더 적은 열로 다시 감겨 측정이 과장된 경우) 같은 방식으로 두 번 절반씩 되돌린다. 최대 8회 시도한다.
+  - Plot이 좁아지면서 다시 감기는 guide(top/bottom legend)가 있어도 성장은 측정값을 넘지 않는다. 해석기는
+    측정된 예약에서 추정한 수렴점으로 건너뛰되, 그 추정이 plot을 최소 크기 아래로 만들면 측정된 한 걸음만 쓴다.
+  - 한 변의 상한은 16384px이다(raster surface의 한계). 저자가 이미 그보다 크게 준 변은 그대로 둔다. 상한까지
+    커져도 담지 못하면 첫 실패 메시지 뒤에
+    `Growing the Canvas to <W>×<H> (at most 16384 pixels a side) did not make the room.`을 붙여 거부한다.
+  - 저자가 준 크기는 `materializationConfigs.canvas.requestedSize: { width, height }`에 남는다. **이후의 모든 guide
+    transaction은 그 크기에서 다시 시작한다.** 따라서 큰 guide를 지우거나 줄이면 Canvas는 저자가 준 크기로 돌아오고
+    `requestedSize`는 사라진다. 같은 차트는 편집 순서와 무관하게 같은 크기가 된다.
+  - **Canvas 크기는 현재 내용과 저자가 준 크기의 함수다(이력의 함수가 아니다).** Canvas를 소유하는 단일 chart
+    (`responsive` 또는 `plot` Canvas, composition·facet cell 아님)에서 최상위 요청이 guide layout transaction을 거치지
+    않고(`removeLegend` 등) Canvas config나 top-level graphic의 ink bounds를 바꾸면, 요청 직후 같은 transaction을 한 번
+    실행한다(core request invariant, `src/materialization/guides/layout.js`). 그래서 guide를 추가했다 지우면 Canvas,
+    margin, plot이 그 guide가 없던 chart와 정확히 같다.
+  - `editCanvas`의 layout 옵션(`width`, `height`, `margin`, `plot`, `responsive`, `layout`)은 커진 크기가 아니라
+    저자가 준 크기를 기준으로 해석한다. `background`만 바꾸는 편집은 layout을 다시 하지 않는다(ink와 layout config가
+    바뀌지 않으므로 위 invariant도 실행하지 않는다).
+  - Margin만으로 Canvas를 넘는 크기(`createCanvas({ width: 120, height: 90 })`와 기본 margin, `editCanvas({ width: 10 })`,
+    `editCanvas({ margin: 300 })`)도 같은 규칙이다. Strict가 아니면 거부하지 않고 성장한 상태에서 시작해 위 단계를 탄다.
+  - `layout: "strict"`, exact-inner `plot`, 저자가 준 `responsive` 정책에서는 성장하지 않는다.
+  - `width`/`height`가 양의 유한수가 아니면 `Canvas width must be a positive finite number.`로 거부한다(이전에는
+    `Responsive minPlotSize ...`라는 무관한 메시지였다).
+- 채택은 저자의 결정이 아니다: `editCanvas({ plot })`, `editCanvas({ layout: "strict" })`, 명시적 `responsive`
+  옵션은 별도 해제 없이 채택 상태를 교체한다. `responsive: false`는 authored margin 배치로 돌아가며, 그 상태에서
+  다시 안 들어가면 다시 채택한다. 같은 이유로 `plot`과 `responsive`는 서로 다른 호출에서는 상대를 교체하고,
+  한 호출에 둘을 함께 주는 것만 거부한다.
+- 채택된 layout에서 저자가 준 거리는 최소값이다. 숫자로 준 legend `offset`과 axis title `offset`은 같은 변의 axis
+  lane(선·눈금·라벨·제목)을 지나지 못하면 그 lane 바깥 8px로 밀린다. Config에 저장된 값은 바뀌지 않으므로 공간이
+  생기면 저자가 준 위치로 돌아온다.
+- 채택된 layout의 text 폴백(저장되는 것은 결과뿐이고 저자의 config는 그대로다):
+  - Mark나 mark label처럼 guide가 아닌 ink는 저자의 data·scale·margin이 놓는다. Layout은 guide의 자리만 만들고
+    mark ink 때문에 Canvas를 키우거나 다시 배치하지 않는다(clip된 mark, 저자가 준 좌표, screen anchor 포함).
+    Canvas 밖으로 그려져 잘리는 ink는 어떤 layout에서든 `drawn-outside` (`canvas-overflow`) inspection finding이
+    변마다 넘친 양을 보고한다(`drawnInkOverflow`). Canvas가 없거나
+    bounds가 유한하지 않은 경우는 공간 부족이 아니며 `missing-resource`/`bad-value`로 거부한다. Exact plot의 margin이
+    16번 자라도 guide를 담지 못하면 `layout-unsatisfied`와 남은 `canvasOverflow`로 거부한다.
+    Evidence: `test/unit/layout/canvas-overflow-typing.test.js`, `test/contracts/append-only-editing.test.js`.
+  - Canvas pixel에 고정된 ink(`space: "screen"` annotation, item lineage `kind: "screen"`)는 margin을 바꿔도 움직이지
+    않으므로 margin solve(adopted/responsive의 following ink, exact plot의 필요 margin)에 넣지 않는다. 그 ink는 저자가 준
+    pixel에 그대로 그려지고, 이후 guide는 plot 기준으로 배치된다(`src/materialization/pinnedInk.js`,
+    `test/unit/actions/canvas/layout-history.test.js`: 네 모서리와 중앙 × legend 유무 × 기본·exact plot·responsive).
+  - Text frame: 채택된 Canvas와 저자가 준 `responsive` Canvas에서는 Canvas 전체, strict가 아닌 exact-inner `plot`
+    Canvas에서는 plot에 저자가 준 margin(`requestedMargin`)을 더한 영역이다. Strict Canvas에는 frame이 없다.
+  - Top/bottom chart title은 frame 폭보다 넓은 줄을 frame에 맞춰 단어 단위로 줄바꿈한다(`maxWidth`가 authored된
+    경우 제외).
+  - Axis title은 축 방향 frame 길이보다 길면 그 길이에 맞춰 줄바꿈한다. Facet cell의 axis title도 cell frame에 맞춰
+    줄바꿈한다.
+  - 줄바꿈 여부는 측정한 한 줄이 남은 공간(frame 가장자리 clearance 제외)을 넘는지로만 정한다. 들어가는 줄은 그대로
+    두고, 줄바꿈할 때만 측정 오차용 여유(0.88)를 둔 폭으로 감는다(예: exact plot 320×240, left margin 65의 22px
+    title 298px은 남은 337px에 들어가 한 줄로 남는다; `test/charts/linked-composition/primitive.test.js`).
+  - Legend: side legend는 Canvas 높이, plot 모서리(in-plot) legend는 plot 높이에 맞춰 가장 적은 열로 감긴다.
+    Top/bottom legend는 행으로 감긴다. 저자가 쓴 `columns`는 그대로다. 이 규칙은 strict Canvas에도 같다.
+  - Axis label은 `responsive` 정책을 주지 않아도 기본 정책(wrap → skip → rotate)을 쓴다. 단, 단어 중간에서는
+    끊지 않으며("1850"을 "185"/"0"으로 나누지 않는다), discrete x축은 일부 라벨을 건너뛰기 전에 전체 라벨 회전을
+    먼저 시도한다. 선택된 단계는 label config의 `responsiveResult`에 남는다. 작성자가 준 배치(`maxWidth`, `wrap`,
+    `rotation`)로 그대로 들어가는 label은 줄 수 제한 없이 authored 상태를 유지하고 기록을 남기지 않는다. 기본 정책의
+    줄 수 제한은 정책이 스스로 만든 줄바꿈에만 적용한다.
+  - 폭 추정은 실제 글꼴보다 좁을 수 있어 줄바꿈 폭에 12% 여유를 둔다.
+- Measured layout 해석기는 최대 8회 측정한다. Reservation이 기하급수적으로 수렴하는 경우(plot보다 넓은 bottom
+  legend 등) 수렴 한계를 외삽해 다음 후보로 쓴다. Canvas에서 Canvas 크기 이상 떨어진 ink(domain 밖 reference
+  line 등)는 reservation 계산에서 Canvas 경계로 자른다.
+- `layout: "strict"`: margin이 정확한 계약이다. 들어가지 않는 guide는 기존 메시지 그대로 거부한다.
+  채택된 Canvas에 `"strict"`를 주면 authored margin 배치로 돌아가고, 그 margin이 모든 guide를 담지 못하면
+  그 편집이 거부된다.
+- 담을 수 없을 때(`layout: "strict"`가 아닌 경우 8회의 성장으로도 담지 못함): 첫 실패 메시지 뒤에
+  `The <W>×<H> Canvas cannot hold its guides and a plot of at least <w>×<h>. Enlarge it with editCanvas({ width, height }), shorten or shrink the text, or use editCanvas({ plot: { width, height } }) so the Canvas grows around a fixed plot.`
+  를 붙이고, 성장을 시도한 경우 위 `Growing the Canvas to ...` 문장을 이어 붙여 거부한다. Error details에
+  `reason: "guide-space"`, `canvas`, `minPlotSize`, `measuredLayout`, 그리고 측정된 경우 `plotShortfall`과
+  `requiredCanvas`를 싣는다. State는 바뀌지 않는다.
+- 범위: 단일 unit chart만 채택한다. Exact-inner `plot`은 기존처럼 Canvas를 키우고, facet cell과 composition
+  child는 owner의 layout을 따른다(COMPOSITION.md의 "Room inside facets and compositions").
+- Exact-inner `plot` Canvas의 외부 크기는 정수 pixel이다. Plot과 margin의 합이 정수가 아니면 올림하고 남는
+  부분은 right/bottom margin에 더한다. Plot 크기와 left/top margin은 저자가 준 그대로다.
+- Strict가 아닌 exact-inner `plot` Canvas도 axis label에 위 기본 폴백(wrap → rotate/skip)을 쓰고 margin이 그만큼
+  커진다. 회전 단계는 줄바꿈해 회전한 label 다음에 한 줄 그대로 회전한 label(`maxWidth`는 가장 넓은 label)을
+  시도한다. 폴백이 모두 실패하면 작성된 label 그대로의 충돌 메시지(`The x-axis labels overlap each other.` 등)로
+  거부한다. `layout: "strict"`인 exact-inner `plot`은 label을 쓴 그대로 두고 거부한다.
+- Exact-inner `plot` Canvas의 margin은 매 layout마다 다시 계산한다: 저자가 준 margin(`requestedMargin`)이 최소이고,
+  현재 ink가 plot 밖으로 나간 거리(quarter pixel 올림)가 그보다 크면 그 값이다. 그래서 guide를 지우거나 줄이면
+  margin과 외부 크기가 줄어든다. `editCanvas({ plot: false })`와 `editCanvas({ margin })`은 커진 margin이 아니라
+  저자가 준 margin에서 시작한다.
+- Exact-inner `plot` Canvas에서 plot 안에 들어가야 하는 것(in-plot legend, table, packed point 등)이 plot에 들어가지
+  않으면 같은 메시지 뒤에 `The <w>×<h> plot you gave cannot hold it. Give it a <W>×<H> plot with editCanvas({ plot: { width: W, height: H } }), or use editCanvas({ plot: false }) so the Canvas keeps its outer size and grows to hold it.`
+  를 붙여 거부한다(측정하지 못하면 `a larger plot with editCanvas({ plot: { width, height } })`, strict이면
+  `plot: false` 문장은 없다). Details: `reason: "guide-space"`, `use: "editCanvas"`, 측정된 경우
+  `requiredPlot: { width, height }`(정수 pixel, plot + `plotShortfall`의 올림)과 `plotShortfall`.
+- 회전된 여러 줄 label은 읽는 방향을 가로질러 줄을 나란히 쌓는다. 같은 띠에 두 줄을 겹쳐 그리지 않는다.
+- Owner를 지우고 다시 만드는 편집기(`editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot`,
+  `switchCategoryMark`)는 하나의 guide layout transaction이다. 제거와 재생성 사이의 중간 상태는 layout
+  되지 않으므로 measured layout에서도 동작한다.
+- Evidence: `test/unit/actions/canvas/guide-space-adoption.test.js`,
+  `test/unit/actions/canvas/adopted-layout-fallbacks.test.js`,
+  `test/unit/actions/canvas/canvas-growth.test.js`,
+  `test/unit/actions/canvas/plot-space-growth.test.js`(치우친 성장의 요청 종횡비 후보, 다시 감기지 않는 내용의 한쪽
+  성장 포함), `test/unit/layout/canvas-space.test.js`.
+
+### Space refusals on a default Canvas
+
+기본 Canvas(`layout: "strict"`가 아님)에서는 공간이 모자라다는 이유로 요청을 거부하지 않는다. 규칙은 하나다.
+
+- 공간이 더 있으면 해결되는 거부는 발생 지점에서 layout `reason`(`guide-space`, `label-overlap`,
+  `canvas-overflow`, `guide-collision`, `layout-unsatisfied`)을 싣고, 측정할 수 있으면 `plotShortfall`
+  (plot이 더 필요한 폭·높이) 또는 `requiredCanvas`를 싣는다. 메시지 문자열은 판단에 쓰지 않는다.
+- 저자가 쓴 최상위 요청이 guide layout transaction 밖에서 이런 이유로 거부되면(예: mark가 plot보다 큰 경우) 같은
+  요청을 transaction 안에서 다시 실행한다. 그래서 mark와 table도 "authored margin → measured layout → margin
+  해제 → Canvas 성장" 순서를 탄다. Transaction을 이미 거친 거부는 다시 실행하지 않는다. Trace에는 저자의
+  요청 하나만 남는다.
+- 이 규칙으로 기본 Canvas에서 성장하게 된 거부: table의 row가 viewport보다 높음, 고정 column 폭 합이 viewport보다
+  넓음, 남는 폭을 나눠 받는 column이 생략 표시(…)도 담지 못함; beeswarm/point packing의 glyph 겹침; pyramid label;
+  in-plot(corner) legend와 gradient group이 plot inset에 안 들어감; top/bottom의 두 block legend가 plot 폭보다
+  넓음; legacy-bottom legend lane; polar theta/radial label이 겹치거나 Canvas 밖으로 나감.
+- 기본 Canvas에서도 유지하는 거부(저자가 정확한 값을 준 경우와 Canvas 크기로 해결되지 않는 경우):
+  - `layout: "strict"`의 모든 거부.
+  - Exact-inner `plot` Canvas에서 `at`/명시적 `offset`으로 둔 legend group이 Canvas를 벗어나는 경우
+    (`reason: "canvas-overflow"`, `requiresExplicitCanvas: true`; fixed outer Canvas에서는 같은 자리를 위해 Canvas가
+    커진다), 열로 감아도 exact-inner `plot`에 들어가지 않는 in-plot legend와 table(위 `use: "editCanvas"` 안내), 같은
+    편집에서 side legend에 직접 쓴 `align`/`titlePosition`(`reason: "fixed-placement"`, `use: "editLegend"`).
+    Exact plot에서 저자가 쓴 offset 때문에 두 guide가 겹치는 `guide-collision`(예: 숫자 axis title offset 위로 커진
+    label)은 더 큰 plot으로 풀리지 않으므로 `editCanvas` 안내를 붙이지 않고 원래 메시지를 유지한다.
+  - 음수 chart title `offset`이 title을 plot 위로 옮기거나(plot에서 잰 배치: 채택·responsive·exact plot Canvas의 모든
+    변, strict의 bottom) Canvas 가장자리 밖으로 옮기는(strict의 top/left) 경우. Margin이나 Canvas 성장으로 해결되지
+    않으므로 성장을 시도하지 않는다. 메시지는 `Chart title requires more <side>-margin space. Its offset <o> moves it <d> px over the plot`
+    (또는 `past the Canvas edge`)`, which no margin or larger Canvas cures. Use editTitle({ offset: <n> }) or a larger offset.`
+    이고 details는 `code: "invalid-value"`, `reason: "guide-collision"`(가장자리 밖이면 `"canvas-overflow"`와
+    `canvasOverflow`), `optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`다.
+  - Strict title이 자기 변이 아니라 옆 가장자리를 넘으면(긴 top title이 오른쪽으로) 메시지는
+    `Chart title extends past the right edge of the Canvas.`처럼 넘은 변을 말한다.
+  - 저자가 준 `responsive` Canvas 정책과 axis label `responsive` 정책이 만족되지 않는 경우(성장 후에도 실패하면 거부).
+  - Table: 저자가 폭을 쓴 column이 생략 표시를 담지 못함, `rowHeight`가 `fontSize`보다 작음.
+  - Facet: `topLane: "shared"`의 충돌, 줄바꿈한 뒤에도 들어가지 않는 side role header, plot spacing에서 방을 내준 뒤에도
+    남는 guide 충돌.
+- `inspectProgram().findings`는 `requestedSize`가 있는 Canvas마다
+  `{ severity: "info", code: "canvas-grown", reason: "guide-space", message }`를 낸다. Message는 요청한 크기와 커진
+  크기, 그리고 `editCanvas({ layout: "strict" })`를 안내한다. Composition child는 child path를 함께 적는다.
+- `inspectProgram().findings`는 plot 편집을 거쳐 다른 변수 위에 남은 저자의 축 제목마다
+  `{ severity: "info", code: "authored-state-kept", reason: "axis-title-kept", resource: { kind: "guide", id }, use, message }`를
+  낸다(COMPLETE_CHARTS `editPlot`). `use`는 `editXAxisTitle` 또는 `editYAxisTitle`이다.
+- `inspectProgram().findings`는 `skip` 정책으로 row를 뺀 mark마다
+  `{ severity: "info", code: "missing-input", reason: "missing-skipped", resource: { kind: "mark", id }, message }`를,
+  다른 dataset에서 파생됐지만(`source`) 어떤 mark, resource, 다른 dataset, plot/mark config도 읽지 않는 dataset마다
+  `{ severity: "info", code: "unused-resource", reason: "unread-data", resource: { kind: "dataset", id }, message }`를 낸다.
+  Message는 그 dataset을 그리는 `data` 또는 `removeData({ id })`를 안내한다. Evidence:
+  `test/unit/actions/charts/missing-values-draw.test.js`, `test/unit/inspection-unread-data.test.js`.
+- `inspectProgram().findings`는 편집이 잠시 치운 것에 대해 기다리는 저자의 결정(`materializationConfigs.dormant`,
+  `src/actions/marks/dormantDecisions.js`)마다 `{ severity: "info", code: "authored-state-kept", reason, resource: { kind:
+  "mark", id: plot }, use, message }`를 낸다. `reason`은 `order-waiting`(어느 position도 보이지 않는 field의 category
+  순서), `legend-title-waiting`(더는 encode되지 않은 field의 legend 제목), `part-paint-waiting`(꺼졌거나 다른 mark type으로
+  그려진 part의 paint), `binding-waiting`(part에 묶은 data)이다. `use`는 그 결정을 되돌리는 call이다: plot의 `editPlot`,
+  part를 만든 record의 편집기(`["pts", "regression"]` → `editRegression`), 또는 `bindMarkData`. 축 제목의
+  `axis-title-kept`와 같은 code이며 finding의 이름은 code와 reason의 쌍이다.
+- `inspectProgram().findings`는 그리기 전에 요청대로 그려지지 않을 것을 말한다: item이 없는 mark마다 `{ code: "empty-mark",
+  reason: "no-items" }`, plot 밖에 놓여 잘리는 item이 있는 mark마다 `{ code: "clipped-items", reason: "outside-clip", use:
+  "editScale" }`, 그리고 graphicSpec에 image, font를 가진 text, shadow가 있으면 종류마다 `{ code: "preparation-required",
+  reason: "image-preparation" | "font-preparation" | "shadow-preparation", use: "prepareImageRendering" |
+  "prepareFontRendering" | "prepareShadowRendering" }`. Canvas `render`(shadow는 SVG renderer도)는 그 준비 뒤에만 그린다.
+  PNG/PDF renderer는 스스로 준비한다. Evidence: `test/unit/inspection-resources.test.js`.
+- `listResources(program, { childPath? })`는 plot, plot이 아닌 mark(part는 `plot`), dataset(chart가 파생한 것은 `owner`),
+  scale, coordinate, guide(`axis.x`, `grid.horizontal`, `legend.color`, `title`), stored resource를 저자가 쓴 id로 내고,
+  각각 `edit`, `remove`, 그 call에서 그것을 가리키는 option `address`(제거가 다르게 가리키면 `removeOptions`), 아직
+  읽는 것 `usedBy`를 붙인다. Composition은 view마다 `childPath`와 함께 이어서 낸다. `listPlots`도 composition에서
+  view의 plot을 `childPath`와 함께 낸다. 조립한 mark를 `editPlot`이 plot으로 읽으면 편집기는 `editPlot`이다
+  (`registerPlotReader`, `src/selectors/markOwners.js`).
+- `comparePrograms`의 `modify` change는 `differences: [{ path, before?, after? }]`를 가진다. Mark의 그려진 item은 다른
+  것이 바뀌지 않았을 때만 비교한다. 16개보다 긴 배열은 `{ length }`, 24개를 넘으면 `truncated: true`.
+- 저자가 부른 top-level request node(view에 scope된 call 포함)는 `args`(배열은 `<key>Count`로 줄인 요약)가 저자가 쓴
+  option과 다를 때 그 option을 그대로 `request`로 가진다. 같으면 `request`가 없다. 쓴 값이 plain data(문자열, 유한한
+  수, boolean, null, 배열, plain object)가 아니거나 4096개를 넘으면(큰 dataset, program, 함수) `request: null`이다.
+  `recordedCalls(program)`(`ggaction/persistence`)는 `{ action, options }`(`request ?? args`)를 순서대로,
+  `request: null`인 call은 `{ action, replayable: false, summary }`를 낸다. 모두 replayable이면 새 `chart()`에서 차례로 부른 결과는 `sameChart`로 같다. 편집 가능한
+  snapshot은 `request`를 저장·검증한다. Evidence: `test/unit/persistence/recorded-calls.test.js`.
+- `describeAction`의 정적 기술은 action card의 `editableVia`(그것이 만든 것을 바꾸거나 지우는 action)를 낸다.
+- `describeAction`은 card의 `layer`를 내고, 내부 action(`ACTION_INDEX.internal`)은 실행하지 않고 `unsupported`,
+  `reason: "internal-action"`으로 답한다. card option의 `advanced: true`(`prepared`, `requestToken`, `dependents`,
+  `sourceBinding`, `population`, `scaleDomain`)는 `advancedOptions`에 이름만 나오고 call이 그 option을 쓸 때만
+  `parameterDefinitions`에 나온다. `listActions()`는 모든 built-in action을 `layer`(내부는 `"internal"`), `entryPoints`,
+  `wraps`, `lifecycle`, `editableVia`, `advancedOptions`와 함께 낸다. Evidence: `test/unit/inspection/action-layers.test.js`.
+- 저자가 쓰지 않은 다른 모든 자동 layout 결정도 같은 경로로 `severity: "info"` finding이 되며 `resource`는 그 guide다
+  (`src/materialization/guides/layoutAdaptations.js`):
+  - `labels-adapted`(`reason: "label-overlap"`): axis label config의 `responsiveResult.stage`가 `native`가 아님.
+    Message는 축, 줄바꿈 여부, 그려진 label 수(`every 2nd label is drawn (40 of 80)`), 회전 각도를 말한다.
+  - `title-wrapped`(`reason: "guide-space"`): authored `maxWidth`가 없는 chart title·subtitle·axis title이 쓴 줄보다
+    많은 줄로 그려짐.
+  - `legend-wrapped`(`reason: "guide-space"`): authored `columns`가 없는 legend(legacy-bottom 제외)가 여러 열(side,
+    corner) 또는 여러 행(top/bottom)으로 감김. Message는 `editLegend({ columns })`를 안내한다.
+  - 그런 결정이 없는 chart는 finding이 없다.
+- Evidence: `test/unit/actions/canvas/layout-history.test.js`(guide 추가→제거가 정확히 원래 크기, exact plot의 label
+  폴백, `requiredPlot` 안내, 자동 결정 finding, 음수 title offset),
+  `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/core/action-registries.test.js`,
+  `test/unit/inspection.test.js`, `test/unit/table-plot.test.js`, `test/unit/materialization/table-content.test.js`,
+  `test/unit/pyramid-plot.test.js`, `test/unit/actions/marks/point-packing.test.js`,
+  `test/unit/actions/guides/polar-axis-actions.test.js`.
 
 ## `editCanvas`
 
@@ -98,8 +369,12 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 정규화 anchor/snapshot 임시 assignment는 outer owner가 완성한 뒤 검사한다.
 증거: `test/unit/actions/canvas/frame-admission.test.js`와 기존 responsive/route lifecycle tests.
 
-- Signature: `editCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive? })`
-- 목적과 필수 state: 기존 Canvas의 한 개 이상 property를 immutable하게 편집한다.
+- Signature: `editCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive?, layout? })`
+- `layout`: `"auto" | "strict"`. 생략하면 현재 정책을 유지한다. 값 계약은 `createCanvas`의
+  "Guide space on a fixed Canvas"와 같다.
+- 목적과 필수 state: Canvas의 한 개 이상 property를 immutable하게 편집한다. Canvas가 없는 program에서는 같은 option으로
+  `createCanvas`를 wrapped child로 호출해 만든다(LIFECYCLE.md의 singular resource 규칙). 따라서
+  `editCanvas(options)`와 `createCanvas(options)`는 어느 쪽에서든 같은 Canvas를 남긴다.
 - `width`, `height`, `background`, `margin`
   - Status: Implemented. 값 계약은 `createCanvas`와 같다. 생략한 property는 기존 값을 유지한다.
   - Effect: width/height/margin은 auto-range scale을 시작점으로 모든 registered consumer의
@@ -109,20 +384,31 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
     이전 위치와 비교하지 않는다. 실제 title leaf와 최종 guide 검사로 새 상태의 충돌을 거부한다.
     Label-only edit이나 다른 owner의 title은 이 형제 replay 범위에 해당하지 않는다.
 - `plot`: 생략하면 기존 모드를 유지한다. 새 내부 크기 또는 `false`로 전환할 수 있다. 활성 모드에서 margin 편집은 내부 크기를 유지하며 외부 Canvas를 재계산한다.
+  `plot` 없이 outer `width`/`height`를 말하면 나중 말이 정한다: 저장된 exact plot 크기를 놓고 그 outer 크기의 Canvas가
+  되며 plot 크기는 margin에서 유도된다(말하지 않은 쪽 dimension은 현재 outer 값을 유지). 한 요청이 `plot`과
+  outer dimension을 함께 말하면 계속 `Canvas plot dimensions cannot be combined with fixed outer dimensions.`로 거부한다.
+  Evidence: `test/unit/actions/canvas/edit-canvas-short-forms.test.js`.
 - `plotBorder`: 생략하면 현재 설정을 유지한다. `false`는 설정을 비활성화하고 concrete border를 제거한다.
   객체는 complete style configuration이며 partial patch가 아니다. 생략한 style field는 이전 값 대신
   기본 `color: "#ddd"`, `lineWidth: 1`로 돌아간다. 다른 값/배치/검증 규칙은 `createCanvas`와 같다.
   테두리만 편집해도 mark/scales의 의미나 geometry는 바뀌지 않는다. 새 plot 크기에 폭이 맞지 않으면 immutable하게 거부한다.
   - Coverage: `test/unit/actions/canvas/plot-border.test.js`가 omission 보존, complete object reset,
     `false` 제거, bounds 변경과 source/facet replay 및 실패 시 이전 program 보존을 검증한다.
-- 오류: 빈 edit, Canvas 부재, unknown option과 invalid resolved bounds를 거부한다.
+- Composition: composition program의 Canvas는 합성된 Canvas다. `width`·`height`는 그림 전체 크기를 요청하고 view가 그것을
+  나눠 가지며, 그 요청은 이후의 요청 뒤에도 유지된다(COMPOSITION.md의 "Canvas size of a composition"). Facet이 그리는
+  unit의 Canvas 크기도 그림 전체이다. 그 밖의 option은 모든 view에 말한다(LIFECYCLE.md의 Composition views). `createCanvas`도
+  Canvas가 있는 program에서는 `editCanvas`이므로 composition에서 같은 뜻이다. Evidence:
+  `test/unit/actions/composition/composition-views.test.js`, `test/unit/actions/composition/facet-figure-size.test.js`.
+- 오류: unknown option과 invalid resolved bounds를 거부한다. 빈 edit는 chart를 그대로 반환한다(LIFECYCLE.md의
+  Requests that ask for nothing). Canvas 부재는 오류가 아니다(위 참조).
 - Coverage: `test/unit/actions/canvas/edit-canvas.test.js`가 partial edit, margin-only edit,
   auto/explicit range 차이와 rematerialization을 검증한다.
 
 ### Formal values — `editCanvas`
 
-- Implemented: `editCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } })`; 최소 한 property가 필요하다.
-- Proposed (NOT IMPLEMENTED): `createCanvas`의 `"auto"` dimension/margin과 동일하다.
+- Implemented: `editCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } })`; 빈 요청은 chart를 그대로 반환하고, Canvas가 없으면 같은 option의 `createCanvas`다.
+- Implemented: `margin: "auto"`(전체 또는 방향별)와 `null`은 적어 둔 margin을 측정된 기본 margin으로 되돌린다.
+- Proposed (NOT IMPLEMENTED): `createCanvas`의 `"auto"` dimension과 동일하다.
 
 ### Value coverage — `editCanvas`
 
@@ -134,7 +420,10 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - `background`
   - ✅ Covered: background-only edit가 scale/mark/guide를 rematerialize하지 않음.
 - Empty options
-  - ✅ Covered: `{}` rejection.
+  - ✅ Covered: `{}`는 chart를 그대로 반환한다.
+- Missing Canvas, outer size over a plot size
+  - ✅ Covered: Canvas 없는 program에서의 생성, plot-mode Canvas의 outer size 교체, plot size로의 복귀와 한 요청의
+    동시 지정 거부. Evidence: `test/unit/actions/canvas/edit-canvas-short-forms.test.js`.
 - Proposed values는 `createCanvas`의 responsive/auto 후보와 동일하다.
 - Evidence: `test/unit/actions/canvas/edit-canvas.test.js`.
 
@@ -143,15 +432,30 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - Signature: `fitCanvas({ padding?, minPlotWidth?, minPlotHeight?, iterationLimit?, overflow?, align? } = {})`
 - 목적과 필수 state: Full unit program의 기존 Canvas와 현재 layout resource를 기준으로 네 margin을
   줄여 plot 영역을 확장한다. Canvas `width`/`height`, semantic state와 explicit resource option은
-  유지한다. Basic에는 노출하지 않으며 composition 호출은 명시적 scope 오류로 거부한다.
+  유지한다. Basic에는 노출하지 않는다. Composition에는 자기 margin이 없으므로 composition 호출은 view마다 말한다
+  (LIFECYCLE.md의 Composition views): 받아들이는 모든 view를 맞춘다.
 - `padding`: 각 edge가 가질 최소 margin인 non-negative finite number이며 기본값은 `0`이다.
-- `minPlotWidth`, `minPlotHeight`: 최종 plot의 양의 finite 최소 크기이며 기본값은 각각 `160`, `120`이다.
-- `iterationLimit`: edge별 probe 상한인 `1..64` 정수이며 기본값은 `32`다.
+- `minPlotWidth`, `minPlotHeight`: 최종 plot의 양의 finite 최소 크기다. 생략하면 나머지 layout이 이 Canvas에 적용하는 최소 크기를 쓴다: 고정 outer size는 author가 준 Canvas 크기의 `min(160, width / 2)`, `min(120, height / 2)`(`adoptedResponsivePolicy`), exact plot mode는 `min(160, plot.width)`, `min(120, plot.height)`라서 author가 준 plot을 이름 붙이지 않은 최소값으로 거부하지 않는다. 명시한 값은 그대로 지킨다(`defaultMinimumPlot`, `src/actions/canvas/fitting.js`).
+- `iterationLimit`: fit의 probe 상한(fallback search에서는 edge별 상한)인 `1..64` 정수이며 기본값은 `32`다.
 - `overflow`: `"error" | "report"`, 기본값은 `"error"`다. Error는 원자적으로 거부한다. Report는
   마지막 유효 margin을 적용하고 `materializationConfigs.fitting.result`에 `"overflow"` 상태와 issue를 저장한다.
-- Effect: top→right→bottom→left 순서로 0.25px 격자의 bounded binary search를 수행한다. 각 probe는
-  `editCanvas({ margin })`의 기존 consumer rematerialization과 guide collision 검증을 사용한다.
+- Effect: margin은 탐색이 아니라 측정한 extent로 푼다(`src/actions/canvas/fitMargins.js`). 먼저 네 edge를 모두
+  floor(`padding`)에 둔 probe 하나를 묻는다. Measured layout은 거기서 guide를 담으므로 그 하나로 끝난다. 거부되면
+  지금 chart가 측정하는 margin(`measuredMargins`: 각 side margin에서 ink가 Canvas edge까지 남긴 room을 뺀 값)을 묻고,
+  거부가 알려 준 Canvas overflow만큼 그 side를 키운다. 처음 성립한 probe는 이전 chart와 비교해 한 번 더 측정한다
+  (plot과 함께 움직이는 ink와 Canvas의 자리에 그려지는 ink — 예: edge에 놓인 axis title — 를 구분). 그 margin이
+  성립하면 그것을, 아니면 성립한 margin을 쓴다. 따라서 fit은 원래 margin과 관계없이 probe 2–3번이며, 마지막 probe가
+  만든 layout을 그대로 돌려준다(rebuild를 다시 하지 않는다). 아무것도 측정하지 못한 거부(guide끼리 겹침)만
+  top→right→bottom→left 순서의 0.25px 격자 search로 넘어간다. 맞춘 margin은 mark를 포함해 그려진 모든 것을 담는다.
+  각 probe는 `editCanvas({ margin })`의 기존 consumer rematerialization과
+  guide collision 검증을 사용한다. Probe는 "이 margin이 guide를 담는가" 하나만 답한다: layout이 room에 대해 type을 준
+  거부(`reason`이 `LAYOUT_REASONS`, `src/core/refusals.js`)만 그 답이고(`reason`, `canvasOverflow`를 읽는다),
+  그 밖의 오류(type 없는 Error 포함)는 삼키지 않고 던진다.
   성공 결과는 normalized policy, final margin/plot, probe 수, status, issue, layout signature를 저장한다.
+  `status`는 `"fit" | "overflow" | "unfitted"`다. 현재 margin이 guide를 정확히 담지 못하는 edge는 그대로 두고
+  `result.unfitted: [{ side, message, reason? }]`에 기록하며 `"fit"`으로 보고하지 않는다.
+- Fixed-outer Canvas에서 `align: "center"`는 plot을 가운데 둔다: 마주 보는 margin을 guide가 요구하는 두 값 중 큰 쪽으로
+  같게 한다(이전에는 `fitCanvas align:center requires exact inner plot sizing.`으로 거부했다).
 - 결정성과 lifecycle: 같은 layout과 policy의 반복 호출은 graphic/config가 정확히 같은 상태로 수렴한다.
   이후 resource가 바뀌면 다음 명시적 `fitCanvas` 호출이 새 signature로 다시 계산한다. 저장된 결과는
   마지막 호출의 기록이며 자동 resize observer나 지속 compiler가 아니다.
@@ -162,13 +466,16 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 ### Formal values — `fitCanvas`
 
 - Implemented: `fitCanvas({ padding?: NonNegativeFinite; minPlotWidth?: PositiveFinite; minPlotHeight?: PositiveFinite; iterationLimit?: Integer<1,64>; overflow?: "error" | "report"; align?: "preserve" | "center" } = {}): ChartProgram`
-- Proposed (NOT IMPLEMENTED): composition-wide fitting.
+- Proposed (NOT IMPLEMENTED): composition 자신의 gap·padding·lane을 줄이는 fitting.
 
 ### Value coverage — `fitCanvas`
 
 - ✅ Covered: fixed Canvas, margin-only child edit, 0.25px output, bounded probes, exact repeated convergence.
 - ✅ Covered: exact-plot automatic reservation reclamation, preserved authored margins, centered outer clearance, persistence and repeat fitting.
 - ✅ Covered: invalid policy, Canvas absence, Full/Basic boundary, minimum plot error/report와 input immutability.
+- ✅ Covered: 모든 floor를 한 번에 묻는 probe(1회로 수렴), authored margin과 무관하게 rebuild 3회 이하, Canvas edge에 닿은 side는 최소(0.25px 덜 주면 거부), mark ink를 자르지 않음, minimum 미충족 거부의 `optionPath`/`plotShortfall`/`use`, fixed-outer
+  `align: "center"`와 반복 수렴, layout 답이 아닌 probe 오류의 전파, `"unfitted"` status와 `unfitted` 기록.
+  Evidence: `test/unit/actions/canvas/layout-status.test.js`.
 - ✅ Covered: semantic/scale-domain/order invariance, explicit-range preservation, Current catalog,
   package와 browser consumer. Auto range는 fitted plot bounds로 재계산한다.
 - Visual boundary는 `fitted-long-labels`에서 explicit final margin primitive와 public fitting 결과의
@@ -179,9 +486,10 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 ## `applyTextMetrics`
 
 - Signature: `applyTextMetrics({ profile })` 또는 `applyTextMetrics({ prepared, requestToken })`.
-- Exact font overload: `await prepareTextMetrics(program,{id,fonts},host)`의 authentic handle을 동일한 원 receiver와 현재 token에 적용한다. Full의 명시 font resource IDs만 해석하며 같은 family/style/weight 두 개는 ambiguous로 거부한다. Host는 `{requestToken,decode,measure,signal?}`이며 저장된 bytes만 decode/measure한다. 기존 schema 1의 입력과 estimate 의미는 아래와 같이 보존한다.
+- Exact font overload: `await prepareTextMetrics(program,{id,fonts,axisLabelReflow?},host)`의 authentic handle을 동일한 원 receiver와 현재 token에 적용한다. Full의 명시 font resource IDs만 해석하며 같은 family/style/weight 두 개는 ambiguous로 거부한다. Host는 `{requestToken,decode,measure,signal?}`이며 저장된 bytes만 decode/measure한다. 기존 schema 1의 입력과 estimate 의미는 아래와 같이 보존한다.
 - Schema 2: `{schemaVersion:2,id,fonts:[{resource:{kind:"font",id,revision},identity:{contentHash,family,style,weight,metricsProviderVersion}}],measurements:[{text,fontFamily,fontSize,fontWeight,fontStyle,width}]}`. 새 authoring object 입력이 아니라 준비 결과의 저장형식이다. 모든 query의 exact binding이 필요하고 누락 시 `metrics-required`, 미등록 tuple은 `unresolved-font`로 실패한다. 추정값으로 통과하지 않는다. `profile`와 `prepared/requestToken` 혼합 및 prepared overload의 scoped target은 거부한다.
 - Closure: 기존 explicit typography rematerializer를 private candidate에서 반복 실행하여 실제 요구 query만 준비한다. 128 UTF-16 units 이하의 missing text는 grapheme prefix도 batch로 측정한다. 고정 상한은 64 bindings, unique 64MiB, 10,000 query, 합계 1,048,576 UTF-16 units, 256 passes다. 상한 전에 callback을 차단하며 지연·abort·mismatched provider/bytes 오류는 원래 state/trace를 보존한다. 새 label query가 필요한 편집은 원자적으로 실패한다. `removeTextMetrics()` → 편집 → 새 exact receiver 준비/적용으로 갱신한다.
+- Axis reflow opt-in: `axisLabelReflow:true`만 현재 Cartesian axis labels의 `maxWidth` 또는 `responsive` 정책에 필요한 유한 wrap query closure를 추가한다. 원 raw tick의 현재 표시 문자열에서 native hard-line/word/grapheme tokenizer를 공유하며, native 공백 정규화 후 연속 grapheme 구간을 보수적으로 준비한다. 중첩 scope의 exact font/text/size tuple을 deduplicate하고 host decode/measure 전에 기존 query/UTF-16 cap 및 10M work를 검산한다. 생략/false는 기존 query 경로 그대로이며 명시 undefined와 nonboolean은 거부한다. 요청 flag·callback은 profile에 저장하지 않고 측정값만 저장한다. 글자·font tuple·bound font 교체 후에는 새 exact receiver에서 opt-in을 다시 준비한다. 이 옵션은 자동 format의 새 중간 문자열이나 모든 animation reflow 지원을 보장하지 않으며 missing query는 계속 `metrics-required`다.
 - Schema 2의 domain text는 실제 선택한 self-contained font bytes를 concrete text에 저장한다. Composition은 parent font resources를 정확히 채택하며 child의 동명 상이 자원을 덮지 않는다. Offline 복원은 resource revision/identity 및 일치하는 concrete font의 byte/provider identity를 검사한다. 독립 primitive text의 다른 font tuple은 extension 소유로 유지한다.
 - 목적과 필수 state: Full unit/composition에서 host가 측정한 text width를 저작용 배치에 적용한다. Canvas 이전에도 적용할 수 있다. Renderer는 기존 concrete text만 그린다.
 - Profile: `{ schemaVersion: 1, id: NonEmptyUserId, measurements: TextMeasurement[] }`. 각 measurement는 정확한 `{ text: string, fontFamily: NonEmptyString, fontSize: PositiveFinite, fontWeight: 100|200|300|400|500|600|700|800|900, fontStyle?: "normal"|"italic", width: NonNegativeFinite }`다. 빈 문자열/빈 measurement 배열/0 width는 유효하다. Root/measurement key는 closed이며 tuple 조합의 중복, 희소 배열, 잘못된 값은 거부한다.
@@ -207,7 +515,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 
 - Signature: `removeTextMetrics()`
 - 효과: active profile을 제거하고 기존 estimate로 같은 dependency closure를 재계산한다. Composition은 root와 descendants의 profile을 제거한다. Profile 이전의 typography나 다른 profile history를 복원하지 않는다.
-- 오류: active profile 없음, unknown/non-object options와 재계산 실패를 거부한다. 원본은 보존한다. Basic entry에는 두 metrics action 모두 없다.
+- 오류: unknown/non-object options와 재계산 실패를 거부한다. Active profile이 없으면 chart를 그대로 반환한다(LIFECYCLE.md). 원본은 보존한다. Basic entry에는 두 metrics action 모두 없다.
 - Evidence: `test/unit/actions/text-metrics.test.js`, `test/contracts/text-metrics-types.test.js`.
 
 ### Formal values — `removeTextMetrics`
@@ -342,7 +650,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 
 ## `removeTheme`
 
-- Signature: `removeTheme()`
+- Signature: `removeTheme(options?: { target })`: 자체 option은 없고 scoped `target`만 받는다.
 - 목적과 필수 state: receiver가 직접 적용한 가장 최근 theme scope 하나를 제거한다.
 - Unit effect: local frame을 제거하고 inherited frame 또는 native family default를 드러낸다.
 - Composition effect: `localOrder`의 newest `self` 또는 `descendants` owner만 제거한다. Descendant
@@ -351,13 +659,13 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   이전 applicable background로 되돌린다.
 - 우선순위와 상호작용: explicit local style과 다른 owner의 frame은 보존한다. 마지막 frame이 사라지면
   theme config를 제거한다. 이전 immutable program과 composition input은 그대로다.
-- 오류: direct active theme이 없거나 option을 전달하면 거부한다.
+- 오류: option을 전달하면 거부한다. Direct active theme이 없으면 chart를 그대로 반환한다(LIFECYCLE.md).
 - Coverage: unit reset, self/descendants newest-scope removal, nested owner-only restoration, explicit style,
   highlight와 facet replay는 theme unit/contract suites가 검증한다.
 
 ### Formal values — `removeTheme`
 
-- Implemented: `removeTheme(): ChartProgram`
+- Implemented: `removeTheme(options?: ScopedTargetOptions): ChartProgram`
 - Proposed (NOT IMPLEMENTED): No proposal. Scope를 지정하는 selective removal은 현재 범위 밖이다.
 
 ### Value coverage — `removeTheme`
@@ -373,9 +681,17 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - Signature: `createData({ id?, values, schema?, keyField?, keyFields?, keys? })`
 - `id`
   - Status: Implemented. Optional user-defined ID다. 첫 dataset에서 생략하면 deterministic role ID
-    `"data"`를 사용한다. Dataset이 이미 있으면 생략은 ambiguous하므로 explicit ID가 필요하다.
+    `"data"`를 사용한다. Dataset이 이미 있으면 생략은 ambiguous하므로 explicit ID가 필요하다. 이 거부는
+    `{ code: "duplicate-id", reason: "duplicate-id", optionPath: "id" }`이고, `"data"` 또는 유일한 source가 있으면
+    그 dataset을 `resourceId`·`target`으로, 바꾸는 call을 `use`로 낸다(`reviseData`, 그 action이 없는 Basic에서는
+    `use` 없음). 기본 ID를 쓰는 모든 create action이 같은 규칙을 따른다: 번호 ID를 만들지 않고 `duplicate-id`와
+    그 역할을 가진 resource의 editor를 낸다.
     명시한 ID는 지원 문자 규칙을 통과하고 기존 dataset과 중복되지 않아야 한다.
-  - Effect: `semanticSpec.datasets`의 key 역할을 하며 성공 후 current data가 된다.
+  - Effect: `semanticSpec.datasets`의 key 역할을 하며 성공 후 current data가 된다. 모든 top-level request 뒤
+    `context.currentData`는 author의 dataset을 가리킨다: chart action이 자기 mark를 위해 만든 dataset(dot plot의
+    summary, regression fit, plot의 filter view)은 current data가 되지 않고 그 dataset이 읽는 author dataset으로
+    돌아간다(`src/actions/data/currentData.js`, `authoredDataset`). 그래서 `data` 없이 덧붙인 plot은 author가 만든
+    data를 읽는다.
 - `values`
   - Status: Implemented. 필수 dense array이며 모든 index의 row는 plain object여야 한다.
     빈 배열과 nested array/plain-object cell은 허용한다. 함수, class instance, cycle은 저장하지 않는다.
@@ -383,6 +699,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   - Effect: caller-owned 값을 deep clone/freeze하여 immutable source dataset으로 저장한다.
     graphic output은 만들지 않는다.
 - 원본 행 키와 schema의 `name`은 빈 문자열·공백을 포함하여 손실 없이 보존한다. 미사용 빈 열을 제거하거나 이름을 바꾸지 않는다. 명시 schema의 누락 열, 중복 이름, storageType/nullable/optional 검사는 그대로다. 빈 키를 포함한 행도 현재 editable snapshot 형식으로 저장·복원한다.
+- 명시 schema field는 선택적으로 `title`(non-empty string)과 `format`(값 format 문자열: `[$][,][.precision][f|%|e]` 또는 UTC `%…`)을 가진다. 필드를 보여 주는 곳은 이것을 한 번 선언된 표시로 읽는다: 축 제목(aggregate면 `mean(<title>)`), 범주·연속·size·strokeWidth legend의 추론 제목, `"auto"` 축(Cartesian·polar)·legend label format, live tooltip. 작성된 제목·format이 우선한다. 파생 dataset이 그대로 넘기는 필드는 source의 선언을 따르고, 변환이 만든 필드(lineage가 있는 sum, density 등)는 자기 이름을 쓴다. 잘못된 `title`은 `bad-value`, 잘못된 `format`은 format 오류로 쓴 자리에서 거부한다. Evidence: `test/unit/data/field-display.test.js`.
 - 차트/변환 입력·생성 필드 참조, lineage 입력과 resource ID의 non-empty 검증은 완화하지 않는다. 행 보존 변환·revision·facet·persistence는 빈 셀을 유지하고 summary/fold 등은 기존 열 투영 정책을 따른다.
 - 오류: ambiguous omitted ID, invalid/duplicate ID, non-array와 non-object row를 거부한다.
 - Coverage: `test/unit/actions/data/create-data.test.js`가 empty/multiple data, ownership,
@@ -407,6 +724,22 @@ resolved boundaries, and statistical outputs use group/output role/sample positi
 Window, normalization and imputation record the rows actually used in their calculations. Unsupported lineage is rejected.
 
 Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data/row-lineage.test.js`, `test/unit/core/item-identity.test.js`.
+
+Allocated identity is bookkeeping, not meaning. `programMeaning(program)` from `ggaction/inspection` returns the frozen
+`semanticSpec`, `graphicSpec`, `compositionSpec` (when present) and recursive `children` of a closed program with that
+identity removed: dataset logicalId/revision/allocationId/rowKeys/nextGeneratedKey/lineage and generated keySpec, item
+`identity`, the logicalId of data references and logicalDataId of row references proven to point at a dataset of the same
+program, generated row keys as `row:<index>`, item-ID digests as the item's index, and the allocation namespaces inside
+observed graph edge keys, the row identity of resource results (geometry, joins, routes, closures) and table cell IDs. Orphaned or mismatched references keep their identity.
+`sameChart(a, b)` is true exactly when the two meanings are structurally equal (key order and `undefined` members
+ignored, Dates by time). Trace, context, settings and caches are not part of the meaning. Both reject anything but a
+closed Full or Basic program. Evidence: `test/unit/inspection/program-meaning.test.js`.
+
+Screen-anchored Text has no data or named resource lineage. Its concrete identity uses the closed
+`{kind:"screen"}` variant and `[childNamespaces,owner,"item",["annotation","screen"]]` key. The editable
+codec resolves the exact local Text owner and requires its explicit screen anchor; rows and hit resourceRefs
+remain empty. It never synthesizes a dataset revision. Other marks retain their current data/resource validation.
+See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-screen.test.js`.
 
 ### Formal values — `createData`
 
@@ -462,8 +795,15 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
 
 ## `reviseData`
 
-- Signature: `reviseData({ source, id, values, schema?, keys?, rowMap? })`. Full 전용 immutable source revision이다.
-- `source`와 `id`는 필수 explicit user ID다. source는 materialized 원본 dataset이어야 하며 derived snapshot은 거부한다. 새 id는 source와 다르고 dataset/logical owner와 충돌하지 않아야 한다.
+- Signature: `reviseData({ source?, id?, values, schema?, keys?, rowMap? })`. Full 전용 immutable source revision이다.
+- 요청은 snapshot이 아니라 data를 가리킨다. Source는 revision을 거쳐도 하나의 `logicalId`를 유지하므로 `source`로 준 id가
+  이전 revision이면 같은 logical source의 최신 revision을 고친다(이전에는 은퇴한 snapshot을 고쳐 chart가 그대로였다).
+  `source`를 생략하면 chart의 mark가 직접 또는 derived data를 거쳐 읽는 원본이 하나일 때 그것이다. Mark가 없으면 원본
+  dataset 전체에서 고른다. 둘 이상이면 `code: "ambiguous-resource"`, `optionPath: "source"`, `candidates`로, 하나도 없으면
+  `code: "missing-resource"`로 거부한다.
+- `id`를 생략하면 그 source의 첫 revision id에 번호를 붙여 만든다(`sales` → `sales2`, `sales3`). 준 `id`는 explicit user ID
+  규칙을 따른다. source는 materialized 원본 dataset이어야 하며 derived snapshot은 거부한다. 새 id는 source와 다르고
+  dataset/logical owner와 충돌하지 않아야 한다.
 - `values`는 createData와 같은 dense plain-object row 및 immutable cell 계약이다. 외부 값을 복사·동결하며 과거 원본은 보존한다.
 - Effect: 새 source를 createData wrapped child로 만들고, 해당 source의 transitive derived DAG를 기존 transform policy/materializer로 재계산한다. Stable mark/composite ID와 명시적 style을 유지하면서 layer와 typed private data reference 및 logical owner를 rebind한다. Scale/mark/guide/label/highlight를 기존 materialization 경로로 갱신하고 highlight 없는 stored selection도 final item grain에서 검증한다. 참조되지 않는 과거 derived revision은 기존 release lifecycle을 따른다. 원본은 자동 삭제하지 않는다.
 - Unit과 retained-source facet/grid/repeat를 지원한다. Facet은 기존 values/grid/repeat/layout/scale/guide recipe를 보존하여 child를 다시 derive한다. 새로운 category를 자동으로 recipe에 추가하지 않는다. Concat은 명시적 child를 revise한 뒤 replaceCompositionChild로 조합한다.
@@ -477,7 +817,7 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
 
 ### Formal values — `reviseData`
 
-- Implemented: `reviseData<Row extends object>(options: ReviseDataOptions<Row>): ChartProgram`; `source: string`, `id: string`, `values: CreateDataOptions<Row>["values"]`.
+- Implemented: `reviseData<Row extends object>(options: ReviseDataOptions<Row>): ChartProgram`; `source?: string`, `id?: string`, `values: CreateDataOptions<Row>["values"]`.
 - Proposed (NOT IMPLEMENTED): none.
 - No proposal: in-place source overwrite, automatic public revision ID, implicit concat child selection.
 
@@ -497,7 +837,7 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
   program은 참조가 아니다. `context.currentData`만 target을 가리키면 삭제할 수 있고 pointer를
   `undefined`로 만든다.
 - 소유권: mark·statistical facade가 만든 private dataset은 직접 제거하지 않고 owning mark/action을
-  요구한다. Top-level derived action이 만든 standalone logical owner는 logical ID로 제거한다. 이때
+  요구한다(`{ code: "incompatible-resource", reason: "chart-owned", resourceId, target: <plot>, use: "removeMark" }`). Top-level derived action이 만든 standalone logical owner는 logical ID로 제거한다. 이때
   `owner.current` 자기 edge만 제외하며, 외부 edge가 0이면 current snapshot과 owner registry를 함께
   지우고 upstream source는 보존한다.
 - 원자성과 결과: 모든 known-schema edge를 먼저 수집해 `ownerKind`, `ownerId`, canonical path 순으로
@@ -586,6 +926,10 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
 - Effect: wrapped `rebindLayerData`가 semantic consumer transition을 trace에 남기고, 기존 registered
   rematerializer가 새 dataset을 기준으로 concrete state를 수렴시킨다. Source program과 이전 dataset은
   그대로 유지하며 같은 dataset으로의 빈 변경은 거부한다.
+- Plot owner: target이 complete plot의 owner이면 `editPlot({ target, data })`과 같은 revision이다(record가 새 source를
+  가지므로 다음 `editPlot`이 되돌리지 않는다). Plot이 이미 그 dataset에서 그리면 차트를 그대로 반환한다. Plot이 data를
+  만드는 부품(box의 whisker 등)은 `chart-owned`, `use: "editPlot"`으로 거부하고 내부 field 이름을 노출하지 않는다.
+  Raw row를 읽는 부품(raincloud의 points)에 묶은 data는 plot의 dormant decision으로 남아 이후 재생성 뒤에도 유지된다.
 - Coverage: `test/unit/actions/data/bind-mark-data.test.js`가 호환 data 재연결, field/type/definition-only
   rejection, composite lifecycle, full trace와 이전 program 불변성을 검증한다.
 
@@ -668,7 +1012,7 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
   Evidence: `test/unit/actions/data/bootstrap-mean-ci.test.js`, `test/charts/bootstrap-mean-ci/`.
 
 
-- Signature: `createSummaryData({ id, source?, groupBy?, aggregates, members?, weight? })`
+- Signature: `createSummaryData({ id, source?, groupBy?, aggregates, members?, weight?, missing?, empty? })`
 - `id`, `source`: 새 immutable derived dataset ID와 existing materialized source다. `source` 생략 시
   current data를 사용한다.
 - `groupBy`: field name 또는 unique field-name array이며 기본은 `[]`다. Observed group을 source의 첫
@@ -687,6 +1031,22 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
   quantile을 적용하고 실제 row를 복제하지 않는다. Reliability quantile은 equal values의 weight를 합친
   inverse CDF다. Sample denominator는 frequency `W-1`, reliability `W-W2/W`; standard error의 effective
   size는 각각 `W`, `W²/W2`다. Weighted CI와 ordered/nominal aggregates는 명시적으로 거부한다.
+- `empty`: 통계가 정의되지 않은 group(표본 하나의 stdev/variance/stderr/CI, finite 값이 없는 수치 통계)이
+  무엇이 되는지 정한다. 생략하면 row를 유지하고 output field에 값을 쓰지 않는다. `"null"`은 명시적 `null`을,
+  `"identity"`는 sum에 `0`을 쓰고 둘 다 calculation report를 남긴다. `"omit"`은 요청한 aggregate 중 하나라도
+  정의되지 않은 group의 row를 결과에서 뺀다. 모든 row에 숫자가 필요한 mark(point/line/area)는 그러면 통계가
+  정의된 group만 그린다. `"omit"`에서 group이 있는데 어느 group도 통계를 정의하지 않으면
+  `invalid-value`, `reason: "statistic-undefined"`, `statistic`, `field`, `candidates`, `use`로 거부한다
+  (ENCODINGS.md의 단일 규칙). Plot이 스스로 만드는 summary(`createAreaPlot`/`createRadarPlot`/`createHeatmap`의
+  `{ field, aggregate }`, summary로 다시 그린 point, dot/lollipop/dumbbell의 summary)는 `"omit"`을 쓰고,
+  `missing: "break"` area만 row를 유지한다. 다른 값은 `Summary empty must be "null", "identity" or "omit".`로
+  거부한다. `editSummaryData({ target, empty })`가 같은 값을 받는다.
+- 값 없는 summary row를 읽지 못한 mark: 저자가 만든 summary(`empty` 생략)를 point/line/area가 읽다가
+  `Field "<as>" must contain a finite number at row <n>.`로 실패하면 같은 `statistic-undefined` 거부가 되고
+  (`resourceId`와 `target`은 summary, `statistic`/`field`는 그 aggregate), `use`는
+  `editSummaryData({ target, empty: "omit" })`다. Summary를 고치는 `editSummaryData` 요청 자체가 그 상태를 만들면
+  같은 호출에 `empty: "omit"`을 더하라고 말한다. 저자 원본 data의 값 없는 row는 이 규칙의 대상이 아니다.
+  Evidence: `test/unit/actions/data/calculation-policies.test.js`.
 - Effect: normalized `summary` provenance와 concrete values를 같은 호출에서 완성한다. Ungrouped empty
   source는 aggregate identity를 표현하는 한 row를 만들며 `count`는 0이다. Grouped empty source는
   observed group이 없으므로 `[]`다. Missing 수치 결과는 기존 aggregate owner와 동일하게 `undefined`다.
@@ -698,7 +1058,7 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
 
 ### Formal values — `createSummaryData`
 
-- Implemented: `createSummaryData({ id: UserId; source?: UserId; groupBy?: FieldName | readonly FieldName[]; aggregates: readonly SummaryAggregateOptions[]; members?: FieldName; weight?: StatisticalWeight }): ChartProgram`
+- Implemented: `createSummaryData({ id: UserId; source?: UserId; groupBy?: FieldName | readonly FieldName[]; aggregates: readonly SummaryAggregateOptions[]; members?: FieldName; weight?: StatisticalWeight; missing?: "error" | "drop"; empty?: "null" | "identity" | "omit" }): ChartProgram`
 - Proposed (NOT IMPLEMENTED): full categorical cube/empty-group synthesis, callback aggregate.
 
 ### Value coverage — `createSummaryData`
@@ -708,6 +1068,10 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
 - ✅ Covered: field/type/alias/shape/unknown option and immutable rejection.
 - ✅ Covered: frequency/reliability formulas, distinct quantiles, scale invariance, zero-weight membership,
   invalid/all-zero/overflow weights and weighted-operation whitelist.
+- `empty`
+  - ✅ Covered: 생략(row 유지), `"identity"`, `"omit"`(정의되지 않은 group 제외, 여러 aggregate, 전부 정의된 경우
+    변화 없음), 전부 정의되지 않은 경우의 `statistic-undefined`와 그 `use`, 잘못된 값, summary를 읽는 mark의 거부와
+    `editSummaryData({ empty: "omit" })` 복구. Evidence: `test/unit/actions/data/calculation-policies.test.js`.
 - Evidence: `test/unit/actions/data/summary-data.test.js`.
 
 ## `createBinData`
@@ -1356,15 +1720,23 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
 
 - Signature: `editDerivedData({ target, definition, dependents? })`.
 - Target: 필수 stable logical standalone-derived owner ID 또는 그 owner의 current snapshot ID다. Source dataset,
-  stale revision ID와 chart-owned internal dataset은 오류다. 기존 owner registry가 없는 serialized program은 direct
+  stale revision ID와 chart-owned internal dataset은 오류다. Chart-owned 판정은 구조로 한다(`chartOwnedDatasets`,
+  `src/selectors/markOwners.js`: 어떤 plot의 mark가 만든 derived dataset). Extension action 안에서 author가 만든
+  summary는 chart-owned가 아니다. 거부 details: chart-owned는 `{ code: "incompatible-resource", reason: "chart-owned",
+  resourceId, target: <plot>, use: <plot editor> }`, source dataset은 `{ reason: "source-dataset", use: "reviseData" }`,
+  stale revision은 `{ code: "stale-result", reason: "stale-revision", target: <current revision> }`, 다른 종류의
+  transform은 `{ reason: "transform-type", expected }`. 기존 owner registry가 없는 serialized program은 direct
   top-level creator trace, single transform과 source를 모두 확인할 수 있을 때만 lazy owner로 migration한다.
 - `definition`: 현재 transform과 같은 type의 complete requested definition이다. Dataset envelope가 아니므로 `id`,
   `source`, `current`, materializer가 추가한 `resolved`를 받지 않는다. Complete transform의 domain option `values`는
   이 금지 목록과 무관하며 허용된다. Arrays, AST, aggregate/output maps는 전체 교체다.
-- `dependents`: `"reject" | "recompute"`, 기본 `"reject"`. Reject는 첫 downstream derived dataset을 deterministic하게
-  보고하고 쓰기 전에 중단한다. Recompute는 `dataset.source` DAG의 reachable closure를 semantic dataset 순서 기반
-  topological order로 새 immutable revisions에 materialize한다. Cycle, unsupported transform, 잘못된 downstream field,
+- `dependents`: `"reject" | "recompute"`, 기본 `"recompute"`. 고친 dataset에서 파생된 dataset은 그 edit를 따라간다:
+  Recompute는 `dataset.source` DAG의 reachable closure를 semantic dataset 순서 기반 topological order로 새 immutable
+  revisions에 materialize한다. `"reject"`는 명시적 guard다: 첫 downstream derived dataset을 deterministic하게 보고하고
+  쓰기 전에 중단한다. Cycle, unsupported transform, 잘못된 downstream field,
   non-finite output 또는 visual consumer incompatibility가 하나라도 있으면 원본 state와 trace를 그대로 보존한다.
+- Revision ID를 자동 선택할 때는 현재 dataset ID, 계속 사용 중인 logical owner ID와 같은 계획에서 이미 예약된
+  ID를 모두 건너뛴다. 명시한 ID의 중복 거부 규칙은 유지한다.
 - Output roles: 같은 semantic output role의 일대일 rename만 direct layer encoding, category-order summary,
   weighted theta, Parallel dimension/key, selection selector와 jitter key에 전달한다. Downstream expression/predicate의
   임의 field 문자열은 치환하지 않는다.
@@ -1387,21 +1759,28 @@ Evidence: `test/unit/actions/data/row-identity.test.js`, `test/unit/actions/data
 ### Value coverage — `editDerivedData`
 
 - ✅ Covered: explicit owner/current target, lazy legacy owner, wrong/source/chart-owned/stale target, complete definition,
-  resolved/source injection, same-type enforcement, no-op, deterministic revision IDs, default reject, full DAG recompute,
-  sibling preservation, logical-source reuse, direct output-role rename와 원자적 downstream failure.
-- Evidence: `test/unit/actions/data/derived-editing.test.js`, `test/unit/actions/data/bin2d-data.test.js`.
+  resolved/source injection, same-type enforcement, no-op, deterministic revision IDs, default recompute, explicit reject,
+  full DAG recompute, sibling preservation, logical-source reuse, direct output-role rename와 원자적 downstream failure.
+- Evidence: `test/unit/actions/data/derived-editing.test.js`, `test/unit/actions/data/bin2d-data.test.js`,
+  `test/unit/actions/data/generated-dataset-ids.test.js`, `test/unit/actions/data/derived-edit-short-forms.test.js`.
 
 ## Focused derived-data editor rules
 
-아래 focused actions는 모두 `target`을 필수로 받고 `dependents?`를 공유한다. 나머지 keys는 해당 create action에서
-`id`와 `source`를 뺀 partial transform options다. 최소 한 transform option이 필요하며 omission은 current requested
-definition을 보존한다. `undefined`와 `null`은 삭제 기호가 아니다. Arrays/objects/AST는 전체 교체다. `weight:false`는
+아래 focused actions는 모두 `target?`과 `dependents?`를 공유한다. `target`은 chart에 그 editor가 고치는 종류의
+standalone dataset이 하나뿐이면 생략할 수 있다(`soleDerivedOwner`, `src/actions/data/edit.js`). 하나도 없으면
+`<op> requires target. This chart has no standalone <type> dataset to edit.`(`code: "missing-resource"`), 둘 이상이면
+`<op> requires target. This chart has "a", "b": pass target.`(`code: "ambiguous-resource"`, `optionPath: "target"`,
+`candidates`)로 거부한다. 그 종류의 dataset이 plot 하나가 자기 mark를 위해 만든 것뿐이면 missing 거부가 그 plot의
+editor를 `use`와 `target`으로 낸다(`editPlot`). `dependents` 기본값은 `editDerivedData`와 같은 `"recompute"`다. 나머지 keys는 해당 create
+action에서 `id`와 `source`를 뺀 partial transform options다. 최소 한 transform option이 필요하며(대상만 말한 빈 요청은
+LIFECYCLE.md 규칙대로 chart를 그대로 반환한다) omission은 current requested definition을 보존한다.
+Evidence: `test/unit/actions/data/derived-edit-short-forms.test.js`. `undefined`와 `null`은 삭제 기호가 아니다. Arrays/objects/AST는 전체 교체다. `weight:false`는
 weight를 지원하는 focused editors에서만 stored weight를 제거한다. 각 action은 자신의 trace node 아래 wrapped
 `editDerivedData`를 두며 모든 lifecycle/error/immutability 규칙을 상속한다.
 
 ## `editComputedData`
 
-- Signature: `editComputedData({ target, as?, expression?, dependents? })`.
+- Signature: `editComputedData({ target?, as?, expression?, dependents? })`.
 - `as` 또는 typed `ComputedExpression` AST를 교체한다. Output rename은 direct semantic role만 rebind한다.
 
 ### Formal values — `editComputedData`
@@ -1416,7 +1795,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editFilteredData`
 
-- Signature: `editFilteredData({ target, field?, oneOf? | noneOf? | predicate? | range?, nulls?, dependents? })` or `editFilteredData({ target, where: ExpressionV2, dependents? })`.
+- Signature: `editFilteredData({ target?, field?, oneOf? | noneOf? | predicate? | range?, nulls?, dependents? })` or `editFilteredData({ target?, where: ExpressionV2, dependents? })`.
 - A complete `where` switches from a legacy field mode; a complete field/mode pair switches back. Expression edits rebind all parameter inputs, including inactive branches. `where` cannot be mixed with `field` or `nulls`.
 - Filter mode option을 제공하면 이전 mode keys를 모두 제거한 뒤 exactly-one mode를 검증한다. `field`만 편집하면
   현재 mode를 유지한다.
@@ -1433,7 +1812,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editLookupData`
 
-- Signature: `editLookupData({target, field?, lookup?, dependents?})`, Full 전용이다.
+- Signature: `editLookupData({target?, field?, lookup?, dependents?})`, Full 전용이다.
   최소 한 개 transform option이 필요하고 생략한 option은 유지한다. lookup을 제공하면
   data/key/fields와 선택 as를 가진 전체 객체로 교체한다. Default as는 해당 fields다.
 - 기존 focused derived editor의 reject/recompute 정책을 사용한다. Generic editDerivedData는
@@ -1457,14 +1836,14 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editFlattenData`
 
-- Signature: `editFlattenData({target, fields?, as?, dependents?})`, Full 전용이다.
+- Signature: `editFlattenData({target?, fields?, as?, dependents?})`, Full 전용이다.
 - 기존 logical owner/current snapshot을 명시하고, 최소1개 의미 있는 edit가 필요하다.
   기존 generic `editDerivedData({target, definition:{type:"flatten",fields,as},dependents?})`
   역시 같은 typed definition·preflight·revision 경로를 사용한다.
 - Omitted 옵션은 유지한다. fields 개수가 달라지면 같은 길이의 as를 명시한다. 입력 field별
   alias 역할을 사용하므로 alias rename은 호환되는 직접 소비자에 재결합하고, 참조 중인
   역할 제거/모호한 output/schema·값·한도·의존 소비자 불일치는 atomic하게 거부한다.
-- dependents는 기존 reject/recompute 정책이다. 원본/이전 dataset은 보존하고 성공 시
+- dependents는 공통 reject/recompute 정책(기본 recompute)이다. 원본/이전 dataset은 보존하고 성공 시
   immutable revision 및 영향받는 graphic/guide를 재계산한다. Basic은 생성 전용 surface다.
 - Coverage: `test/unit/actions/data/flatten-data.test.js`와
   `test/contracts/derived-editing-types.test.js`의 재결합/연쇄계산/atomic rejection/공개 타입 검증.
@@ -1484,7 +1863,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editFoldData`
 
-- Signature: `editFoldData({ target, fields?, as?, dependents? })`.
+- Signature: `editFoldData({ target?, fields?, as?, dependents? })`.
 - `fields`와 `{key,value}` output map은 각자 전체 교체다.
 
 ### Formal values — `editFoldData`
@@ -1499,7 +1878,9 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editSummaryData`
 
-- Signature: `editSummaryData({ target, groupBy?, aggregates?, members?, weight?, dependents? })`.
+- Signature: `editSummaryData({ target?, groupBy?, aggregates?, members?, weight?, missing?, empty?, dependents? })`.
+- `empty`는 `createSummaryData`와 같은 `"null" | "identity" | "omit"`이며 `"omit"`은 통계가 정의되지 않은 group의
+  row를 빼고 dependent mark를 다시 그린다.
 - `aggregates`는 전체 교체하며 output role은 unique aggregate operation+source field identity로만 대응한다. 배열 index로
   rename을 추론하지 않는다. `weight:false`는 weight를 제거한다.
 
@@ -1511,11 +1892,14 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 ### Value coverage — `editSummaryData`
 
 - ✅ Covered: groupBy/aggregate/member replacement, semantic aggregate role, weighted→unweighted 제거, dependent recompute.
+- ✅ Covered: `empty: "omit"`으로 dependent point mark 복구, aggregate 교체가 값 없는 row를 만들 때의
+  `statistic-undefined` 거부와 같은 호출의 `empty: "omit"`. Evidence:
+  `test/unit/actions/data/calculation-policies.test.js`.
 - Evidence: `test/unit/actions/data/derived-editing.test.js`.
 
 ## `editBinData`
 
-- Signature: `editBinData({ target, field?, maxBins? | step? | boundaries?, extent?, nice?, zero?, includeEmpty?, members?, as?, weight?, dependents? })`.
+- Signature: `editBinData({ target?, field?, maxBins? | step? | boundaries?, extent?, nice?, zero?, includeEmpty?, members?, as?, weight?, dependents? })`.
 - Bin mode key를 제공하면 이전 maxBins/step/boundaries mode를 지운다. `as`는 complete map replacement이고
   `weight:false`는 weight를 제거한다.
 
@@ -1531,7 +1915,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editTimeUnitData`
 
-- Signature: `editTimeUnitData({ target, field?, unit?, as?, temporalUnit?, timeZone?, weekStartsOn?, weekRule?, missing?, dependents? })`.
+- Signature: `editTimeUnitData({ target?, field?, unit?, as?, temporalUnit?, timeZone?, weekStartsOn?, weekRule?, missing?, dependents? })`.
 - Non-week unit으로 전환하면 week-only keys를 제거한다. Week로 전환하면 create defaults와 ISO/Monday constraint를
   동일하게 적용한다.
 
@@ -1547,7 +1931,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editWindowData`
 
-- Signature: `editWindowData({ target, partitionBy?, sortBy?, operations?, temporalUnit?, dependents? })`.
+- Signature: `editWindowData({ target?, partitionBy?, sortBy?, operations?, temporalUnit?, dependents? })`.
 - 모든 목록과 operation/frame 객체는 전체 교체이며 row/duration frame exclusivity와 duration temporal policy를
   create와 동일하게 검증한다.
 
@@ -1563,7 +1947,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editDensityData`
 
-- Signature: `editDensityData({ target, field?, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, as?, weight?, dependents? })`.
+- Signature: `editDensityData({ target?, field?, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, as?, weight?, dependents? })`.
 - Resolved bandwidth/extent는 carried state가 아니며 새 source/current requested definition에서 재계산한다.
   `weight:false`는 weight를 제거한다.
 
@@ -1579,7 +1963,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editStackData`
 
-- Signature: `editStackData({ target, category?, group?, value?, mode?, as?, dependents? })`.
+- Signature: `editStackData({ target?, category?, group?, value?, mode?, as?, dependents? })`.
 - Category/group/value grain과 complete output map을 final candidate에서 함께 검증한다.
 
 ### Formal values — `editStackData`
@@ -1594,7 +1978,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editRegressionData`
 
-- Signature: `editRegressionData({ target, x?, y?, groupBy?, method?, degree?, span?, robustIterations?, confidenceMethod?, level?, confidence?, interval?, dependents? })`.
+- Signature: `editRegressionData({ target?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?, confidenceMethod?, level?, confidence?, interval?, dependents? })`.
 - Linear↔polynomial은 공통 confidence/interval을 보존하고 degree만 mode에 맞게 추가/제거한다. Loess 전환은
   confidence/interval을 제거하며 loess 밖으로 전환할 때 해당 defaults를 다시 정규화한다.
   Method를 바꾸면 inherited degree를 제거하고 새 method 기본값을 쓴다. 명시 degree는 새 method로 검증하며
@@ -1612,7 +1996,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editIntervalData`
 
-- Signature: `editIntervalData({ target, field?, groupBy?, center?, extent?, method?, level?, as?, dependents? })`.
+- Signature: `editIntervalData({ target?, field?, groupBy?, center?, extent?, method?, level?, as?, dependents? })`.
 - Non-CI extent로 전환하면 CI-only method/level을 제거한다. Mean/median과 extent의 valid pair는 final candidate에서
   검증하며 자동으로 반대쪽 option을 추측하지 않는다.
 
@@ -1628,7 +2012,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editECDFData`
 
-- Signature: `editECDFData({ target, field?, groupBy?, weight?, missing?, as?, dependents? })`.
+- Signature: `editECDFData({ target?, field?, groupBy?, weight?, missing?, as?, dependents? })`.
 - `weight:false`는 weight field를 제거하고 explicit output map은 전체 교체한다.
 
 ### Formal values — `editECDFData`
@@ -1643,7 +2027,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editNormalizedData`
 
-- Signature: `editNormalizedData({ target, field?, as?, groupBy?, method?, variance?, zeroDenominator?, baseline?, sortBy?, dependents? })`.
+- Signature: `editNormalizedData({ target?, field?, as?, groupBy?, method?, variance?, zeroDenominator?, baseline?, sortBy?, dependents? })`.
 - Method 변경은 새 method에서 유효한 shared options만 유지한다. Baseline-family 내부 전환은 baseline/sortBy를 유지하고,
   다른 family에서 들어오면 명시 patch 또는 create defaults를 사용한다.
 
@@ -1659,16 +2043,16 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editPivotData`
 
-- Signature: `editPivotData({ target, field?, value?, groupBy?, columns?, op?, fill?, dependents? })`.
+- Signature: `editPivotData({ target?, field?, value?, groupBy?, columns?, op?, fill?, dependents? })`.
 - Full-only focused editor for a standalone pivot owner. Target is the logical ID or current dataset snapshot; omitted transform options are preserved and arrays replace the whole value. Columns are never re-inferred by an edit.
 - Count 전환 시 이전 value를 제거하며 count에서 numeric op로 전환할 때 value가 필요하다. Count와 value를 함께 지정하면 오류다. `op:"none"`은 aggregation을 제거하고 duplicate cells가 있으면 실패한다.
-- Same typed column key의 as 변경은 직접 encoding/selection field를 새 alias로 rebind한다. Key 제거·교체로 필요한 consumer output이 없어지면 거부한다. `dependents` 기본 reject이며 recompute는 모든 downstream dataset을 stable topological order로 한 번씩 재계산한다.
+- Same typed column key의 as 변경은 직접 encoding/selection field를 새 alias로 rebind한다. Key 제거·교체로 필요한 consumer output이 없어지면 거부한다. `dependents` 기본 recompute이며 모든 downstream dataset을 stable topological order로 한 번씩 재계산한다.
 - 새 immutable revision을 만들고 logical identity, group-grain row identity와 source lineage를 보존한다. Invalid child, field, column, selector, guide 또는 output capacity는 이전 program과 trace를 보존한다.
 
 ### Formal values — `editPivotData`
 
 - Implemented: `editPivotData(options: EditPivotDataOptions): ChartProgram`.
-- Existing focused editor의 explicit target, nonempty patch, closed options와 `dependents:"reject"|"recompute"` 규칙을 공유한다.
+- Existing focused editor의 optional target(유일한 standalone pivot owner), nonempty patch, closed options와 `dependents:"reject"|"recompute"`(기본 recompute) 규칙을 공유한다.
 - Proposed (NOT IMPLEMENTED): No proposal in this contract.
 
 ### Value coverage — `editPivotData`
@@ -1680,7 +2064,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editCompleteData`
 
-- Signature: `editCompleteData({ target, key?, groupBy?, values? | sequence? | calendar?, fill?, members?, dependents? })`.
+- Signature: `editCompleteData({ target?, key?, groupBy?, values? | sequence? | calendar?, fill?, members?, dependents? })`.
 - `values`, `sequence` 또는 `calendar`를 제공하면 이전 domain mode를 제거한다. `values`는 materialized rows가 아니라 Complete의
   requested typed domain이다. `fill`은 whole-map replacement다.
 - Calendar도 whole-object replacement다. 생략은 현재 정책을 보존하며 모든 required fields를 제공한 새 정책만 받는다.
@@ -1698,7 +2082,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editImputedData`
 
-- Signature: `editImputedData({ target, fields?, groupBy?, sortBy?, method?, value?, edges?, maxGap?, dependents? })`.
+- Signature: `editImputedData({ target?, fields?, groupBy?, sortBy?, method?, value?, edges?, maxGap?, dependents? })`.
 - Constant↔ordered mode 전환에서 `value`를 정리하고 final method의 sort/value requirements를 검증한다.
 
 ### Formal values — `editImputedData`
@@ -1953,15 +2337,16 @@ source row의 prototype을 바꾸거나 결과를 누락하지 않는다. 뒤 op
 - Target: `target`은 materialization registry의 stable logical Bin2D owner ID다. 생략하면
   `context.currentData`가 가리키는 current revision의 owner, 그 다음 유일한 owner를 사용한다. Current match가 없고
   owner가 둘 이상이면 명시적 `target`을 요구하며 첫 owner를 선택하지 않는다.
-- Partial edit: `target` 외 최소 한 option과 complete candidate 기준 실제 source/transform 변화가 필요하다. Omitted
+- Partial edit: `target` 외 최소 한 option을 말한다. 빈 요청과 complete candidate 기준 source/transform 변화가 없는
+  요청은 chart를 그대로 반환한다(LIFECYCLE.md의 Requests that ask for nothing). Omitted
   top-level option은 current revision의 requested transform provenance에서 보존한다. Explicit `bins`와 `extent`는
   create-time vocabulary 전체를 교체하므로 `extent` object에서 생략한 axis는 automatic extent로 돌아간다.
 - Assignment edit: 생략하면 이전 정책을 보존한다. `"edges"`는 optional step provenance를 제거하고 기본 의미로 복구한다.
-  동일 정책만 지정하는 edit는 기존 no-op 오류로 거부한다.
+  동일 정책만 지정하는 edit는 변화가 없으므로 chart를 그대로 반환한다.
 - Output and members: explicit `as`는 `x0/x1/y0/y1/count`와, `members: true`일 때 `members`까지 complete output map을
   요구한다. `as`를 생략하고 members를 켜면 logical owner namespace의 members field를 추가하고, 끄면 prior members
   output을 제거한다. 다른 output field는 보존한다.
-- `dependents`: `"reject" | "recompute"`, 기본 `"reject"`. 공통 `editDerivedData` revision executor를 사용한다.
+- `dependents`: `"reject" | "recompute"`, 기본 `"recompute"`. 공통 `editDerivedData` revision executor를 사용한다.
   Recompute는 current Bin2D를 source로 삼는 전체 derived closure를 새 revision으로 갱신한다. `source`가 자기 downstream을
   가리키는 cycle과 downstream output-field incompatibility는 첫 쓰기 전에 거부한다.
 - Atomic effect: complete source rows와 transform을 계산하고 derived-dataset dependency 및 모든 direct visual
@@ -1971,7 +2356,7 @@ source row의 prototype을 바꾸거나 결과를 누락하지 않는다. 뒤 op
   `releaseDerivedData`로 정리한다. Logical owner ID와 consumer layer/scale/coordinate/guide/selection identity는 유지한다.
 - Compatibility: `createBin2DData({ id: existing, ...completeTransform })`의 full reauthor/revision 동작과
   `editBin2DData`의 optional target/source는 유지한다. Partial intent에는 `editBin2DData`를 사용한다. Derived dataset이
-  current revision을 직접 소비하면 기본 reject하고 명시적인 `dependents:"recompute"`만 cascade한다.
+  current revision을 직접 소비하면 기본으로 그 closure를 recompute하고 명시적인 `dependents:"reject"`만 거부한다.
 - Immutability: previous program, prior revision, source rows와 caller-owned nested options를 변경하지 않는다.
 
 ### Formal values — `editBin2DData`
@@ -1983,11 +2368,11 @@ source row의 prototype을 바꾸거나 결과를 누락하지 않는다. 뒤 op
 ### Value coverage — `editBin2DData`
 
 - Owner and partial state
-  - ✅ Covered: explicit/current/unique owner resolution, missing/empty/ambiguous/no-op rejection, every editable top-level
+  - ✅ Covered: explicit/current/unique owner resolution, missing/ambiguous rejection, empty/no-change unchanged, every editable top-level
     option, omission preservation, complete output map and members output transition.
 - Revision and dependencies
   - ✅ Covered: deterministic immutable revision, every direct layer rebind, scale/mark/guide rematerialization, prior release,
-    derived-consumer rejection, output-role rename across Cartesian/category/Polar/Parallel bindings and stored selection/jitter,
+    default derived-consumer recompute and explicit `dependents: "reject"`, output-role rename across Cartesian/category/Polar/Parallel bindings and stored selection/jitter,
     referenced optional-output removal rejection, downstream failure preflight and exact trace uniqueness.
 - Compatibility and immutability
   - ✅ Covered: repeated-create behavior, earlier program, source rows and caller option preservation, runtime/types/contracts,
@@ -2557,7 +2942,7 @@ type EditableCurrentScale = {
 
 ## Persistence package boundary
 
-Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
+Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program의 snapshot도 Full program으로 돌아온다(Full entry는 Basic의 모든 action을 가진다). Basic program에는 Full entry에만 있는 action이 member로 없다. 내부 capability 질문은 `hasAction`(src/core/programActions.js)만 읽는다. `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
 
 ## `createSortedData`
 
@@ -2580,7 +2965,7 @@ Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canoni
 
 ## `editSortedData`
 
-- Signature: `editSortedData({ target, sortBy, dependents? })`.
+- Signature: `editSortedData({ target?, sortBy, dependents? })`.
 - Effect: atomically creates the next physical revision for a standalone sorted-data owner, rebinds consumers, optionally recomputes descendants, and releases the unreferenced prior revision.
 - `sortBy` is a complete replacement using the same validation and stable-sort contract as `createSortedData`.
 
@@ -2685,3 +3070,24 @@ Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canoni
 
 - ✅ Covered: image restrict/cascade, hierarchy/layout dependency restrictions, complete mark/config/clip/selection cleanup, unrelated resource retention and immutable failure.
 - Evidence: `test/unit/resources/image-resource-lifecycle.test.js`, `test/unit/resources/hierarchy-resources.test.js`, `test/unit/resources/hierarchy-consumers.test.js`, `test/unit/core/builtin-resource-kinds.test.js`.
+
+## Sliced editable load
+
+`ggaction/persistence`의 `loadProgramInSlices(text, { sliceMs?, signal? })`는 `deserializeProgram(text)`와 같은 program 또는 같은 오류를 비동기로 돌려준다.
+
+- 같은 단계: envelope 읽기, tagged decode, 소유 표시, 상태 복원·검증은 동기 load와 같은 stage iterator(`core/stages.js`)다. 동기 API는 그 iterator를 한 번에 끝까지 돌린다. 행 묶음(1,024) 사이에서만 양보하며 검사 항목·순서·한도는 그대로다.
+- JSON: 분할 경로만 `parseJSONStages`를 쓴다. 64K 문자 이하의 값·모든 문자열·원시 token은 host `JSON.parse`가 읽고, 더 큰 배열·객체의 구분자만 JSON 공백·문장부호 규칙으로 읽는다. 수락/거부와 값·키 순서·`__proto__` own member는 `JSON.parse(text)`와 같다.
+- 시간: sliceMs(1..1000 정수, 기본 40)가 지나면 host turn 하나를 양보한다. 한 단계는 행 묶음 하나라서 동기 구간은 sliceMs에 그 한 묶음 시간만큼만 더 길어질 수 있다. host GC 정지는 측정에 포함된다.
+- 취소: 시작 전·각 slice 전후에 signal을 검사하고 그 reason으로 거부한다. 반환된 program은 없다.
+- Evidence: `test/unit/persistence/sliced-load.test.js`(전 action corpus·legacy fixture 동일 결과, 오류 동일, host turn·취소·옵션, JSON 분할 동치).
+
+## Sliced data revision
+
+`ggaction`의 `reviseDataInSlices(program, options, { sliceMs?, signal? })`는 `program.reviseData(options)`와 같은 revision 또는 같은 오류를 비동기로 돌려준다.
+
+- Action 실행기: 동기 wrapper와 분할 호출(`invokeActionStages`)이 같은 invocation generator를 공유한다. 인자 검사·trace enter/exit·completion hook·결과 검증이 같다. private `stagedAction`/`stagedClosedAction` 구현만 행 묶음 사이에서 양보하고, 다른 action은 한 단계로 돈다. 묶인 invocation scope(`applyGraphEdgeRoutesUpdate`)는 양보 없이 끝까지 돈다.
+- 분할 범위: unit chart의 `reviseData` preview·actual 두 pass, `createData`·`editSemantic` 값 기록과 source identity, 재물질화 plan의 각 step, `rematerializeScale`, point 재물질화, mark output, `editGraphics` item 반복. facet revision과 다른 mark family는 한 단계다.
+- 동적 문맥: `withLogicalDataReplacementsStages`는 대체 문맥을 양보 전에 닫고 재개 때 다시 연다. dataset identity 준비는 정확한 인자 객체에 묶여 양보를 넘어도 다른 호출에 닿지 않는다.
+- 결과 동일성: 같은 namespace 순서에서 동기 revision과 저장 bytes가 같다. 원 program은 바뀌지 않는다. plain data 인자(행 배열 포함)는 첫 slice에서 host turn 전에 복사·동결하므로 반환 뒤 호출자 변경은 진행 중 개정에 닿지 않는다. 복사 비용은 첫 slice에 포함된다. Accessor 등 plain data가 아닌 인자는 그대로 action에 넘겨 원 검사가 거부한다.
+- 같은 결과의 반복 계산 제거: 소유 표시된 행 배열의 숫자 열 읽기(`readQuantitativeField`)는 그 배열의 private field에 기억한다. 모든 행이 소유 표시된 경우만 기억한다.
+- Evidence: `test/unit/actions/data/sliced-revise.test.js`.

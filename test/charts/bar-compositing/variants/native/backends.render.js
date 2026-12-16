@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../../../support/test-output.js";
 import assert from "node:assert/strict";import test from "node:test";
 import {mkdir,readFile,writeFile} from "node:fs/promises";import {execFileSync} from "node:child_process";
 import {inflateSync} from "node:zlib";
@@ -9,7 +10,7 @@ import {variants,frame} from "./manifest.js";import {expectedColor,expectedGroup
 import {startStaticServer} from "../../../../support/static-server.js";
 import {openBrowserPage,assertNoBrowserErrors,closeBrowserWithEvidence,saveBrowserEvidence} from "../../../../support/browser.js";
 import {ensureVariantMetadata} from "../../../../support/artifact-metadata.js";
-const root=fileURLToPath(new URL("../../../../../",import.meta.url)),directory=path.join(root,".artifacts/test/png/charts/bar-compositing/blend-paints");
+const root=fileURLToPath(new URL("../../../../../",import.meta.url)),directory=testOutputPath("charts/bar-compositing/blend-paints");
 const hash=b=>createHash("sha256").update(b).digest("hex"),bytes=s=>Buffer.from(s.split(",")[1],"base64");
 async function decode(buffer){const image=await loadImage(buffer);assert.equal(image.width,frame.width);assert.equal(image.height,frame.height);const canvas=createCanvas(frame.width,frame.height);canvas.getContext("2d").drawImage(image,0,0);return canvas;}
 function samples(canvas,fixture,backend){return fixture.panels.flatMap(panel=>samplePoints.map(([x,y])=>{const pixel=[x+panel.x,y+panel.y],actual=[...canvas.getContext("2d").getImageData(...pixel,1,1).data],expected=expectedColor(fixture,panel,x,y);return{backend,isolated:panel.isolated,pixel,expected,actual,passed:actual.every((v,i)=>Math.abs(v-expected[i])<=(i===3?0:1))};}));}

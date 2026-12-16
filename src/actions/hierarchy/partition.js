@@ -1,5 +1,5 @@
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { normalizePartitionPlot, PARTITION_MAPPING_OPTIONS, PARTITION_VIEW_OPTIONS } from "../../grammar/hierarchy/partitionPlot.js";
 import { resolveHierarchyResource } from "../../selectors/hierarchy.js";
 import { resolveInputReference } from "../../selectors/resources.js";
@@ -40,7 +40,7 @@ function facade(editing) {
   const op = editing ? "editPartitionPlot" : "createPartitionPlot";
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} a coordinate-mapped partition plot.` },
     [editing ? "target" : "id", "layout", "coordinate", ...PARTITION_VIEW_OPTIONS, ...PARTITION_MAPPING_OPTIONS, "clip", "cells", "labels"], function (args = {}) {
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("editPartitionPlot requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("editPartitionPlot requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "partition", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "partitionPlot", label: "Partition plot id", markType: "partition", operation: op });
       if (!editing) assertMarkAvailable(this, id);
@@ -58,7 +58,7 @@ function facade(editing) {
         .editSemantic({ property: `layer[${id}].coordinate`, value: layer.coordinate })
         .editSemantic({ property: `layer[${id}].hierarchyLabels`, value: layer.hierarchyLabels })
         .editSemantic({ property: `layer[${id}].partitionView`, value: layer.partitionView })
-        ._withMarkConfig(id, { hierarchyPlot: normalized.config }).materializePartitionPlot({ id });
+        ._withMarkConfig(id, { ...this.markConfigs[id], hierarchyPlot: normalized.config }).materializePartitionPlot({ id });
       return prunePartitionSelections(next, id, resolveHierarchyPlot(next, layer, normalized.config));
     });
 }

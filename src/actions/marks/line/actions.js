@@ -1,3 +1,6 @@
+import { currentDataId } from "../../../selectors/datasets.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
@@ -127,7 +130,7 @@ const createLineMark = /* @__PURE__ */ action(
     const inherited = resolveLayeredMarkInheritance(this, args, "line");
     const { data } = resolveMarkData(this, {
       ...args,
-      ...(args.data === undefined && this.context.currentData === undefined &&
+      ...(args.data === undefined && currentDataId(this) === undefined &&
         inherited?.data !== undefined ? { data: inherited.data } : {})
     });
     const strokeWidth = validateNonNegativeFinite(
@@ -312,7 +315,7 @@ const editLineMark = /* @__PURE__ */ action(
     requestedMarkShadow(args);
     const strokeDetails = requestedStrokeDetails(args, "editLineMark");
     if (!EDIT_OPTIONS.filter(key => key !== "target").some(key => Object.hasOwn(args, key))) {
-      throw new Error("editLineMark requires stroke, strokeWidth, opacity, curve, tension, closed, or missing.");
+      throw nothingStated(new Error("editLineMark requires stroke, strokeWidth, opacity, curve, tension, closed, or missing."));
     }
     const target = Object.hasOwn(args, "target")
       ? validateUserId(args.target, "Line mark id")
@@ -323,19 +326,8 @@ const editLineMark = /* @__PURE__ */ action(
       label: "line mark"
     });
     if (Object.hasOwn(args, "missing")) assertIndependentOverlayGeometry(layer, "editLineMark missing");
-    if (Object.hasOwn(args, "stroke") && (
-      layer.encoding?.color !== undefined ||
-      layer.encoding?.stroke !== undefined
-    )) {
-      throw new Error(
-        "editLineMark stroke cannot be combined with a color encoding or a stroke encoding; use encodeStroke with value to replace it."
-      );
-    }
-    for (const channel of ["strokeWidth", "opacity"]) {
-      if (Object.hasOwn(args, channel) && layer.encoding?.[channel]?.field !== undefined) {
-        throw new Error(`editLineMark ${channel} conflicts with a field encoding; use its encoder with value to replace it.`);
-      }
-    }
+    assertConstantsUnencoded("editLineMark", layer, args,
+      { stroke: ["color", "stroke"], strokeWidth: ["strokeWidth"], opacity: ["opacity"] });
     if (Object.hasOwn(args, "closed") && args.closed === true &&
         (layer.encoding?.x !== undefined || isParallelLine(layer))) {
       throw new Error("Line closed requires theta/radius Polar position encodings.");

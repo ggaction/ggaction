@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function scatterProgram() {
   return chart()
@@ -45,7 +46,7 @@ test("bindMarkData rejects incompatible and incomplete data without changing its
       source: "first",
       transform: [{ type: "filter", field: "x", oneOf: [0] }]
     });
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const trace = before.trace;
 
   assert.throws(
@@ -60,17 +61,15 @@ test("bindMarkData rejects incompatible and incomplete data without changing its
     () => before.bindMarkData({ target: "points", data: "definitionOnly" }),
     /requires materialized values/
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
   assert.equal(before.trace, trace);
 });
 
 test("bindMarkData enforces lifecycle and option boundaries", () => {
   const before = scatterProgram();
-  assert.throws(
-    () => before.bindMarkData({ target: "points", data: "second" })
-      .bindMarkData({ target: "points", data: "second" }),
-    /already uses dataset/
-  );
+  // Binding a mark to the dataset it already uses changes nothing.
+  const bound = before.bindMarkData({ target: "points", data: "second" });
+  assertLeavesChartUnchanged(bound, () => bound.bindMarkData({ target: "points", data: "second" }));
   assert.throws(
     () => before.bindMarkData({ target: "missing", data: "second" }),
     /Layer "missing" does not exist/
@@ -103,8 +102,8 @@ test("bindMarkData enforces lifecycle and option boundaries", () => {
       id: "replacement",
       values: [{ category: "A", value: 4 }]
     });
-  assert.throws(
-    () => composite.bindMarkData({ target: "boxes", data: "replacement" }),
-    /owned by its boxPlot lifecycle/
-  );
+  // Binding a plot to other data revises the plot, as editPlot({ data }) does.
+  const rebound = composite.bindMarkData({ target: "boxes", data: "replacement" });
+  assert.equal(rebound.materializationConfigs.plots.boxes.options.data, "replacement");
+  assert.equal(JSON.stringify(rebound.graphicSpec), JSON.stringify(composite.editPlot({ target: "boxes", data: "replacement" }).graphicSpec));
 });

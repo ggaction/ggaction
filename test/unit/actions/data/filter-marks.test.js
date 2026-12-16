@@ -36,6 +36,7 @@ import {
   normalizeMarkFilterTransform,
   validateMarkFilterTransform
 } from "../../../../src/grammar/markFilter.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = [
   { id: "a1", category: "A", x: 1, y: 10 },
@@ -115,7 +116,8 @@ test("filters the current mark through an immutable derived dataset", () => {
     values: [rows[0], rows[2]]
   });
   assert.equal(program.semanticSpec.layers[0].data, "pointsFilteredData");
-  assert.equal(program.context.currentData, "pointsFilteredData");
+  // The filtered rows are the mark's own: a later request that names no data reads the author's.
+  assert.equal(program.context.currentData, "rows");
   assert.deepEqual(program.resolvedScales.x.domain, [1, 3]);
   assert.deepEqual(program.resolvedScales.y.domain, [10, 30]);
   assert.equal(program.graphicSpec.objects.points.items.length, 2);
@@ -297,9 +299,10 @@ test("validates mark selection and filter application atomically", () => {
     () => base.filterMarks({ field: "x", op: "eq", value: 1, min: 1 }),
     /does not accept "min"/
   );
-  assert.throws(
-    () => base.filterMarks({ field: "x", oneOf: [1] }),
-    /Unknown filterMarks option "oneOf"/
+  // A condition in row-filter words is the same selector (one condition vocabulary).
+  assert.deepEqual(
+    base.filterMarks({ field: "x", oneOf: [1] }).graphicSpec,
+    base.filterMarks({ field: "x", op: "oneOf", values: [1] }).graphicSpec
   );
   const empty = base.filterMarks({ field: "x", op: "eq", value: 999 });
   assert.deepEqual(empty.semanticSpec.datasets.at(-1).values, []);
@@ -310,9 +313,10 @@ test("validates mark selection and filter application atomically", () => {
     op: "eq",
     value: "A"
   });
-  assert.throws(
-    () => filtered.filterMarks({ field: "category", op: "eq", value: "B" }),
-    /requires mode "replace" or "compose"/
+  // A filter said again on the same field replaces the earlier one.
+  assert.deepEqual(
+    filtered.filterMarks({ field: "category", op: "eq", value: "B" }).graphicSpec,
+    base.filterMarks({ field: "category", op: "eq", value: "B" }).graphicSpec
   );
   assert.equal(base.semanticSpec.datasets.length, 1);
   assert.equal(base.semanticSpec.layers[0].data, "rows");
@@ -417,7 +421,7 @@ test("removes an active filter and restores source, domains, and histogram bins"
   assert.deepEqual(restored.graphicSpec, base.graphicSpec);
   assert.equal(restored.context.currentData, "rows");
   assert.equal(restored.markConfigs.points.markFilter, undefined);
-  assert.throws(() => base.removeMarkFilter(), /mark filter requires an eligible layer/);
+  assertLeavesChartUnchanged(base, () => base.removeMarkFilter(), "removing a filter that is not there changes nothing");
 
   const histogram = createCarsHistogram(loadCars());
   const originalBin = histogram.semanticSpec.layers

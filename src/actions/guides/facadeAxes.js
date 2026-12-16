@@ -1,4 +1,5 @@
 import { axisTargetArgs } from "../../selectors/axes.js";
+import { axisWords } from "./axes/words.js";
 import { validatePolarAxisArgs } from "./polar/axes/facade.js";
 import { prefix as polarPrefix, resolveAngle } from "./polar/axes/shared.js";
 import { validateAxesArgs } from "./axes/axes.js";
@@ -6,9 +7,8 @@ import { validateAxisArgs } from "./axes/axis.js";
 import { axisComponentDisabled, hasAxisComponent } from "./axes/components.js";
 import { validateAxisTickGroupArgs } from "./axes/tickGroups.js";
 import { findCoordinate } from "../../selectors/coordinates.js";
-import {
-  assertGuideOptions, guideConflict, resolveStoredGuideCoordinate, sameGuideValue
-} from "./reuse.js";
+import { readAxisOffsets } from "./offsetReset.js";
+import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate, sameGuideValue, statedAbout } from "./reuse.js";
 
 export function scopeFacadeAxes(program, layer, args) {
   const descriptor = validateAxesArgs(args);
@@ -31,7 +31,7 @@ export function scopeFacadeAxes(program, layer, args) {
         option?.coordinate !== undefined && option.coordinate !== coordinate.id) {
         guideConflict(`axes.${channel} does not belong to this facade`);
       }
-      scoped[channel] = { ...option, scale, coordinate: coordinate.id };
+      scoped[channel] = { ...axisWords(option), scale, coordinate: coordinate.id };
       validatePolarAxisArgs(channel, scoped[channel], `create${polarPrefix(channel)}Axis`);
       resolveAngle(program, channel, scoped[channel]);
     }
@@ -60,8 +60,9 @@ export function scopeFacadeAxes(program, layer, args) {
       if (option?.coordinate !== undefined && option.coordinate !== coordinate.id) {
         guideConflict(`axes.${channel}.coordinate does not belong to this facade`);
       }
-      const scopedOption = { ...option, scale, coordinate: coordinate.id };
-      validateAxisArgs(scopedOption, `create${channel.toUpperCase()}Axis`);
+      const operation = `create${channel.toUpperCase()}Axis`;
+      const scopedOption = readAxisOffsets(program, { ...axisWords(option), scale, coordinate: coordinate.id }, operation);
+      validateAxisArgs(scopedOption, operation);
       if (scopedOption.ticksAndLabels !== false) {
         validateAxisTickGroupArgs(scopedOption.ticksAndLabels ?? {}, "createAxisTicksAndLabels", true);
       }
@@ -77,7 +78,7 @@ function tickMode(config) {
     : config?.mode === "count" ? { count: config.count } : {};
 }
 
-function planAxis(program, channel, args, explicit) {
+function planAxis(program, channel, args, explicit, stated = explicit) {
   const prefix = channel.toUpperCase();
   const axisId = args.id ?? channel;
   const guide = program.semanticSpec.guides.axis?.[axisId];
@@ -85,17 +86,42 @@ function planAxis(program, channel, args, explicit) {
   if (guide === undefined && Object.keys(configs).length === 0) {
     return [{ op: `create${prefix}Axis`, args }];
   }
+  const editor = `edit${prefix}Axis`;
   if (guide?.scale !== args.scale || resolveStoredGuideCoordinate(program, guide, channel) !== args.coordinate) {
-    guideConflict(`${channel} axis uses a different coordinate or scale`);
+    // The axis shows another scale than this plot reads. A frame has one y
+    // scale, so that difference is the frame's to refuse. Along x the plot's
+    // own scale takes an axis of its own on the opposite side: the one that
+    // already shows it, else a new one named for the scale.
+    const sameFrame = guide?.scale !== undefined && guide.scale !== args.scale &&
+      resolveStoredGuideCoordinate(program, guide, channel) === args.coordinate;
+    if (!sameFrame || channel !== "x" || args.id !== undefined) {
+      if (sameFrame && channel === "y" && args.id === undefined) return [];
+      guideConflict(`${channel} axis uses a different coordinate or scale`, editor);
+    }
+    const shown = Object.entries(program.semanticSpec.guides.axis ?? {}).filter(([id, other]) =>
+      (other.channel ?? id) === channel && other.scale === args.scale);
+    if (shown.length > 0) return planAxis(program, channel, { ...args, id: shown[0][0] }, explicit, stated);
+    const free = id => program.semanticSpec.guides.axis?.[id] === undefined && program.guideConfigs.axis?.[id] === undefined;
+    const id = [args.scale, `${args.scale}Axis`].find(free);
+    if (id === undefined) return [];
+    const taken = Object.values(configs).map(config => config.position).filter(Boolean)[0] ?? "bottom";
+    // The side opposite the chart's own axis has the margin a plain chart
+    // needs: where it cannot hold the added axis's title, the axis is drawn
+    // without one unless the request states the title.
+    const added = { ...args, id, position: explicit.position ?? (taken === "top" ? "bottom" : "top") };
+    return [{ op: `create${prefix}Axis`, args: added,
+      ...(explicit.title === undefined && added.title !== false ? { otherwise: [{ ...added, title: false }] } : {}) }];
   }
+  // The axis stands: from here the request is compared with it.
+  explicit = stated;
   if (explicit.offset !== undefined && explicit.offset !== (configs.frame?.offset ?? 0)) {
-    guideConflict(`${channel} axis uses a different frame offset`);
+    guideConflict(`${channel} axis uses a different frame offset`, editor);
   }
   if (explicit.underlay !== undefined && explicit.underlay !== (configs.frame?.underlay === true)) {
-    guideConflict(`${channel} axis uses a different underlay policy`);
+    guideConflict(`${channel} axis uses a different underlay policy`, editor);
   }
   const positions = [...new Set(Object.values(configs).map(config => config.position).filter(Boolean))];
-  if (positions.length > 1) guideConflict(`${channel} axis components have incompatible positions`);
+  if (positions.length > 1 && explicit.position !== undefined) guideConflict(`${channel} axis components have incompatible positions`, editor);
   const position = explicit.position ?? positions[0];
   const shared = { ...axisTargetArgs(axisId, channel), scale: args.scale, ...(position === undefined ? {} : { position }) };
   const explicitShared = explicit.position === undefined ? {} : { position: explicit.position };
@@ -116,15 +142,19 @@ function planAxis(program, channel, args, explicit) {
   for (const component of ["line", "ticks", "labels", "title"]) {
     const config = configs[component];
     if (axisComponentDisabled(args, component)) {
-      if (hasAxisComponent(program, channel, component, axisId)) guideConflict(`${channel} axis already has ${component}`);
+      // A part this plot leaves out by default stays where an earlier plot
+      // drew it; only a request that states it away is told so.
+      if (axisComponentDisabled(explicit, component) && hasAxisComponent(program, channel, component, axisId)) {
+        guideConflict(`${channel} axis already has ${component}`, editor);
+      }
       continue;
     }
     if (config === undefined) continue;
     if (config.scale !== undefined && config.scale !== args.scale) {
-      guideConflict(`${channel} ${component} uses a different scale`);
+      guideConflict(`${channel} ${component} uses a different scale`, editor);
     }
     assertGuideOptions(requested[component], component === "title"
-      ? { ...config, text: guide.title } : config, `${channel} axis ${component}`);
+      ? { ...config, text: guide.title } : config, `${channel} axis ${component}`, editor);
   }
   if (args.line !== false && configs.line === undefined) {
     steps.push({ op: `create${prefix}AxisLine`, args: { ...shared, ...args.line } });
@@ -161,19 +191,24 @@ export function planFacadeAxes(program, layer, scoped, explicit = {}) {
   }
   if (scoped.coordinate.type === "polar") {
     return ["theta", "radius"].flatMap(channel => scoped[channel] === false ? []
-      : planPolarAxis(program, channel, scoped[channel], explicit[channel] ?? {}));
+      : planPolarAxis(program, channel, scoped[channel], explicit[channel] ?? {},
+        statedAbout(explicit[channel] ?? {}, said => said.axes?.[channel])));
   }
+  const stated = (channel, index) => statedAbout(
+    (index === undefined ? explicit[channel] : explicit[channel]?.[index]) ?? {},
+    said => index === undefined ? said.axes?.[channel] : said.axes?.[channel]?.[index]);
   return ["x", "y"].flatMap(channel => scoped[channel] === false ? []
     : Array.isArray(scoped[channel])
-      ? scoped[channel].flatMap((entry, index) => planAxis(program, channel, entry, explicit[channel]?.[index] ?? {}))
-      : planAxis(program, channel, scoped[channel], explicit[channel] ?? {}));
+      ? scoped[channel].flatMap((entry, index) => planAxis(program, channel, entry, explicit[channel]?.[index] ?? {}, stated(channel, index)))
+      : planAxis(program, channel, scoped[channel], explicit[channel] ?? {}, stated(channel)));
 }
 
-function planPolarAxis(program, channel, args, explicit) {
+function planPolarAxis(program, channel, args, explicit, stated = explicit) {
   const prefix = polarPrefix(channel);
   const guide = program.semanticSpec.guides.axis?.[channel];
   const configs = program.guideConfigs.axis?.[channel] ?? {};
   if (guide === undefined && Object.keys(configs).length === 0) return [{ op: `create${prefix}Axis`, args }];
+  explicit = stated;
   if (guide?.scale !== args.scale || resolveStoredGuideCoordinate(program, guide, channel) !== args.coordinate) {
     guideConflict(`${channel} axis uses a different coordinate or scale`);
   }

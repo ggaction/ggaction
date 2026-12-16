@@ -14,7 +14,10 @@ export function createFacetLaneUnit() {
 }
 
 export function createFacetSharedTopLaneProgram() {
+  // Each panel is the unit's 136 by 262 Canvas: a size said to the facet
+  // source is the size of each cell.
   return createFacetLaneUnit().facet({field:'panel',values:days})
+    .editCanvas({width:136,height:262,target:{childPath:[],facetSource:true}})
     .editFacetGuides({axes:'outer',legend:'shared'})
     .editCompositionLayout({spacing:'plot',gap:22})
     .editFacetHeaders({fontSize:10,fontWeight:400,offset:10.609375})

@@ -311,6 +311,20 @@
   background: transparent;
 }
 
+// The theme draws every comment token at #998, 2.9:1 on the code background.
+// Comments are read like the code around them: 7:1 here, still set apart by
+// their slant.
+.docs-content .highlight .c,
+.docs-content .highlight .ch,
+.docs-content .highlight .cd,
+.docs-content .highlight .cm,
+.docs-content .highlight .cp,
+.docs-content .highlight .cpf,
+.docs-content .highlight .c1,
+.docs-content .highlight .cs {
+  color: #475569;
+}
+
 .docs-content img {
   max-width: 100%;
   height: auto;

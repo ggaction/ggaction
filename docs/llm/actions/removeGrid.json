@@ -84,6 +84,11 @@
     "removeGrid({ target?, horizontal?, vertical?, theta?, radial? })"
   ],
   "snippet": "program.removeGrid({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (horizontal, vertical, theta, radial)."
+    }
+  ],
   "route": "/reference/actions/guides/#removegrid"
 }

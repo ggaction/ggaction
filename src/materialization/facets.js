@@ -1,4 +1,6 @@
-import { compositionTitleLayout as titleLayout, materializeCompositionTitle as materializeTitle } from "./compositionTitle.js";
+import { compositionTitleLayout as titleLayout, compositionTitleRoom as titleRoom, materializeCompositionTitle as materializeTitle,
+  holdCompositionTitle as holdTitle, sameTitleLines } from "./compositionTitle.js";
+import { asksStrictLayout } from "./guides/adoptedLayout.js";
 import { restoreLegendItemsOffset, applyLegendItemsOffset } from "./legendItemsOffset.js";
 import { walkGraphicTreeEvents } from "../grammar/schemas/graphicTree.js";
 import { measureFacetContentChildren } from "./facetContentBounds.js";
@@ -6,7 +8,7 @@ export { measureFacetContentChildren } from "./facetContentBounds.js";
 import { resolveFacetContentFlow, resolveFacetContentFooters } from "../layout/facetContentFlow.js";
 import { resolveConcreteGraphicBounds } from "../grammar/schemas/graphicBounds.js";
 import { textBoundsIntersect, resolveTextBounds } from "../core/textMetrics.js";
-import { resolveGraphicBounds } from "../layout/canvas.js";
+import { guideCollisionError, layoutSpaceError, resolveGraphicBounds, wholePixels } from "../layout/canvas.js";
 import { resolvePlacedPlotBounds } from "../layout/composition.js";
 import { resolveFacetLayout } from "../layout/facets.js";
 import { assertFacetTopLane } from "./facetTopLane.js";
@@ -21,8 +23,10 @@ import {
 import {
   materializeFacetHeaders,
   resolveFacetHeaderItems,
+  facetHeadersFit,
   prepareFacetHeaders,
   facetHeaderGraphicId,
+  guideClearance,
   retainedFacetGuideIds
 } from "./facetHeaders.js";
 
@@ -93,11 +97,55 @@ export function resolveFacetProgramLayout(program, preparedLegend) {
     throw new Error("resolveFacetProgramLayout requires a facet composition.");
   }
   preparedLegend ??= prepareSharedFacetLegend(program);
-  const title = titleLayout(program);
+  // The children set the width; a title wider than that wraps to it and the
+  // layout is resolved again around the taller title. One that still reaches
+  // past the facet (a width its author gave, an alongOffset) is held by it.
+  const around = title => facetLayoutAround(program, preparedLegend, title);
+  const draft = around(titleLayout(program));
+  const fitted = titleLayout(program, titleRoom(program, draft.layout, draft.plot, draft.title.config));
+  return holdTitle(program, sameTitleLines(fitted, draft.title) ? draft : around(fitted), around);
+}
+
+const NO_CLEARANCE = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
+
+// A facet draws its headers and guides where they were written when they fit
+// there. Otherwise, unless its unit asked for exact layout, it parts its plots
+// for them: the rows for a header a unit's margin cannot hold, and plot-spaced
+// plots for the guides they keep.
+function facetLayoutAround(program, preparedLegend, title) {
+  const exact = asksStrictLayout(program);
+  const written = facetLayoutWith(program, preparedLegend, title, exact ? undefined : false);
+  return exact || facetGuidesFit(program, written) ? written
+    : facetLayoutWith(program, preparedLegend, title, true);
+}
+
+function facetGuidesFit(program, { layout, plots, preparedHeaders }) {
+  const spacing = program.compositionSpec.spacing;
+  const profile = program.materializationConfigs.textMetrics;
+  if (!facetHeadersFit(layout, plots, preparedHeaders, profile)) return false;
+  if (spacing !== "plot") return true;
+  const occupied = layout.children.flatMap(cell => {
+    const child = program.children[cell.id];
+    return retainedFacetGuideIds(program, cell.id)
+      .map(id => resolveConcreteGraphicBounds(child.graphicSpec, id, child.materializationConfigs.textMetrics))
+      .filter(Boolean)
+      .map(bounds => ({ owner: cell.id, bounds: { left: cell.x + bounds.left, right: cell.x + bounds.right,
+        top: cell.y + bounds.top, bottom: cell.y + bounds.bottom } }));
+  });
+  for (const item of resolveFacetHeaderItems(layout, plots, preparedHeaders).items) {
+    if (item.properties.text !== "") occupied.push({ owner: "headers", bounds: resolveTextBounds(item.properties, profile) });
+  }
+  return !plotSpacingCollides(plotRegions(layout, plots), occupied);
+}
+
+// `room` is undefined for a unit that asked for exact layout, false for the
+// placement as written and true for the one that makes room.
+function facetLayoutWith(program, preparedLegend, title, room) {
   const spec = program.compositionSpec;
   const preparedHeaders = prepareFacetHeaders(
     program,
-    facetConfig(program).headers
+    facetConfig(program).headers,
+    room === true
   );
   const gridCells = new Map(
     (spec.facet.grid?.cells ?? []).map(cell => [cell.id, cell])
@@ -108,6 +156,7 @@ export function resolveFacetProgramLayout(program, preparedLegend) {
   if (title.config && title.config.position !== "top") {
     padding[title.config.position] += title.reservation;
   }
+  for (const [side, extra] of Object.entries(title.room ?? {})) padding[side] += extra;
   const layoutOptions = {
     children: spec.children.map((id, index) => ({
       ...compositionChildDescriptor(id, program.children[id]),
@@ -119,7 +168,10 @@ export function resolveFacetProgramLayout(program, preparedLegend) {
     })),
     spacing: spec.spacing,
     topLane: spec.topLane,
-    plots: spec.children.map(id => ({ id, ...resolveGraphicBounds(program.children[id]) })),
+    // A plot record that carries guide clearances makes the gap a minimum.
+    plots: spec.children.map(id => ({ id, ...resolveGraphicBounds(program.children[id]),
+      ...(spec.spacing === "plot" && room !== undefined
+        ? { guides: room ? guideClearance(program, id) : NO_CLEARANCE } : {}) })),
     columns: spec.columns,
     gap: spec.gap,
     align: spec.align,
@@ -147,15 +199,27 @@ export function resolveFacetProgramLayout(program, preparedLegend) {
   ({ layout, plot } = resolvePromotedFacetLegendLayout(
     program, { layout, plot, plots, title, preparedHeaders, prepared: preparedLegend }
   ));
+  layout = { ...layout, width: wholePixels(layout.width), height: wholePixels(layout.height) };
   return { layout, title, plot, plots, preparedHeaders };
+}
+
+function plotRegions(layout, plots) {
+  return layout.children.map((cell, index) => ({ id: cell.id,
+    left: cell.x + plots[index].x, right: cell.x + plots[index].x + plots[index].width,
+    top: cell.y + plots[index].y, bottom: cell.y + plots[index].y + plots[index].height
+  }));
+}
+
+// Whether a guide or header reaches into another unit's plot, or into another
+// unit's guides.
+function plotSpacingCollides(regions, occupied) {
+  return occupied.some((item, index) =>
+    regions.some(region => region.id !== item.owner && textBoundsIntersect(item.bounds, region)) ||
+    occupied.slice(0, index).some(other => other.owner !== item.owner && textBoundsIntersect(item.bounds, other.bounds)));
 }
 
 function assertPlotSpacingGuides(program, layout, plots) {
   const occupied = [];
-  const regions = layout.children.map((cell, index) => ({ id: cell.id,
-    left: cell.x + plots[index].x, right: cell.x + plots[index].x + plots[index].width,
-    top: cell.y + plots[index].y, bottom: cell.y + plots[index].y + plots[index].height
-  }));
   for (const cell of layout.children) {
     const ids = retainedFacetGuideIds(program, cell.id);
     for (const id of ids) {
@@ -169,12 +233,8 @@ function assertPlotSpacingGuides(program, layout, plots) {
   for (const item of headers?.items ?? []) {
     if (item.properties.text !== "") occupied.push({ owner: "headers", bounds: resolveTextBounds(item.properties, program.materializationConfigs.textMetrics) });
   }
-  for (let index = 0; index < occupied.length; index += 1) {
-    const item = occupied[index];
-    if (regions.some(region => region.id !== item.owner && textBoundsIntersect(item.bounds, region)) ||
-      occupied.slice(0, index).some(other => other.owner !== item.owner && textBoundsIntersect(item.bounds, other.bounds))) {
-      throw new Error("Plot spacing gap is too small for the retained facet guides or headers.");
-    }
+  if (plotSpacingCollides(plotRegions(layout, plots), occupied)) {
+    throw layoutSpaceError(new Error("Plot spacing gap is too small for the retained facet guides or headers."));
   }
 }
 
@@ -191,7 +251,7 @@ function assertFacetFieldTitles(program, prepared) {
     if (type !== "text" || properties?.text === "" || properties?.opacity === 0) return;
     const bounds = resolveConcreteGraphicBounds(program.graphicSpec, entry.id, profile);
     if (bounds !== undefined && titles.some(title => textBoundsIntersect(title, bounds))) {
-      throw new Error("Facet field title overlaps retained chart text.");
+      throw guideCollisionError(new Error("Facet field title overlaps retained chart text."));
     }
   };
   walkGraphicTreeEvents(program.graphicSpec, { enter: collect, item: collect });
@@ -244,8 +304,13 @@ export function materializeFacetGraphics(program) {
   assertFacetFieldTitles(next, preparedHeaders);
   assertFacetTopLane(next, { layout, plots,
     headerId: facetHeaderGraphicId(program.compositionSpec.id), titleIds: TITLE_IDS });
+  const { requestedSize, settledSize } = program.materializationConfigs.canvas ?? {};
   return applyLegendItemsOffset(next)._withCanvasConfig({
     margin: ZERO_MARGIN,
-    size: { width: "auto", height: "auto" }
+    size: { width: "auto", height: "auto" },
+    // The whole-figure size asked of the composition stays asked, and the
+    // closest size it was settled at when it cannot have it.
+    ...(requestedSize === undefined ? {} : { requestedSize }),
+    ...(settledSize === undefined ? {} : { settledSize })
   });
 }

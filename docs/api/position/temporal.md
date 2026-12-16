@@ -5,6 +5,8 @@ title: Temporal Line Positions
 
 # Temporal Line Positions
 
+Place lines and points along time, from dates or timestamps in your rows.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## At a glance
@@ -18,12 +20,12 @@ title: Temporal Line Positions
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "Year",
   fieldType: "temporal",
   scale: { nice: true }
@@ -34,7 +36,7 @@ program.encodeX({
 | --- | --- | --- |
 | `field` | non-empty string | required |
 | `target` | line mark ID | current mark |
-| `fieldType` | `"temporal"` | required for line marks |
+| `fieldType` | `"temporal"` | inferred for date text (`YYYY-MM-DD`); state it for years and timestamps |
 | `coordinate` | coordinate ID | layer coordinate, then `"main"` |
 | `scale.id` | scale ID | `"x"` |
 | `scale.type` | `"time"` | `"time"` |
@@ -65,12 +67,12 @@ seconds inference are excluded. Other unit names, null and false fail.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "time", fieldType: "temporal", temporalUnit: "timestamp",
   scale: { nice: false }
 });
@@ -89,12 +91,12 @@ See the runnable [three-variant example](https://github.com/ggaction/ggaction/tr
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeY({
+const updated = program.encodeY({
   field: "Acceleration",
   aggregate: "mean",
   scale: { nice: true, zero: false }
@@ -146,17 +148,17 @@ row selection:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeY({
+const upperQuartile = program.encodeY({
   field: "Acceleration",
   aggregate: { op: "quantile", probability: 0.75 }
 });
 
-program.encodeY({
+const firstByHorsepower = program.encodeY({
   field: "Acceleration",
   aggregate: { op: "first", orderBy: "Horsepower" }
 });
@@ -169,6 +171,27 @@ source-row order. Rows with missing or incomparable order keys are skipped,
 and a final group with no selectable finite result is omitted. The normalized
 order is stored in `semanticSpec`, so inferred titles such as
 `first(Acceleration, Horsepower ascending)` remain reproducible.
+
+### A statistic a group does not define
+
+Some statistics need more than one value: a sample variance, standard
+deviation, standard error or confidence bound (`ciLower`, `ciUpper`) of a group
+with one finite value is undefined, and so is any numeric statistic of a group
+with none. One rule covers every plot kind and every way of getting there
+(creating the plot, `editPlot`, `switchMark`, a `filterMarks` that leaves a
+group one row): **the group has no item**. No mark is drawn for it and it is
+absent from the automatic axis and legend, as if its rows were not there. A
+series whose every group is undefined has no legend entry. Two things are kept
+on purpose: an area created with `missing: "break"` keeps the group on the axis
+and breaks there, and a domain you stated (a scale `domain`, or the spokes a
+radar plot was created with) is not shortened.
+
+When no group defines the statistic there is nothing to draw, and the request
+is rejected with `code: "invalid-value"` and `reason: "statistic-undefined"`.
+The details name the `statistic` and its `field`, list statistics one value
+defines in `candidates`, and give the next call in `use`; the message speaks of
+your groups, such as `The statistic stdev(sales) is undefined for every one of
+the 4 groups`. See [Errors and recovery](../../errors-and-recovery.md).
 
 ## Errors and limitations
 

@@ -3,6 +3,7 @@ import {
   validateAggregateFieldType
 } from "../aggregate.js";
 import { emptyPositionPolicy, resolveBin } from "./common.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { validateCategoricalColorConsumer } from "../scales/colorConsumers.js";
 import { validateLineMissingScope } from "../lineMissing.js";
 import { isAggregateLinePosition, isHorizontalLine } from "../lineSeries.js";
@@ -170,6 +171,12 @@ export function resolveLinePositionPolicy({
     }
   }
 
+  if (args.aggregate === undefined) {
+    // Categories on y read against this x would be neither a value nor a summary.
+    throw annotateError(new Error(
+      `Line ${channel} encoding of a ${fieldType} field requires a quantitative encoding on the other axis, or an aggregate.`
+    ), { code: "invalid-option", optionPath: "aggregate" });
+  }
   const aggregate = validateAggregate(args.aggregate);
   validateAggregateFieldType(aggregate, fieldType);
   return { bin: undefined, aggregate, stack: undefined };

@@ -3,13 +3,14 @@ import test from "node:test";
 import { layoutGraphForce } from "../../../src/grammar/graph/force.js";
 import { normalizeObservedGraph } from "../../../src/grammar/graph/normalize.js";
 import { springPositions, repulsionPositions, pinnedPositions, isolatePositions } from "../../oracles/graph-force.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const graph = (count = 2, edges = [[0, 1]]) => normalizeObservedGraph(Array.from({ length: count }, (_, key) => ({ key })),
   edges.map(([sourceKey, targetKey], key) => ({ key, sourceKey, targetKey, weight: 0 })), { directed: false, selfLoops: true });
 const defaults = { seed: 42, iterations: 1, linkDistance: 4, repulsion: 0, collisionRadius: 0, damping: 1, center: [0, 0], componentGap: 10 };
 const initial = model => model.nodes.map(({ key }, index) => ({ key, x: index * 2 - 1, y: 0 }));
 const points = result => result.nodes.map(({ x, y }) => [x, y]);
-const close = (actual, expected) => actual.forEach((point, index) => point.forEach((value, axis) => assert.ok(Math.abs(value - expected[index][axis]) < 1e-10, `${value} != ${expected[index][axis]}`)));
+const close = (actual, expected) => actual.forEach((point, index) => point.forEach((value, axis) => assertClose(value, expected[index][axis], { tolerance: 1e-10, message: `${value} != ${expected[index][axis]}` })));
 
 test("force spring agrees with independent literal iterations and keeps zero-weight edges", () => {
   const model = graph(), positions = initial(model);

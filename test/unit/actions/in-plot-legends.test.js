@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { resolveConcreteGraphicBounds } from "../../../src/grammar/schemas/graphicBounds.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const rows = Array.from({ length: 107 }, (_, i) => ({ x: i, y: i % 7, group: `item-${i}` }));
 const base = (factory = chart) => factory().createCanvas({ width: 600, height: 600, margin: 60 })
@@ -25,8 +26,8 @@ test("bounded categorical legends preserve all data and anchor inside each plot 
       assert.deepEqual(p.resolvedScales, source.resolvedScales);
       const bounds = resolveConcreteGraphicBounds(p.graphicSpec, "colorLegendBackground");
       assert.ok(bounds.left >= 60 && bounds.right <= 540 && bounds.top >= 60 && bounds.bottom <= 540);
-      assert.ok(Math.abs((position.endsWith("left") ? bounds.left - 60 : 540 - bounds.right) - 8) < 1e-6);
-      assert.ok(Math.abs((position.startsWith("top") ? bounds.top - 60 : 540 - bounds.bottom) - 8) < 1e-6);
+      assertClose((position.endsWith("left") ? bounds.left - 60 : 540 - bounds.right), 8, { tolerance: 1e-6 });
+      assertClose((position.startsWith("top") ? bounds.top - 60 : 540 - bounds.bottom), 8, { tolerance: 1e-6 });
       assert.match(renderToSVG(p), /…78 entries/);
       assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
     }
@@ -52,15 +53,30 @@ test("legend edits, data revisions and resize recompute visible items without lo
   assert.equal(serializeProgram(p), stored);
 });
 
-test("invalid overflow and genuinely oversized plot legends fail atomically", () => {
+test("invalid overflow fails atomically; a plot legend wraps into columns, and one too large even so fails on a strict Canvas and grows any other", () => {
   const source = base();
   const stored = serializeProgram(source);
   for (const overflow of [null, {}, { maxItems: 0 }, { maxItems: 1.5 },
     { maxItems: 2, summary: "unknown" }, { maxItems: 2, extra: true }]) {
     assert.throws(() => source.createLegend({ ...options, overflow }));
   }
-  assert.throws(() => source.createLegend({ ...options, overflow: false }), /does not fit/);
+  // A hundred and seven entries wrap into columns down a 480-pixel plot.
+  const wrapped = source.createLegend({ ...options, overflow: false });
   assert.equal(serializeProgram(source), stored);
+  assert.equal(labels(wrapped).length, 107, "every entry is drawn");
+  assert.deepEqual(wrapped.graphicSpec.objects.canvas.properties, { ...source.graphicSpec.objects.canvas.properties });
+  const inside = resolveConcreteGraphicBounds(wrapped.graphicSpec, "colorLegendBackground");
+  assert.ok(inside.top >= 60 && inside.bottom <= 540 && inside.left >= 60 && inside.right <= 540, "the columns stay inside the plot");
+  // On a 180-pixel plot even the columns do not fit: strict refuses, any other Canvas grows.
+  const small = layout => chart().createCanvas({ width: 300, height: 300, margin: 60, ...layout })
+    .createData({ id: "rows", values: rows }).createScatterPlot({ x: "x", y: "y", color: "group", guides: false });
+  assert.throws(() => small({ layout: "strict" }).createLegend({ ...options, overflow: false }), /does not fit/);
+  const grown = small().createLegend({ ...options, overflow: false });
+  assert.equal(labels(grown).length, 107, "every entry is drawn");
+  assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 300, height: 300 });
+  const canvas = grown.graphicSpec.objects.canvas.properties, bounds = resolveConcreteGraphicBounds(grown.graphicSpec, "colorLegendBackground");
+  assert.ok(canvas.width >= 300 && canvas.height >= 300 && canvas.width * canvas.height > 300 * 300, `${canvas.width}x${canvas.height}`);
+  assert.ok(bounds.top >= 0 && bounds.bottom <= canvas.height && bounds.left >= 0 && bounds.right <= canvas.width);
 });
 
 test("single-point line groups retain nominal numeric labels and correct hidden counts", () => {

@@ -1,12 +1,14 @@
 import { cloneAndFreeze } from "../core/immutable.js";
 import {
   mapContinuousScaleValues,
+  mapOrdinalOffsetValues,
   mapOrdinalPositionValues,
   readNominalField,
   readQuantitativeField
 } from "./scales/index.js";
 import { buildAreaCurvePathCommands } from "./curveCommands.js";
 import { buildLinearPathCommands } from "./pathCommands.js";
+import { applyOffsetPositionValues } from "./positionOffset.js";
 
 function sameKey(left, right) {
   const leftEntries = Object.entries(left);
@@ -51,12 +53,18 @@ export function deriveCategoricalDensitySeries(rows, layer, transform, options =
   const splits = placement.split === undefined
     ? rows.map(() => undefined)
     : readNominalField(rows, placement.split.field);
+  const seriesValues = placement.series === undefined
+    ? rows.map(() => undefined)
+    : readNominalField(rows, placement.series.field);
   const series = [];
   for (let index = 0; index < rows.length; index += 1) {
     const key = {
       ...(transform.groupBy === undefined
         ? {}
         : { [transform.groupBy]: categories[index] }),
+      ...(placement.series === undefined
+        ? {}
+        : { [placement.series.field]: seriesValues[index] }),
       ...(placement.split === undefined
         ? {}
         : { [placement.split.field]: splits[index] })
@@ -65,6 +73,7 @@ export function deriveCategoricalDensitySeries(rows, layer, transform, options =
     if (current === undefined) {
       current = {
         category: categories[index],
+        ...(placement.series === undefined ? {} : { series: seriesValues[index] }),
         split: splits[index],
         key,
         values: []
@@ -102,13 +111,13 @@ export function deriveCategoricalDensitySeries(rows, layer, transform, options =
   });
 }
 
-function maximumFor(derived, series) {
+export function categoricalDensityMaximum(derived, series) {
   const candidates = derived.placement.width.resolve === "shared"
     ? derived.series
     : derived.series.filter(candidate => Object.is(
         candidate.category,
         series.category
-      ));
+      ) && Object.is(candidate.series, series.series));
   let maximum = -Infinity;
   for (const candidate of candidates) {
     for (const value of candidate.values) {
@@ -154,35 +163,59 @@ function pathBoundaries(series, center, halfWidth, maximum, valueScale, channel,
   };
 }
 
+/**
+ * The slot each density stands in when its series is laid out within the
+ * category band by an offset scale: the shift of its center from the category
+ * center and the slot width its band fraction is taken of. Undefined without
+ * an offset, where every density takes the whole band.
+ */
+export function categoricalDensitySlots(derived, { categoryScale, offset }) {
+  if (offset === undefined) return undefined;
+  const values = derived.series.map(series => series.key[offset.field]);
+  const slots = mapOrdinalOffsetValues(values, offset.scale);
+  const shifts = applyOffsetPositionValues({ base: values.map(() => 0), offset: slots, parentScale: categoryScale,
+    offsetScale: offset.scale, channel: derived.placement.channel });
+  return shifts.map(shift => ({ shift, bandwidth: offset.scale.bandwidth }));
+}
+
 export function buildCategoricalDensityPaths(
   derived,
-  { categoryScale, valueScale, curve = "linear", positions } = {}
+  { categoryScale, valueScale, curve = "linear", positions, offset } = {}
 ) {
   if (!Number.isFinite(categoryScale?.bandwidth) || categoryScale.bandwidth <= 0) {
     throw new Error("Categorical density placement requires a positive band scale.");
   }
-  const halfWidth = categoryScale.bandwidth * derived.placement.width.band / 2;
   const centers = mapOrdinalPositionValues(
     derived.series.map(series => series.category),
     categoryScale
   );
-  return cloneAndFreeze(derived.series.map((series, index) => {
-    const boundaries = pathBoundaries(
+  const slots = categoricalDensitySlots(derived, { categoryScale, offset });
+  return cloneAndFreeze(derived.series.map((series, index) => buildCategoricalDensityPath(series, {
+    center:centers[index],categoryScale,valueScale,curve,channel:derived.placement.channel,widthBand:derived.placement.width.band,
+    maximum:categoricalDensityMaximum(derived,series),positions:positions?.[index],slot:slots?.[index]
+  })));
+}
+
+export function buildCategoricalDensityPath(series,{center,categoryScale,valueScale,curve="linear",channel,widthBand,maximum,positions,slot}) {
+  const halfWidth=(slot?.bandwidth ?? categoryScale.bandwidth)*widthBand/2;
+  const boundaries = pathBoundaries(
       series,
-      centers[index],
+      center + (slot?.shift ?? 0),
       halfWidth,
-      maximumFor(derived, series),
+      maximum,
       valueScale,
-      derived.placement.channel,
-      positions?.[index],
-      derived.placement.width.band
+      channel,
+      slot === undefined ? positions : positions?.map(position => ({
+        ...position, category: position.category + slot.shift, bandwidth: slot.bandwidth
+      })),
+      widthBand
     );
     if (curve !== "linear") {
       return buildAreaCurvePathCommands(
         boundaries.lower,
         boundaries.upper,
         curve,
-        derived.placement.channel === "x" ? { independentAxis: "y" } : {}
+        channel === "x" ? { independentAxis: "y" } : {}
       );
     }
     return buildLinearPathCommands(
@@ -192,5 +225,4 @@ export function buildCategoricalDensityPaths(
       ],
       { close: true }
     );
-  }));
 }

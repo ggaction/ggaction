@@ -31,11 +31,13 @@
   ],
   "wraps": [
     "createRegressionData",
-    "createRegressionBand",
-    "createRegressionLine"
+    "createRegressionLine",
+    "editSemantic",
+    "createRegressionBand"
   ],
   "editableVia": [
-    "editRegression"
+    "editRegression",
+    "removeRegression"
   ],
   "supports": {
     "entryPoints": [
@@ -84,7 +86,7 @@
     {
       "name": "groupBy",
       "required": false,
-      "type": "string | false | undefined"
+      "type": "string | boolean | undefined"
     },
     {
       "name": "line",
@@ -94,12 +96,13 @@
     {
       "name": "sourceBinding",
       "required": false,
-      "type": "\"fixed\" | \"follow\" | undefined"
+      "type": "\"fixed\" | \"follow\" | undefined",
+      "advanced": true
     },
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "method",
@@ -157,6 +160,15 @@
     "createRegression({ target?, method: loess, span? })"
   ],
   "snippet": "program.createRegression({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createRegression requires an eligible quantitative point mark:",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRegression option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, x, y, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createregression"
 }

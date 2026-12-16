@@ -87,7 +87,7 @@ test("converges when compatible owner encodings arrive after createBoxPlot", () 
   assert.deepEqual(deferred.resolvedScales, direct.resolvedScales);
 });
 
-test("preserves opt-in guides and replays them after deferred encodings", () => {
+test("draws default guides unless disabled, and replays them after deferred encodings", () => {
   const options = {
     x: { field: "Origin", fieldType: "nominal" },
     y: { field: "Miles_per_Gallon" },
@@ -105,9 +105,11 @@ test("preserves opt-in guides and replays them after deferred encodings", () => 
     .encodeX({ target: "boxPlot", ...options.x })
     .encodeY({ target: "boxPlot", ...options.y });
 
-  assert.equal(omitted.graphicSpec.objects.xAxisLine, undefined);
+  // Omitted guides are the default guides, as on every create facade.
+  assert.ok(omitted.graphicSpec.objects.xAxisLine);
+  assert.ok(findAction(omitted.trace.children.at(-1), "createGuides"));
+  assertEquivalentMeaning(omitted.graphicSpec, direct.graphicSpec);
   assert.equal(disabled.graphicSpec.objects.xAxisLine, undefined);
-  assert.equal(findAction(omitted.trace.children.at(-1), "createGuides"), undefined);
   assert.equal(findAction(disabled.trace.children.at(-1), "createGuides"), undefined);
   assert.ok(direct.graphicSpec.objects.xAxisLine);
   assert.ok(direct.graphicSpec.objects.yAxisLine);

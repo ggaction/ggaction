@@ -1,3 +1,4 @@
+import { unresolvedResource } from "../core/diagnostics.js";
 import {
   appendActionNodeAtPath,
   countActionNodes,
@@ -131,7 +132,8 @@ export class ChartProgram {
 
   _assertCompositionProgram(operation) {
     if (this.compositionSpec === undefined) {
-      throw new Error(`${operation} requires a composition ChartProgram.`);
+      // There is no composition to edit: a facet or a concatenation makes one.
+      throw unresolvedResource(`${operation} requires a composition ChartProgram.`, [], { make: operation.includes("Facet") ? "facet" : "hconcat" });
     }
   }
 

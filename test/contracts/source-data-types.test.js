@@ -21,7 +21,7 @@ declare const basic: BasicChartProgram;
 interface Row { x: number; nested: { tags: readonly string[] }; missing?: number; }
 declare const rows: readonly Row[];
 full.reviseData({ source: "data", id: "next", values: rows });
-// @ts-expect-error explicit source and fresh identity are required
+// The source the chart reads and the revision's name are inferred when omitted.
 full.reviseData({ values: rows });
 // @ts-expect-error source revision is Full only
 basic.reviseData({ source: "data", id: "next", values: rows });

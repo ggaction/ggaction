@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewNativePositionFrame } from "./position/resolve.js";
 import { closedAction } from "../../core/action.js";
@@ -121,11 +122,12 @@ const editHorizon = /* @__PURE__ */ closedAction(
       throw new Error("editHorizon groupBy requires a field string or false.");
     }
     if (!EDITABLE.some(option => Object.hasOwn(args, option))) {
-      throw new Error("editHorizon requires at least one Horizon option.");
+      throw nothingStated(new Error("editHorizon requires at least one Horizon option."));
     }
     const layer = resolveEligibleLayer(this, {
       target: args.target,
       label: "Horizon area",
+      makes: ["createHorizonPlot"],
       predicate: candidate => {
         const dataset = findDataset(this, candidate.data);
         return candidate.mark?.type === "area" &&
@@ -352,6 +354,12 @@ const encodeHorizon = /* @__PURE__ */ closedAction(
   }, OPTIONS,
   function (args = {}) {
     const layer = findHorizonArea(this, args.target);
+    // Said again on an area that already folds a Horizon, the encoder revises
+    // it: what it leaves out stays, as with every other encoder.
+    if (findDataset(this, layer.data)?.transform?.length === 1 &&
+        findDataset(this, layer.data).transform[0].type === "horizon") {
+      return this.editHorizon({ ...args, target: layer.id });
+    }
     const { source, x, y, groupBy, as, transform, id, xScale, yScale, colorScale } = resolveHorizonCreation(this, layer, args);
     assertProgramSingleY(previewNativePositionFrame(this, { ...layer, data: id }, layer.coordinate,
       horizonPositionBindings(transform, xScale, yScale)), { allowIncomplete: true });

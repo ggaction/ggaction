@@ -99,6 +99,11 @@
     "editLegendSymbols({ target?, clipHeight?, channel?, symbol?, count?, gradient? })"
   ],
   "snippet": "program.editLegendSymbols({ count: 5 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editLegendSymbols option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, symbol, count, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editlegendsymbols"
 }

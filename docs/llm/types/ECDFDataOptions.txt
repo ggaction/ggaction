@@ -4,6 +4,6 @@ export interface ECDFDataOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "drop" | "error";
+  missing?: "drop" | "error" | MissingDropWord;
   as?: ECDFOutputFields;
 }

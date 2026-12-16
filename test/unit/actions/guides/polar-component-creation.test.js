@@ -5,7 +5,8 @@ import { chart, render } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 function base(canvas = {}) {
   return chart().createCanvas({ width: 480, height: 480, margin: 80, ...canvas })
@@ -48,7 +49,7 @@ for (const [axis, channel, prefix] of [["Theta", "theta", "theta"], ["Radial", "
 
   test(`${axis} components preserve geometry through every creation order and replay`, () => {
     const p = base();
-    const before = JSON.stringify(p);
+    const before = stateSnapshot(p);
     const expected = create(p);
     for (const order of permutations(parts)) {
       const q = create(p, order);
@@ -60,7 +61,7 @@ for (const [axis, channel, prefix] of [["Theta", "theta", "theta"], ["Radial", "
       assert.equal(edited.graphicSpec.objects[`${prefix}AxisTitle`].properties.fontWeight, 600);
       assert.deepEqual(edited.guideConfigs.axis[channel].labels, q.guideConfigs.axis[channel].labels);
     }
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   });
 
   test(`${axis} restores an omitted title and recreates a removed axis`, () => {
@@ -72,7 +73,7 @@ for (const [axis, channel, prefix] of [["Theta", "theta", "theta"], ["Radial", "
     const removed = q[`remove${axis}Axis`]();
     const recreated = create(removed);
     assertEquivalentMeaning(recreated.graphicSpec, create(base()).graphicSpec);
-    for (const part of parts) assert.equal(typeof basicChart()[`create${axis}Axis${part}`], "undefined");
+    for (const part of parts) assert.equal(hasAction(basicChart(), `create${axis}Axis${part}`), false);
   });
 
   test(`${axis} validates missing resources, bindings, modes and styles atomically`, () => {
@@ -85,7 +86,7 @@ for (const [axis, channel, prefix] of [["Theta", "theta", "theta"], ["Radial", "
         failures.push({ operation: () => p[op](args), inputs: [args] });
       }
       const made = p[op]();
-      assertAtomicFailures(made, [{ operation: () => made[op]() }]);
+      assert.deepEqual(made[op]().graphicSpec, made.graphicSpec);
     }
     for (const part of ["Ticks", "Labels"]) failures.push({ operation: () => p[`create${axis}Axis${part}`]({ count: 3, values: [0, 10] }) });
     if (axis === "Theta") failures.push({ operation: () => p.createThetaAxisTitle({ position: "outside" }) });

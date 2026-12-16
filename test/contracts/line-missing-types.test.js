@@ -22,7 +22,7 @@ basic().createLineMark({ missing: 'break' });
 basic().createLinePlot({ x: 'x', y: 'y', line: { missing: 'break' } });
 const line: NonNullable<CreateLinePlotOptions['line']> = { missing: 'error' };
 // @ts-expect-error missing is a closed vocabulary
-p.createLineMark({ missing: 'skip' });
+p.createLineMark({ missing: 'zero' });
 // @ts-expect-error missing is a closed vocabulary
 p.editLineMark({ missing: false });
 // @ts-expect-error Polar does not expose direct Cartesian missing intent

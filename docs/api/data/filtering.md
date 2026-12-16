@@ -5,6 +5,8 @@ title: Data and Mark Filtering
 
 # Data and Mark Filtering
 
+Keep only the rows or marks you want to show: filter a dataset into a new one, or filter the marks a chart draws.
+
 {% include chart-example.html id="selection" lead=true %}
 
 {% include chart-example.html id="regression" %}
@@ -15,7 +17,7 @@ Create a named derived dataset without replacing or mutating its source.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -53,7 +55,7 @@ missing field values are omitted. String order is lexicographic.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -79,12 +81,12 @@ either endpoint-specific property. An empty result is valid.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `source: "cars"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: "cars"`.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.filterData({
+const updated = program.filterData({
   id: "midDisplacementCars",
   source: "cars",
   field: "Displacement",
@@ -92,7 +94,11 @@ program.filterData({
 });
 ```
 
-`editFilteredData` accepts the same modes. Supplying a new mode replaces the
+`editFilteredData` accepts the same modes. `target` may be omitted when the
+chart has one standalone filtered dataset; with several, the error lists them
+in `candidates`. Datasets derived from the edited one are recomputed; pass
+`dependents: "reject"` to refuse the edit while any dataset depends on it.
+Supplying a new mode replaces the
 old one atomically. A partial range edit preserves an omitted endpoint and its
 existing inclusivity; `min: false` or `max: false` removes that endpoint.
 
@@ -106,7 +112,7 @@ and incompatible types, even when they are inactive.
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Standalone ES module with a Canvas, all observations and imports included. Inspect each immutable filtered dataset.
+> **Runnable complete example.** Standalone ES module with a Canvas, all observations and imports included. Inspect each immutable filtered dataset.
 
 <!-- snippet-context:end -->
 
@@ -153,7 +159,10 @@ Filter existing final mark items without changing the source dataset.
 `filterMarks` uses the same selector grammar as `selectMarks`, infers the current
 mark when possible, creates a namespaced immutable dataset such as
 `pointsFilteredData`, rebinds only that mark, and rematerializes its scales,
-graphics, and connected guides.
+graphics, and connected guides. If the generated name is already in use,
+the filter tries `pointsFilteredData2`, `pointsFilteredData3`, and so on.
+A logical dataset name stays in use even when an edit moves its data to a
+[new revision](revisions-and-removal.md).
 
 Graph plots default to an induced view: select node items and retain each original edge
 whose two endpoints are visible. The stored graph and layout remain unchanged,
@@ -177,7 +186,7 @@ Observed graphs and other mark families reject `recompute: true`.
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction and provide Cars rows with finite Displacement and Acceleration.
+> **Runnable complete example.** Import chart from ggaction and provide Cars rows with finite Displacement and Acceleration.
 
 <!-- snippet-context:end -->
 
@@ -195,8 +204,16 @@ const filtered = chart()
   });
 ```
 
-Choose exactly one selector value source: `field` for a data value unique at
-the item grain, `channel` for a pre-scale semantic value, or `property` for a
+A `field` filter states which rows to show. Where each mark summarizes several
+rows (a dot or lollipop statistic, an aggregate bar, a pie sector, a histogram
+bin, a box or a density) and the marks do not each carry one value of the field,
+the rows are filtered before they are summarized: a mean, a total or a box is
+computed from the kept rows only. The filter stays a statement about rows when
+the plot is rebuilt (`editPlot`, `switchMark`) or its data changes
+(`reviseData`), and `removeMarkFilter` summarizes every row again.
+
+Choose exactly one selector value source: `field` for a data value of the rows,
+`channel` for a pre-scale semantic value, or `property` for a
 concrete graphical value. Operators are `eq | neq | gt | gte | lt | lte`,
 `oneOf`, `range`, and ranked `min | max` with optional `count`, `groupBy`, and
 `ties`. The default `grain: "item"` means a point, final bar rectangle,
@@ -205,12 +222,12 @@ line/area series path, arc sector, or rule. Stacked bars additionally support
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "bars"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "bars"`.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.filterMarks({
+const updated = program.filterMarks({
   target: "bars",
   grain: "stack",
   channel: "y2",
@@ -220,11 +237,28 @@ program.filterMarks({
 
 The first filter records the mark's canonical source and a normalized selector
 recipe. Repeating the same selector is idempotent. A different repeated filter
-must state whether it replaces the recipe or composes with its current result.
+needs no `mode`: a filter on a field, channel, or property that the recipe
+already filters replaces that condition in place, and a filter on another one
+is added to the recipe, so both apply.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `filtered`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `filtered` from that setup. It refers to `target: "points"`.
+
+<!-- snippet-context:end -->
+
+```javascript
+// Another field: both conditions apply.
+const strong = filtered.filterMarks({ target: "points", field: "Horsepower", op: "gte", value: 100 });
+// The same field again: the new condition replaces the earlier Horsepower one.
+const stronger = strong.filterMarks({ target: "points", field: "Horsepower", op: "gte", value: 150 });
+```
+
+`mode` states either reading outright, whatever the recipe holds:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `filtered` from that setup. It refers to `target: "points"`.
 
 <!-- snippet-context:end -->
 
@@ -273,17 +307,33 @@ Remove the active final-item filter and rebind the mark to its canonical source.
 The action restores the prior Histogram bin policy, rematerializes the mark,
 scales, and guides, and releases the filtered dataset when no downstream dataset
 still references that snapshot. Omit `target` for the current or unique active
-filter.
+filter. When no mark is filtered, or the named mark has no filter, the program
+is returned unchanged.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `japanOnly`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `japanOnly` from that setup. It refers to `target: "points"`.
 
 <!-- snippet-context:end -->
 
 ```javascript
 const restored = japanOnly.removeMarkFilter({ target: "points" });
 ```
+
+## Hide legend categories {#set-mark-visibility}
+
+`setMarkVisibility({ target?, channel, values, visible, scaleDomain })` hides or restores
+categorical legend values on one Full mark, after any user filter. It requires an existing
+categorical legend block for that target and channel, and `scaleDomain` has no default:
+`"all-data"` keeps the domain of the user-filtered input, while `"visible-data"` fits only the
+shown items. `removeMarkVisibility({ target? })` restores every category. Editing or removing
+either the filter or the visibility preserves the other, and data revisions keep hidden
+categories while showing new ones. To toggle categories by clicking a legend, see
+[Interaction sessions](../interaction.md#hide-and-restore-categories-from-a-legend).
+
+ For example,
+`program.setMarkVisibility({ target: "points", channel: "color", values: ["A"], visible: false, scaleDomain: "all-data" })`
+hides category `A` while keeping the full color domain.
 
 ## Related
 

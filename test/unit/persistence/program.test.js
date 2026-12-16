@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart, hconcat } from "../../../src/index.js";
 import { chart as basicChart } from "../../../src/basic.js";
+import { BasicChartProgram } from "../../../src/BasicChartProgram.js";
 import { action, ChartProgram, registerExtension } from "../../../src/extension.js";
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../../src/persistence/codec.js";

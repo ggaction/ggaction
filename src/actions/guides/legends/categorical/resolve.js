@@ -1,6 +1,8 @@
+import { annotateError, unresolvedResource } from "../../../../core/diagnostics.js";
+import { geoFeatureDataset } from "../../../../materialization/geo/featureDataset.js";
 import { conditionalLegendLayer } from "../../../../materialization/legendEncodings.js";
 import { resolveSizeShapeMapping } from "../../../../grammar/legendCombinations.js";
-import { requireDataset, unfilteredMarkDataset } from "../../../../selectors/datasets.js";
+import { requireDataset, unfilteredMarkDataset, fieldTitle } from "../../../../selectors/datasets.js";
 import { readNominalField } from "../../../../grammar/scales/fields.js";
 import { resolveLegendOrderDomain } from "../../../../grammar/categoryOrder.js";
 import { validateUserId } from "../../../../core/identifiers.js";
@@ -21,7 +23,7 @@ function isCategoricalTarget(layer) {
       channel => layer.encoding?.[channel]?.scale !== undefined
     );
   }
-  return ["bar", "area", "arc", "rect", "rule", "tick", "text", "pyramid", "ohlc", "waterfall"].includes(
+  return ["bar", "area", "arc", "rect", "rule", "tick", "text", "pyramid", "ohlc", "waterfall", "geo", "trail", "table"].includes(
     layer?.mark?.type
   ) && ["color", "stroke"].some(
     channel => layer.encoding?.[channel]?.scale !== undefined
@@ -33,7 +35,12 @@ export function resolveTarget(program, requested) {
     const id = validateUserId(requested, "Legend target id");
     const layer = findLayer(program, id);
     if (!isCategoricalTarget(layer)) {
-      throw new Error(`Unknown categorical legend target "${id}".`);
+      const candidates = program.semanticSpec.layers.map(layer => conditionalLegendLayer(layer)).filter(isCategoricalTarget);
+      throw annotateError(new Error(`Unknown categorical legend target "${id}".`), {
+        code: layer === undefined ? "missing-resource" : "incompatible-resource", reason: layer === undefined ? "missing-resource" : "unsupported-request",
+        resourceId: id, optionPath: "target", candidates: candidates.map(candidate => candidate.id),
+        ...(layer !== undefined && candidates.length === 0 ? { use: "encodeColor", target: id } : {})
+      });
     }
     return layer;
   }
@@ -41,10 +48,14 @@ export function resolveTarget(program, requested) {
   const current = findLayer(program, program.context.currentMark);
   if (isCategoricalTarget(current)) return current;
   const candidates = program.semanticSpec.layers.map(layer => conditionalLegendLayer(layer)).filter(isCategoricalTarget);
+  if (candidates.length === 0) {
+    throw annotateError(new Error(
+      "createLegend found no mark with a color or stroke encoding to describe. Add one first, for example encodeColor({ field })."
+    ), { code: "missing-resource", reason: "missing-resource", resource: "legend", use: "encodeColor" });
+  }
   if (candidates.length !== 1) {
-    throw new Error(
-      "createLegend requires target when the categorical mark is ambiguous."
-    );
+    throw unresolvedResource("createLegend requires target when the categorical mark is ambiguous.",
+      candidates.map(layer => layer.id), { optionPath: "target" });
   }
   return candidates[0];
 }
@@ -53,7 +64,7 @@ export const sameValues = sameOrderedValues;
 
 function resolveLegendKind(program, layer, requestedChannels) {
   if (sameValues(requestedChannels, ["stroke"])) return "stroke";
-  if (["bar", "area", "arc", "rect", "text", "pyramid", "ohlc", "waterfall"].includes(layer.mark.type)) return "color";
+  if (["bar", "area", "arc", "rect", "text", "pyramid", "ohlc", "waterfall", "geo", "trail", "table"].includes(layer.mark.type)) return "color";
   if (
     sameValues(requestedChannels, ["color"]) &&
     (layer.mark.type === "point" || program.guideConfigs.legend?.color?.target === layer.id ||
@@ -125,7 +136,8 @@ export function resolveDefinition(program, layer, requestedChannels, requestedTi
   const scales = encodings.map(item => item.encoding.scale);
   const resolved = resolveOrdinalScales(program, scales);
   const field = [...fields][0];
-  const transform = requireDataset(program, layer.data).transform?.[0];
+  const dataset = layer.mark.type === "geo" ? geoFeatureDataset(program, layer) : requireDataset(program, layer.data);
+  const transform = dataset.transform?.[0];
   const horizon = field === transform?.as?.color ? horizonLegendPresentation(transform) : undefined;
   let linked;
   if (order?.channel !== undefined) {
@@ -140,11 +152,11 @@ export function resolveDefinition(program, layer, requestedChannels, requestedTi
     channels,
     scales,
     field,
-    title: nonEmptyString(requestedTitle ?? horizon?.title ?? field, "Legend title"),
+    title: nonEmptyString(requestedTitle ?? horizon?.title ?? fieldTitle(program, dataset, field), "Legend title"),
     ...(horizon === undefined ? {} : { defaultLabelMap: horizon.labelMap }),
     domain: resolveLegendOrderDomain(resolved.domain, order, linked,
-      order?.values === undefined ? undefined : readNominalField(visibilityLegendDataset(program, layer, channels).values, field),
-      order?.values === undefined ? undefined : [...new Set([...resolved.domain, ...readNominalField(unfilteredMarkDataset(program, layer).values, field)])]),
+      order?.values === undefined ? undefined : readNominalField((layer.mark.type === "geo" ? dataset : visibilityLegendDataset(program, layer, channels)).values, field),
+      order?.values === undefined ? undefined : [...new Set([...resolved.domain, ...readNominalField((layer.mark.type === "geo" ? dataset : unfilteredMarkDataset(program, layer)).values, field)])]),
     ...(sizeShape ? {combine:"size-shape",...resolveSizeShapeMapping({layer,
       scales:program.resolvedScales,order,rows:visibilityLegendDataset(program,layer,channels).values})} : {})
   };

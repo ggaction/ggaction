@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { loadCars } from "../../../support/data.js";
+import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function boxPlot(horizontal) {
   const measure = { field: "Miles_per_Gallon" };
@@ -20,9 +22,7 @@ function boxPlot(horizontal) {
     .encodeStroke({ target: "plot", value: "#000000" });
 }
 
-function near(actual, expected) {
-  assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
-}
+const near = within(1e-8);
 
 for (const horizontal of [true, false]) {
   for (const policy of ["shared", "independent"]) {
@@ -32,7 +32,7 @@ for (const horizontal of [true, false]) {
         const source = highlighted ? base.highlightMarks({ target: "plot",
           select: { field: "Origin", op: "eq", value: "USA" },
           opacity: 0.4, bringToFront: false }) : base;
-        const before = JSON.stringify(source.graphicSpec);
+        const before = stateSnapshot(source.graphicSpec);
         const result = source.facet({ field: "Origin", data: "selected", columns: 4,
           spacing: "plot", gap: 32, scales: { x: policy, y: policy },
           guides: { axes: "outer", legend: "shared" } })
@@ -73,7 +73,7 @@ for (const horizontal of [true, false]) {
           }
         }
         assert.ok(outlierCount > 0);
-        assert.equal(JSON.stringify(source.graphicSpec), before);
+        assertStateUnchanged(source.graphicSpec, before);
       });
     }
   }

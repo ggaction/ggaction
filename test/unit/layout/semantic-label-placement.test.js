@@ -5,6 +5,7 @@ import {
   normalizeMarkLabelPlacement,
   resolveMarkLabelPlacement
 } from "../../../src/layout/labels.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const text = Object.freeze({
   text: "10",
@@ -131,16 +132,14 @@ test("uses radial bbox support beyond an Arc boundary gap anchor", () => {
   );
   const centerRadius = Math.hypot(resolved.x - 100, resolved.y - 100);
 
-  assert.ok(Math.abs(boundaryRadius - 80) < 1e-9);
-  assert.ok(Math.abs(
-    Math.hypot(
+  assertClose(boundaryRadius, 80, { tolerance: 1e-9 });
+  assertClose(Math.hypot(
       100 + direction * 84 - 100,
       100 - direction * 84 - 100
-    ) - 84
-  ) < 1e-9);
+    ), 84, { tolerance: 1e-9 });
   assert.ok(centerRadius > 84);
-  assert.ok(Math.abs(resolved.sourceX - (100 + direction * 80)) < 1e-9);
-  assert.ok(Math.abs(resolved.sourceY - (100 - direction * 80)) < 1e-9);
+  assertClose(resolved.sourceX, (100 + direction * 80), { tolerance: 1e-9 });
+  assertClose(resolved.sourceY, (100 - direction * 80), { tolerance: 1e-9 });
 });
 
 test("does not flip an Arc outside-start label through the Polar center", () => {

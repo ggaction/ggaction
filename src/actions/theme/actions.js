@@ -1,6 +1,7 @@
 import { action } from "../../core/action.js";
+import { nothingThere } from "../../core/diagnostics.js";
 import { noOptions, validateOptionObject } from "../../core/validation.js";
-import { normalizeThemeDefinition } from "./definition.js";
+import { normalizeThemeDefinition } from "../../theme/definition.js";
 import {
   LOCAL_THEME_OWNER,
   createThemeFrame,
@@ -87,7 +88,7 @@ export const removeTheme = /* @__PURE__ */ action(
       LOCAL_THEME_OWNER
     );
     if (!removed.removed) {
-      throw new Error("removeTheme requires an active program theme.");
+      throw nothingThere("removeTheme requires an active program theme.");
     }
     return this._withMaterializationConfig(["theme"], {
       ...previous,

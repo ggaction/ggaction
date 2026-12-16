@@ -34,8 +34,8 @@ p.editRadarPlot({ wide: { fields: ["quality", "speed"], normalize: "zscore" } })
 p.editRadarPlot({ wide: { fields: ["speed"] } });
 // @ts-expect-error Aliases remain owned by the existing Radar
 p.editRadarPlot({ wide: { fields: ["quality", "speed"], as: { key: "metric" } } });
-// @ts-expect-error The minimal Radar editor changes dimensions only
-p.editRadarPlot({ category: "category", value: "value" });
+// @ts-expect-error The Radar editor takes createRadarPlot's options, which have no x position
+p.editRadarPlot({ x: "category" });
 // @ts-expect-error Full only
 basic.editRadarPlot({ wide: { fields: ["quality", "speed"] } });
 // @ts-expect-error categorical theta axes use exact values instead of numeric tick counts
@@ -50,10 +50,12 @@ p.createRadarPlot({ category: "dimension", value: "score", guides: { legend: { o
 p.createRadarPlot({ category: "dimension" });
 // @ts-expect-error long and wide forms are exclusive
 p.createRadarPlot({ category: "dimension", value: "score", wide: { fields: ["a", "b", "c"] } });
-// @ts-expect-error Radar requires at least three wide fields
 p.createRadarPlot({ wide: { fields: ["speed", "quality"] } });
-// @ts-expect-error Radar order requires at least three categories
 p.createRadarPlot({ category: "dimension", value: "score", order: ["speed", "quality"] });
+// @ts-expect-error Radar requires at least two wide fields, as its editor does
+p.createRadarPlot({ wide: { fields: ["speed"] } });
+// @ts-expect-error Radar order requires at least two categories
+p.createRadarPlot({ category: "dimension", value: "score", order: ["speed"] });
 // @ts-expect-error Radar category is categorical
 p.createRadarPlot({ category: { field: "dimension", fieldType: "quantitative" }, value: "score" });
 // @ts-expect-error Radar values are quantitative

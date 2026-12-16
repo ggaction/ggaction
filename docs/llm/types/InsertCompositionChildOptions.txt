@@ -1,5 +1,6 @@
 export interface InsertCompositionChildOptions {
-  id: string;
+  /** The slot id. Omitted, the slot takes the id of the one plot the program holds. */
+  id?: string;
   program: ChartProgram;
   before?: string;
   after?: string;

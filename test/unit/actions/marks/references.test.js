@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basic } from "../../../../src/basic.js";
+import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(values = [{ x: 0, y: 0 }, { x: 10, y: 10 }]) {
   return chart().createCanvas({ width: 480, height: 320, margin: 40 }).createData({ values });
@@ -20,7 +22,7 @@ test("summary output aliases retain inferred measure titles across input edits",
   const next = source.editSummaryData({ target: "summary", aggregates: [{ op: "mean", field: "z", as: "value" }], dependents: "recompute" });
   assert.equal(next.semanticSpec.guides.axis.y.title, "mean(z)");
   assert.equal(next.trace.children.length, source.trace.children.length + 1);
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
 });
 
 test("statistical references preserve aggregate source axis titles and rematerialize", () => {
@@ -40,7 +42,7 @@ test("statistical references preserve aggregate source axis titles and remateria
       assert.equal(next.semanticSpec.guides.axis.y.title, source.semanticSpec.guides.axis.y.title);
       assert.equal(next.trace.children.length, source.trace.children.length + 1);
       assert.doesNotThrow(() => next.createGuides().editYScale({ target: "plot", reverse: true }));
-      assert.equal(JSON.stringify(source), before);
+      assertStateUnchanged(source, before);
     }
   }
 });
@@ -56,8 +58,8 @@ test("data references share inferred source bindings through visible lower actio
   assert.equal(layer(p, "referenceBand").data, "data");
   assert.deepEqual(p.trace.children.at(-1).children.map(child => child.op), ["createRectMark", "encodeX", "encodeX2"]);
   assert.equal(source.semanticSpec.layers.length, 1);
-  assert.equal(basic().createReferenceLine, undefined);
-  assert.equal(basic().createReferenceBand, undefined);
+  assert.equal(hasAction(basic(), "createReferenceLine"), false);
+  assert.equal(hasAction(basic(), "createReferenceBand"), false);
 });
 
 test("plot references are row-independent, use bottom-to-top y fractions and resize", () => {
@@ -141,7 +143,7 @@ test("lower owners edit references, attach labels and remove or recreate named p
 
 test("invalid reference inputs leave no partial semantic, graphic or trace changes", () => {
   const p = points();
-  const before = JSON.stringify([p.semanticSpec, p.graphicSpec, p.trace]);
+  const before = stateSnapshot([p.semanticSpec, p.graphicSpec, p.trace]);
   for (const [method, args] of [
     ["createReferenceLine", {}], ["createReferenceLine", { x: 1, y: 2 }],
     ["createReferenceLine", { x: 1, space: "screen" }], ["createReferenceLine", { x: 1, space: null }],
@@ -160,7 +162,7 @@ test("invalid reference inputs leave no partial semantic, graphic or trace chang
     ["createReferenceBand", { x: [-0.1, 1], space: "plot" }]
   ]) {
     assert.throws(() => p[method](args), undefined, `${method} ${JSON.stringify(args)}`);
-    assert.equal(JSON.stringify([p.semanticSpec, p.graphicSpec, p.trace]), before);
+    assertStateUnchanged([p.semanticSpec, p.graphicSpec, p.trace], before);
   }
   assert.throws(() => base().createReferenceLine({ x: 1 }), /eligible/);
   assert.throws(() => chart().createReferenceLine({ space: "plot", x: 0.5 }), /dataset/);

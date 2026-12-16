@@ -1,5 +1,7 @@
 # Bar Positions
 
+Place bars by category: one bar per category, stacked, grouped, horizontal, or along time.
+
 ## At a glance
 
 | Action | Shortest call | Required state | Result |
@@ -22,10 +24,10 @@
 | `scale.domain` | `"auto"` or unique nominal values | `"auto"` |
 | `scale.range` | `"auto"` or two finite numbers | `"auto"` |
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeX({ field: "year", fieldType: "ordinal" });
+const updated = program.encodeX({ field: "year", fieldType: "ordinal" });
 ```
 
 `fieldType: "ordinal"` describes ordered categories. Their positional scale is
@@ -57,10 +59,10 @@ changing source rows.
 | `scale.nice` | boolean | `true` |
 | `scale.zero` | boolean | `false` |
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeY({
+const updated = program.encodeY({
   field: "perc",
   aggregate: "mean",
   scale: { nice: true, zero: false }
@@ -79,10 +81,10 @@ slots, and `encodeBarWidth` is an optional graphical override.
 
 Positions and width can be authored in either order:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .encodeBarWidth({ band: 0.5 })
   .encodeY({ field: "perc" })
   .encodeX({ field: "year", fieldType: "ordinal" });
@@ -91,7 +93,7 @@ program
 Until the category is known, a measure without an explicit aggregate stores its
 field and scale without choosing an aggregate or creating rectangles. Completing
 the category applies the usual `mean` and `null` stack. Explicit aggregate, stack,
-and scale choices survive. Histogram y may also precede binned x; matching fields
+and scale choices survive. A histogram count may also precede its binned position; matching fields
 then resolve to `count` and `zero` stack. A saved bar width is incompatible with
 histogram bins. Invalid fields, values, and widths fail immediately.
 
@@ -100,14 +102,14 @@ histogram bins. Invalid fields, values, and widths fail immediately.
 Bar orientation is inferred from the completed position pair; it is not stored
 as a separate mark option.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const vertical = program
   .encodeX({ field: "year", fieldType: "temporal" })
   .encodeY({ field: "perc", aggregate: "mean" });
 
-program
+const horizontal = program
   .encodeX({ field: "perc", aggregate: "mean" })
   .encodeY({ field: "year", fieldType: "ordinal" });
 ```

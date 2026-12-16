@@ -9,6 +9,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
 import {
   docsFallbackResources,
+  KnowledgeResourceError,
   listKnowledgeResources,
   listKnowledgeResourceTemplates,
   readKnowledgeResource,
@@ -83,6 +84,32 @@ test("exposes exactly one read-only search tool with a byte-equal direct payload
   }
 });
 
+test("answers a request to change an existing chart with calls to append", async () => {
+  const { client, close } = await connectedPair();
+  try {
+    const listed = await client.listTools();
+    assert.match(listed.tools[0].description, /a change to the chart the caller already has/);
+    assert.match(listed.tools[0].inputSchema.properties.query.description, /change requested to an existing chart/);
+
+    const query = "make it horizontal and sort the bars by revenue descending";
+    const called = await client.callTool({ name: SEARCH_TOOL_NAME, arguments: { query } });
+    assert.deepEqual(called.content, [{ type: "text", text: searchGgactionText(query) }]);
+    const packet = JSON.parse(called.content[0].text);
+    assert.equal(packet.schemaVersion, 5);
+    assert.deepEqual(packet.authoring.prerequisites, []);
+    assert.deepEqual(packet.authoring.steps, [
+      'program = program.editPlot({ orientation: "horizontal" })',
+      'program = program.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })'
+    ]);
+    assert.deepEqual(packet.placeholderBindings.map(entry => [entry.name, entry.kind, entry.required]),
+      [["program", "program", true], ["target", "resource", false]]);
+    assert.equal(packet.unresolved.length, 0);
+    assert.deepEqual(packet.unmatchedRequirements, []);
+  } finally {
+    await close();
+  }
+});
+
 test("keeps resource discovery bounded and reads exact cards and recipes", async () => {
   const resourcesArtifact = JSON.parse(readFileSync(
     new URL("../../knowledge/mcp-resources.json", import.meta.url),
@@ -100,7 +127,7 @@ test("keeps resource discovery bounded and reads exact cards and recipes", async
   );
   const resources = listKnowledgeResources();
   const templates = listKnowledgeResourceTemplates();
-  assert.equal(resources.length, 9);
+  assert.equal(resources.length, 11);
   assert.deepEqual(templates.map(template => template.uriTemplate), [
     "ggaction://actions/{name}",
     "ggaction://docs/{section}"
@@ -114,11 +141,11 @@ test("keeps resource discovery bounded and reads exact cards and recipes", async
   assert.equal(JSON.parse(overview.text).packageVersion, packageVersion);
   assert.equal(JSON.parse(recipe.text).packageVersion, packageVersion);
   assert.deepEqual(JSON.parse(recipe.text).packet.exactCalls, [
-    "program.createScatterPlot({ x: { field: \"x\", fieldType: \"quantitative\" }, y: { field: \"y\", fieldType: \"quantitative\" }, color: \"category\", guides: { legend: { position: \"bottom\", offset: 70 } } })",
+    "program.createScatterPlot({ x: { field: \"x\", fieldType: \"quantitative\" }, y: { field: \"y\", fieldType: \"quantitative\" }, color: \"category\", guides: { legend: { position: \"bottom\" } } })",
     "renderToSVG(program)"
   ]);
   assert.deepEqual(JSON.parse(recipe.text).packet.authoring.steps, [
-    'program = program.createScatterPlot({ x: { field: "x", fieldType: "quantitative" }, y: { field: "y", fieldType: "quantitative" }, color: "category", guides: { legend: { position: "bottom", offset: 70 } } })',
+    'program = program.createScatterPlot({ x: { field: "x", fieldType: "quantitative" }, y: { field: "y", fieldType: "quantitative" }, color: "category", guides: { legend: { position: "bottom" } } })',
     "const output = renderToSVG(program)"
   ]);
   for (const resource of [overview, card, recipe]) {
@@ -260,7 +287,7 @@ test("keeps the MCP implementation out of chart execution and network surfaces",
   assert.deepEqual(packageJson.bin, {
     "ggaction-mcp": "./src/mcp/cli.js"
   });
-  assert.equal(packageJson.peerDependencies["@modelcontextprotocol/sdk"], "1.32.1");
+  assert.equal(packageJson.peerDependencies["@modelcontextprotocol/sdk"], "^1.32.1");
   assert.equal(Object.keys(packageJson.exports).includes("./mcp"), false);
 
   const sources = [
@@ -282,4 +309,31 @@ test("keeps the MCP implementation out of chart execution and network surfaces",
   }
   assert.equal(sources.includes("../index.js"), false);
   assert.equal(sources.includes("../renderers/"), false);
+});
+
+test("refuses a knowledge resource it does not hold, naming the address read", () => {
+  const refusals = [
+    ["not a uri", /^Invalid knowledge resource URI: not a uri$/],
+    ["ggaction://actions/createScatterPlot#options", /^Unsupported knowledge resource URI/],
+    ["ggaction://actions/createScatterPlot/options", /^Unknown knowledge resource URI/],
+    ["ggaction://actions/drawEverything", /^Unknown ggaction action: drawEverything$/],
+    ["ggaction://recipes/no-such-recipe", /^Unknown ggaction recipe: no-such-recipe$/],
+    ["ggaction://charts/scatter", /^Unknown knowledge resource URI: ggaction:\/\/charts\/scatter$/]
+  ];
+  for (const [uri, message] of refusals) {
+    assert.throws(() => readKnowledgeResource(uri), error => error instanceof KnowledgeResourceError && message.test(error.message), uri);
+  }
+  assert.throws(() => readKnowledgeResource("ggaction://docs/no-such-section", { allowedDocs: ["ggaction://docs/no-such-section"] }),
+    /^KnowledgeResourceError: Unknown docs fallback section: no-such-section$/);
+});
+
+test("recommends only documentation sections it holds", () => {
+  const recommending = resource => ({ unresolved: [{ constraint: "chart.kind", reason: "Choose.", resources: [resource] }] });
+  assert.throws(() => docsFallbackResources(recommending("ggaction://actions/createScatterPlot")),
+    /^KnowledgeResourceError: Invalid unresolved documentation resource: ggaction:\/\/actions\/createScatterPlot$/);
+  assert.throws(() => docsFallbackResources(recommending("ggaction://docs/choose-chart-type/more")), /Invalid unresolved documentation resource/);
+  assert.throws(() => docsFallbackResources(recommending("ggaction://docs/no-such-section")),
+    /^KnowledgeResourceError: Unknown unresolved documentation resource: ggaction:\/\/docs\/no-such-section$/);
+  assert.throws(() => docsFallbackResources({ unresolved: [{ reason: "Choose.", resources: [] }] }),
+    /^KnowledgeResourceError: Unresolved constraint unknown has no explicit documentation resource\.$/);
 });

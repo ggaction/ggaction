@@ -24,6 +24,12 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/{{ si
 
 ## Complete program
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
@@ -32,11 +38,7 @@ if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 480,
-    margin: { top: 40, right: 190, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 760, height: 480 })
   .createData({ id: "cars", values: cars })
   .createPointMark({ id: "points" })
   .encodeX({
@@ -69,9 +71,11 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The default layout makes room for the guides this chart draws.
+
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `filterMarks` | A namespaced immutable dataset derived from `cars`; `points` is rebound | Point scales and geometry are rematerialized |
 | point encodings | Shared x/y, color, size, and shape scales | Typed circles and squares with fixed opacity |
@@ -114,9 +118,11 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-regression-scatterplot/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/cars-regression-scatterplot/`.
 - Read the [regression API](../api/regression.md) for inference and options.
 - Use [Appearance encodings](../api/appearance.md) to customize point size,
   shape, and opacity.
 - Export the same immutable program with
   [PNG rendering](../api/rendering.md#png-output).
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

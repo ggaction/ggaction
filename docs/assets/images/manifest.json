@@ -2,6 +2,197 @@
   "version": 5,
   "pixelRatio": 2,
   "thumbnailMaxWidth": 640,
+  "showcase": {
+    "cars-mpg-bars": {
+      "width": 1520,
+      "height": 880,
+      "thumbnail": {
+        "width": 640,
+        "height": 371
+      },
+      "sourceHash": "3d7833893455b153f096141cb8e955bdc0c7a44e8416a98a158e737c230415aa"
+    },
+    "gapminder-bubbles": {
+      "width": 1640,
+      "height": 1000,
+      "thumbnail": {
+        "width": 640,
+        "height": 390
+      },
+      "sourceHash": "fdbbb5aa3f03d24b93f75a02cc0360f09bb53b1288f3f18512608db71c7630df"
+    },
+    "world-gdp-map": {
+      "width": 1920,
+      "height": 1080,
+      "thumbnail": {
+        "width": 640,
+        "height": 360
+      },
+      "sourceHash": "faad895b38efd2e6caaa9cbb6bee30710b6dd3308a32d6153dbee609733353bf"
+    },
+    "world-earthquakes-map": {
+      "width": 1920,
+      "height": 1080,
+      "thumbnail": {
+        "width": 640,
+        "height": 360
+      },
+      "sourceHash": "23275ec3a88c88f23e1a31d45abeee8435153d1c177d970922c6362753b3fc80"
+    },
+    "global-temperature-heatmap": {
+      "width": 1920,
+      "height": 720,
+      "thumbnail": {
+        "width": 640,
+        "height": 240
+      },
+      "sourceHash": "e0ae04e2c4147ce91cba5edac9791b1b108c8ec464e5f1c1619786cb926bc060"
+    },
+    "us-births-calendar": {
+      "width": 1920,
+      "height": 500,
+      "thumbnail": {
+        "width": 640,
+        "height": 167
+      },
+      "sourceHash": "d7110fb0b077beff15cd084f39f72845adaa89b23f6c876fce532b241630c78c"
+    },
+    "penguin-density-contours": {
+      "width": 1520,
+      "height": 1040,
+      "thumbnail": {
+        "width": 640,
+        "height": 438
+      },
+      "sourceHash": "74771bece6ea554f24c2137d90a1e068701ecd22df1b0836cabe6fa6d53a83c7"
+    },
+    "penguin-sankey": {
+      "width": 1800,
+      "height": 1040,
+      "thumbnail": {
+        "width": 640,
+        "height": 370
+      },
+      "sourceHash": "0d31d2a2fe4269240a9ad1f0a6bf135940dbf8a2c674b1b8eab3117450e608ba"
+    },
+    "country-similarity-network": {
+      "width": 1800,
+      "height": 1280,
+      "thumbnail": {
+        "width": 640,
+        "height": 455
+      },
+      "sourceHash": "b88cb5c2cad63ec7a39b1e7b8f9ed5db0e81314872d3bd76032b62ad5f13b7e7"
+    },
+    "world-population-treemap": {
+      "width": 1920,
+      "height": 1200,
+      "thumbnail": {
+        "width": 640,
+        "height": 400
+      },
+      "sourceHash": "31aa468f5db7b150871d109f2251c5a00665611bf0f987b47cf3046ef82943d7"
+    },
+    "world-population-sunburst": {
+      "width": 1520,
+      "height": 1280,
+      "thumbnail": {
+        "width": 640,
+        "height": 539
+      },
+      "sourceHash": "c589ec1374ad0251d91fc19d6861f5487d9bd5b9a9285439c4e3084dd0ff06b6"
+    },
+    "flare-radial-tree": {
+      "width": 1520,
+      "height": 1520,
+      "thumbnail": {
+        "width": 640,
+        "height": 640
+      },
+      "sourceHash": "d5b1d6840defd7eaf4ab0a47485e1d8449a21df0a10cb6443949e437e9175c87"
+    },
+    "ibm-candlesticks": {
+      "width": 1920,
+      "height": 1120,
+      "thumbnail": {
+        "width": 640,
+        "height": 373
+      },
+      "sourceHash": "35fe7b19d607348c686f6e59ec046d7ea428e6053bfbc1bda8c9ee86892b1096"
+    },
+    "temperature-waterfall": {
+      "width": 1800,
+      "height": 920,
+      "thumbnail": {
+        "width": 640,
+        "height": 327
+      },
+      "sourceHash": "36a8bfa09b4f17bfa7e711143f292c751d3d3fb0159a4c041cab69d1d378d073"
+    },
+    "gapminder-life-trails": {
+      "width": 1800,
+      "height": 1040,
+      "thumbnail": {
+        "width": 640,
+        "height": 370
+      },
+      "sourceHash": "d61ba181b1a5a8bfc919fee94a951be3bcab69db970dae00f098217394ab622b"
+    },
+    "gapminder-country-table": {
+      "width": 1920,
+      "height": 1400,
+      "thumbnail": {
+        "width": 640,
+        "height": 467
+      },
+      "sourceHash": "801907fcebb4254857b7a3e3a00b662a33263165a705f2af4d7cc7daa1bd8824"
+    },
+    "penguin-mass-raincloud": {
+      "width": 1800,
+      "height": 920,
+      "thumbnail": {
+        "width": 640,
+        "height": 327
+      },
+      "sourceHash": "19928b20f6f8a88a96ccfa228e01b4847aa17602cbeee581fad7e49edd673900"
+    },
+    "penguin-flipper-beeswarm": {
+      "width": 1800,
+      "height": 920,
+      "thumbnail": {
+        "width": 640,
+        "height": 327
+      },
+      "sourceHash": "4af3e8151202797e31b9ec40f9444be60f4063b4bf48229ff9db806ac690f605"
+    },
+    "cars-mpg-ecdf": {
+      "width": 1800,
+      "height": 920,
+      "thumbnail": {
+        "width": 640,
+        "height": 327
+      },
+      "sourceHash": "d238e1110791b6ef60bc7bc07dd8e98d057aee7108aa4b3629379077f2eb43f5"
+    },
+    "life-expectancy-dumbbell": {
+      "width": 1800,
+      "height": 1240,
+      "thumbnail": {
+        "width": 640,
+        "height": 441
+      },
+      "sourceHash": "cc3dfae68c26455eb8abe4da3941adc203624ed9eb45b2c11289144fbad35256"
+    },
+    "fertility-lollipop": {
+      "width": 1800,
+      "height": 1040,
+      "thumbnail": {
+        "width": 640,
+        "height": 370
+      },
+      "sourceHash": "a4950fa0add07a29d156bf463bd90259c804a7a34aef271da55d2a4d495e6ba1"
+    }
+  },
   "charts": {
     "centered-area-stream": {
       "width": 1380,
@@ -10,7 +201,7 @@
         "width": 640,
         "height": 390
       },
-      "sourceHash": "875f8ee13c79c0bb9b697c6b90f7317228a5c3e65131981e4d143a7cf3b1bdab"
+      "sourceHash": "73dc9f7b6e3ee53727d74fa1d7cd4d754c3afcb53b657a05710b68fc1f1e3cbf"
     },
     "ordered-category-bar": {
       "width": 1872,
@@ -19,7 +210,7 @@
         "width": 640,
         "height": 227
       },
-      "sourceHash": "c8e06b74bc2ef172bec7f6f9eec8698af927e0f09e77045113f43892d63c887f"
+      "sourceHash": "55ffeec0e0499f0809bcaf07662d89de66b24278bf6661200bb1b8ea70e430a3"
     },
     "program-composition": {
       "width": 1176,
@@ -28,7 +219,7 @@
         "width": 640,
         "height": 266
       },
-      "sourceHash": "1c4c140d4d0bcf995637e067c663fe9def3fabfa2044920a7a47d23c7e5f0929"
+      "sourceHash": "b7df2b1e0c37b14bc932ce598a6b1d98bb23588ac82b96053e6bc8458c9650fc"
     },
     "facet-grid": {
       "width": 1008,
@@ -37,7 +228,7 @@
         "width": 640,
         "height": 345
       },
-      "sourceHash": "456174913571176ec61788be03709a03b1619d4c609e435e79a2641ced79a391"
+      "sourceHash": "c2e60917de467f180818273bc8c8a6ac3187fdca5aa82bb6f70661fe870d9bef"
     },
     "lookup-data": {
       "width": 800,
@@ -46,7 +237,7 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "87b6ba308a45bc84e7ea84442d3cdf63afc1363250c263a63de8f381e06115c2"
+      "sourceHash": "34788ecb657c4c9a4f0e4b45594e92c40c018aa8a1d66b676d9a0846e2a563c7"
     },
     "linear-nice-count": {
       "width": 520,
@@ -55,7 +246,7 @@
         "width": 520,
         "height": 340
       },
-      "sourceHash": "6cab7f238d55301ba3dcbeb8de27311206c87efa027e2f51ebf871458d2885a9"
+      "sourceHash": "2e86ceb8c242527ab1c145f9fe8c61e139b409688e84a5c44f1d0c799d0c55a2"
     },
     "linear-nearest-ticks": {
       "width": 520,
@@ -64,7 +255,7 @@
         "width": 520,
         "height": 340
       },
-      "sourceHash": "80c7584519a52e44ba7057df70227c39120ad6293d93114006b6fcced0e6b993"
+      "sourceHash": "12b4b0958333cbfa5975a00eee70079e2c79862a0bdc1f0a7da74c0726b29759"
     },
     "facet-field-titles": {
       "width": 430,
@@ -73,7 +264,7 @@
         "width": 430,
         "height": 390
       },
-      "sourceHash": "244a056de4a45712905ced1a32d75903f6e5646bd676cbae86b7129d39c1e363"
+      "sourceHash": "4813c81be1bba90892dfcd67d5bb2c9311b96cead996b4d011329b8aa1cd8681"
     },
     "facet-header-rotation": {
       "width": 370,
@@ -82,7 +273,7 @@
         "width": 370,
         "height": 390
       },
-      "sourceHash": "3e21fcc3c367c81e55446d6d40dd12a39e988515f331bd285aecaa8d898d7623"
+      "sourceHash": "0e323a9cd82d1cdaae82de6e9f4b2e145130adf0b23d9097b2cae4015c0d64ba"
     },
     "repeat-charts": {
       "width": 1376,
@@ -91,7 +282,7 @@
         "width": 640,
         "height": 140
       },
-      "sourceHash": "8eadd7244505fab64fb8ed4bf4d959263265b826b82060198d9f13c5eecd56bd"
+      "sourceHash": "b18668439d0356d9a83f8f06e82708e87090f4f2cc9991e9155d4b26a368b7e7"
     },
     "cars-origin-scatterplot-facet": {
       "width": 1864,
@@ -100,7 +291,7 @@
         "width": 640,
         "height": 194
       },
-      "sourceHash": "762bd9560312943b85cbb3686ff4b3ebd640ee90161a50d68cb6300af006163a"
+      "sourceHash": "044a8ca4ff524464c80636f209c83b0933001d059f85b897ea7fc3550abb4732"
     },
     "cars-scatterplot": {
       "width": 1280,
@@ -109,7 +300,7 @@
         "width": 640,
         "height": 400
       },
-      "sourceHash": "b3e0e4e39d910d0f48ff4187720caa196d7353e37deb56b689605e41d4f7ebe3"
+      "sourceHash": "a40d982dcd421d45cf8b145e784c07a1cacdae1c86fe9c437de8cd293da57711"
     },
     "cars-parallel-coordinates": {
       "width": 1720,
@@ -118,7 +309,7 @@
         "width": 640,
         "height": 372
       },
-      "sourceHash": "33c7f9cbec6e3efeff6854605cca61d946b870695eceaa35bf3ef06fac60958b"
+      "sourceHash": "3a1254df2f18cf2f62dd1248386f54cf4800783fe89d13148d13080ea8eacc7a"
     },
     "annotated-imdb-scatterplot": {
       "width": 1440,
@@ -127,7 +318,7 @@
         "width": 640,
         "height": 409
       },
-      "sourceHash": "7762094f10531ac410c93753e86e925771e64f629fed09fcf77f500ac2e13560"
+      "sourceHash": "267bc172c8a1c9e5b5cadb365211a43e34d483c829a6a751c29bf1f086c2d95d"
     },
     "fitted-long-labels": {
       "width": 1360,
@@ -136,7 +327,7 @@
         "width": 640,
         "height": 395
       },
-      "sourceHash": "7bb56767e0343c7e2444778ef8293924a30651ff4131f7b8ff79c7939f0a1556"
+      "sourceHash": "9982b50e7acd15d48a6929c6664084737c50d5be417a75f15f2788a27be17d23"
     },
     "gapminder-life-expectancy-heatmap": {
       "width": 1520,
@@ -145,7 +336,7 @@
         "width": 640,
         "height": 371
       },
-      "sourceHash": "f96e2b2412641a8221d3dca68213c22fd8eb8b3bbf42e030b252096a78bf2e55"
+      "sourceHash": "fe1694dd21ca740ee3008ca49a25728147b63e1e9e42c0f1342a3feadd4c0517"
     },
     "gapminder-development-trajectories": {
       "width": 1520,
@@ -154,7 +345,7 @@
         "width": 640,
         "height": 421
       },
-      "sourceHash": "48e26f6018c2c79c59d3a922c532d47bdc15bb9ddc957df402aceacff2d6b500"
+      "sourceHash": "4366850f9b41b1c7963426091d9dcc7b6f7200bff91503d38201b50485b217ae"
     },
     "cars-polar-scatterplot": {
       "width": 1040,
@@ -163,7 +354,7 @@
         "width": 640,
         "height": 640
       },
-      "sourceHash": "499a0dd5dc48d4933f25e993e427c9547a4403b104386ab151770243d3de8f38"
+      "sourceHash": "bfdb3aa5cd481984eb70ceb41f1dc6fb459a2d9af53578a68d95011579be8607"
     },
     "cars-polar-guides": {
       "width": 1240,
@@ -172,7 +363,7 @@
         "width": 640,
         "height": 640
       },
-      "sourceHash": "c64b9f1655109c3af89925c62d6a79420fb254fb2e5e93d30620ff00d45bdbde"
+      "sourceHash": "d0335ea93547fb5ab42d220fa538e2ff98d8157df8ffd8ba7b692864346e5eb9"
     },
     "gapminder-polar-trends": {
       "width": 1520,
@@ -181,7 +372,7 @@
         "width": 640,
         "height": 522
       },
-      "sourceHash": "01f7ec058b387209a6e0414b15accd79e32249e4cfc494a19c107c0c9dd36a9f"
+      "sourceHash": "eeb644b5bd2d2d7bd2b2502af45fcfaf661f331afdad93a8d6d911d21c815b97"
     },
     "jobs-radar-chart": {
       "width": 1640,
@@ -190,7 +381,7 @@
         "width": 640,
         "height": 507
       },
-      "sourceHash": "fe5956e45f99f588c2b0072397b0efaa482c476d17710c6d4dc6d03c20027ad0"
+      "sourceHash": "f32f72ec7a5f8ae264be018a67b06848afe6a62372fd5ccd5c34c6e6564b381a"
     },
     "cars-origin-donut": {
       "width": 1280,
@@ -199,7 +390,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "218cbe662e14389ae9626e5fe064f5bf4152adc774966acc02f692fd3a529cee"
+      "sourceHash": "e35e1dba61443ab20094c7a1d4eb60e96b21db4517913262d23c822716324b96"
     },
     "gapminder-population-donut": {
       "width": 1360,
@@ -208,7 +399,7 @@
         "width": 640,
         "height": 489
       },
-      "sourceHash": "577a343da5cdd45713281ae39547050f6adfcae21e3f5d06b13b979233ed073d"
+      "sourceHash": "d707e413b4fec7d1a7e7a77e73b500ec392cc517a60f0f46ec34f5ab56902311"
     },
     "nightingale-rose-chart": {
       "width": 1560,
@@ -217,7 +408,7 @@
         "width": 640,
         "height": 525
       },
-      "sourceHash": "6953e64c31b89d8c85118a91c5ebfc0852f160e46d65353c9d1eb2fd9a788d9a"
+      "sourceHash": "40e4640db8a0310241cf25d509f60eaccd30346a4dc8a5466917d0416d1a9f62"
     },
     "gapminder-radial-bars": {
       "width": 1560,
@@ -226,7 +417,7 @@
         "width": 640,
         "height": 525
       },
-      "sourceHash": "73edc043c7d217201a8fe6b6de2b02b931c5108c130d7ac271160b846071473e"
+      "sourceHash": "264dcb5a1bfa4d4620c0bd5df71d13b63201be55bf6efa17a128c40ded548166"
     },
     "cars-line-chart": {
       "width": 1440,
@@ -235,7 +426,7 @@
         "width": 640,
         "height": 409
       },
-      "sourceHash": "a75d9b998a81e5db8d259e7f1ab9e7700f05e1d22b12f1d0729d4ce7fb3118a7"
+      "sourceHash": "6d7cce2babe035d8e142336079ade2c18d3b2ec9baf31834fd312b702544ec06"
     },
     "cars-temporal-bar-line": {
       "width": 1440,
@@ -244,7 +435,7 @@
         "width": 640,
         "height": 391
       },
-      "sourceHash": "23105f6687e8cacd59bdc9bbaf97d07ebe335d3cdceaa9108fd8104e9fdef211"
+      "sourceHash": "ebbed250d2404053de385dcb466a5134f0a0e070ac62688b0b2ab0d91f981744"
     },
     "cars-histogram": {
       "width": 864,
@@ -253,7 +444,7 @@
         "width": 640,
         "height": 681
       },
-      "sourceHash": "a4e338d74be36806b179330d9020c727da899a63df3c4166189014d94362d204"
+      "sourceHash": "4efd1038cd67606d0d5e5504b690a9ef27a12df299b0a96cad13502cac7f9969"
     },
     "jobs-grouped-bar": {
       "width": 1440,
@@ -262,7 +453,7 @@
         "width": 640,
         "height": 409
       },
-      "sourceHash": "15357f52446be3709a4435dc87ae4bbf479ba92e00137d11c10aa2663bbe58fb"
+      "sourceHash": "380904c56a10254a49b16d00831902100bbf05653192097a846bbe2411488118"
     },
     "jobs-horizontal-grouped-bar": {
       "width": 1520,
@@ -271,7 +462,7 @@
         "width": 640,
         "height": 539
       },
-      "sourceHash": "7cd2bab833efc9f84c9e1e1e5d32bfec790be1b238c988e58228059d892382dd"
+      "sourceHash": "40d24a2b9cb2e0e9412481136af5460b82e1b6b4fb4ff65f4e2fdfa6ad6190d8"
     },
     "cars-regression-scatterplot": {
       "width": 1520,
@@ -280,7 +471,7 @@
         "width": 640,
         "height": 404
       },
-      "sourceHash": "3021554d1ebdd33459eee9ece23b84446cbbe8bbe107f26db6372181dc552330"
+      "sourceHash": "29fcd8f99afbcba41bce547356dc7d8e2546f9d777a4b92cc4097b61a96d57c1"
     },
     "cars-multi-legend-layout": {
       "width": 1520,
@@ -289,7 +480,7 @@
         "width": 640,
         "height": 522
       },
-      "sourceHash": "6e8391f7e7c6b23556ffb87f5a7b003c11cf6f56c5a5f0db7b6df1e744c9346e"
+      "sourceHash": "9a2ff8601abdb6f047638f08318cf5c3c9c407f8e983684c21cecf05c0b64515"
     },
     "cars-density-area": {
       "width": 1440,
@@ -298,7 +489,7 @@
         "width": 640,
         "height": 444
       },
-      "sourceHash": "23f490eeadd97cf4a5557ff4bd978fd4451b17b0384f546fc7f90f979aeac051"
+      "sourceHash": "642badc789d8a0fdf14fd77ecb1e45912681cde064c8fe57e254744043983682"
     },
     "gapminder-horizon": {
       "width": 1520,
@@ -307,7 +498,7 @@
         "width": 640,
         "height": 253
       },
-      "sourceHash": "a899f2f41fefb176ad79828d4417624c5338e2f676b2a6804cd03f075f0041bb"
+      "sourceHash": "04429d4b24c7d5ec2c5c0a8709858332c2aca333a9f749d60266dc3f29498345"
     },
     "cars-acceleration-violins": {
       "width": 1440,
@@ -316,7 +507,7 @@
         "width": 640,
         "height": 462
       },
-      "sourceHash": "ee91fe4c3c22b74edb63a94262103664f5d26799e38d481ce56ce6047ea2eefc"
+      "sourceHash": "b197f30571d543013e7da2b4915d16d46a5a3aa51a990e1c3ed8b2660051965c"
     },
     "cars-error-bar": {
       "width": 1440,
@@ -325,7 +516,7 @@
         "width": 640,
         "height": 409
       },
-      "sourceHash": "47835af0e3888370e9dc53d788eb1572b1de43b682a38dff1584b74ea4cab2f5"
+      "sourceHash": "77e2e8cacd002fc3eb9a392d93971ecbe65d8c7945ab3ebd8e6396f1b3d1cce8"
     },
     "cars-gradient-plot": {
       "width": 1240,
@@ -334,7 +525,7 @@
         "width": 640,
         "height": 475
       },
-      "sourceHash": "b0a796d72227564a82a125c43ebab3864eb4c23c71aa6fe67e81102ae59585f7"
+      "sourceHash": "0bf239b86481c491f7e04cefef93e15723c1f1d9e3951057ec4c1cc2d93eb294"
     },
     "cars-box-plot": {
       "width": 720,
@@ -343,7 +534,7 @@
         "width": 640,
         "height": 818
       },
-      "sourceHash": "45dcf8e5001851957bb2db876339b885cd5ade5d9d5fe260db35b344281905b2"
+      "sourceHash": "d9169e30c0e4b9858371cf076ac424735e2af166aa212546d8375af5375d95d6"
     },
     "gapminder-error-band": {
       "width": 1520,
@@ -352,7 +543,7 @@
         "width": 640,
         "height": 404
       },
-      "sourceHash": "a0aa41d429b64eb26331bb04f3321c049f4841be1d77a4b08281bbe797e973d6"
+      "sourceHash": "e959943fa8e552019c569ba65f66318236f063a33b3f4f1e5fb8dec45b976992"
     }
   },
   "tutorials": {
@@ -363,7 +554,7 @@
         "width": 640,
         "height": 320
       },
-      "sourceHash": "8425a77923ac40e8b16ca52bd88eab18b0d243f0d83a55f5f248f1e923862d10"
+      "sourceHash": "85ffa5ad2bcc860831896be0521d1fed220ea821110c0c48bfb5975115b8262a"
     },
     "mark-outlines": {
       "width": 560,
@@ -372,7 +563,7 @@
         "width": 560,
         "height": 400
       },
-      "sourceHash": "879381ff3c333a40bca714339d7955574643aea1b99f2fef0770cae3cfe8c142"
+      "sourceHash": "e0b2fbb06417adcc7dcb676e5705a7f107462d695f1b8e64172151ac9963e15d"
     },
     "text-shadows": {
       "width": 440,
@@ -381,7 +572,7 @@
         "width": 440,
         "height": 320
       },
-      "sourceHash": "59e297f83193341203cd14afd005ac67e3e4f1420f3b9530881c95fa2d522111"
+      "sourceHash": "a0fe82f6629a3b4d25e216043a43e6d999966b8f34658b390b0f0650b5352371"
     },
     "mark-shadows": {
       "width": 520,
@@ -390,7 +581,7 @@
         "width": 520,
         "height": 400
       },
-      "sourceHash": "f673c0a4250d36a51e1a77351fab2262e77ebdea1856fc2ae0c31f9ac169e084"
+      "sourceHash": "8c9af2905d173718f5909480d3eb72c4d0af554d02a30a296d3a5c95688f8933"
     },
     "structured-paints": {
       "width": 520,
@@ -399,7 +590,7 @@
         "width": 520,
         "height": 360
       },
-      "sourceHash": "dfa28233e7a6fa80555d318c6c825173f9b4751ba88db3d9f60a243f0ce7c78d"
+      "sourceHash": "514961f4eab4f5d9386c36b36635cd6c134046eb6b5fdd76d7bd44f569c0c008"
     },
     "image-assets": {
       "width": 400,
@@ -408,7 +599,7 @@
         "width": 400,
         "height": 420
       },
-      "sourceHash": "9f43c7bb0331575243bfd8aa43258b4c1c52bb325c03efbd341940adacbbebed"
+      "sourceHash": "d56882adbbc1b3f7053470adb4d01c306ca7029fa18a178364cb39c5b85e7bc8"
     },
     "compound-path": {
       "width": 800,
@@ -417,7 +608,7 @@
         "width": 640,
         "height": 486
       },
-      "sourceHash": "118f2ab546f7ba575533cea0544c69a61ed2cf5e2bdabb9b45ef7a1d169d4301"
+      "sourceHash": "45927e33e996286a31e24132722ac2ebe93ad23c2b5f76254a52ef788eab0ae9"
     },
     "bootstrap-mean-ci": {
       "width": 640,
@@ -426,7 +617,7 @@
         "width": 640,
         "height": 440
       },
-      "sourceHash": "0ffa7476a0733ff46445e7a0814b6fbb9a82e639577e48e244830b0de7f27d0e"
+      "sourceHash": "6947b51350a36e997bc487cb7b87a0ef1e67e83d4fb9cedb3ca4f4fb699de91e"
     },
     "continuous-area-color": {
       "width": 640,
@@ -435,7 +626,7 @@
         "width": 640,
         "height": 440
       },
-      "sourceHash": "0b5177eb3911e3393d04d5dfb7f5d5833d9470a4bbfb03a7be89141efeb4acd7"
+      "sourceHash": "55653018e8af7d19fbe0df7e4b18ffe22c1ee3e60317dddf9b215da2e744f026"
     },
     "shared-adjacent": {
       "width": 1680,
@@ -444,7 +635,7 @@
         "width": 640,
         "height": 267
       },
-      "sourceHash": "0b95a235343b57ff1ccfa89b3bd9758ee124e0bcd0562fda81a7c3c3d5bdcb8a"
+      "sourceHash": "779b2b5a9f13a41919585831da928b5ce26337b5e2e87ef95f4b97f428e80311"
     },
     "linked-overlay": {
       "width": 820,
@@ -453,7 +644,7 @@
         "width": 640,
         "height": 546
       },
-      "sourceHash": "61b6385b8cfd670cbf54d6cc7eebcc73dddd64feaf34bdf624a3f65c13cebb97"
+      "sourceHash": "3ed0b1831e4ea2e3fa349bf4d271abe142a487574e09cde3de3255d9fad3f307"
     },
     "named-shapes": {
       "width": 960,
@@ -462,7 +653,7 @@
         "width": 640,
         "height": 360
       },
-      "sourceHash": "98d6b0d3649997a89f6ccf0cb0b20fe4b863e78bc966e984348b62c1fa1343c8"
+      "sourceHash": "371df8945a4ce82e02740656c89ec3ec592c1b105acd988742bf6943870d2974"
     },
     "axis-owners": {
       "width": 940,
@@ -471,7 +662,7 @@
         "width": 640,
         "height": 368
       },
-      "sourceHash": "b118fd270ada602222e732413b8bdeffc093fedf07426d8fe64d0f7a9aa1ae71"
+      "sourceHash": "2cf11ef947846fc6672766f45bbf842788482c493464a8a0518ccd4bee94169e"
     },
     "shared-facet-owner": {
       "width": 890,
@@ -480,7 +671,7 @@
         "width": 640,
         "height": 316
       },
-      "sourceHash": "097cb256953258f7fb95c14be5f216db86fc81f97312b5b959ff96e7b47a5125"
+      "sourceHash": "93ec963507bea4b164b7b63bd8cbbbea326875a1188f3a48bff61a5339f1238a"
     },
     "color-controls": {
       "width": 960,
@@ -489,7 +680,7 @@
         "width": 640,
         "height": 360
       },
-      "sourceHash": "1da52b7adc64b239c5fe99e88fefb57b5576155b210a5b0f611104b780ac3038"
+      "sourceHash": "19ca70b6863f651776a296c11758e49e3c17db8d54a1c1a7d25fa53f6a2900de"
     },
     "color-white-point": {
       "width": 960,
@@ -498,7 +689,7 @@
         "width": 640,
         "height": 360
       },
-      "sourceHash": "7b62b9c43d41c3df813e46b446fc58ed76bb1514a62a33e5b8b2e7856ee20b59"
+      "sourceHash": "84ec2f6e30ccf44a1b9add0089b65c2bb46fa18eff2da1d064aae0f26fd57413"
     },
     "bar-compositing": {
       "width": 400,
@@ -507,7 +698,7 @@
         "width": 400,
         "height": 400
       },
-      "sourceHash": "41c14e696e45d6e194d6c159a04cdccf8986c7fe20357a89180a47254720f1bc"
+      "sourceHash": "a35b1872af3c733b4df2819323f7078934efb2b6f1909b5ee3c51248d09ccc5a"
     },
     "cars-origin-histogram-facet": {
       "width": 1512,
@@ -516,7 +707,7 @@
         "width": 640,
         "height": 489
       },
-      "sourceHash": "b2193e26e31d61c01ddab399079883afd0c5e9644e8da5a4b0e4d5775cc69cac"
+      "sourceHash": "0d4bd1827ecdf034120a497bb2a11a1a0573d11246eeeb664d7f650e613f7032"
     },
     "cars-weighted-rules": {
       "width": 1040,
@@ -525,7 +716,7 @@
         "width": 640,
         "height": 394
       },
-      "sourceHash": "aa8dbc660b52db278f6c6981ca73a2ed7edf3e9ed29e9d3ab34667ff1a206fd7"
+      "sourceHash": "60b81a5124bc8c9c4b21b26cb5f04707622c149650bcfe99147f4f329c79fc04"
     },
     "raincloud-plot": {
       "width": 1360,
@@ -534,7 +725,7 @@
         "width": 640,
         "height": 395
       },
-      "sourceHash": "d11627d5e0a3f0c587691b11389014f57bda825363ff679064d2d73391f386e5"
+      "sourceHash": "54b8bf213e5f585656ea40f5b2530ec68c8cb0e893fdde6f84b1a5e85b7fc494"
     },
     "beeswarm-plot": {
       "width": 1040,
@@ -543,7 +734,7 @@
         "width": 640,
         "height": 418
       },
-      "sourceHash": "5ee6888b82dce22abcf0505d2c2a0c336930e225f81dd985412f4c759f528356"
+      "sourceHash": "5fa3f45076f28fc35dd01967883cb0cdcaf9c40f1beca73e311ebe4c47fcdb85"
     },
     "dot-plot": {
       "width": 960,
@@ -552,7 +743,7 @@
         "width": 640,
         "height": 427
       },
-      "sourceHash": "759d738ed9d5744075b60ef6226e2e4cffb02609b78bb88bb89e73f8ae9280d9"
+      "sourceHash": "268392f04ac4f3881cb57e67ec29ed6b7180eabc778aa2b447edcd1a9434f016"
     },
     "lollipop-plot": {
       "width": 960,
@@ -561,7 +752,7 @@
         "width": 640,
         "height": 427
       },
-      "sourceHash": "3e5c8fa8bb8c9e6a1205ffe14c458a0c87136329a65e6d96abc782802476338f"
+      "sourceHash": "95e7f93021d257c3b49348fa03f2eade3fe367d1419e721f8f6370aec8feaab4"
     },
     "dumbbell-plot": {
       "width": 960,
@@ -570,7 +761,7 @@
         "width": 640,
         "height": 427
       },
-      "sourceHash": "4d5a4801431597e8751192c1748f135e0c207c9f0cccb718f78d3fe8d915f411"
+      "sourceHash": "28e374e56c81c53bbc909f30f37bd09e13c0ca332c89f0bf77c17f25e4d5fc40"
     },
     "ecdf-plot": {
       "width": 1040,
@@ -579,7 +770,7 @@
         "width": 640,
         "height": 418
       },
-      "sourceHash": "6f9d29df7c35474d4c39b22a47a4b50a4c230f162098994944d9bf8e3ccd8603"
+      "sourceHash": "f866e358b6f26740f9fe161fd9488ace2df8a8b03e4031d437b9eeb65abf5501"
     },
     "color-transitions": {
       "width": 2000,
@@ -588,7 +779,7 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "566950cdb8d944ed5f74c7aa082906d9ee9e40026ef928bfb2d27a229da08c28"
+      "sourceHash": "ae29ec059dfd5eaa3ccfd90646d932421fe7476028cfcbfcd1c1bc3c33f1b898"
     },
     "color-midpoint": {
       "width": 2000,
@@ -597,7 +788,7 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "ba49cfc7934d6405e4d148a4d19a9869336bff8e09f463e34d3ebc0928dc3001"
+      "sourceHash": "56428263c3676837e3db50dd700aa41f97db507c817331875b06f2cc5ee829bb"
     },
     "radial-sectors": {
       "width": 2000,
@@ -606,7 +797,7 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "eb5af22b626c001bdbe40725f45b28166c0bb0f2c075e0410e96a60bc798493e"
+      "sourceHash": "7e20f41b143ab096763aa5adc36a491d439a8f1951988392342848237abcfc5f"
     },
     "theta-legend-order": {
       "width": 2000,
@@ -615,7 +806,7 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "e58c40901e9e5fa0387c193299a645ce911a420e08e645d4b2b40e82a9ce57b8"
+      "sourceHash": "b9cf96934d86362304a1f90d80401311f15798a99eb20fc2af815954694299be"
     },
     "combined-legends": {
       "width": 2448,
@@ -624,7 +815,7 @@
         "width": 640,
         "height": 157
       },
-      "sourceHash": "a6b42247f556241154306b02c24b0000a56fbf61517ec428396d2a85899589a7"
+      "sourceHash": "d34c47f993d07f7a3ad7aa97efba4fca5b30118124a78ac9da843eb2fbaf99b6"
     },
     "legend-layout": {
       "width": 960,
@@ -633,7 +824,7 @@
         "width": 640,
         "height": 360
       },
-      "sourceHash": "1889c5d8e3d07534960e40e50ac6aefdec5c2d54da307805ed16ddfd2100b544"
+      "sourceHash": "d2a8a6cb3b5b91895e851ebb025cc99cfd7f7695f603aecb3c2939b6915eb2f2"
     },
     "legend-recipe-opacity": {
       "width": 960,
@@ -642,7 +833,7 @@
         "width": 640,
         "height": 360
       },
-      "sourceHash": "107de6fb6bd6e67b8ef893955ac3045c68a4249becf472f34809240e4e70872f"
+      "sourceHash": "3a0189f38cdd486fb418fe72758ba74bcb905d5e245bad9c9d315bd4fb81923e"
     },
     "legend-appearance": {
       "width": 800,
@@ -651,7 +842,7 @@
         "width": 640,
         "height": 384
       },
-      "sourceHash": "17c138109c72112955a03ea3cc7347e1fba86aea6880f5a94f75f198f9b4a18b"
+      "sourceHash": "4e6c947e0702c843450f88a2281f77defda93e0e235e89d06187362cec541623"
     },
     "legend-content-spacing": {
       "width": 640,
@@ -660,7 +851,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "c649ded80f4887326ef327590aa9fdf6d8ca4beb1e8fbc6dda3a2f5a06290898"
+      "sourceHash": "6dc84a72c4cf6c91bf80abaabb07a2ac287cb4209ccee4f6cb90133f15f91142"
     },
     "plot-guide-underlays": {
       "width": 480,
@@ -669,7 +860,7 @@
         "width": 480,
         "height": 360
       },
-      "sourceHash": "f806000c7e13af248503240fcda70f8996a7b910cccaa4850305d76ac47d4880"
+      "sourceHash": "c4128225960e1117a6e8b79e066f10f8cd688f0a707b3b25f65fc029b3cd8faa"
     },
     "facet-shared-top-lane": {
       "width": 1016,
@@ -678,7 +869,7 @@
         "width": 640,
         "height": 330
       },
-      "sourceHash": "a08ec91b9862c464a8f471560a3e0027d04ec5bc2515709f82e8bf0abf276adb"
+      "sourceHash": "1086c26f039f9e6494ab97a37109f8fa7579f52f526cd785eb93a63c72af4962"
     },
     "symbol-window": {
       "width": 800,
@@ -687,7 +878,7 @@
         "width": 640,
         "height": 320
       },
-      "sourceHash": "d7fa6dd85c78ffdb7a5e4fe2674efc48f5efe3f987e99c24790f6386ba7678e1"
+      "sourceHash": "9f31b0ba21ed2e8743c9f67926a29ce1c77097c14fbdea8f21d0d6a4905c30bc"
     },
     "area-layout": {
       "width": 2000,
@@ -696,7 +887,61 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "d3ed415b0b7bc21a4b1887cc7e064f41507ebcc739f67c9bc8c25f7de47e3171"
+      "sourceHash": "c2be5f40f7d6a01ffaf7c0543757846d57f454e1211d4fd7caeb182027b16752"
+    },
+    "streamgraph": {
+      "width": 760,
+      "height": 560,
+      "thumbnail": {
+        "width": 640,
+        "height": 472
+      },
+      "sourceHash": "161cf9bbac1334609f40fc836e612b4185bbfae8a5fbe20d4889d8d37dc48d68"
+    },
+    "marginal": {
+      "width": 944,
+      "height": 800,
+      "thumbnail": {
+        "width": 640,
+        "height": 542
+      },
+      "sourceHash": "a891f15ad8ae96307b1a7e4fd0eb17d8c40d82f07f55534bc95c608a845568eb"
+    },
+    "bullet": {
+      "width": 720,
+      "height": 320,
+      "thumbnail": {
+        "width": 640,
+        "height": 284
+      },
+      "sourceHash": "159151f73c2abc518d58ba6b86cec3a6f8803ce8878536dd32bc646a15ef1328"
+    },
+    "table": {
+      "width": 720,
+      "height": 440,
+      "thumbnail": {
+        "width": 640,
+        "height": 391
+      },
+      "sourceHash": "803e5bf5f2912bbae231bf63b2516235c05f1bb33e56b4e55f2611ca44cdb7ad"
+    },
+    "trail": {
+      "width": 840,
+      "height": 480,
+      "thumbnail": {
+        "width": 640,
+        "height": 366
+      },
+      "sourceHash": "e1a5dcecdf491a383e989d947d303e88eb0386cd3f531c31852baa50621b16bd"
+    },
+    "trail-constant-width": {
+      "width": 840,
+      "height": 480,
+      "thumbnail": {
+        "width": 640,
+        "height": 366
+      },
+      "sourceHash": "a01749576a3cb1c039fb25ec0059059fd1dd56af8defa7d4de2d919c20094ec7"
     },
     "waterfall": {
       "width": 1000,
@@ -705,7 +950,7 @@
         "width": 640,
         "height": 410
       },
-      "sourceHash": "9fba748c27417f52fabad6ed42014253d20fb189c145cd6735d572a33c4c7ae3"
+      "sourceHash": "c92badbb66026fbdc9a17f15e842bc2abbe0c9b41b0cd5378fc335009e41aebc"
     },
     "waterfall-labels": {
       "width": 1000,
@@ -714,7 +959,7 @@
         "width": 640,
         "height": 410
       },
-      "sourceHash": "af906d39f5bc1992c0fef421d498d2e99226c9740fe0c4a49b7a8a2fad91a378"
+      "sourceHash": "6a2de6682bdde07d3c10839e32909076eb2e66236c33062e4f5d98c47f462d17"
     },
     "waterfall-no-connectors": {
       "width": 1000,
@@ -723,7 +968,7 @@
         "width": 640,
         "height": 410
       },
-      "sourceHash": "7f43a95bc48c599e8256e3814a48ebb5d084810845aebe424b31a2c0bd4974d4"
+      "sourceHash": "75048c9ff9e35e2556fd73b025ec3c7fd670e9c398519fe3fd47f19c22fa0df3"
     },
     "ohlc": {
       "width": 840,
@@ -732,7 +977,7 @@
         "width": 640,
         "height": 488
       },
-      "sourceHash": "1f3cb0f276a37c0159300336daf053d0f141e8cfc4335ea0033a68362299b680"
+      "sourceHash": "a6e3c6ae660fb263253a298dbf25337caf0caf6f7124124ac5db3a1b0aad81bb"
     },
     "ohlc-labels": {
       "width": 840,
@@ -741,7 +986,7 @@
         "width": 640,
         "height": 488
       },
-      "sourceHash": "ba198378e4aec2581955ac9eb3af5128289f2da4e7ef9fbade41b675a6f02b50"
+      "sourceHash": "e2d3d809a6940096f585c94127b8c44bf3768c87d53a9f2ed2f4285007d24973"
     },
     "ohlc-no-doji": {
       "width": 840,
@@ -750,7 +995,7 @@
         "width": 640,
         "height": 488
       },
-      "sourceHash": "fdc474a45702394ce0016bc98d25bfd55cdded7a83598159c29afd963b0b81ce"
+      "sourceHash": "01c86af8facd989be5f3c15468d96ebcf8ff3c296a4b16d68d94f2e2d7ffc019"
     },
     "pyramid": {
       "width": 840,
@@ -759,7 +1004,7 @@
         "width": 640,
         "height": 549
       },
-      "sourceHash": "2b66a274438583ee72a8b93d0760480433af96d955648b46225cb6ea0766d256"
+      "sourceHash": "f1f69a5a0cac31ded3540fd272550ac669de3d6b6244bd2ff4b486f94bf8d9fe"
     },
     "pyramid-area": {
       "width": 840,
@@ -768,7 +1013,7 @@
         "width": 640,
         "height": 549
       },
-      "sourceHash": "cadb12d871b1b68b800374c8cdf0342bf6daf9744aa1d2887ffa5bdc70abac57"
+      "sourceHash": "f65afc1a7ca2146b4c15f358355dae318f76a110090a9edf74ed644df1d3b1ad"
     },
     "pyramid-up": {
       "width": 840,
@@ -777,7 +1022,7 @@
         "width": 640,
         "height": 549
       },
-      "sourceHash": "a48edd9ce32d6bcf2f86c003d622e5c58e8362079eb54a0cf291a77c72ebf01b"
+      "sourceHash": "60f7d3d1e7f47355d8b9b810f13709798bf8c6278f91623c25252589270c0d57"
     },
     "pyramid-right": {
       "width": 840,
@@ -786,7 +1031,7 @@
         "width": 640,
         "height": 549
       },
-      "sourceHash": "2628fa3cc45c198f3fd8d5c4af20c0a736f16dc3ad839d59b3c00a0ac50e1b35"
+      "sourceHash": "93fb75c863c560df83b31bb2f094f1f439171783997d8ef10ad055bbf360f357"
     },
     "pyramid-left": {
       "width": 840,
@@ -795,7 +1040,7 @@
         "width": 640,
         "height": 549
       },
-      "sourceHash": "c8c77b3419fa7de6358bda7b4d7a9ac7e852c133ae5faefd38067f4edbae8773"
+      "sourceHash": "ac2d7847dac5780c72f28d46f45e39ab98ba283b9648b1ecf7493ed31cd77c7d"
     },
     "pyramid-point": {
       "width": 840,
@@ -804,7 +1049,7 @@
         "width": 640,
         "height": 549
       },
-      "sourceHash": "5174aa8d35e12cd24d544673a8041ccf6d0ded63e30f1980a2b4efe41067fa26"
+      "sourceHash": "647d4eff2dd7858f268b401f9a6240b3650298188d71f6db2ed7d11302f0e7a6"
     },
     "calendar": {
       "width": 2160,
@@ -813,7 +1058,7 @@
         "width": 640,
         "height": 213
       },
-      "sourceHash": "03b48d8167adf42da1b3576c66f401d74cbedf9427447f8ffaec29a638dc75c2"
+      "sourceHash": "1d748fe43bea0d498e2918ed793a485f1fbde43d6c40b850ce122fa86a2077a2"
     },
     "calendar-monday": {
       "width": 2160,
@@ -822,7 +1067,7 @@
         "width": 640,
         "height": 213
       },
-      "sourceHash": "486a1f1d872d9624c118bdbcf6c0e1ae205f31a9383b7f20353d1dc1e183952a"
+      "sourceHash": "ff4c47812932111789ee093175f74f1283eb87db0c596a77c363e4aeb7a24db1"
     },
     "calendar-omitted": {
       "width": 2160,
@@ -831,7 +1076,7 @@
         "width": 640,
         "height": 213
       },
-      "sourceHash": "51cb6b061929ec57b179ae3b17bdc020d85b4f7d1176e06018781a6a80eb6e4a"
+      "sourceHash": "28460ea8d84ee965b57cb97076c75048bc1180032c7f8c333b6c8113494d5f47"
     },
     "nested-responsive": {
       "width": 2094,
@@ -840,7 +1085,7 @@
         "width": 640,
         "height": 576
       },
-      "sourceHash": "baabe3e12fee5aed3a8136ac6d64dcb032cc3e0dda3c80956c62b3b01f1e651d"
+      "sourceHash": "a79dfed89e9a24035f483312707d3882094bc53aa90837dad0ebbb2dd7be7c3a"
     },
     "responsive-guides": {
       "width": 800,
@@ -849,7 +1094,25 @@
         "width": 640,
         "height": 512
       },
-      "sourceHash": "67f9b011bb2c8fced426960bfaa6cc914ef64d706d2376ff59b03dca9fdd563f"
+      "sourceHash": "9bcc1eb2a7052c472b18cdbf504de709a7d79f21239c10def38e5c1dbbae760f"
+    },
+    "geographic-fields": {
+      "width": 1280,
+      "height": 960,
+      "thumbnail": {
+        "width": 640,
+        "height": 480
+      },
+      "sourceHash": "eef380f8f5f22f38b744a764723e98698c68123fb052d6650fc71d76cb3d46bc"
+    },
+    "geographic-annotations": {
+      "width": 1280,
+      "height": 960,
+      "thumbnail": {
+        "width": 640,
+        "height": 480
+      },
+      "sourceHash": "6983539fca445d109638a16385d4301643adbc8126635be21bcbc6e047ac1adb"
     },
     "geographic-marks": {
       "width": 1280,
@@ -858,7 +1121,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "d3da232ee386ad0c6a0c77ba92238c91c5c5fa3040980d7a7fdd8bf7c29f3dab"
+      "sourceHash": "9170540cfe11e24db8c67c9f1937faf3c47ec5a713b0360aaff81a1d75d0c470"
     },
     "geographic-grid": {
       "width": 1280,
@@ -867,7 +1130,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "2d305d1d59f3a8e0b2d68fc8c6f8c3a98782b2ecfd0ab742d56480ed5ee3c3f6"
+      "sourceHash": "3860d5ee214e5cbf58a0c6ea2bffe4da6221c623ac700bfd0c601474ad9cadf7"
     },
     "contours": {
       "width": 1280,
@@ -876,7 +1139,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "24f45166ede2c836a6c52f3a7930de0a2bf775a67228638c7edc99caefe290ca"
+      "sourceHash": "237c3569398dbb4cdcaee69ab02a21e13d07b08c04516f91f4d76cb40fd0df6a"
     },
     "contour-bands": {
       "width": 1280,
@@ -885,7 +1148,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "1be40e29b57b21522333d11740350a07a2edad063145b102aff3a8ef783b519b"
+      "sourceHash": "4eab242ac78b43caa3cbe31cc1ca18af062222947356fbc729bde35ddfcec7a9"
     },
     "contour-holes": {
       "width": 1280,
@@ -894,7 +1157,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "dbfd43e015936480fa06a3e24dbbc78f8a8993dcd8f7f7b11d5585af75862b02"
+      "sourceHash": "066e8d3bba4198f6d7b9e649a93e6b066de2b3564761c31066a7e1a04575bfcb"
     },
     "contour-histogram": {
       "width": 1280,
@@ -903,7 +1166,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "cde766282126c481b95965324317a498ce1129d67c0593e75e7d2563d586e25b"
+      "sourceHash": "8702b85841be5ef3fc3a60d3e2a0422cb15615030c445bde61cdc648f0e4d911"
     },
     "contour-density": {
       "width": 1280,
@@ -912,7 +1175,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "b69233818580e46af694a3f4b578efe51a6e1aa06c94a9e06a0efc9310c4da31"
+      "sourceHash": "cb14fbc81a37f5bf4941ff5024acfe63a43703ccc78481870c038ac534a9b5b0"
     },
     "edge-routes": {
       "width": 640,
@@ -921,7 +1184,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "ff00978f45196e328722b57ee873f8ca0494325e6a5cb0687a3d856619732545"
+      "sourceHash": "74e5277880ae475e066141df7eba9c241ec0b89fa6f2921539a04cee29333b8e"
     },
     "graph-plots": {
       "width": 600,
@@ -930,7 +1193,7 @@
         "width": 600,
         "height": 480
       },
-      "sourceHash": "8a2e60712eb591d5881f17170cce385498987341245d6cbee8297b49bcacd667"
+      "sourceHash": "51b2f46bb15f3244577226bd5ee4ad176a7ec429750770b554d675713a69f800"
     },
     "graph-parallel": {
       "width": 600,
@@ -939,7 +1202,7 @@
         "width": 600,
         "height": 480
       },
-      "sourceHash": "fe7b37214ba66e894242c3275b100ec5358794f84618b0133385706c03dc4c21"
+      "sourceHash": "4638dae289841d72c6b761723072dc30430bc27c73f9db877ab5fea37132bebf"
     },
     "graph-self-loop": {
       "width": 600,
@@ -948,7 +1211,7 @@
         "width": 600,
         "height": 480
       },
-      "sourceHash": "40c98943c88de59dc6f3e7a185271ee9e0d69b81b353625153a350eb0d74dd65"
+      "sourceHash": "29e54da15fd2e5e99491de1cf96b7fd18a536a27f13fb178f637d28589db2a59"
     },
     "flow-layouts": {
       "width": 1280,
@@ -957,7 +1220,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "fe779d535076809d9649ae3fd4a273e313ff2667bc3bd13d9d99ba5352fd5a77"
+      "sourceHash": "61c5d3c51675babb25e8e74d1c3ca702fc13fb4ab4a7bb747b0f497fc4b92842"
     },
     "flow-vertical": {
       "width": 1280,
@@ -966,7 +1229,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "6722d03d3a9f06d76273b74ed3e684630a1bca3ad60aadc6449d9e2eee049071"
+      "sourceHash": "eda1e97ef583ac7a421dccc48090740b0510be3e32d0309fc2639752044fd1ae"
     },
     "flow-cyclic": {
       "width": 1280,
@@ -975,7 +1238,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "1d80f760bbcf598ef31dbf475314c5acddde18495fd756c025087829315ef109"
+      "sourceHash": "c677eb4d698cda4ff314c848d8aa4f91ad6808209a4901f18b4bbb90a4a2505b"
     },
     "flow-cyclic-vertical": {
       "width": 1280,
@@ -984,7 +1247,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "019805fdb04971a53e3898ee447946edbe25f374a46942f80930d4b0654e6411"
+      "sourceHash": "b56176a9a6d4ff96910c6a5e6b180bded46288c03fdac8dab175caec8cdd29a6"
     },
     "tree-layouts": {
       "width": 1280,
@@ -993,7 +1256,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "f19263abc97deafd29f88ea337b65a2fbfd82d1a80a964f52e3e60bec8263a0c"
+      "sourceHash": "c23cbd8052266d311c86f421f5de6c5956a3d18782063064e687051be2352e81"
     },
     "tree-horizontal": {
       "width": 1280,
@@ -1002,7 +1265,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "db782f504e2f6ed07e49be0cbb5122e23045c2083d7d4b9f42b02b160f2439b8"
+      "sourceHash": "b424d6a7745aba48060fccc9a8580e4cff5f0f71464d6637ab46e87b4b45a532"
     },
     "tree-radial": {
       "width": 1280,
@@ -1011,7 +1274,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "d1bafc34add1b7cdd8b388c9ad4b6873be4270e809ec8c19ac44247fa9a9214b"
+      "sourceHash": "0f8eef20075cfe4e1e7c72a47441df923af204a546c414b4034988d5cb64c040"
     },
     "partition-layouts": {
       "width": 960,
@@ -1020,7 +1283,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "f9aa1482406352edecf35f35a305e99be720f0e8c13280eeee5c15cd869172f2"
+      "sourceHash": "75c5a35fb4222bd5ae74ad9dde087ef63f13de5db2629d6d514c54d1ddf73c8c"
     },
     "partition-sunburst": {
       "width": 960,
@@ -1029,7 +1292,7 @@
         "width": 640,
         "height": 480
       },
-      "sourceHash": "bbf7eeec412a28db95982c3fb3971ca66c37401147f76eeee86653acaf79119b"
+      "sourceHash": "fbc48d94b5a5f4862cbe8181cf2d5dfdccb4c6abb2aeb4384253f5f00e23cbb5"
     },
     "treemap-layouts": {
       "width": 1280,
@@ -1038,7 +1301,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "f137e46253ccbb839b6f380de35c7c66f7875bb99943747f7cd7d4dd186db864"
+      "sourceHash": "514d98c7db367431f4e798cb1813f74fc624ca739eeb1f44cd1f75d976b9e787"
     },
     "treemap-squarify": {
       "width": 1280,
@@ -1047,7 +1310,7 @@
         "width": 640,
         "height": 500
       },
-      "sourceHash": "a903969fca4ec637978bfc39d4d309f129393c0bed0a6d337ef76591e16b0ae2"
+      "sourceHash": "8d9fa7f8f1b6619c578d4d11d51d160e32797e0b0d1991cc96aee672d9abb91b"
     },
     "horizon-plot": {
       "width": 2000,
@@ -1056,7 +1319,7 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "357e258e74b89d10dea41732352ec8220f01591351ff5b23a6e8983e9f7f4665"
+      "sourceHash": "a23cdea0e3ff47ef4eb65385b559553d11e5c733667693f3ec7a2e32b0fd908f"
     },
     "density-plot": {
       "width": 2000,
@@ -1065,7 +1328,7 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "bad900f2d3210da46e729744116ec9270d7033e4a29bd6ad25e73b7581fa295f"
+      "sourceHash": "b4f2b70f1f42c4f2f9a2cb465e90e3e23e058760068b8cfe0b13f1d95eb5d1ba"
     },
     "pie-plot": {
       "width": 2000,
@@ -1074,7 +1337,7 @@
         "width": 640,
         "height": 448
       },
-      "sourceHash": "4ce27f2ed343830c7a2a1093df051f0dba030acb35188bf2c5a4ea035eb37359"
+      "sourceHash": "aee7f8d9b9660ea93273946923d88ce09b3d6ee3baa62bc2f5ad5341df801204"
     },
     "temporal-input": {
       "width": 1520,
@@ -1083,7 +1346,7 @@
         "width": 640,
         "height": 354
       },
-      "sourceHash": "378273c1d0af635e811d06248943a9bf5af846f1a6c003c57f59ca43cd9d22b8"
+      "sourceHash": "96ce881d8f37095819a7f7de925d2e85647c3dfd3dccec07ffee7429904dbef8"
     },
     "series-identity": {
       "width": 1520,
@@ -1092,7 +1355,7 @@
         "width": 640,
         "height": 387
       },
-      "sourceHash": "630de887e9e308e9b3ab913542cf5fcb7ee93439032d6b217e1e80adb46bb14d"
+      "sourceHash": "448e351ffe6e8c09964ccfa2104cfa5eac37182537bae1cafac4d2beacb90522"
     },
     "directional-tick-plot": {
       "width": 2144,
@@ -1101,7 +1364,7 @@
         "width": 640,
         "height": 222
       },
-      "sourceHash": "7be82cb369535c7f86b97d050ea79d741233090f8a0b014c998da25d6e241931"
+      "sourceHash": "010f6268eb2b9a22c7cdc0e53dac23ce710934fa658f51166afe21d3c9502b5d"
     },
     "cars-binned-heatmap": {
       "width": 1400,
@@ -1110,7 +1373,7 @@
         "width": 640,
         "height": 457
       },
-      "sourceHash": "2657f5afbb1be41662a53e35a566f5c88a5e3c3a6d087fc2720b27514e7365a1"
+      "sourceHash": "a2edf16163d097c322a71bf3b24755c1acd3b32e4d4c7b37af3331a0f497aff3"
     },
     "time-unit-data": {
       "width": 1856,
@@ -1119,7 +1382,7 @@
         "width": 640,
         "height": 265
       },
-      "sourceHash": "908a3bc6123256de0b83b20d4ba2506000e6c54004cd78a667b7e33f6bf42f8c"
+      "sourceHash": "0e291f946c7f4396cbdf98ef7d919262f6c7e436ed754b759e488ee9c74a7280"
     },
     "airline-passenger-moving-windows": {
       "width": 2384,
@@ -1128,7 +1391,7 @@
         "width": 640,
         "height": 200
       },
-      "sourceHash": "8c3d721a6cb117d7fb14af8cc4efb82c676c2f215ffc36fc9017ccffed5589d3"
+      "sourceHash": "00b5b2fd72d7ff0b8aac9dd5d2f695d53f989b285ed186ec4e3d95190e81f4e6"
     },
     "cars-window-rank-scatterplot": {
       "width": 1520,
@@ -1137,7 +1400,7 @@
         "width": 640,
         "height": 421
       },
-      "sourceHash": "9cbd2b00b54a27538e6aa8f6b1695a4b03d3959352600606b383949a508f9011"
+      "sourceHash": "43740164b042749876380d57b4c6d077c452e4c0711a1b9b3af40cf977b45c9e"
     },
     "cross-feature-dashboard": {
       "width": 2440,
@@ -1146,7 +1409,7 @@
         "width": 640,
         "height": 454
       },
-      "sourceHash": "58b8ba2694640dfb9c7f81f93d4c520a37ba8d564a0c9eb0cc696c4f5a56ea7b"
+      "sourceHash": "df7071405bb3a5e28647a02e28f8aebca4bcd0d01f1da0f9200c970cb9373a9a"
     },
     "cars-origin-jitter": {
       "width": 1280,
@@ -1155,7 +1418,7 @@
         "width": 640,
         "height": 440
       },
-      "sourceHash": "f6cb0795e73e728fbf648d7bc7ef0541e82a959cb5c0d932536e7b76a3e0aeb1"
+      "sourceHash": "0e2abd411356e81bd055f8320e1364f2ad2910fc13ffcf5cfcee69f008e0a90e"
     },
     "gapminder-cluster-jitter": {
       "width": 1360,
@@ -1164,7 +1427,7 @@
         "width": 640,
         "height": 433
       },
-      "sourceHash": "89396c97cf3bc4af5f15c7f087b128f744667fab699f9248e24de91626377db9"
+      "sourceHash": "542457c204ed31e39ba3fb3945c0792330c848107e7eabd8ed10a4532fed55cd"
     },
     "dark-theme-scatterplot": {
       "width": 1280,
@@ -1173,7 +1436,7 @@
         "width": 640,
         "height": 400
       },
-      "sourceHash": "01c228d44986a74845f0e6821130c69b03c0e7e9227033f2f5d1647789b251f1"
+      "sourceHash": "82929e7f63fb76dc2bb46df1b64bdfb0c2178ca01fb44ff3476e8b44c5ac9c53"
     },
     "gapminder-country-labels": {
       "width": 1520,
@@ -1182,7 +1445,7 @@
         "width": 640,
         "height": 438
       },
-      "sourceHash": "a651c7fd41d540d3dba3d17649859e87ac51781da3509395f5ab624c1e3cee3c"
+      "sourceHash": "98b788d42cbff4d4c12d7f09877e0f3aa57a174fbe3b8229c50cda583188c5b1"
     },
     "gapminder-continuous-color-bars": {
       "width": 1360,
@@ -1191,7 +1454,7 @@
         "width": 640,
         "height": 358
       },
-      "sourceHash": "bf49d5dedb0a99151c3194c9a326964464310f6d087d4ba8508c4b390e61386b"
+      "sourceHash": "f0dbf8415374121e20ae0e25f2e0d585041deb4e552d2be7aa09bbb5bb5e7ff7"
     },
     "gapminder-discretized-color-scales": {
       "width": 960,
@@ -1200,7 +1463,7 @@
         "width": 640,
         "height": 416
       },
-      "sourceHash": "2733ac3a23214febd896e8928914d03553874ba9bdf4ecafda0087474e03ad0f"
+      "sourceHash": "8ca179903fb2c3d5374695100bba2078b3b58aed17407a58f8f65361ceb7f7c7"
     },
     "gapminder-temporal-discrete-scales": {
       "width": 912,
@@ -1209,7 +1472,7 @@
         "width": 640,
         "height": 438
       },
-      "sourceHash": "d5b80bc07109f900e3c7fa569a69817dbf0f4647c2e3881c2a64932f6353644a"
+      "sourceHash": "af947ab698df4d0fbc948fae35317d08b44f8c2405a533e6a68337f8ca481315"
     },
     "gapminder-transformed-scales": {
       "width": 912,
@@ -1218,7 +1481,7 @@
         "width": 640,
         "height": 438
       },
-      "sourceHash": "f0f2052091f56a40d9d26831e0556d7a786f266b8d8a6a0e724848d020c98580"
+      "sourceHash": "72df60fa75b0b83edd028bef14789ddfdbf646a31f22c347ec3871554de73928"
     },
     "mark-selection-points": {
       "width": 1520,
@@ -1227,7 +1490,7 @@
         "width": 640,
         "height": 371
       },
-      "sourceHash": "598ef4c93289a3e5d3b45f3c51217d1b945f04ca498b3c92333e2c86f3903f12"
+      "sourceHash": "10e45fc97be347d186017284856120b7ed755734be2b1793647f77d984660a5f"
     },
     "mark-selection-bars": {
       "width": 864,
@@ -1236,7 +1499,7 @@
         "width": 640,
         "height": 681
       },
-      "sourceHash": "382925fc925c087b63824d3e257e8ab7ccf1c7ecca0f9d30dfa25cdf2ae84d02"
+      "sourceHash": "4345e84d37146fc5b7186377c9400ee3ff8e8f8988ee9d86a18106079f1a286d"
     },
     "mark-selection-lines": {
       "width": 1440,
@@ -1245,7 +1508,7 @@
         "width": 640,
         "height": 409
       },
-      "sourceHash": "c3b4d1f1e5bf457b5468a05aaa84fd1ebd6e8ec1f6f15cb64f62ce37ec779692"
+      "sourceHash": "aba6ed63090256f714e2331e1bfe90bb168eba70c1e1c4c3a5747e4663ee74ed"
     },
     "inspect-chart": {
       "width": 840,
@@ -1254,7 +1517,7 @@
         "width": 640,
         "height": 457
       },
-      "sourceHash": "e815ca78dc4b6c13ea9c38e7c9990ca1807ae252f83d62d3c14b40102112a74d"
+      "sourceHash": "637dec43bf021c0d7ad94392b015db557ae4e80df48e41fabdbfbcb8279a28fa"
     },
     "hierarchical-authoring": {
       "width": 2480,
@@ -1263,7 +1526,7 @@
         "width": 640,
         "height": 155
       },
-      "sourceHash": "63ca4ad721690addf3757d6c11e485cb5522c86564d5a9778eb369f63d878a61"
+      "sourceHash": "45539260673cff80ec9857c4119f378b7d0d9390be6e5ba2d7cd9f1306145cc6"
     },
     "remove-dependent-resources": {
       "width": 1480,
@@ -1272,16 +1535,16 @@
         "width": 640,
         "height": 242
       },
-      "sourceHash": "01d9d2eb3d06e2cce1e93e746a6e5f3eb04067de22503af76c8f42f87a01c190"
+      "sourceHash": "9e90077d8f88727c29419a2368ba4245f460092f93da3b6f75a197811b64df52"
     },
     "edit-facet-source": {
-      "width": 1620,
-      "height": 644,
+      "width": 1280,
+      "height": 600,
       "thumbnail": {
         "width": 640,
-        "height": 254
+        "height": 300
       },
-      "sourceHash": "65e56f873145734176d9c8f25f0b88ebe98ea2f39f43259817a952ad0d5aef3a"
+      "sourceHash": "ea1c03c83ddfeb6d01d452112af487952586f86ac871ea1ad51091e103c9e1e4"
     },
     "apply-custom-theme": {
       "width": 2224,
@@ -1290,7 +1553,7 @@
         "width": 640,
         "height": 161
       },
-      "sourceHash": "ee45132ab4e0280e7d5e2d6fe2efb8931d788a90183fdcfbfeee54f4201812c2"
+      "sourceHash": "3b871e82ecedf7ec42de8bad4ec12a553d0b4e63a5eada2556aa80039f0223bd"
     },
     "edit-selected-labels": {
       "width": 1720,
@@ -1299,7 +1562,7 @@
         "width": 640,
         "height": 238
       },
-      "sourceHash": "13ba35fd89450f8baa9e574942832564b88363a579e86a200dbb494ae99df213"
+      "sourceHash": "cc2945e78884ed40da0cad958e696671745fc3823abb0089656bb152184d1086"
     },
     "edit-scales-and-guides": {
       "width": 1800,
@@ -1308,7 +1571,7 @@
         "width": 640,
         "height": 228
       },
-      "sourceHash": "c243a1521f14caf096b02ad7019aaee433d9b369088422bc0411290dbaf23749"
+      "sourceHash": "73358a28c074418866d5e903d136c6515c90098bd92e0d248435824e3e249783"
     },
     "switch-encoding-modes": {
       "width": 2224,
@@ -1317,7 +1580,7 @@
         "width": 640,
         "height": 161
       },
-      "sourceHash": "8dec823a15acbcef08807afac37383f7c680080401cb4f82ad459de9a63b2243"
+      "sourceHash": "f0490e7053d5fe6c030b9a650eac0cd24cc30061fd74af99318722587686c254"
     },
     "compare-weighted-distributions": {
       "width": 2240,
@@ -1326,7 +1589,7 @@
         "width": 640,
         "height": 171
       },
-      "sourceHash": "05f9a5f7a20080e4692c675e9e3665031cd0e96ca53910e42e7f750cd4f60967"
+      "sourceHash": "d6ac62a906afdfb053f58737b87f027e3a30448cfe4a2c7a1e2df39be8a37d3f"
     },
     "repair-missing-observations": {
       "width": 1720,
@@ -1335,7 +1598,7 @@
         "width": 640,
         "height": 223
       },
-      "sourceHash": "bc520954c000777d4861767272904fd282ba731cd5397501ec588e7565672612"
+      "sourceHash": "79fd7b619244895a2aa891cf5b7322a059c51c0d201da4c1d00cf2b1f3243911"
     }
   },
   "guides": {
@@ -1346,7 +1609,7 @@
         "width": 640,
         "height": 400
       },
-      "sourceHash": "521f8cd037501b2633353f43fb9dd3ae4b8f875fae4939fccc29f5aa342d03e2"
+      "sourceHash": "e50d3b7bfa0cd710b651f562fa3d673bd74149cf428ede575490e085682d666a"
     }
   }
 }

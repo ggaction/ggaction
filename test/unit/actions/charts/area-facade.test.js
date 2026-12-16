@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart, hconcat } from "../../../../src/index.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const rows = [{ time: 1, value: 2, lo: 1, hi: 3 }, { time: 2, value: 4, lo: 6, hi: 2 }, { time: 3, value: 3, lo: 1, hi: 5 }];
 const base = () => chart().createCanvas({ width: 1000, height: 700, margin: 150 }).createData({ id: "data", values: rows });
 
@@ -37,9 +37,9 @@ test("invalid nested roles, constants, guides and ambiguous resources fail atomi
   const before = base();
   assertAtomicFailures(before, [{}, { x: "time" }, { y: "value" }].map(options => ({ operation: () => before.createAreaPlot(options), inputs: [options] })));
   const invalid = [
-    { valueChannel: "z" }, { baseline: null }, { missing: "skip" },
+    { valueChannel: "z" }, { baseline: null }, { missing: "zero" },
     { x: { field: "time", target: "wrong" } }, { y: { field: "value", coordinate: "wrong" } },
-    { x: { field: "time", fieldType: "unsupported" } }, { y: { field: "value", aggregate: "sum" } },
+    { x: { field: "time", fieldType: "unsupported" } }, { y: { field: "value", aggregate: "bogus" } },
     { y: { lower: "lo", upper: "hi" }, baseline: 0 },
     { y: { lower: { datum: 0 }, upper: { datum: 1 } } },
     { y: { field: "value", scale: { type: "log" } } },
@@ -70,18 +70,18 @@ test("stacked Area facets retain tuple groups and independent final bounds", () 
       assert.equal(child.graphicSpec.objects.areaPlot.items.length, 2);
     }
   }
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("Area baseline and range roles survive concat layout changes", () => {
   const baseline = base().createAreaPlot({ x: "time", y: "value", baseline: 1, guides: false });
   const ribbon = base().createAreaPlot({ x: "time", y: { lower: "lo", upper: "hi" }, guides: false });
-  const before = JSON.stringify([baseline, ribbon]);
+  const before = stateSnapshot([baseline, ribbon]);
   const composed = hconcat({ programs: [{ id: "baseline", program: baseline }, { id: "ribbon", program: ribbon }] });
   const edited = composed.editCompositionLayout({ gap: 32 });
   assert.deepEqual(edited.children.baseline.semanticSpec, baseline.semanticSpec);
   assert.deepEqual(edited.children.ribbon.semanticSpec, ribbon.semanticSpec);
   assert.deepEqual(edited.children.baseline.graphicSpec, baseline.graphicSpec);
   assert.deepEqual(edited.children.ribbon.graphicSpec, ribbon.graphicSpec);
-  assert.equal(JSON.stringify([baseline, ribbon]), before);
+  assertStateUnchanged([baseline, ribbon], before);
 });

@@ -25,7 +25,7 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editScale"
@@ -168,6 +168,15 @@
     "editParallelScale({ target, dimension, reverse?, type?, domain?, range?, unknown?, paddingInner? })"
   ],
   "snippet": "program.editParallelScale({ target: \"parallelLines\", dimension: \"amount\", reverse: true })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Parallel scale target must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editParallelScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dimension, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editparallelscale"
 }

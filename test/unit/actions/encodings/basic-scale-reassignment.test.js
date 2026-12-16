@@ -8,6 +8,8 @@ import {serializeProgram, deserializeProgram} from "../../../../src/persistence.
 import {renderToSVG} from "../../../../src/renderers/svg.js";
 import {decodeValue} from "../../../../src/persistence/codec.js";
 import {createCanvas} from "@napi-rs/canvas";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([
   {x:0,y:1,g:"a",size:1}, {x:1,y:2,g:"a",size:1},
@@ -25,9 +27,7 @@ function equivalent(actual, expected) {
   assert.deepEqual(actual.guideConfigs,expected.guideConfigs);
   assert.equal(renderToSVG(actual),renderToSVG(expected));
 }
-function atomic(p, apply, match) {
-  const before=serializeProgram(p);assert.throws(()=>apply(p),match);assert.equal(serializeProgram(p),before);
-}
+const atomic = assertRefusedUntouched;
 
 for (const withLegend of [false,true]) {
   test(`Basic dash reassignment matches Full with legend=${withLegend}`,()=>{
@@ -38,7 +38,7 @@ for (const withLegend of [false,true]) {
     };
     const p=build(basic);equivalent(p,build(chart));assert.deepEqual(patterns(p),[[1,3],[1,3]]);
     assert.deepEqual(p.semanticSpec.datasets[0].values,rows);
-    for(const method of ["editScale","editStrokeDashScale","editLegend","removeLegend"])assert.equal(typeof p[method],"undefined",method);
+    for(const method of ["editScale","editStrokeDashScale","editLegend","removeLegend"])assert.equal(hasAction(p,method),false,method);
   });
 }
 
@@ -102,7 +102,7 @@ test("quantitative color type transitions keep the Full boundary and Basic new-I
   assert.equal(named.resolvedScales.rootColor.type,"sqrt");
   const full=build(chart).encodeColor({field:"size",fieldType:"quantitative",scale:{type:"sqrt"}});
   assert.equal(full.resolvedScales.color.type,"sqrt");
-  assert.equal(typeof named.editScale,"undefined");
+  assert.equal(hasAction(named, "editScale"), false);
 });
 
 test("Full color-family transitions retain existing categorical legend replacement",()=>{
@@ -127,7 +127,7 @@ test("Basic serialization retains reassignment and the existing editable Full re
   const build=factory=>lines(factory).encodeStrokeDash({field:"g"}).createLegend()
     .encodeStrokeDash({field:"g",scale:{range:["dotted"]}});
   const p=build(basic),restored=deserializeProgram(serializeProgram(p));equivalent(restored,p);
-  assert.equal(typeof p.editScale,"undefined");assert.equal(typeof restored.editScale,"function");
+  assert.equal(hasAction(p, "editScale"), false);assert.equal(typeof p.editScale,"undefined");assert.equal(hasAction(restored, "editScale"), true);
   const pixels=program=>{const c=createCanvas(480,300),ctx=c.getContext("2d");render(program,ctx);return ctx.getImageData(0,0,480,300).data;};
   assert.deepEqual(pixels(p),pixels(build(chart)));
 });
@@ -135,12 +135,12 @@ test("Basic serialization retains reassignment and the existing editable Full re
 
 test("Basic internal edit ownership does not permit unregistered trace operations",()=>{
   const p=lines(basic).encodeStrokeDash({field:"g"}).encodeStrokeDash({field:"g",scale:{range:["dotted"]}});
-  assert.equal(typeof p.editScale,"undefined");
-  const restored=deserializeProgram(serializeProgram(p));assert.equal(typeof p.editScale,"undefined");assert.equal(typeof restored.editScale,"function");
+  assert.equal(hasAction(p, "editScale"), false);
+  const restored=deserializeProgram(serializeProgram(p));assert.equal(hasAction(p, "editScale"), false);assert.equal(hasAction(restored, "editScale"), true);
   const envelope=JSON.parse(serializeProgram(p));
   const state=decodeValue(envelope.payload);
   state.trace.children[0].op="unregisteredScaleOwner";
   const invalid=new p.constructor(state);
   assert.throws(()=>serializeProgram(invalid),/Cannot persist unregistered action "unregisteredScaleOwner"/);
-  assert.equal(typeof p.editScale,"undefined");
+  assert.equal(hasAction(p, "editScale"), false);
 });

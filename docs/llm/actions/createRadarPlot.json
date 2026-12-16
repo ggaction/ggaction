@@ -37,6 +37,8 @@
     "createPolarLinePlot"
   ],
   "editableVia": [
+    "editPlot",
+    "removeMark",
     "editRadarPlot"
   ],
   "supports": {
@@ -94,7 +96,7 @@
     {
       "name": "order",
       "required": false,
-      "type": "readonly [RadarCategoryValue, RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
+      "type": "\"ascending\" | \"descending\" | readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
     },
     {
       "name": "color",
@@ -109,7 +111,7 @@
     {
       "name": "line",
       "required": false,
-      "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: \"break\" | \"error\" | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }, \"clip\" | ... 3 more ... |..."
+      "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: PathMissingPolicy | undefined; strokeWidth?: number | undefined; ... 4 more ...; closed?: false | undefined; }, \"clip\" | ... 3 more ... | \"tension\"> & { ...; }) | undefined"
     },
     {
       "name": "guides",
@@ -124,12 +126,37 @@
     {
       "name": "value",
       "required": false,
-      "type": "PolarRadiusChannel | undefined"
+      "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel | undefined"
     },
     {
       "name": "wide",
       "required": false,
       "type": "RadarWideOptions | undefined"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "theta",
+      "required": false,
+      "type": "RadarCategoryChannel | undefined"
+    },
+    {
+      "name": "radius",
+      "required": false,
+      "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",
@@ -142,6 +169,15 @@
     "createRadarPlot({ wide: { fields, as? }, groupBy?, order?, color?, strokeDash?, guides? })"
   ],
   "snippet": "program.createRadarPlot({ category: \"category\", value: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\": createRadarPlot requires category and value, or wide, but not both.",
+      "fix": "Pass one of details.candidates (category, value, wide)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadarPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createradarplot"
 }

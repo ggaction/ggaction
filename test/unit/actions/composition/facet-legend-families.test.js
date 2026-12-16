@@ -1,3 +1,4 @@
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -219,13 +220,13 @@ test("shared side legends align their complete bounds with the translated child 
     for (const position of inferred ? ["right"] : ["left", "right"]) {
       const sized = original.editCanvas({ width: 700, margin: { left: 220, right: 220 } });
       const source = inferred ? sized : sized.editLegend({ position });
-      const before = JSON.stringify(source);
+      const before = stateSnapshot(source);
       const p = source.facet({ field: "group", guides: { legend: "shared" } });
       const id = inferred ? "facet-legend" : "facet-shared-legend";
       assert.equal(resolveConcreteGraphicBounds(p.graphicSpec, id).top, facetPlotUnion(p).top);
       const moved = p.editCompositionLayout({ gap: 30, padding: { top: 60 } });
       assert.equal(resolveConcreteGraphicBounds(moved.graphicSpec, id).top, facetPlotUnion(moved).top);
-      assert.equal(JSON.stringify(source), before);
+      assertStateUnchanged(source, before);
     }
   }
 });
@@ -255,6 +256,7 @@ test("keeps a bottom shared legend below the plot after facet layout edits", () 
 
   assert.equal(edited.guideConfigs.legend.color.position, "bottom");
   assert.ok(owner.top > facetPlotUnion(edited).bottom);
+  // The unit's Canvas is the whole figure: the gap and padding come out of the cells.
   assert.equal(faceted.graphicSpec.objects.canvas.properties.width, 500);
-  assert.equal(edited.graphicSpec.objects.canvas.properties.width, 516);
+  assert.equal(edited.graphicSpec.objects.canvas.properties.width, 500);
 });

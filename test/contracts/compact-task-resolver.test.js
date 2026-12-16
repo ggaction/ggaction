@@ -27,7 +27,7 @@ const authoringPrerequisites = [
   {
     id: "action.createCanvas",
     signature: "createCanvas(options?: TargetedOptions<CanvasOptions>): ChartProgram;",
-    call: "program = program.createCanvas({ width: 800, height: 600, margin: { top: 140, right: 220, bottom: 120, left: 260 } })",
+    call: "program = program.createCanvas({ width: 800, height: 600 })",
     bindings: []
   },
   {
@@ -38,8 +38,54 @@ const authoringPrerequisites = [
   }
 ];
 
+// A request to change the chart the caller holds, and the calls appended for it.
+const revisionCases = [
+  ["make it horizontal", ['program = program.editPlot({ orientation: "horizontal" })']],
+  ["switch to a line chart", ['program = program.switchMark({ to: "line" })']],
+  ["convert the chart to a horizontal bar chart", ['program = program.switchMark({ to: "bar", orientation: "horizontal" })']],
+  ["use an area chart instead", ['program = program.switchMark({ to: "area" })']],
+  ["sort by revenue descending", ['program = program.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })']],
+  ["sort alphabetically", ['program = program.orderCategories({ by: "category" })']],
+  ["show the average instead", ['program = program.editPlot({ aggregate: "mean" })']],
+  ["set the value to cost", ['program = program.editPlot({ value: "cost" })']],
+  ["colour by segment", ['program = program.encodeColor({ field: "segment" })']],
+  ["only show rows where revenue > 20", ['program = program.filterMarks({ field: "revenue", op: "gt", value: 20 })']],
+  ["highlight bars where country is JP in orange", ['program = program.highlightMarks({ select: { field: "country", op: "eq", value: "JP" }, color: "orange" })']],
+  ["highlight the bars where revenue is above 20", ['program = program.highlightMarks({ select: { field: "revenue", op: "gt", value: 20 } })']],
+  ["keep only the bars where cost is at most 14", ['program = program.filterMarks({ field: "cost", op: "lte", value: 14 })']],
+  ["add data labels", ["program = program.createMarkLabels({})"]],
+  ["add a horizontal reference line at 50", ["program = program.createReferenceLine({ y: 50 })"]],
+  ["change the title to Sales by country", ['program = program.editTitle({ text: "Sales by country" })']],
+  ["rename the x axis to Country", ['program = program.editXAxisTitle({ text: "Country" })']],
+  ["remove the grid", ["program = program.removeGrid({})"]],
+  ["colour by segment and move the legend to the bottom", [
+    'program = program.encodeColor({ field: "segment" })',
+    'program = program.editLegend({ position: "bottom" })'
+  ]],
+  ["rotate x axis labels by 45 degrees", ['program = program.editXAxisLabels({ rotation: { value: 45, unit: "degrees" } })']],
+  ["rotate the x axis labels 30 degrees", ['program = program.editXAxisLabels({ rotation: { value: 30, unit: "degrees" } })']],
+  ["resize the canvas to 800 by 500", ["program = program.editCanvas({ width: 800, height: 500 })"]],
+  ["make it 900 wide", ["program = program.editCanvas({ width: 900 })"]],
+  ["make the chart 900 wide and 500 tall", ["program = program.editCanvas({ width: 900, height: 500 })"]],
+  ["fit canvas", ["program = program.fitCanvas({})"]],
+  ["update the data", ["program = program.reviseData({ values: values })"]],
+  ["use the new rows", ["program = program.reviseData({ values: values })"]],
+  ["make it horizontal, show the mean, and add data labels", [
+    'program = program.editPlot({ orientation: "horizontal" })',
+    'program = program.editPlot({ aggregate: "mean" })',
+    "program = program.createMarkLabels({})"
+  ]]
+];
+
 async function json(name) {
   return JSON.parse(await readFile(path.join(knowledgeRoot, name), "utf8"));
+}
+
+function appendAuthoringSteps(program, packet, values) {
+  return packet.authoring.steps.reduce(
+    (current, step) => new Function("program", "values", `${step}; return program;`)(current, values),
+    program
+  );
 }
 
 function runtimeSignature(source, name) {
@@ -988,13 +1034,16 @@ test("every supported constraint and design-fixture authoring step type-checks",
     for (const call of packet.exactCalls) calls.add(call);
     for (const step of packet.authoring.steps) authoringSteps.add(step);
   }
+  for (const [query] of revisionCases) {
+    for (const step of searchGgaction(query).authoring.steps) authoringSteps.add(step);
+  }
   const temporary = await mkdtemp(path.join(os.tmpdir(), "ggaction-task-resolver-"));
   try {
     for (const name of ["program.d.ts", "index.d.ts", "svg.d.ts", "png.d.ts", "pdf.d.ts"]) {
       await copyFile(path.join(typesRoot, name), path.join(temporary, name));
     }
     const source = [
-      'import type { ChartProgram, PreparedDataUpdate, PreparedImageResource, PreparedFontResource } from "./program.js";',
+      'import type { ChartProgram, PreparedDataUpdate, PreparedImageResource, PreparedFontResource, PreparedGraphEdgeRoutesUpdate } from "./program.js";',
       'import { chart, hconcat, render, vconcat } from "./index.js";',
       'import { renderToSVG } from "./svg.js";',
       'import { renderToPNG } from "./png.js";',
@@ -1005,6 +1054,7 @@ test("every supported constraint and design-fixture authoring step type-checks",
       'declare const preparedImageReplace: PreparedImageResource<"replace">;',
       'declare const preparedFontCreate: PreparedFontResource<"create">;',
       'declare const preparedFontReplace: PreparedFontResource<"replace">;',
+      "declare const preparedRouteUpdate: PreparedGraphEdgeRoutesUpdate;",
       "declare const currentToken: string;",
       "declare const context: CanvasRenderingContext2D;",
       "declare const values: readonly Record<string, unknown>[];",
@@ -1063,7 +1113,10 @@ test("task packets reject ambiguous, unsupported, empty, and oversized input exp
     "createLegend", "createGrid", "createTitle"
   ].join(" ");
   assert.equal(dense.length <= 500, true);
-  assert.throws(() => searchGgaction(dense), /hard ceiling is 6144 bytes/);
+  // A plan too large for the packet is cut from its end and says so.
+  const cut = searchGgaction(dense);
+  assert.equal(taskPacketBytes(cut) <= 6144, true);
+  assert.equal(cut.unresolved.some(entry => entry.constraint === "packet.budget"), true);
 });
 
 
@@ -1099,7 +1152,8 @@ test("required options reflect the contract and selected imputation method rathe
   const impute = searchGgaction("createImputedData").actionPlan[0].requiredOptions;
   assert.deepEqual(impute, ["id", "fields", "method", "sortBy"]);
   assert.equal(impute.includes("groupBy"), false);
-  assert.deepEqual(searchGgaction("editImputedData").actionPlan[0].requiredOptions, ["target"]);
+  // A focused editor finds the chart's one dataset of its kind, so target is not required.
+  assert.deepEqual(searchGgaction("editImputedData").actionPlan[0].requiredOptions, []);
 });
 
 test("retains unparsed, conflicting, and non-English requirements instead of claiming completion", () => {
@@ -1115,4 +1169,135 @@ test("retains unparsed, conflicting, and non-English requirements instead of cla
   }
   const long = `scatter plot with ${"unparsed decoration ".repeat(22)}`;
   assert.equal(searchGgaction(long).unmatchedRequirements.join(""), long.trim());
+});
+
+test("revision requests resolve to calls appended to the caller's program", async () => {
+  const validatePacket = new Ajv2020({ strict: true }).compile(await json("task-packet.schema.json"));
+  const rows = [
+    { country: "JP", segment: "a", revenue: 10, cost: 4 },
+    { country: "KR", segment: "b", revenue: 40, cost: 14 },
+    { country: "US", segment: "a", revenue: 70, cost: 24 }
+  ];
+  const existing = chart().createCanvas({ width: 640, height: 400 }).createData({ values: rows })
+    .createBarPlot({ x: "country", y: { field: "revenue", aggregate: "sum" } });
+  const layer = program => program.semanticSpec.layers.find(entry => entry.id === "barPlot");
+  const revised = new Map();
+  for (const [query, steps] of revisionCases) {
+    const packet = searchGgaction(query);
+    assert.equal(validatePacket(packet), true, `${query}: ${JSON.stringify(validatePacket.errors)}`);
+    assert.deepEqual(packet.authoring.steps, steps, query);
+    assert.deepEqual(packet.authoring.prerequisites, [], query);
+    assert.deepEqual(packet.unresolved, [], query);
+    assert.deepEqual(packet.unmatchedRequirements, [], query);
+    assert.equal(packet.exactCalls.length, packet.actionPlan.length, query);
+    assert.equal(packet.actionPlan.some(entry => /^create.*(?:Plot|Mark)$/.test(entry.name)), false, query);
+    assert.deepEqual(
+      packet.placeholderBindings.find(binding => binding.kind === "program"),
+      {
+        name: "program",
+        kind: "program",
+        required: true,
+        usedBy: [...new Set(packet.actionPlan.map(entry => entry.name))],
+        reason: "Bind program to the ChartProgram being revised and append authoring.steps to it; do not run authoring.initialize."
+      },
+      query
+    );
+    assert.ok(taskPacketBytes(packet) <= 6144, query);
+    const program = appendAuthoringSteps(existing, packet, rows.slice(0, 2));
+    assert.notEqual(program, existing, query);
+    assert.match(renderToSVG(program), /^<svg/, query);
+    revised.set(query, program);
+  }
+  assert.equal(layer(existing).encoding.x.field, "country");
+  assert.equal(layer(revised.get("make it horizontal")).encoding.y.field, "country");
+  assert.equal(layer(revised.get("make it horizontal")).encoding.x.aggregate, "sum");
+  assert.equal(layer(revised.get("switch to a line chart")).mark.type, "line");
+  assert.deepEqual(revised.get("sort by revenue descending").resolvedScales.x.domain, ["US", "KR", "JP"]);
+  assert.equal(layer(revised.get("show the average instead")).encoding.y.aggregate, "mean");
+  assert.equal(layer(revised.get("colour by segment")).encoding.color.field, "segment");
+  assert.equal(revised.get("only show rows where revenue > 20").graphicSpec.objects.barPlot.items.length, 2);
+  assert.equal(revised.get("keep only the bars where cost is at most 14").graphicSpec.objects.barPlot.items.length, 2);
+  assert.equal(revised.get("change the title to Sales by country").semanticSpec.title.text, "Sales by country");
+  assert.equal(revised.get("remove the grid").semanticSpec.guides.grid, undefined);
+  assert.equal(revised.get("update the data").graphicSpec.objects.barPlot.items.length, 2);
+});
+
+test("a request to take something away plans the remove action of the thing it names", () => {
+  const rows = [{ x: 1, y: 2, g: "a" }, { x: 2, y: 3, g: "b" }, { x: 3, y: 5, g: "a" }, { x: 4, y: 4, g: "b" }];
+  const existing = chart().createCanvas({ width: 640, height: 400 }).createData({ values: rows })
+    .createScatterPlot({ id: "points", x: "x", y: "y", color: "g" })
+    .createRegression({ target: "points" })
+    .createMarkLabels({ source: "points" })
+    .createTitle({ text: "Points" });
+  const cases = [
+    ["remove the regression line", "removeRegression"],
+    ["drop the trend line", "removeRegression"],
+    ["do not show the legend", "removeLegend"],
+    ["get rid of the mark labels", "removeMarkLabels"],
+    ["remove the title", "removeTitle"],
+    ["delete the facets", "removeFacet"]
+  ];
+  for (const [query, name] of cases) {
+    const packet = searchGgaction(query);
+    assert.deepEqual(packet.actionPlan.map(entry => entry.name), [name], query);
+    assert.deepEqual(packet.unresolved, [], query);
+    assert.ok(packet.placeholderBindings.some(binding => binding.kind === "program"), query);
+    if (name === "removeFacet") continue;
+    const program = appendAuthoringSteps(existing, packet, rows);
+    assert.notEqual(program, existing, query);
+  }
+  const removed = appendAuthoringSteps(existing, searchGgaction("remove the regression line"), rows);
+  assert.equal(removed.semanticSpec.layers.some(layer => /regression/i.test(layer.id)), false);
+  const plotTarget = searchGgaction("make it horizontal").placeholderBindings.find(binding => binding.name === "target");
+  assert.equal(plotTarget.required, false);
+  assert.match(plotTarget.reason, /listPlots/);
+});
+
+test("a revision the request does not determine stays open, and a named chart is still created", () => {
+  const flip = searchGgaction("flip the axes");
+  assert.deepEqual(flip.authoring.steps, []);
+  assert.deepEqual(flip.unresolved.map(entry => entry.constraint), ["request.orientation"]);
+  assert.deepEqual(flip.unmatchedRequirements, ["flip the axes"]);
+
+  const reference = searchGgaction("add a reference line at 50");
+  assert.deepEqual(reference.authoring.steps, []);
+  assert.deepEqual(reference.unresolved.map(entry => entry.constraint), ["request.referenceLine.axis"]);
+
+  const partial = searchGgaction("make it horizontal and sparkly");
+  assert.deepEqual(partial.authoring.steps, ['program = program.editPlot({ orientation: "horizontal" })']);
+  assert.deepEqual(partial.unresolved.map(entry => entry.constraint), ["request.unconsumed"]);
+  assert.deepEqual(partial.unmatchedRequirements, ["and sparkly"]);
+
+  for (const query of ["bar chart sorted by value descending", "scatter plot colored by region"]) {
+    const creation = searchGgaction(query);
+    assert.deepEqual(creation.authoring.prerequisites, authoringPrerequisites, query);
+    assert.equal(creation.actionPlan.length, 1, query);
+    assert.match(creation.actionPlan[0].name, /^create(?:Bar|Scatter)Plot$/, query);
+    assert.equal(creation.placeholderBindings.some(binding => binding.kind === "program"), false, query);
+  }
+  assert.match(searchGgaction("scatter plot colored by region").exactCalls[0], /color: "region"/);
+});
+
+test("plans leave layout to the Canvas: no margins and no guide offsets", async () => {
+  const [fixtures, cards] = await Promise.all([json("task-closure-cases.json"), json("action-cards.json")]);
+  const queries = [
+    ...fixtures.cases.map(fixture => fixture.query),
+    ...cards.cards.map(card => card.name),
+    ...revisionCases.map(([query]) => query)
+  ];
+  for (const query of queries) {
+    const { authoring } = searchGgaction(query);
+    for (const call of [...authoring.prerequisites.map(entry => entry.call), ...authoring.steps]) {
+      assert.doesNotMatch(call, /\bmargin\b|\boffset\s*:/, `${query}: ${call}`);
+    }
+  }
+  const packet = searchGgaction("scatter plot with color legend at bottom and render SVG");
+  assert.deepEqual(packet.unresolved, []);
+  const { program, output } = await executeAuthoring(packet, {
+    rows: [{ x: 1, y: 4, category: "A" }, { x: 2, y: 7, category: "B" }, { x: 3, y: 6, category: "A" }],
+    renderer: "svg"
+  });
+  assert.match(output, /^<svg[^>]* width="800" height="600"/);
+  const legendTop = Math.min(...program.graphicSpec.objects.colorLegendSymbols.items.map(item => item.properties.y));
+  assert.ok(program.graphicSpec.objects.xAxisTitle.properties.y < legendTop);
 });

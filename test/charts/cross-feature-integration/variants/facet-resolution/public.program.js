@@ -72,6 +72,9 @@ export function createGapminderRegressionFacet(rows, {
         ? { scales: { x: "independent", y: "shared", color: "shared" } }
         : {})
     })
+    // Each panel is 280 by 240: a size said to the facet source is the size
+    // of each cell.
+    .editCanvas({ width: 280, height: 240, target: { childPath: [], facetSource: true } })
     .editFacetHeaders({ fontSize: 12.5, fontWeight: 700 })
     .createTitle({
       text: "Fertility and Life Expectancy",
@@ -160,6 +163,9 @@ export function createGapminderOuterGuideFacet(rows) {
       scales: { x: "independent", y: "shared", color: "shared" },
       guides: { axes: "outer", legend: "shared" }
     })
+    // Each panel is 280 by 240: a size said to the facet source is the size
+    // of each cell.
+    .editCanvas({ width: 280, height: 240, target: { childPath: [], facetSource: true } })
     .editFacetHeaders({ fontSize: 12.5, fontWeight: 700 })
     .createTitle({
       text: "Fertility and Life Expectancy",

@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "statistics",
   "summary": "Create a vertical or horizontal categorical density plot from exactly one categorical and one quantitative x/y role.",
-  "signature": "createViolinPlot(options: TargetedOptions<ViolinPlotOptions>): ChartProgram;",
+  "signature": "createViolinPlot(options: TargetedOptions<CreateViolinPlotOptions>): ChartProgram;",
   "intents": [
     "create violin plot",
     "create",
@@ -40,6 +40,9 @@
     "createGuides"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark",
     "editViolinPlot"
   ],
   "supports": {
@@ -125,6 +128,26 @@
       "type": "false | CartesianCategoricalGuideOptions | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -135,6 +158,15 @@
     "createViolinPlot({ x, y, split, color?, guides? })"
   ],
   "snippet": "program.createViolinPlot({ x: \"x\", y: \"y\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createViolinPlot x must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createViolinPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createviolinplot"
 }

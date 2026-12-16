@@ -5,6 +5,8 @@ title: Rectangular 2D Bins
 
 # Rectangular 2D Bins
 
+Count rows in a grid of rectangular cells over two quantitative fields, to draw a two-dimensional histogram or heatmap.
+
 <div class="docs-concept-flow" role="img" aria-label="Finite x and y pairs are assigned to rectangular cells, counted, and stored as a new immutable dataset">
   <span>source rows<strong>finite x/y pairs</strong></span>
   <span>grid edges<strong>automatic or explicit</strong></span>
@@ -22,7 +24,7 @@ perform data transforms.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -117,7 +119,7 @@ Use `editBin2DData` when only part of the current transform should change:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "cells"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "cells"`.
 
 <!-- snippet-context:end -->
 
@@ -143,18 +145,17 @@ requires the complete `x0`, `x1`, `y0`, `y1`, and `count` output map, plus
 members adds `__<logical-owner>_members`; disabling members removes only that
 output.
 
-An edit must contain at least one transform or source option and must produce an
-actual change. The complete source, transform, and every direct visual consumer
+An edit states at least one transform or source option. An edit that states
+none, or that produces no actual change, returns the program unchanged. The complete source, transform, and every direct visual consumer
 are validated before the returned action records its first child transition.
 Successful calls create a deterministic immutable revision, explicitly rebind
 each direct layer, rematerialize affected scales, marks, and guides, then release
 the unreferenced prior revision. Earlier programs and caller-owned options remain
 unchanged.
 
-`dependents` defaults to `"reject"`. With that default, an edit stops before
-changing the program when another derived dataset reads the current grid.
-Pass `dependents: "recompute"` to revise the complete downstream dependency
-closure in topological order. Every affected logical owner receives one new
+`dependents` defaults to `"recompute"`: the edit revises the complete downstream
+dependency closure in topological order. Pass `dependents: "reject"` to stop
+before changing the program when another derived dataset reads the current grid. Every affected logical owner receives one new
 deterministic revision, direct visual consumers move to those revisions, and
 obsolete revisions are released only after the whole speculative result passes
 validation. Cycles, unsupported internal transforms, and unsafe output-field

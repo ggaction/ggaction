@@ -1,4 +1,5 @@
 import { findLayer } from "../../selectors/layers.js";
+import { duplicateMark } from "../marks/shared.js";
 import { requireMaterializedDataset } from "../../selectors/datasets.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewPositionSequence, previewNativePositionFrame } from "../encodings/position/resolve.js";
@@ -7,7 +8,7 @@ import { scopeFacadeAxes, planFacadeAxes } from "../guides/facadeAxes.js";
 import { previewCreateAxisFrame } from "../guides/axes/frame.js";
 
 export function assertFacadePositionFrame(program, { id, data, mark, coordinate, positions, guides = false, explicitGuides = guides, plotAnchor }) {
-  if (findLayer(program, id) !== undefined) throw new Error(`Mark "${id}" already exists.`);
+  if (findLayer(program, id) !== undefined) throw duplicateMark(program, id);
   const dataset = requireMaterializedDataset(program, data);
   const layer = { id, data, mark, encoding: {} };
   const candidate = previewPositionSequence(program, layer, dataset, positions, { coordinate, plotAnchor });

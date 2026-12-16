@@ -1,3 +1,4 @@
+import { plotMissing } from './missing.js';
 import { assertFacadePositionFrame } from "./frame.js";
 import { action } from "../../core/action.js";
 import { isBarCategoryEncoding } from "../../grammar/bars/policy.js";
@@ -50,14 +51,24 @@ export const createBarPlot = /* @__PURE__ */ action(
       operation: "createBarPlot"
     });
     const data = resolveFacadeData(this, args.data, "createBarPlot");
+    const missing = plotMissing(this, data, args, ["x", "y", "color"]);
     const bar = normalizeAppearance(args.bar, BAR_OPTIONS, "createBarPlot bar");
     const x = normalizeBarPosition(args.x, "createBarPlot x");
     const y = normalizeBarPosition(args.y, "createBarPlot y");
     const xRange = Object.hasOwn(x, "lower");
     const yRange = Object.hasOwn(y, "lower");
     if (xRange && yRange) throw new Error("createBarPlot accepts only one range channel.");
+    const typed = { x: x.fieldType !== undefined, y: y.fieldType !== undefined };
     x.fieldType = inferFacadeFieldType(this, data, x, "createBarPlot x");
     y.fieldType = inferFacadeFieldType(this, data, y, "createBarPlot y");
+    // The position opposite a summary is the one the bars stand on: a number
+    // field named there without a type is read as categories (one bar a year),
+    // as the position encoders and the `category` role word read it.
+    const summarized = position => position.aggregate !== undefined && position.bin === undefined;
+    const standsOn = (position, other, stated) => !stated && position.fieldType === "quantitative" &&
+      position.aggregate === undefined && position.bin === undefined && !Object.hasOwn(position, "lower") && summarized(other);
+    if (standsOn(x, y, typed.x)) x.fieldType = "nominal";
+    else if (standsOn(y, x, typed.y)) y.fieldType = "nominal";
     const color = normalizeEncoding(args.color, "createBarPlot color");
     const width = normalizeTargetOptions(args.width, "createBarPlot width");
     const guides = normalizeGuides(args.guides, "createBarPlot");
@@ -72,13 +83,16 @@ export const createBarPlot = /* @__PURE__ */ action(
     if (!numeric && ((xRange && !isBarCategoryEncoding(y)) || (yRange && !isBarCategoryEncoding(x)))) {
       throw new Error("createBarPlot range requires a categorical or temporal opposite position.");
     }
-    const positions = isBarCategoryEncoding(y) || orientation === "horizontal"
+    // A summary is bound before the position its bars stand on, so a type the
+    // request states for that position is read against the summary, and a
+    // quantitative one is refused as the position encoders refuse it.
+    const positions = isBarCategoryEncoding(y) || orientation === "horizontal" || (summarized(y) && !summarized(x) && !isBarCategoryEncoding(x) && !xRange && x.bin === undefined)
       ? [["encodeY", y], [xRange ? "encodeXRange" : "encodeX", x]]
       : [["encodeX", x], [yRange ? "encodeYRange" : "encodeY", y]];
     assertFacadePositionFrame(this, { id, data, mark: { type: "bar", ...bar,
-      ...(args.missing === undefined ? {} : { missing: args.missing }), ...(orientation === undefined ? {} : { orientation }) },
+      ...(missing === undefined ? {} : { missing }), ...(orientation === undefined ? {} : { orientation }) },
       coordinate: args.coordinate, positions: positions.map(([operation, value]) => [operation[6].toLowerCase(), value]), guides });
-    let next = this.createBarMark({ id, data, ...bar, ...(args.missing === undefined ? {} : { missing: args.missing }), ...(orientation === undefined ? {} : { orientation }) });
+    let next = this.createBarMark({ id, data, ...bar, ...(missing === undefined ? {} : { missing }), ...(orientation === undefined ? {} : { orientation }) });
     for (const [operation, encoding] of positions) {
       next = next[operation](positionArgs(encoding, {
         target: id, coordinate: args.coordinate

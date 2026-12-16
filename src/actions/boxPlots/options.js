@@ -32,6 +32,7 @@ const DEFAULT_BOX = {
 };
 const DEFAULT_MEDIAN = { stroke: "#1f2937", strokeWidth: 1.5 };
 const DEFAULT_OUTLIER = {
+  fill: "#111111",
   shape: "diamond",
   radius: 3,
   opacity: 0.75
@@ -82,7 +83,8 @@ function resolveAppearance(value, defaults, label, operation, details) {
 
 export function resolveBoxPosition(value, label, operation = "createBoxPlot") {
   if (value === undefined) return undefined;
-  return plainOptions(value, ["field", "fieldType", "scale"], label, operation);
+  // A bare field name is the field, as on every other plot.
+  return plainOptions(typeof value === "string" ? { field: value } : value, ["field", "fieldType", "scale"], label, operation);
 }
 
 export function boxEncodingArgs(value) {
@@ -92,10 +94,9 @@ export function boxEncodingArgs(value) {
   };
 }
 
+// A box plot takes the guides every create action takes by default.
 export function resolveBoxGuides(value) {
-  return value === undefined
-    ? false
-    : normalizeGuides(value, "createBoxPlot");
+  return normalizeGuides(value, "createBoxPlot");
 }
 
 export function resolveBoxWhisker(value, operation = "createBoxPlot", defaultType = "tukey") {

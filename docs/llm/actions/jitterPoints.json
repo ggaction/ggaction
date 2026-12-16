@@ -84,6 +84,15 @@
     "jitterPoints({ channel, maxOffset, target?, seed?, key? })"
   ],
   "snippet": "program.jitterPoints({ channel: \"x\", maxOffset: { pixels: 4 } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"channel\": Point jitter channel must be \"x\", \"y\", or \"both\".",
+      "fix": "Pass one of details.candidates (channel, maxOffset)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown jitterPoints option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, maxOffset, seed, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#jitterpoints"
 }

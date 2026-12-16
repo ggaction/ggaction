@@ -1,12 +1,18 @@
-import { requireStringValue as nonEmptyField } from "../core/validation.js";
+import { requireStringValue as nonEmptyField, unknownOption } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
+import { annotateError, exactlyOneOf } from "../core/diagnostics.js";
 import { isNominalValue, readNominalField } from "./scales/fields.js";
 import { aggregateScalarValues } from "./aggregate.js";
 
 export const CATEGORY_ORDER_CHANNELS = Object.freeze(["x", "y", "theta"]);
+// Kinds that draw their categories in the order of their rows: a waterfall's
+// running total and an OHLC series are read along that order, so their
+// position encodings take no category order (their validators reject one).
+export const DATA_ORDERED_MARK_TYPES = Object.freeze(["waterfall", "ohlc"]);
 
 const DIRECTIONS = ["ascending", "descending"];
-const AGGREGATES = ["sum", "mean", "min", "max"];
+const AGGREGATES = ["sum", "mean", "median", "min", "max"];
+export const CATEGORY_ORDER_AGGREGATES = Object.freeze([...AGGREGATES]);
 
 
 const sameValue = Object.is;
@@ -15,7 +21,7 @@ export function normalizeCategoryOrder({ values, by, direction } = {}) {
   const hasValues = values !== undefined;
   const hasBy = by !== undefined;
   if (hasValues === hasBy) {
-    throw new Error("Category order requires exactly one of values or by.");
+    throw exactlyOneOf("Category order requires exactly one of values or by.", ["values", "by"]);
   }
   if (hasValues) {
     if (direction !== undefined) {
@@ -41,15 +47,19 @@ export function normalizeCategoryOrder({ values, by, direction } = {}) {
     normalizedBy = by;
   } else {
     if (!isPlainObject(by)) {
-      throw new TypeError("Category order by must be category, count, or a summary object.");
+      throw annotateError(new TypeError("Category order by must be category, count, value, or a summary object."),
+        { code: "invalid-value", reason: "bad-value", optionPath: "by", candidates: ["category", "count", "value"] });
     }
     const unknown = Object.keys(by).find(key => !["field", "aggregate"].includes(key));
     if (unknown !== undefined) {
-      throw new Error(`Unknown category summary property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown category summary property "${unknown}".`), unknown);
     }
+    // A count counts the rows of each category, whichever field it names.
+    if (by.aggregate === "count") return cloneAndFreeze({ by: "count", direction: direction ?? "ascending" });
     const field = nonEmptyField(by.field, "Category summary field");
     if (!AGGREGATES.includes(by.aggregate)) {
-      throw new Error(`Unsupported category summary aggregate "${by.aggregate}".`);
+      throw annotateError(new Error(`Unsupported category summary aggregate "${by.aggregate}". Use one of ${[...AGGREGATES, "count"].join(", ")}.`),
+        { code: "invalid-value", reason: "statistic-unsupported", optionPath: "by.aggregate", candidates: [...AGGREGATES, "count"] });
     }
     normalizedBy = { field, aggregate: by.aggregate };
   }
@@ -96,16 +106,20 @@ function summaryValues(rows, categoryField, summary) {
   ]));
 }
 
-export function resolveCategoryOrder(rows, categoryField, order) {
+// `strict` checks a list as its author gives it. A stored list is applied to
+// whatever categories the data holds now: listed values that are absent are
+// skipped, and they take their place again if the data brings them back.
+export function resolveCategoryOrder(rows, categoryField, order, { strict = true } = {}) {
   const categories = observedCategories(rows, categoryField);
   if (Object.hasOwn(order, "values")) {
-    for (const value of order.values) {
-      if (!categories.some(category => sameValue(category, value))) {
-        throw new Error(`Unknown category order value "${value}".`);
-      }
+    const listed = order.values.filter(value => categories.some(category => sameValue(category, value)));
+    if (strict && listed.length !== order.values.length) {
+      const unknown = order.values.find(value => !listed.some(known => sameValue(known, value)));
+      throw annotateError(new Error(`Unknown category order value "${unknown}".`),
+        { code: "invalid-value", optionPath: "values", candidates: categories.map(String) });
     }
     return cloneAndFreeze([
-      ...order.values,
+      ...listed,
       ...categories.filter(category =>
         !order.values.some(value => sameValue(value, category)))
     ]);
@@ -129,6 +143,17 @@ export function resolveCategoryOrder(rows, categoryField, order) {
 }
 
 
+/**
+ * An `order` that lists values (a radar's axes) read from a direction word as
+ * well: "ascending" or "descending" is the observed values sorted that way,
+ * as orderCategories sorts categories by name. A list stays as written.
+ */
+export function listedOrder(requested, observed) {
+  if (requested !== "ascending" && requested !== "descending") return requested;
+  const direction = requested === "descending" ? -1 : 1;
+  return [...observed].sort((left, right) => direction * categoryComparison(left, right));
+}
+
 export function normalizeLegendOrder(order) {
   if (order === "scale") return order;
   if (!isPlainObject(order)) {
@@ -136,7 +161,7 @@ export function normalizeLegendOrder(order) {
   }
   const keys = Object.keys(order);
   if (keys.length !== 1 || !["values", "channel"].includes(keys[0])) {
-    throw new Error("Legend order requires exactly one of values or channel.");
+    throw exactlyOneOf("Legend order requires exactly one of values or channel.", ["values", "channel"]);
   }
   if (keys[0] === "values") return normalizeCategoryOrder({ values: order.values });
   if (!CATEGORY_ORDER_CHANNELS.includes(order.channel)) {

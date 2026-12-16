@@ -5,6 +5,8 @@ title: Editing Compositions
 
 # Editing Compositions
 
+Change a figure made of several charts: add a chart beside one you have, share scales between them, or edit one view of the figure.
+
 {% include chart-example.html id="composition" lead=true %}
 
 [Family overview](./../composition.md) · [Exact action lookup](./../../reference/actions.md)
@@ -38,7 +40,7 @@ the new chart is attached. Overlays and generated facet cells cannot be sources.
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction. This complete example includes all data and adds a full-width line below an existing pair using an explicit source panel.
+> **Runnable complete example.** Import chart from ggaction. This complete example includes all data and adds a full-width line below an existing pair using an explicit source panel.
 
 <!-- snippet-context:end -->
 
@@ -109,7 +111,7 @@ The Basic entry point and low-level primitives retain their original target cont
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `row`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `row` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -126,7 +128,7 @@ use its own retained parent to change the number of columns:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `faceted`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `faceted` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -150,7 +152,7 @@ header anchors are recomputed from the newly translated child plot bounds.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `faceted`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `faceted` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -189,7 +191,7 @@ still rejects `axes: "outer"`.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `matrix`. Resource selectors used here: `target: "plot"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `matrix` from that setup. It refers to `target: "plot"`.
 
 <!-- snippet-context:end -->
 
@@ -209,14 +211,18 @@ Primitive, materialization, and composition actions are rejected.
 
 It preserves layout, scale and guide policies, header
 style, parent title, and stable child IDs. The revised unit must still contain
-the stored partition dataset and fields or repeated target role, and every
-stored ordered value must remain observed. To change a partition dataset ID,
-facet domain, or repeat field list, create a new composition from the revised
-unit with the desired recipe.
+the stored partition dataset and fields or repeated target role. Values you
+chose must remain observed; values that followed the data follow the revised
+data. To change the partition field, dataset ID or repeat field list, call
+`facet`, `facetGrid` or `repeatCharts` on the facet: the new request revises
+the partition and keeps the other decisions. `removeFacet()` returns to the one
+chart the facet draws.
 
-Composition Canvas dimensions are inferred from the child Canvases. To resize
-every facet or repeat cell, call `editCanvas` on the revised complete unit and
-pass that unit to `editFacetSource`; `editCanvas` itself accepts unit programs.
+A facet's Canvas size is the whole figure. `editCanvas({ width, height })` on the
+facet asks for a new whole size; the revised unit passed to `editFacetSource`
+brings its own Canvas size as the whole figure. To state the size of every cell
+instead, say it to the facet source:
+`editCanvas({ width, height, target: { childPath: [], facetSource: true } })`.
 
 The call is atomic: an invalid new unit changes neither the existing parent nor
 the caller-owned program.
@@ -225,7 +231,7 @@ the caller-owned program.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `revised`. Resource selectors used here: `target: "detail"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `revised` from that setup. It refers to `target: "detail"`.
 
 <!-- snippet-context:end -->
 
@@ -248,7 +254,7 @@ Facet cells are derived from one canonical source and cannot be replaced with
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `row`. Resource selectors used here: `target: "detail"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `row` from that setup. It refers to `target: "detail"`.
 
 <!-- snippet-context:end -->
 
@@ -266,8 +272,11 @@ const reordered = expanded.reorderCompositionChildren({
 const compact = reordered.removeCompositionChild({ target: "detail" });
 ```
 
-Insertion accepts either `before` or `after`; with neither it appends. IDs and
-anchors must be known and unique. Reordering requires every current child ID
+Insertion accepts either `before` or `after`; with neither it appends. Without
+`id` the child is named `view-<n>`, the first such name the composition does
+not have. IDs must be unique and anchors known: a taken id is refused as
+`duplicate-id` (with `use: "replaceCompositionChild"`), an unknown anchor as
+`missing-resource` with the child ids in `candidates`. Reordering requires every current child ID
 exactly once. Removal may leave a valid one-child concat, but cannot remove the
 last child. Each successful edit preserves retained child references and
 rematerializes geometry from the new order. Failed edits leave the earlier
@@ -293,18 +302,29 @@ Scoped legend edits move or resize the visible block in the combined plot frame,
 when its original owner is a nested or faceted child.
 
 For lower-level `hconcat`/`vconcat`, opt in with `legends: "collect"`. Their default
-`"local"` preserves independent panel placement. Use `editCompositionLayout({ legends: "local" })`
+`"local"` preserves independent panel placement. Collected legends that share a
+plot corner are placed next to each other along the composition direction with
+a 24-pixel gap; a legend placed with `at` stays where you put it. Use `editCompositionLayout({ legends: "local" })`
 to restore local placement, or `"collect"` to collect existing blocks. This changes guide
 placement, not scale sharing. Facets continue to use `editFacetGuides`.
 
 When color is shared, compatible same-field color/shape legends and color-only legends
 are collected into one legend, retaining its authored position, alignment and typography.
 A new adjacent chart with shared color retains the existing legend presentation rather than
-resetting it to the right. Edit the contributing child legends with explicit targets to change
-the collected block; its occupied bounds participate in the parent Canvas and plot layout.
+resetting it to the right, including a legend placed with `at`. Every view whose color block
+the shared legend collects owns it equally: a legend edit or removal said to any of them
+(`editLegend({ target: "plot", ... })` or the neighbour's id) reaches the shared legend, whichever
+view is placed first. A block of another family takes the edited block's presentation. The
+shared legend's occupied bounds participate in the parent Canvas and plot layout.
+A collected block does not need room in its own view: it can move to any edge.
+Blocks of a group placed with `at` keep their stack when collected.
 Its offset is measured from the combined plot bounds. Existing child margins are reused,
 so adding a neighbour does not insert a second empty legend lane. Automatic offsets clear
-retained chart content; an explicit offset is preserved and rejects a collision. Free `at`
+retained chart content. An explicit offset is the least distance: where the legend would
+stand on an axis or label a view keeps, it is placed that far beyond it instead, and the
+offset you gave is kept for later edits. Only views that ask for `layout: "strict"` reject
+the collision, with `reason: "guide-collision"`, `optionPath: "offset"`, the offset that
+clears it in `limit`, and `use: "editCanvas"`. Free `at`
 coordinates remain relative to the combined plot origin.
 The combined symbols retain their shape meaning;
 unrelated size legends and conflicting shape mappings remain separate. Disabling color
@@ -317,7 +337,7 @@ Use `createLayerPlot` for independently computed plots over the same measurement
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Self-contained deterministic observations with shared measurement scales and independent native layers.
+> **Runnable complete example.** Self-contained deterministic observations with shared measurement scales and independent native layers.
 
 <!-- snippet-context:end -->
 

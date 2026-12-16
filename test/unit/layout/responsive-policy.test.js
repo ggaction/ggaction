@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { normalizeResponsiveLabels } from "../../../src/grammar/responsiveLabels.js";
 import { evaluateResponsiveLayout,
   RESPONSIVE_ITERATIONS, RESPONSIVE_TOLERANCE } from "../../../src/layout/responsivePolicy.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const box = (left, right, top, bottom) => ({ left, right, top, bottom });
 const frame = (offset = 0) => ({
@@ -34,14 +35,16 @@ test("label intent owns the fixed sequence and explicit normalized candidates", 
 });
 
 test("the numeric limits have exact closed boundaries", () => {
-  assert.equal(RESPONSIVE_ITERATIONS, 4);
+  assert.equal(RESPONSIVE_ITERATIONS, 8);
   assert.equal(RESPONSIVE_TOLERANCE, 0.1);
   assert.equal(normalizeResponsiveLabels({ maxLines: 10000, skipStride: 10000 }).maxLines, 10000);
   for (const key of ["maxLines", "skipStride"]) for (const value of [null, undefined, 0, -1, 1.5, NaN, Infinity, "2", 10001]) {
     assert.throws(() => normalizeResponsiveLabels({ [key]: value }));
   }
   assert.throws(() => normalizeResponsiveLabels({ skipStride: 1 }), /at least 2/);
-  for (const sequence of [null, [], ["wrap"], ["skip", "wrap", "rotate"], ["wrap", "skip", "rotate", "wrap"]]) {
+  // The three steps are taken in any order the author writes; each once.
+  assert.deepEqual(normalizeResponsiveLabels({ sequence: ["skip", "wrap", "rotate"] }).sequence, ["wrap", "skip", "rotate"]);
+  for (const sequence of [null, [], ["wrap"], ["wrap", "skip", "rotate", "wrap"]]) {
     assert.throws(() => normalizeResponsiveLabels({ sequence }));
   }
   for (const rotationCandidates of [null, [], [0, -0], [1, 1], [NaN], [Infinity], ["90"],
@@ -88,7 +91,7 @@ test("a literal measured contraction converges in three passes", () => {
   assert.equal(result.status, "satisfied");
   assert.equal(result.reason, "converged");
   assert.equal(result.iterations, 3);
-  assert.ok(Math.abs(result.change - 0.05) < 1e-12);
+  assertClose(result.change, 0.05, { tolerance: 1e-12 });
   assert.deepEqual(result.snapshot.plot, box(21.05, 380, 20, 260));
   assert.deepEqual(result.requiredPlotSize, { width: 160, height: 120 });
 });
@@ -114,13 +117,15 @@ test("an A-B-A layout oscillation fails with its current required bounds", () =>
   assert.equal(evaluate([frame(0), frame(2), frame(4), frame(2)]).reason, "oscillation");
 });
 
-test("four distinct unresolved passes fail rather than silently accepting a fifth", () => {
-  const result = evaluate([frame(0), frame(1), frame(2), frame(3)]);
+test("the last allowed unresolved pass fails rather than silently accepting another", () => {
+  const distinct = Array.from({ length: RESPONSIVE_ITERATIONS }, (_, index) => frame(index));
+  assert.equal(evaluate(distinct.slice(0, -1)).status, "continue");
+  const result = evaluate(distinct);
   assert.equal(result.status, "unsatisfied");
   assert.equal(result.reason, "iteration-limit");
-  assert.equal(result.iterations, 4);
+  assert.equal(result.iterations, RESPONSIVE_ITERATIONS);
   assert.equal(result.change, 1);
-  assert.throws(() => evaluate(Array(5).fill(frame())), /one through 4/);
+  assert.throws(() => evaluate(Array(RESPONSIVE_ITERATIONS + 1).fill(frame())), /one through 8/);
 });
 
 test("stable topology compares ids rather than input enumeration order", () => {

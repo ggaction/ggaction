@@ -1,3 +1,8 @@
+import { isPlainObject } from "../../../core/immutable.js";
+import { fieldTitle } from "../../../selectors/datasets.js";
+import { annotateError, getErrorDetails, nothingStated } from "../../../core/diagnostics.js";
+import { isGuideSpaceError } from "../../../materialization/guides/adoptedLayout.js";
+import { resolveSizeLegendLayout } from "../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../materialization/legendEncodings.js";
 import {colorSizeChannels} from "../../../grammar/colorSizeLegend.js";
 import { splitGuideVisibility, patchGuideVisibility } from "../../../materialization/guides/visibility.js";
@@ -5,14 +10,17 @@ import { patchLegendItemsOffset } from "../../../grammar/legendItemsOffset.js";
 import {resolveColorSizeEdit,createColorSizeLegendFromConfig} from './colorSize.js';
 import {prepareLegendSpacingEdit,patchLegendSpacing,validateLegendSpacing} from "../../../grammar/legendSpacing.js";
 import {patchLegendClipHeight, validateLegendClip} from "../../../grammar/legendClip.js";
-import { validateLegendCombine, validateMappedSizeShapeSymbol } from "../../../grammar/legendCombinations.js";
+import { validateLegendCombine, validateMappedSizeShapeSymbol, LEGEND_COMBINATION_CHANNELS } from "../../../grammar/legendCombinations.js";
 import { legendBlockDescriptors } from "./target.js";
 import { editFacetParentLegend } from "../../../materialization/facetGuides/edit.js";
 import { localLegendPosition, localLegendPlacement } from "../../../materialization/legendGroups.js";
 import { mergeLegendTitleStyle } from "../../../grammar/legendTitleStyle.js";
 import { recordLegendOffsetIntent } from "./group.js";
-import { prepareLegendGroup } from "./group.js";
+import { OFFSET_RESET, legendOffsetDefault } from "../offsetReset.js";
+import { sizeShapeChannels } from "./combine.js";
+import { prepareLegendGroup, sharedLegendPlacement } from "./group.js";
 import { PLOT_LEGEND_POSITIONS } from "../../../layout/legend.js";
+import { carriedLegendSettings } from "./carriedSettings.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { resolveLegendStepConfig } from "./creation.js";
 import { normalizeLegendOrder } from "../../../grammar/categoryOrder.js";
@@ -27,17 +35,10 @@ import { resolveLayout } from "./categorical/layout.js";
 import { resolveLegendCreationPlan } from "./categorical/actions.js";
 import { categoricalSymbolIds, reconcileCategoricalSymbols, createCategoricalLegendFromConfig, resolveCategoricalLegendRevision, removeLegendKinds } from "./lifecycle.js";
 import { normalizeColorSymbols } from "./continuous/colorSymbols.js";
-import { readLegendSampling } from "./sampling.js";
+import { readLegendSampling } from "../../../grammar/legendSampling.js";
 import { createGradientLegendFromConfig } from "./continuous/gradient.js";
 import { normalizeLegendGradient } from "../../../grammar/legendGradient.js";
-import {
-  normalizeItemLegendLayout,
-  normalizeLegendBorder,
-  normalizeLegendTextOptions,
-  normalizeLegendTitleOptions,
-  normalizeContinuousLegend,
-  validatePositive
-} from "./continuous/common.js";
+import { normalizeItemLegendLayout, normalizeLegendBorder, normalizeLegendTextOptions, normalizeLegendTitleOptions, normalizeContinuousLegend } from "./continuous/common.js";
 import { normalizeOpacitySymbol, createOpacityLegendFromConfig } from "./continuous/opacity.js";
 import { normalizeIntervalLegend, resolveIntervalConfig, resolveIntervalLayout, createIntervalLegendFromConfig } from "./continuous/interval.js";
 import {
@@ -50,15 +51,17 @@ import { findLegendLayer as findLayer } from "../../../materialization/legendEnc
 import { resolveLegendGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 import { resolveLegendBlock, resolveLegendTarget, validateLegendChannels } from "./target.js";
+import { legendTargets } from "../../../materialization/legendTargets.js";
+import { missingGuide } from "../singular.js";
 import { isEnumeratedSizeScaleType } from "../../../grammar/scales/index.js";
-import { SIZE_LEGEND_LABELS, SIZE_LEGEND_TITLE_STYLE, resolveSizeLegendLayout, createSizeLegendFromConfig } from "./size.js";
+import { SIZE_LEGEND_LABELS, SIZE_LEGEND_TITLE_STYLE, createSizeLegendFromConfig } from "./size.js";
 import {
   STROKE_WIDTH_LEGEND_LABELS,
   STROKE_WIDTH_LEGEND_TITLE_STYLE,
   resolveStrokeWidthLegendLayout,
   createStrokeWidthLegendFromConfig
 } from "./strokeWidth.js";
-import { normalizeLegendSampling } from "./sampling.js";
+import { normalizeLegendSampling } from "../../../grammar/legendSampling.js";
 import { patchLegendBlockOverride } from "./blocks.js";
 import { LEGEND_POSITIONS } from "../../../core/vocabulary.js";
 import { planLegendBlockTransitions } from "./transition.js";
@@ -68,6 +71,15 @@ const OPTIONS = Object.freeze([
   "titlePosition", "title", "symbol", "labels", "titleStyle", "itemGap", "rowPadding", "titlePadding",
   "border", "count", "values", "gradient", "representation", "order", "overflow", "blockLayout", "at", "combine", "clipHeight", "itemsOffset"
 ]);
+
+// A symbol style written after one the author gave revises it: what it
+// leaves out stays as they set it (a whole symbol, with layers, replaces it).
+function revisedSymbol(previous, requested) {
+  if (!isPlainObject(requested) || Object.hasOwn(requested, "layers") || previous.inferredSymbol !== false ||
+    !Array.isArray(previous.symbol?.layers) || previous.symbol.layers.length !== 1) return requested;
+  const { type, ...style } = previous.symbol.layers[0];
+  return requested.type !== undefined && requested.type !== type ? requested : { ...style, ...requested };
+}
 
 function mergeObject(previous, patch) {
   return patch === undefined
@@ -104,13 +116,14 @@ function resolveColorRepresentationEdit(program, previous, args) {
   for (const key of Object.keys(args)) if (!allowed.includes(key)) throw new Error(`Color ${representation} legend does not accept ${key}.`);
   const switching = (previous.representation ?? "gradient") !== representation;
   const titleMode = args.title;
-  const title = titleMode === "auto" ? findLayer(program, previous.target)?.encoding?.color?.field : typeof titleMode === "string" ? titleMode : previous.title;
+  const title = titleMode === "auto" ? (layer => fieldTitle(program, layer?.data, layer?.encoding?.color?.field))(findLayer(program, previous.target)) : typeof titleMode === "string" ? titleMode : previous.title;
+  const carried = carriedLegendSettings(previous, args);
   const common = {
     target: previous.target, position: args.position ?? previous.position,
-    align: args.align ?? previous.align, offset: args.offset ?? previous.offset,
+    align: args.align ?? carried.align, offset: args.offset ?? previous.offset,
     title, labels: mergeObject(previous.labels, args.labels), titleStyle: mergeLegendTitleStyle(previous.titleStyle, args.titleStyle, { edit: true }),
     border: mergeBorder(previous.border, args.border),
-    titlePosition: args.titlePosition ?? (switching && (representation === "gradient" || previous.titlePosition === "bottom") ? "top" : previous.titlePosition)
+    titlePosition: args.titlePosition ?? (switching && (representation === "gradient" || previous.titlePosition === "bottom") ? "top" : carried.titlePosition)
   };
   let normalized;
   if (representation === "symbols") {
@@ -122,9 +135,9 @@ function resolveColorRepresentationEdit(program, previous, args) {
     if (Object.hasOwn(args, "values")) delete sample.count;
     if (Object.hasOwn(args, "count")) sample.count = args.count;
     normalized = normalizeColorSymbols({ ...common, ...sample,
-      layout: args.layout ?? (switching ? undefined : previous.layout),
-      direction: args.direction ?? (switching || args.position !== undefined && args.position !== previous.position ? undefined : previous.direction),
-      columns: args.columns ?? (switching ? undefined : previous.columns),
+      layout: args.layout ?? (switching ? undefined : carried.layout),
+      direction: args.direction ?? (switching ? undefined : carried.direction),
+      columns: args.columns ?? (switching ? undefined : carried.columns),
       itemGap: args.itemGap ?? (switching ? undefined : previous.itemGap),
       symbol: args.symbol === "auto" ? "auto" : args.symbol === undefined ? (switching ? undefined : previous.symbol) : { ...(switching ? {} : previous.symbol), ...args.symbol }
     }, switching ? { count: previous.count } : previous, "edit");
@@ -178,7 +191,8 @@ function resolveContinuousEdit(program, kind, previous, args) {
   const title = titleMode === "auto"
     ? inferred
     : typeof titleMode === "string" ? titleMode : previous.title;
-  const titlePosition = args.titlePosition ?? previous.titlePosition;
+  const carried = carriedLegendSettings(previous, args);
+  const titlePosition = args.titlePosition ?? carried.titlePosition ?? "top";
   const enteringInline = kind === "opacity" &&
     titlePosition === "left" && previous.titlePosition !== "left";
   const labels = mergeObject(previous.labels, args.labels);
@@ -190,7 +204,7 @@ function resolveContinuousEdit(program, kind, previous, args) {
   const normalized = normalizeContinuousLegend({
     target: previous.target,
     position: args.position ?? previous.position,
-    align: args.align ?? previous.align,
+    align: args.align ?? carried.align,
     offset: args.offset ?? previous.offset,
     ...(gradient ? { count: sampling.count,
       ...(args.direction === "auto" ? {} : args.direction !== undefined ? { direction: args.direction }
@@ -274,15 +288,15 @@ function resolveIntervalEdit(program, previous, args, channel = "color") {
   const title = titleMode === "auto"
     ? layer?.encoding?.[channel]?.field
     : typeof titleMode === "string" ? titleMode : previous.title;
+  const carried = carriedLegendSettings(previous, args);
   const normalized = normalizeIntervalLegend({
     target: previous.target,
     position: args.position ?? previous.position,
-    align: args.align ?? previous.align,
-    direction: args.direction ?? (args.position !== undefined && args.position !== previous.position
-      ? undefined : previous.direction),
-    layout: args.layout === undefined ? previous.layout : args.layout,
-    columns: args.columns ?? previous.columns,
-    titlePosition: args.titlePosition ?? previous.titlePosition,
+    align: args.align ?? carried.align,
+    direction: args.direction ?? carried.direction,
+    layout: args.layout === undefined ? carried.layout : args.layout,
+    columns: args.columns ?? carried.columns,
+    titlePosition: args.titlePosition ?? carried.titlePosition,
     offset: args.offset ?? previous.offset,
     title,
     symbol: mergeObject(previous.symbol, args.symbol),
@@ -395,9 +409,7 @@ function resolveSampledLegendEdit(program, kind, previous, args, preserveAppeara
       previous.titleStyle ?? (size ? SIZE_LEGEND_TITLE_STYLE : STROKE_WIDTH_LEGEND_TITLE_STYLE), true
     )
   };
-  Object.assign(config, normalizeItemLegendLayout({ ...previous, ...args, titleStyle: config.titleStyle,
-    direction: args.direction ?? (args.position !== undefined && args.position !== previous.position
-      ? undefined : previous.direction) }));
+  Object.assign(config, normalizeItemLegendLayout({ ...carriedLegendSettings(previous, args), ...args, titleStyle: config.titleStyle }));
   config.border = normalizeLegendBorder(mergeBorder(previous.border, args.border));
   (size ? resolveSizeLegendLayout : resolveStrokeWidthLegendLayout)(program, config);
   return { config, titleMode, title, titleVisible };
@@ -423,6 +435,18 @@ function editSampledLegend(program, kind, previous, args, preserveAppearance = f
   return next.rematerializeLegend();
 }
 
+// A whole-legend layout as the size block takes it, else its edge alone.
+function sizeBlockLayout(size, args) {
+  const layout = Object.fromEntries(["position", "layout", "align", "direction", "columns", "titlePosition", "offset"]
+    .filter(key => args[key] !== undefined && args[key] !== "auto").map(key => [key, args[key]]));
+  for (const said of Object.keys(layout).length ? [layout, ...(layout.position ? [{ position: layout.position }] : [])] : []) {
+    try {
+      return normalizeItemLegendLayout({ ...carriedLegendSettings(size, said), ...said, titleStyle: size.titleStyle });
+    } catch { /* next */ }
+  }
+  return {};
+}
+
 function resolveCompanionSizeEdit(program, previous, size, args) {
   if (size === undefined) return undefined;
   const discrete = isEnumeratedSizeScaleType(
@@ -444,6 +468,8 @@ function resolveCompanionSizeEdit(program, previous, size, args) {
     ...(args.overflow !== undefined && program.resolvedScales[size.scale]?.type === "ordinal"
       ? { overflow: normalizeLegendOverflow(args.overflow) } : {})
   };
+  // Recorded on a following size block, so it stays when its sibling goes.
+  if (size.inheritPosition !== false) Object.assign(config, sizeBlockLayout(config, args));
   if (args.labels === undefined && args.titleStyle === undefined) return config;
   const labels = size.inheritAppearance
     ? { ...previous.labels, offset: size.labels.offset } : size.labels ?? SIZE_LEGEND_LABELS;
@@ -454,19 +480,22 @@ function resolveCompanionSizeEdit(program, previous, size, args) {
     titleStyle: normalizeLegendTitleOptions(args.titleStyle, "editLegend.titleStyle", titleStyle, true) };
 }
 
+const MULTI_BLOCK_VALUES = "A target with multiple legend blocks requires a channel block selector for exact values.";
+function blockOption(message, optionPath, use) {
+  return annotateError(new Error(message), { code: "invalid-option", reason: "block-option", optionPath, ...(use === undefined ? {} : { use }) });
+}
+
 function resolveCategoricalEdit(program, kind, previous, size, args, storedOrder = program.semanticSpec.guides.legend?.[kind]?.order) {
   if (size !== undefined) size=patchLegendSpacing(size,args);
   ({previous,args}=prepareLegendSpacingEdit(previous,args));
   if (args.values !== undefined) {
-    throw new Error(
-      "Combined and categorical legends require a channel block selector for exact values."
-    );
+    throw blockOption("Combined and categorical legends require a channel block selector for exact values.", "values", "editLegendBlock");
   }
   if (args.gradient !== undefined) {
-    throw new Error("Categorical legends do not accept gradient.");
+    throw blockOption("Categorical legends do not accept gradient.", "gradient");
   }
   if (args.count !== undefined && size === undefined) {
-    throw new Error("Legend count requires an existing size legend.");
+    throw blockOption("Legend count requires an existing size legend.", "count");
   }
   const titleMode = args.title;
   const inferredTitle = titleMode === "auto"
@@ -485,26 +514,26 @@ function resolveCategoricalEdit(program, kind, previous, size, args, storedOrder
   const inferredSymbol = args.symbol === undefined
     ? previous.inferredSymbol
     : args.symbol === "auto";
+  const carried = carriedLegendSettings(previous, args);
   const normalized = normalizeOptions({
     target: previous.target,
     channels: previous.channels,
     ...(args.overflow === undefined && previous.overflow === undefined ? {} : { overflow: args.overflow === undefined ? previous.overflow : args.overflow }),
-    layout: args.layout === undefined ? previous.layout : args.layout,
+    layout: args.layout === undefined ? carried.layout : args.layout,
     position: args.position ?? previous.position,
-    align: args.align ?? previous.align,
-    direction: args.direction ?? (args.position !== undefined && args.position !== previous.position
-      ? undefined : previous.direction),
-    ...(args.columns === undefined && previous.columns === undefined
-      ? {} : { columns: args.columns ?? previous.columns }),
+    align: args.align ?? carried.align,
+    direction: args.direction ?? carried.direction,
+    ...(args.columns === undefined && carried.columns === undefined
+      ? {} : { columns: args.columns ?? carried.columns }),
     offset: args.offset ?? previous.offset,
-    titlePosition: args.titlePosition ?? previous.titlePosition,
+    titlePosition: args.titlePosition ?? carried.titlePosition,
     title,
     symbol: args.symbol === undefined ? previous.symbol
       : resolveLegendSymbol(
           program,
           findLayer(program, previous.target),
           previous.channels,
-          args.symbol,
+          revisedSymbol(previous, args.symbol),
           kind
         ),
     labels: categoricalLabels,
@@ -575,6 +604,40 @@ function editColorSize(program,previous,args) {
  next=reconcileGraphic(next,'colorSizeLegendBackground',config.border!==false,{type:'rect',before:'colorSizeLegendSymbols'});
  next=reconcileGraphic(next,'colorSizeLegendTitle',config.titleVisible!==false,{type:'text',after:'colorSizeLegendLabels'});
  return next.rematerializeLegend();
+}
+
+const LEGEND_LAYOUT_KEYS = Object.freeze(["position", "layout", "align", "direction", "columns", "offset",
+  "titlePosition", "itemGap", "rowPadding", "titlePadding"]);
+
+function isLayoutOnly(patch) {
+  const keys = Object.keys(patch).filter(key => key !== "target" && patch[key] !== undefined);
+  return keys.length > 0 && keys.every(key => LEGEND_LAYOUT_KEYS.includes(key));
+}
+
+// A layout request without channels lays out every legend block of the target.
+function editEveryBlockLayout(program, target, args, patch) {
+  let next = program;
+  const entries = Object.entries(next.guideConfigs.legend ?? {}).filter(([, config]) => config?.target === target);
+  for (const [kind] of entries) {
+    const previous = next.guideConfigs.legend[kind];
+    const { target: _target, ...familyPatch } = patch;
+    if (localLegendPosition(previous) !== undefined) {
+      for (const key of ["position", "align", "offset"]) delete familyPatch[key];
+    }
+    if (["gradient", "strokeGradient", "opacity"].includes(kind) && previous.representation !== "symbols") {
+      for (const key of kind === "opacity" ? ["layout", "columns", "direction"] : ["layout", "columns"]) {
+        if (Object.hasOwn(args, key)) throw new Error(`${kind} legend does not accept ${key}.`);
+        delete familyPatch[key];
+      }
+    }
+    if (["gradient", "strokeGradient"].includes(kind) && previous.representation !== "symbols") delete familyPatch.itemGap;
+    if (["series", "color", "stroke"].includes(kind)) next = editCategorical(next, kind, previous, undefined, familyPatch);
+    else if(kind==='colorSize')next=editColorSize(next,previous,familyPatch);
+    else if (["size", "strokeWidth"].includes(kind)) next = editSampledLegend(next, kind, previous, familyPatch, true);
+    else if (["interval", "strokeInterval"].includes(kind)) next = editInterval(next, previous, familyPatch, kind === "strokeInterval" ? "stroke" : "color");
+    else next = editContinuous(next, kind, previous, familyPatch);
+  }
+  return next.rematerializeLegend();
 }
 
 function editLegendContent(program, target, args, positionIntent = {position: args.position}) {
@@ -650,7 +713,7 @@ function editLegendContent(program, target, args, positionIntent = {position: ar
     }
   } else if (patch.representation !== undefined || plans.some(plan => plan.kind === "gradient" && plan.config.representation === "symbols")) {
     const color = plans.find(plan => plan.kind === "gradient");
-    if (color === undefined) throw new Error("Legend representation requires continuous color.");
+    if (color === undefined) throw blockOption("Legend representation requires continuous color.", "representation");
     color.config = resolveContinuousEdit(view, "gradient", color.config, patch).config;
   } else if (categorical !== undefined) {
     if (size !== undefined && previous.size?.target !== target) {
@@ -711,7 +774,7 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
     validateOptionObject(args, OPTIONS, "editLegend");
     const changes = Object.keys(args).filter(key => key !== "target" && key !== "channel");
     if (changes.length === 0) {
-      throw new Error("editLegend requires at least one change.");
+      throw nothingStated(new Error("editLegend requires at least one change."));
     }
     if (args.title !== undefined && args.title !== false && args.title !== "auto" && (
       typeof args.title !== "string" || args.title.length === 0
@@ -725,7 +788,10 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
       }
       if (Object.hasOwn(args, "combine")) throw new Error("Selected legend edits cannot change combine.");
       if (args.blockLayout !== undefined || args.at !== undefined) {
-        throw new Error("Selected legend blocks do not accept whole-group blockLayout or at.");
+        const optionPath = args.at !== undefined ? "at" : "blockLayout";
+        throw annotateError(new Error("Selected legend blocks do not accept whole-group blockLayout or at. " +
+          `Leave out channel to place the whole legend, or give the block a position of its own.`),
+        { code: "invalid-option", reason: "group-placement", optionPath, target, use: "editLegend" });
       }
       let program = this;
       const descriptor = resolveLegendBlock(program, args, "editLegend");
@@ -733,7 +799,7 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
         if (!Number.isFinite(args.alongOffset)) throw new TypeError("Legend alongOffset must be finite.");
         const inherited = program.guideConfigs.legendGroups?.[target]?.placement;
         if (args.position === undefined && localLegendPlacement(descriptor.config) === undefined && inherited?.at) {
-          throw new Error("Free legend placement requires position before alongOffset.");
+          throw annotateError(new Error("Free legend placement requires position before alongOffset."), { code: "invalid-option", reason: "role-missing", optionPath: "position" });
         }
         program = program._withLegendConfig(descriptor.kind, { ...descriptor.config,
           blockOverrides: patchLegendBlockOverride(descriptor.config, descriptor.key, { alongOffset: args.alongOffset }) });
@@ -801,34 +867,10 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
       const prepared = prepareLegendGroup(this, args, target, { corner: PLOT_LEGEND_POSITIONS.includes(args.position) });
       const { channels, ...patch } = prepared.options;
       if (channels !== undefined) return editLegendContent(prepared.program, target, prepared.options, positionIntent);
-      const layoutKeys = ["position", "layout", "align", "direction", "columns", "offset", "titlePosition", "itemGap", "rowPadding", "titlePadding"];
-      const layoutOnly = Object.keys(patch).every(key => key === "target" || layoutKeys.includes(key));
-      if (layoutOnly) {
-        let next = prepared.program;
-        const entries = Object.entries(next.guideConfigs.legend ?? {}).filter(([, config]) => config.target === target);
-        for (const [kind] of entries) {
-          const previous = next.guideConfigs.legend[kind];
-          const familyPatch = { ...patch };
-          if (localLegendPosition(previous) !== undefined) {
-            for (const key of ["position", "align", "offset"]) delete familyPatch[key];
-          }
-          if (["gradient", "strokeGradient", "opacity"].includes(kind) && previous.representation !== "symbols") {
-            for (const key of kind === "opacity" ? ["layout", "columns", "direction"] : ["layout", "columns"]) {
-              if (Object.hasOwn(args, key)) throw new Error(`${kind} legend does not accept ${key}.`);
-              delete familyPatch[key];
-            }
-          }
-          if (["gradient", "strokeGradient"].includes(kind) && previous.representation !== "symbols") delete familyPatch.itemGap;
-          if (["series", "color", "stroke"].includes(kind)) next = editCategorical(next, kind, previous, undefined, familyPatch);
-          else if(kind==='colorSize')next=editColorSize(next,previous,familyPatch);
-          else if (["size", "strokeWidth"].includes(kind)) next = editSampledLegend(next, kind, previous, familyPatch, true);
-          else if (["interval", "strokeInterval"].includes(kind)) next = editInterval(next, previous, familyPatch, kind === "strokeInterval" ? "stroke" : "color");
-          else next = editContinuous(next, kind, previous, familyPatch);
-        }
-        return next.rematerializeLegend();
-      }
+      const layoutOnly = Object.keys(patch).every(key => key === "target" || LEGEND_LAYOUT_KEYS.includes(key));
+      if (layoutOnly) return editEveryBlockLayout(prepared.program, target, args, patch);
       if (args.combine === undefined && Object.values(this.guideConfigs.legend ?? {}).some(config=>config.target===target&&["size-shape","color-size","color-size-shape"].includes(config.combine))) {
-        if(args.values!==undefined&&legendBlockDescriptors(prepared.program,target).length>1)throw new Error('A target with multiple legend blocks requires a channel block selector for exact values.');
+        if(args.values!==undefined&&legendBlockDescriptors(prepared.program,target).length>1)throw blockOption(MULTI_BLOCK_VALUES, 'values', 'editLegendBlock');
         let edited = prepared.program;
         const shared = {...args};
         for (const key of ["position","align","offset","blockLayout","at"]) delete shared[key];
@@ -852,11 +894,19 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
     if (Object.hasOwn(args, "combine")) {
       validateLegendCombine(args.combine);
       if (args.combine === "size-shape" && args.channels !== undefined &&
-        !(args.channels.length === 2 && args.channels.includes("size") && args.channels.includes("shape"))) {
-        throw new Error("size-shape combine requires exactly shape and size channels.");
+        !(args.channels.includes("size") && args.channels.includes("shape"))) {
+        throw sizeShapeChannels(args.channels);
       }
-      const channels = args.channels ?? [...new Set(legendBlockDescriptors(this, target).flatMap(block=>block.channels))];
-      return editLegendContent(this, target, {...args, channels}, positionIntent);
+      // A combined block takes the encoded channels it explains from their blocks.
+      const layer = findLayer(this, target);
+      const combined = (LEGEND_COMBINATION_CHANNELS[args.combine] ?? [])
+        .filter(channel => layer?.encoding?.[channel]?.scale !== undefined);
+      const channels = args.channels ?? [...new Set([
+        ...legendBlockDescriptors(this, target).flatMap(block=>block.channels), ...combined])];
+      // The blocks it joins keep the edge they share.
+      const { at: _at, ...shared } = ["position", "at", "align", "offset", "alongOffset"].some(key => args[key] !== undefined)
+        ? {} : sharedLegendPlacement(this, target);
+      return editLegendContent(this, target, {...shared, ...args, channels}, {position: args.position ?? shared.position});
     }
     if (args.channels !== undefined) return editLegendContent(this, target, args, positionIntent);
     const configs = this.guideConfigs.legend ?? {};
@@ -864,24 +914,26 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
       kind => configs[kind]?.target === target
     );
     if (args.representation !== undefined) {
-      if (configs.gradient?.target !== target) throw new Error("Legend representation requires continuous color.");
+      if (configs.gradient?.target !== target) throw blockOption("Legend representation requires continuous color.", "representation");
       return editContinuous(this, "gradient", configs.gradient, args);
     }
     if (configs.gradient?.target === target && configs.gradient.representation === "symbols" && ownedKinds.length > 1) {
       throw new Error("Multiple legend blocks require editLegendBlock with an explicit channel for appearance or samples.");
     }
     if (args.values !== undefined && ownedKinds.length > 1) {
-      throw new Error(
-        "A target with multiple legend blocks requires a channel block selector for exact values."
-      );
+      throw blockOption(MULTI_BLOCK_VALUES, "values", "editLegendBlock");
     }
     const categoricalKinds = ["series", "color", "stroke"].filter(
       kind => configs[kind]?.target === target
     );
     if (categoricalKinds.length > 1) {
-      throw new Error(
+      // Where the legend stands is one decision for all its blocks.
+      if (isLayoutOnly(args)) return editEveryBlockLayout(this, target, args, args);
+      const channels = [...new Set(legendBlockDescriptors(this, target).flatMap(block => block.channels))];
+      throw annotateError(new Error(
         "editLegend requires channels when a target owns multiple categorical legend blocks."
-      );
+      ), { code: "invalid-option", reason: "ambiguous-legend-block", optionPath: "channels", target,
+        candidates: channels, use: "editLegendBlock" });
     }
     const categoricalKind = categoricalKinds[0];
     if (categoricalKind !== undefined) {
@@ -923,7 +975,7 @@ function editAllLegendBlocks(program, args) {
   const blocks = legendBlockDescriptors(program, target);
   if (!blocks.length) throw new Error('editLegend channel "all" requires an existing legend.');
   const {channel: _channel, target: _target, ...patch} = args;
-  if (!Object.keys(patch).length) throw new Error("editLegend requires at least one change.");
+  if (!Object.keys(patch).length) throw nothingStated(new Error("editLegend requires at least one change."));
   const placementKeys = ["position", "blockLayout", "at", "layout", "align", "offset", "alongOffset"];
   const placement = Object.fromEntries(Object.entries(patch).filter(([key]) => placementKeys.includes(key)));
   const appearance = Object.fromEntries(Object.entries(patch).filter(([key]) => !placementKeys.includes(key)));
@@ -951,10 +1003,69 @@ function editAllLegendBlocks(program, args) {
   return next;
 }
 
+// No legend for the requested mark yet: the edit is the request to make one.
+// Where the legend goes decides its inferred spacing, so placement options
+// create it there; the remaining options are then an ordinary edit.
+const CREATION_PLACEMENT = Object.freeze(["position", "direction", "layout", "align", "columns", "titlePosition", "blockLayout", "at"]);
+function missingLegendTarget(program, args) {
+  const targets = legendTargets(program);
+  const changes = Object.keys(args).some(key => !["target", "channel"].includes(key));
+  if (!changes) return false;
+  return args.target === undefined ? targets.length === 0
+    : typeof args.target === "string" && !targets.includes(args.target) && findLayer(program, args.target) !== undefined;
+}
+
+function createMissingLegend(program, args) {
+  const placement = Object.fromEntries(CREATION_PLACEMENT
+    .filter(key => Object.hasOwn(args, key) && args[key] !== "auto" && args[key] !== "inherit")
+    .map(key => [key, args[key]]));
+  let created;
+  try {
+    created = program.createLegend({ ...(args.target === undefined ? {} : { target: args.target }), ...placement });
+  } catch (error) {
+    // The legend can be made but needs room: that is the layout's to settle.
+    if (isGuideSpaceError(error)) throw error;
+    // What stopped the legend names the call that comes first.
+    const first = getErrorDetails(error)?.use;
+    throw missingGuide(`editLegend found no legend to edit and could not make one. ${error.message}`,
+      { resource: "legend", ...(first === undefined ? {} : { use: first }) });
+  }
+  const rest = Object.fromEntries(Object.entries(args).filter(([key]) => !Object.hasOwn(placement, key)));
+  return Object.keys(rest).some(key => !["target", "channel"].includes(key)) ? created.editLegend(rest) : created;
+}
+
+// "auto" gives a legend offset back to the layout. The legend's own editor
+// places every part that follows the offset; the blocks are then marked as
+// measured again, each at its kind's default.
+function resetLegendOffsets(program, args) {
+  const { offset, alongOffset, ...rest } = args;
+  const target = resolveLegendTarget(program, args.target, "editLegend");
+  const kinds = (args.channel === undefined || args.channel === "all" ? legendBlockDescriptors(program, target)
+    : [resolveLegendBlock(program, args, "editLegend")]).map(block => block.kind);
+  const grouped = program.guideConfigs.legendGroups?.[target] !== undefined;
+  const stated = { ...rest,
+    ...(offset === OFFSET_RESET ? (kinds.length === 0 ? {} : { offset: legendOffsetDefault(kinds[0], program.guideConfigs.legend[kinds[0]]) })
+      : offset === undefined ? {} : { offset }),
+    ...(alongOffset === OFFSET_RESET ? (grouped ? { alongOffset: 0 } : {}) : alongOffset === undefined ? {} : { alongOffset }) };
+  let next = Object.keys(stated).some(key => !["target", "channel"].includes(key)) ? program.editLegend(stated) : program;
+  if (offset !== OFFSET_RESET) return next;
+  for (const kind of kinds) {
+    const config = next.guideConfigs.legend?.[kind];
+    if (config !== undefined) next = next._withLegendConfig(kind, { ...config, offset: legendOffsetDefault(kind, config), inferredOffset: true });
+  }
+  const group = next.guideConfigs.legendGroups?.[target];
+  if (group !== undefined && group.placement?.at === undefined) {
+    next = next._withMaterializationConfig(["guides", "legendGroups", target], { ...group, inferredOffset: true });
+  }
+  return next.rematerializeLegend();
+}
+
 export const editLegend = /* @__PURE__ */ action(
-  { op: "editLegend", description: "Edit one or all existing legend blocks.", scope: "any" },
+  { op: "editLegend", description: "Edit one or all legend blocks, creating the legend when its mark has none.", scope: "any" },
   withGuideLayoutValidation(function (args = {}) {
     if (this.compositionSpec !== undefined) return editFacetParentLegend(this, "editLegend", args);
+    if (missingLegendTarget(this, args)) return createMissingLegend(this, args);
+    if (args.offset === OFFSET_RESET || args.alongOffset === OFFSET_RESET) return resetLegendOffsets(this, args);
     if (args.channel === "all") return editAllLegendBlocks(this, args);
     const split = splitGuideVisibility(args, ["labels", "titleStyle"]);
     if (Object.keys(split.visibility).length) {

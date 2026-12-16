@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const values = Object.freeze([
   Object.freeze({ x: 1, y: 2, magnitude: 10, group: "A" }),
@@ -164,11 +165,11 @@ test("bounds ordinal size legends with an ellipsis-count summary", () => {
   assert.equal(edited.graphicSpec.objects.sizeLegendSymbols.items.length, 5);
   assert.deepEqual(edited.resolvedScales.size.domain, categories);
 
-  const snapshot = JSON.stringify(bounded);
+  const snapshot = stateSnapshot(bounded);
   for (const overflow of [null, {}, { maxItems: 0 }, { maxItems: 1.5 },
     { maxItems: 2, summary: "truncate" }]) {
     assert.throws(() => bounded.editLegend({ overflow }));
-    assert.equal(JSON.stringify(bounded), snapshot);
+    assertStateUnchanged(bounded, snapshot);
   }
   assert.throws(() => sizeBase().createLegend({
     channels: ["size"], overflow: { maxItems: 2 }

@@ -13,8 +13,7 @@ Change an existing positional mapping and keep its visible ticks aligned with th
 
 Use the [Getting Started browser module setup](../getting-started.md), install the full
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
-includes its data and imports. These APIs require ggaction 0.0.15 or later;
-check the [documentation version](../version.md) for release compatibility.
+includes its data and imports.
 
 Decision sequence: scatterplot → scale editors and axis editors.
 
@@ -23,12 +22,11 @@ Decision sequence: scatterplot → scale editors and axis editors.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createScaleGuidesWorkflow() {
   const before = chart()
-    .createCanvas({ width: 440, height: 320, margin: 75 })
+    .createCanvas({ width: 440, height: 320 })
     .createData({ values: [{ x: 1, y: 2 }, { x: 10, y: 6 }, { x: 100, y: 4 }] })
     .createScatterPlot({ id: "points", x: { field: "x", scale: { domain: [1, 100], nice: false } }, y: "y" });
   const after = before
@@ -52,9 +50,11 @@ Linear x places 1, 10, and 100 at unequal gaps. Log x places them at equal gaps.
 
 ## Boundaries and failure behavior
 
-A log domain and every mapped value must be positive. `editXScale` refreshes existing consumers and guides; the following `editXAxis` chooses explicit ticks and formatting rather than creating a second axis. Supplying both count and values is invalid. Canvas margins must already hold the final guides.
+A log domain and every mapped value must be positive. `editXScale` refreshes existing consumers and guides; the following `editXAxis` chooses explicit ticks and formatting rather than creating a second axis. Supplying both count and values is invalid. The Canvas margins do not have to hold the final guides in advance: the default layout makes room for them, and only `createCanvas({ layout: "strict" })` rejects a guide that does not fit.
 
 ## Related
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

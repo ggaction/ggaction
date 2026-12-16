@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { normalizeGraphLayout, graphLayoutKernelOptions } from "../../../../src/grammar/graph/layoutOptions.js";
 import { createGraphLayoutResource } from "../../../../src/materialization/graph/layoutResource.js";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const graph = () => chart().createData({ id: "nodes", values: [{ id: 1 }, { id: "1" }] })
   .createData({ id: "edges", values: [{ source: 1, target: "1" }] })
   .createGraphData({ id: "graph", nodes: "nodes", edges: "edges", nodeKey: "id", source: "source", target: "target" }).semanticSpec.resources[0];
@@ -20,7 +21,7 @@ test("graph layout options preserve typed authoring keys and resolve fixed, circ
 });
 
 test("graph layout resources store exact input revisions and deterministic coordinates without changing topology", () => {
-  const source = graph(), before = JSON.stringify(source);
+  const source = graph(), before = stateSnapshot(source);
   const fixed = createGraphLayoutResource({ id: "fixed", graph: source, intent: { method: "fixed", options: { positions: [{ key: 1, x: 2, y: 3 }, { key: "1", x: 5, y: 7 }] } } });
   assert.deepEqual(fixed.result.nodes.map(({ x, y }) => [x, y]), [[2, 3], [5, 7]]);
   assert.deepEqual(fixed.inputs, [{ kind: "graph", id: "graph", revision: 0 }]);
@@ -30,7 +31,7 @@ test("graph layout resources store exact input revisions and deterministic coord
   const a = createGraphLayoutResource(config), b = createGraphLayoutResource(config);
   assert.deepEqual(a, b); assert.deepEqual(a.result.nodes[0], { key: source.result.model.nodes[0].key, x: 9, y: 8 });
   assert.equal(a.result.algorithm, "exact-pair-spring@1");
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
 });
 
 test("graph layout normalization rejects unknown, missing, nonfinite and duplicate-key options", () => {

@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,13 +58,14 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "as",
@@ -78,9 +79,18 @@
     }
   ],
   "callPatterns": [
-    "editComputedData({ target, dependents?, as?, expression? })"
+    "editComputedData({ target?, dependents?, as?, expression? })"
   ],
   "snippet": "program.editComputedData({ target: \"computed\", expression: { field: \"value\" } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editComputedData requires target.",
+      "fix": "Call details.use (createComputedData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editComputedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, as, expression)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editcomputeddata"
 }

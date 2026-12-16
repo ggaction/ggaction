@@ -93,7 +93,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "method",
@@ -150,6 +150,15 @@
     "createRegressionData({ id, x, y, source?, target?, groupBy?, missing?, method? })"
   ],
   "snippet": "program.createRegressionData({ id: \"regression-data-1\", x: \"x\", y: \"y\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Regression dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRegressionData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, x, y, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createregressiondata"
 }

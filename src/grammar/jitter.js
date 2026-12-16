@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { validateNonEmptyString } from "../core/validation.js";
 
@@ -57,7 +58,7 @@ export function normalizePointJitterPolicy(options = {}) {
     keys.length !== 1 ||
     !["pixels", "band"].includes(keys[0])
   ) {
-    throw new Error("Point jitter maxOffset requires exactly one of pixels or band.");
+    throw exactlyOneOf("Point jitter maxOffset requires exactly one of pixels or band.", ["pixels", "band"]);
   }
   const kind = keys[0];
   const value = maxOffset[kind];

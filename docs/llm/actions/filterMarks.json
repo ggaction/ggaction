@@ -83,7 +83,7 @@
     {
       "name": "items",
       "required": false,
-      "type": "readonly string[] | undefined"
+      "type": "readonly string[]"
     },
     {
       "name": "empty",
@@ -98,7 +98,7 @@
     {
       "name": "field",
       "required": false,
-      "type": "string"
+      "type": "string | undefined"
     },
     {
       "name": "channel",
@@ -114,6 +114,26 @@
       "name": "op",
       "required": false,
       "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"neq\""
+    },
+    {
+      "name": "oneOf",
+      "required": false,
+      "type": "readonly [DatasetScalar, ...DatasetScalar[]]"
+    },
+    {
+      "name": "noneOf",
+      "required": false,
+      "type": "readonly [DatasetScalar, ...DatasetScalar[]]"
+    },
+    {
+      "name": "predicate",
+      "required": false,
+      "type": "FilterComparison"
+    },
+    {
+      "name": "range",
+      "required": false,
+      "type": "FilterRange"
     },
     {
       "name": "value",
@@ -172,6 +192,15 @@
     "filterMarks({ target?, items: logicalKeys, empty?: none | all })"
   ],
   "snippet": "program.filterMarks({ field: \"value\", op: \"gt\", value: 0 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": filter mark requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\": Mark selector requires exactly one of field, channel, or property.",
+      "fix": "Pass one of details.candidates (field, channel, property)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#filtermarks"
 }

@@ -118,6 +118,11 @@
     "editErrorBandBoundary({ target?, boundary?, stroke?, strokeWidth?, strokeDash?, opacity?, curve?, lineCap? })"
   ],
   "snippet": "program.editErrorBandBoundary({ boundary: \"both\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editErrorBandBoundary option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, boundary, stroke, strokeWidth, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editerrorbandboundary"
 }

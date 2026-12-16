@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const values = [
   { x: 1, y: 3, x2: 2, y2: 4, category: "A", row: "R", label: "Alpha" },
@@ -94,7 +95,7 @@ test("explicit polar point source uses final anchors without Cartesian inference
 
 test("invalid explicit sources and source/data conflicts reject immutably", () => {
   const p = recipes[0].complete(recipes[0].create(data())).createLineMark({ id: "line" });
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   for (const source of ["", null, undefined, 5, "bad.id"]) {
     assert.throws(() => p.createTextMark({ source }), /Text source id/);
   }
@@ -112,10 +113,10 @@ test("invalid explicit sources and source/data conflicts reject immutably", () =
   const text = p.createTextMark({ source: "point", text: "ok" });
   assert.throws(() => text.createTextMark({ id: "nested", source: "text" }), /Unknown text source target/);
   assert.throws(() => text.editTextMark({ source: "point", dx: 2 }), /source/);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
-test("source labels replay new scale bindings and clear until removed positions return", () => {
+test("source labels replay new scale bindings, and their drawn source keeps its positions", () => {
   const p = recipes[0].complete(recipes[0].create(data()))
     .createTextMark({ source: "point", dx: 2 }).encodeText({ field: "label" });
   const moved = p.encodeX({ target: "point", field: "x2", scale: { id: "revised-x", domain: [0, 5] } });
@@ -126,10 +127,12 @@ test("source labels replay new scale bindings and clear until removed positions 
   const edited = moved.editScale({ id: "revised-x", domain: [0, 10] });
   assert.equal(edited.graphicSpec.objects.text.items[1].properties.x,
     edited.graphicSpec.objects.point.items[1].properties.x + 2);
-  const incomplete = moved.removeEncoding({ target: "point", channel: "y" });
-  assert.deepEqual(incomplete.graphicSpec.objects.text.items, []);
-  const restored = incomplete.encodeY({ target: "point", field: "y" });
-  assert.deepEqual(restored.graphicSpec.objects.text, moved.graphicSpec.objects.text);
+  // A drawn source point needs its y: removing it is refused and nothing
+  // changes, and a replacement y moves the labels with the points.
+  assertRefusedUntouched(moved, () => moved.removeEncoding({ target: "point", channel: "y" }), /cannot remove the y position/);
+  const replaced = moved.encodeY({ target: "point", field: "x" });
+  assert.equal(replaced.graphicSpec.objects.text.items[0].properties.y,
+    replaced.graphicSpec.objects.point.items[0].properties.y);
   assert.equal(p.graphicSpec.objects.text.items.length, 2);
 });
 

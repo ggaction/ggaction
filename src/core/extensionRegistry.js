@@ -1,4 +1,6 @@
-import { getWrappedActionMetadata } from "./action.js";
+import { unknownOption } from "./validation.js";
+import { markLibraryProgram } from "./programActions.js";
+import { getWrappedActionMetadata, recordBuiltInOperations } from "./action.js";
 import { isPlainObject } from "./immutable.js";
 
 const ACTION_NAME_PATTERN = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
@@ -8,12 +10,15 @@ const extensionByAction = new Map();
 const builtinOpsByClass = new WeakMap();
 
 export function recordBuiltinActions(ProgramClass, additional = []) {
-  builtinOpsByClass.set(ProgramClass, new Set([
+  const operations = new Set([
     ...Object.getOwnPropertyNames(ProgramClass.prototype).flatMap(name => {
       const metadata = getWrappedActionMetadata(ProgramClass.prototype[name]);
       return metadata ? [metadata.op] : [];
     }), ...additional
-  ]));
+  ]);
+  builtinOpsByClass.set(ProgramClass, operations);
+  markLibraryProgram(ProgramClass);
+  recordBuiltInOperations(operations);
 }
 
 export function isBuiltinProgramClass(ProgramClass) {
@@ -49,7 +54,7 @@ function validateDefinitionShape(definition) {
 
   for (const key of Reflect.ownKeys(definition)) {
     if (typeof key !== "string" || !DEFINITION_KEYS.has(key)) {
-      throw new TypeError(`Unknown extension definition property "${String(key)}".`);
+      throw unknownOption(new TypeError(`Unknown extension definition property "${String(key)}".`), String(key));
     }
   }
 

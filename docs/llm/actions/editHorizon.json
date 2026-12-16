@@ -133,6 +133,11 @@
     "editHorizon({ target?, source?, groupBy?, x?, y?, bands?, baseline?, extent? })"
   ],
   "snippet": "program.editHorizon({ groupBy: \"groupBy\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editHorizon option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, source, x, y, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#edithorizon"
 }

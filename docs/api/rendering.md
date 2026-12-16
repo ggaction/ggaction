@@ -7,7 +7,7 @@ title: Rendering
 
 {% include chart-example.html id="scatterplot" lead=true %}
 
-Render one fully materialized `ChartProgram` to Browser Canvas, a browser-safe
+Render a `ChartProgram` to Browser Canvas, a browser-safe
 SVG string, a Node PNG file, or a single-page vector PDF. Choose the target
 based on where the output runs and how it will be consumed.
 
@@ -35,8 +35,12 @@ ordered font-family list. SVG uses the browser's font resolution.
 Rendering consumes a completed program's `graphicSpec`. It does not read
 datasets, semantic encodings, context, or trace to infer missing output.
 
-For pointer inspection of the rendered Canvas or SVG, use an explicit
-[interaction session](interaction.md).
+For time-based chart transitions and offline frame export, use [animation](animation.md).
+Sampled frames are accepted directly by these four rendering targets.
+
+For pointer inspection and editing of the rendered Canvas or SVG, use an explicit
+[interaction session](interaction.md). For a stateful browser chart with
+tooltips, brushing and animated updates, use [live charts](live.md).
 
 ## First render
 
@@ -44,7 +48,7 @@ Run this ES module in a bundler-based browser page containing `<canvas id="chart
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Use a browser ES module with a canvas element whose id is chart; all input rows are included.
+> **Runnable complete example.** Use a browser ES module with a canvas element whose id is chart; all input rows are included.
 
 <!-- snippet-context:end -->
 
@@ -85,7 +89,7 @@ Every rendering fragment below continues from this complete program:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -120,7 +124,7 @@ context:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -137,7 +141,7 @@ logical CSS width and height while enlarging the backing store:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -166,7 +170,7 @@ save the returned string with the file API available in your environment.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -194,7 +198,7 @@ existing output container:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -208,7 +212,7 @@ The Node-only entry point writes a completed program directly to PNG.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -240,11 +244,14 @@ authoring or Canvas drawing off the JavaScript thread.
 
 ## PDF output
 
-The Node-only PDF entry writes one completed chart as one vector PDF page:
+The Node-only PDF entry writes one completed chart as one vector PDF page. A
+page is whole points: a Canvas of a fractional size (640.5 × 400) is drawn on
+the smallest whole page that holds it (641 × 400), as the raster renderers draw
+it on whole pixels, and the result reports the page size:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -280,8 +287,8 @@ rasterize the complete chart or accept `pixelRatio`. Nested Canvas translations 
 text as well as shapes, so concat children with different plot margins retain
 their distinct title and axis-label origins in PDF output.
 
-The current renderers support concrete canvas, collection, circle, rect, line,
-text, and `M/L/C/Z` command-path graphics. Path and line strokes may use concrete
+The current renderers support concrete canvas, collection, circle, circle-batch,
+rect, line, text, image, `M/L/C/Z` command-path, path-batch and weighted-blend graphics. Path and line strokes may use concrete
 dash arrays. They validate values with the same concrete property contract used
 by `editGraphics`. The paint string `"none"` draws no fill or stroke in every backend,
 including text fill and Canvas backgrounds. It never reuses an earlier drawing color.
@@ -327,21 +334,23 @@ limits above. PDF is vector output and does not accept `pixelRatio`, but its
 page and drawing geometry use the Canvas-backed native limits. Native numeric
 range failures are rejected before Canvas mutation or PNG/PDF file replacement.
 SVG uses neither native nor raster limits. PDF options and metadata use closed
-key sets. SVG `resourceNamespace` follows the identifier form above, and SVG
-text, attributes, titles, and descriptions reject characters that XML 1.0
-cannot represent; emoji, joiners, variation selectors, and right-to-left text
-remain unchanged.
+key sets. SVG `resourceNamespace` follows the identifier form above. A character that
+XML 1.0 cannot represent (a control character other than tab, line feed, and
+carriage return, or an unpaired surrogate) in SVG text, an attribute, a title,
+or a description is written as U+FFFD, the replacement character, so a chart
+that was built always renders; emoji, joiners, variation selectors, and
+right-to-left text remain unchanged.
 
 ## Accessible data alternatives
 
-`exportAccessibleData(program, { target? })` from `ggaction/accessibility` works in
+`exportAccessibleData(program, { format?, target? })` from `ggaction/accessibility` works in
 Browser and Node with Full or Basic editable programs. It returns a deeply frozen
 `{ schemaVersion: 1, title, views }` without changing the program or its trace.
-`title` is the semantic title string or `null`.
+`title` is the semantic title string or `null`. Omit `format` or use `format: "table"` for this table schema.
 
 <!-- snippet-context:start -->
 
-> **alternative.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `target: "sales"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Alternative.** Not a complete program: it continues the setup described in this section. It refers to `target: "sales"`.
 
 <!-- snippet-context:end -->
 
@@ -375,7 +384,7 @@ guessed. Area layouts can also supply `lower` and `upper` endpoint roles. Parall
 coordinate dimensions use their field names as column roles.
 
 Omitting `target` exports every stable chart owner in semantic order. An explicit
-target must name a stable owner; requesting an owned component reports its owner.
+target must name a stable owner; requesting an owned component fails with an error naming its owner.
 A composition returns child views in composition order, each with `ownerId`,
 `kind: "composition-child"`, `title`, and nested `views`. Facet children also have
 a `facet` field/value record. Grid facets contain both row and column fields;
@@ -383,8 +392,9 @@ repeats contain `repeatField` and `channel`. To select a mark within a compositi
 pass the explicit child program to this function. A composition-level target is
 rejected instead of choosing among repeated IDs.
 
-Point, bar, histogram, line, area, arc, rule, tick, rect, and their supported
-composite owners use final materialized data. This includes aggregate cells, bin
+Point, bar, histogram, line, area, arc, rule, tick, rect, calendar, contour,
+OHLC, pyramid, table, trail and waterfall owners, and their supported composite
+owners, use final materialized data. This includes aggregate cells, bin
 endpoints, ordered path points, stack endpoints, error intervals, and final mark
 filters. Attached text labels repeat owner data and do not create additional views.
 Standalone text marks and custom unsupported owners raise an error identifying
@@ -398,6 +408,60 @@ The host supplies meaningful captions, HTML tables, and ARIA relationships. Use
 DOM `textContent` for user-controlled titles, column labels, and values; do not
 insert them as HTML. Keep the alternative synchronized by exporting the updated
 program after an edit.
+
+### Native item alternatives
+
+Use `format: "items"` for stable logical identities and current selection state.
+The result is `{schemaVersion:1,format:"items",title,views}`. Each view is
+`{kind:"items",ownerId,markType,childPath,items}`. Unlike table mode, these views
+are flat: composition child order first, then each leaf's semantic owner order.
+An empty `childPath` identifies the root. Repeated mark and selection names remain
+local to their exact child path.
+
+Each item contains its opaque `key`, `component`, `markType`, optional native
+`role`, final `fields` and `channels`, `selectedBy` selection IDs, and logical
+`visible` flag. Composite components share their stable owner view. Attached and
+standalone Text use the existing native Text items in this mode. A path remains
+one native series item rather than becoming a row per source observation.
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use an ES module. The example prints native aggregate values and their named selection membership.
+
+<!-- snippet-context:end -->
+
+```javascript
+import { chart } from "ggaction";
+import { exportAccessibleData } from "ggaction/accessibility";
+
+const program = chart().createCanvas().createData({ values: [
+  { group: "A", value: 2 }, { group: "A", value: 4 }, { group: "B", value: 6 }
+] }).createBarPlot({ id: "bars", x: "group",
+  y: { field: "value", aggregate: "mean" }, guides: false })
+  .selectMarks({ id: "chosen", target: "bars", field: "group", op: "eq", value: "A" });
+const alternative = exportAccessibleData(program, { format: "items", target: "bars" });
+console.log(alternative.views[0].items.map(item => ({
+  group: item.channels.x, value: item.channels.y2, selectedBy: item.selectedBy
+})));
+// [{group:"A",value:3,selectedBy:["chosen"]},{group:"B",value:6,selectedBy:[]}]
+```
+
+`selectedBy` uses the native stored selection results. Linked composite assignments
+report the original authored selection ID. The exporter does not infer an absent
+assignment from another component. Optional `representationKeys` retain scoped
+logical aliases, for example when a geographic level represents finer features.
+Optional hierarchy `navigation` contains native node keys for `key`, `parent`,
+`firstChild`, `previousSibling`, `nextSibling` and `root`, with null for absent
+links. These keys are local to the view's child path and component; they are not
+graphic item keys.
+
+Native filters remove items. Hierarchy focus can retain hidden logical nodes with
+`visible:false`. This flag describes native logical eligibility and does not
+measure clipping, opacity or the current animation frame. Use exact current-frame
+interaction results when deciding which rendered targets can receive focus.
+Item mode rejects exports exceeding 100,000 items or 10,000,000 cumulative work
+units; it never returns partial output. Both formats reject accessor options.
+Re-export after edits and selection changes, and use DOM `textContent` for values.
 
 ## Explicit whole-glyph opacity
 
@@ -427,7 +491,7 @@ inside the fragment so fractional edges are not clipped twice.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `data: "data"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `data: "data"`.
 
 <!-- snippet-context:end -->
 
@@ -440,8 +504,8 @@ const program = chart().createCanvas({ width: 600, height: 400 })
 const scene = createTransitionScene(program);
 ```
 
-The optional `@ggaction/transition` package owns browser playback, timing,
-interruption and reduced-motion behavior. Creating a scene does not append an
+Use [`ggaction/animation`](animation.md) for playback, timing, interruption and
+reduced-motion behavior (`createAnimationPlayer`). Creating a scene does not append an
 action or modify a program. Scene extraction shares an ordered concrete traversal; version 1 additionally serializes SVG.
 Point/member correspondence survives filters, reordered rows and facet placement;
 identical records receive occurrence keys. Selection resolvers supply membership
@@ -470,7 +534,9 @@ its single `clip` rectangle is used. Retain the supplied frames when animating
 an unchanged clipping hierarchy.
 
 `renderTransitionScene(scene, context, { pixelRatio = 1 } = {})` paints version-2
-scenes with the ordinary Canvas renderer. It uses the same primitive validation,
+scenes with the ordinary Canvas renderer. It also paints version-3 batched scenes
+from [`formatVersion: 6` sampling](animation.md#sample-materialized-batches), whose
+`circle-run` and `path-run` entries are drawn row by row with the same paint order. It uses the same primitive validation,
 paint order, nested clipping and isolated blending as `render`. It sizes and clears
 the target Canvas, keeping logical dimensions independent of output density.
 Invalid scene versions, duplicate keys and invalid geometry are rejected.
@@ -483,7 +549,7 @@ Browser example (with an existing `<canvas id="chart">` element):
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `data: "data"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `data: "data"`.
 
 <!-- snippet-context:end -->
 
@@ -518,7 +584,7 @@ word candidates that its title wrapping will use:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -595,11 +661,20 @@ and change it when a request is superseded. `createImageMark` and `editImageMark
 place one named image; [the image example](../tutorials/image-assets.md) shows
 contain, cover, fill, alignment and clipping from one retained source.
 
+The request is `{kind:"create", id}` or `{kind:"replace", target}` plus `uri`, a lowercase
+SHA-256 `expectedHash`, `mimeType` (`image/png`, `image/jpeg`, `image/webp` or
+`image/svg+xml`), and optional `maxBytes` (default and maximum 16 MiB), `license` and
+`attribution`. The host supplies `{requestToken, load, decode, signal?}`: `load` returns
+`{bytes, mimeType}`, and `decode` returns `{width, height, originClean: true}` for at most
+64 MiPixels. `removeResource({ kind: "image", id })` rejects while an image mark uses the
+resource; `cascade: true` first removes those marks, then the resource. Image marks are
+described in [Marks](marks.md#image-marks).
+
 For browser Canvas, prepare embedded bytes with an application-owned decoder:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `URL`, `canvas`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `URL`, `canvas` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -672,6 +747,18 @@ bounded grapheme prefixes for wrapping. It never treats a missing width as zero
 or an estimate. Preparation allows 64 font bindings, 64 MiB of unique bytes,
 10,000 queries, 1,048,576 total UTF-16 units, and 256 layout passes.
 
+For Cartesian axis labels with `maxWidth` or `responsive`, explicitly pass
+`axisLabelReflow: true` in the request to prepare wrapping at additional widths.
+This prepares a conservative set of contiguous grapheme strings from the current
+labels, using the native hard-line and word tokenizer. It deduplicates exact
+font/text/size queries across nested charts and checks the query, text and
+10-million-work limits before decoding or measuring. Omission or `false` retains
+the existing preparation path. No caller-provided query list is accepted.
+The flag is not stored in the profile; its measured widths are. Prepare this
+option again after changing label text, font styles, or a bound font resource.
+It does not supply new automatically formatted text or enable unsupported
+animation layout; missing exact queries still fail.
+
 An exact profile requires a unique resource for each family/style/weight tuple.
 New labels or typography may require new measurements. Such edits fail atomically;
 use `removeTextMetrics()`, make the edit, then prepare and apply the new layout.
@@ -716,7 +803,7 @@ Complete browser module with a destination `<canvas id="chart">`:
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Use the installed ggaction package in a browser module with a canvas element whose id is chart.
+> **Runnable complete example.** Use the installed ggaction package in a browser module with a canvas element whose id is chart.
 
 <!-- snippet-context:end -->
 
@@ -775,6 +862,30 @@ Each glyph permits at most 4096 pixels on either axis, 1,048,576 pixels and 8 Mi
 The complete scene permits 16,777,216 output pixels, 64 MiB RGBA and 10,000,000 units of convolution/compositing work.
 All glyph frames are checked before large raster allocations. Text may first allocate a 1×1 measuring surface.
 
+
+## Weighted concrete blends
+
+The extension `weighted-blend` primitive combines each item's complete source
+pixels in premultiplied linear-light sRGB. Canvas and PNG use bounded offscreen
+surfaces per item. SVG retains native source elements and applies a `linearRGB`
+arithmetic filter. PDF retains vector endpoints and embeds only each intermediate
+weighted item as a raster at one pixel per logical unit. No backend captures the
+whole chart to implement the blend.
+
+Canvas/PNG limits are 1,048,576 pixels per item, 16,777,216 retained result pixels
+per scene, and 67,108,864 source-pixel operations. Density counts toward these
+limits. SVG applies the same logical pixel budgets to its filter regions; native
+Text retains its explicit source viewport so glyph overhangs are not cut to an
+estimated text box. Oversized requests fail explicitly. Canvas checks and prepares
+all weighted results before resizing or clearing the destination.
+
+Prepare embedded images, fonts, and shadows through the existing preparation
+functions for the exact program or scene. Inactive sources are also validated.
+A single weight-one endpoint draws its original primitive directly; empty Text,
+zero-area shapes and fully clipped sources remain transparent. Current-frame hit
+geometry follows the visible source footprints while retaining one logical item.
+See [the concrete source contract](../extension/primitives.md#blend-concrete-sources-for-one-item)
+for the extension syntax.
 
 ## Related
 

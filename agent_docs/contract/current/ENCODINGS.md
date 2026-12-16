@@ -181,6 +181,14 @@ Encoding의 `scale` object는 channel에 따라 아래 subset을 사용한다.
 
 An implicit field/type/unit reassignment on a complete plot cannot reuse a scale while another independent owner still consumes the old meaning. Supply an explicit scale ID to choose the resource deliberately; existing all-consumer validation and guide-rebinding constraints still apply. New incomplete mark assignments and same-unit statistical summaries retain ordinary inference. This applies to Cartesian and Polar position encodings.
 
+같은 channel을 다른 종류의 field로 다시 encoding하면 그 mark만 읽는 scale은 mark를 따라간다: stored definition을 새
+field type의 종류(linear ↔ point/band ↔ time)로 다시 쓰고 scale·axis·grid를 그 자리에서 rematerialize해, 처음부터 그
+field로 만든 chart와 같은 결과를 낸다. 다른 encoding도 읽는 scale은 type을 바꾸지 않고 다음 호출을 말하며 거부한다:
+`Scale "x" cannot change type from "linear" to "point". Other encodings read scale "x" as linear: pass scale: { id: "<new id>" }
+to give this one a scale of its own.` Details는 `code: "incompatible-resource"`, `reason: "shared-scale"`,
+`resourceId: "<scale id>"`, `use: "<호출한 encoder>"`다. 한 scale을 읽는 mark들이 서로 다른 measure를 보이면 inferred axis
+title은 그 measure들을 ` / `로 이어 모두 이름 붙인다. Evidence: `test/unit/actions/encodings/position-requests.test.js`.
+
 ### Basic encoding scale reassignment
 
 Basic에 이미 제공되는 field encoding을 다시 호출하면 같은 타입의 bound scale 설정을 갱신한다.
@@ -197,8 +205,34 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
 - `channel` is the closed vocabulary `"x" | "y" | "x2" | "y2" | "xOffset" | "yOffset" |
   "theta" | "radius" | "color" | "stroke" | "strokeDash" | "strokeWidth" | "size" | "shape" | "group" |
   "angle" | "opacity" | "text" | "dx" | "dy"`.
-- `target` resolves the current mark when it owns the requested channel, otherwise the unique active owner;
-  ambiguous ownership requires an explicit mark ID. A direct missing assignment is an error.
+- `target` resolves the unique active owner of the channel, never the mark made last;
+  ambiguous ownership requires an explicit mark ID (`code: "ambiguous-resource"`, `candidates`). A channel the resolved mark does not encode leaves the chart
+  unchanged (LIFECYCLE.md, Requests that ask for nothing); an unknown `target` is still refused.
+- `channel: "color"`(또는 plot의 series를 이름하는 channel)를 complete plot에서 제거하면 `editPlot({ color: false })`와
+  같은 revision으로 그려진다: series가 나눈 mark는 하나로 돌아간다(bar의 stacked segment 포함). Density·ECDF처럼 그 field로
+  group도 하는 종류는 group을 유지한다.
+- `channel: "radius"` names what the author sees as the point's radius. When no mark holds a Polar radius encoding it
+  removes the point's constant glyph radius through wrapped `removePointRadius`; a Polar radius encoding is removed as before.
+- `channel: "color"` on a mark (or, without `target`, the one plot) that states a constant colour and encodes none resets
+  that constant to `"auto"` through the mark's own editor (a line's `stroke`, any other mark's `fill`), as `encodeColor({ value })`
+  set it.
+- A `group` that an active series layout reads is not removed. The refusal keeps its prefix and names the next call:
+  `Remove active series layout before removing its group. Mark "<id>" lays its series out as "<mode>": call
+  layoutSeries({ target: "<id>", mode: "overlay" }) first, then repeat this call.` with `reason: "series-layout"`,
+  `use: "layoutSeries"`, `resourceId: "<id>"`.
+- 그려지는 mark가 그려지기 위해 필요한 position(`x`, `y`, `x2`, `y2`, `theta`, `radius`, `xOffset`, `yOffset`)은
+  좌표계와 mark 종류에 관계없이 제거하지 않는다. 제거하면 mark가 아무것도 그리지 않게 되는 경우(mark의
+  materialization policy가 지금은 그릴 수 있고 제거 후에는 그릴 수 없는 경우) 상태 변경 전에 거부한다:
+  `removeEncoding cannot remove the <channel> position of mark "<id>": the mark needs it to be drawn. Replace it with
+  <call>, or remove the mark with removeMark({ target: "<owner>" }).` Details는 `code: "incompatible-resource"`,
+  `reason: "position-required"`, `resourceId: "<id>"`, `optionPath: "channel"`, `use`다. `use`는 position을 바꾸는
+  호출이다: plot이 소유한 primary position은 `editPlot({ target, <x|y|theta|radius|value|category>: field })`, mark의
+  position은 그 channel의 encoder(`encodeX`, `encodeY2`, `encodeTheta`, `encodeR` …), transform이 만든 position은
+  `encodeHistogram`, `editDensity`, `editHorizon`이다. Grouped layout의 series offset(`xOffset`/`yOffset`)은 거부하지
+  않는다: offset 없는 layout은 하나뿐이므로 `removeEncoding({ channel: "xOffset" })`은
+  `layoutSeries({ target, mode: "stack" })`과 같은 결과를 낸다. 자기 상수 radius를 가진 point에서 `radius`는 그 radius를
+  뜻한다(위 항목). 아직 그려지지 않는 incomplete mark와 position 없이도 그려지는 mark(예: `x`만 남는 rule)는
+  그대로 제거한다. Evidence: `test/unit/actions/encodings/required-positions.test.js`.
 - The action removes the semantic assignment and starts rematerialization from an empty concrete mark baseline.
   Complete marks are rebuilt; incomplete marks remain as empty collections until a later encoding completes them.
   Canvas, surviving-scale and appearance edits preserve that empty state; they cannot recreate partial row graphics.
@@ -212,9 +246,15 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
   reconstructed without deleting other blocks. Axis/grid resources are removed only when the removed primary
   scale has no remaining same-channel consumer.
 - Stored selections are preserved. Removing a channel directly referenced by a stored selection is rejected before
-  any state change; compatible highlights replay from the clean post-removal mark baseline.
+  any state change; compatible highlights replay from the clean post-removal mark baseline. The refusal adds
+  `Call removeMarkSelection({ selection: "<id>" }) first, then repeat this call.` with
+  `code: "incompatible-resource"`, `reason: "selection-reference"`, `resourceId: "<selection id>"`,
+  `use: "removeMarkSelection"`. The same typed refusal answers a constant or a re-encoding that would release such a channel.
 - Source datasets, named scales and coordinates are retained. `pathOrder` remains owned by `removePathOrder`, and
   Parallel dimensions remain owned by `encodeParallelCoordinates`.
+- Top-level 요청이 recorded summarizing plot(mark data가 plot source와 다른 dot·lollipop·box·violin)의 series
+  channel을 지우면 plot을 series 없이 다시 그린다(COMPLETE_CHARTS.md, Appended field encodings의 Unsplit). 결과는
+  series 없이 새로 만든 plot과 같다. Mark가 source row를 읽는 plot과 action 내부 호출은 위 규칙 그대로다.
 
 ### Formal values — `removeEncoding`
 
@@ -223,9 +263,18 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
 
 ### Value coverage — `removeEncoding`
 
-- ✅ Covered: all 17 channel values, current/unique/explicit/ambiguous target resolution and missing assignment.
+- ✅ Covered: all 17 channel values, current/unique/explicit/ambiguous target resolution and missing assignment
+  (chart unchanged).
+- ✅ Covered: `radius` on a point's constant radius, and the `series-layout` and `selection-reference` refusals with
+  their `use`. Evidence: `test/unit/actions/encodings/refusals-name-the-next-call.test.js`,
+  `test/unit/actions/charts/unchanged-requests.test.js`.
 - ✅ Covered: range endpoint and grouped-bar cascades, guide/legend cleanup, scale preservation, incomplete recovery,
   clean highlight replay and later Canvas/scale/data rematerialization.
+- ✅ Covered: the `position-required` refusal for Cartesian, Polar, ranged, offset, histogram, density and plain
+  marks, each `use` call verified to draw the mark again. Evidence:
+  `test/unit/actions/encodings/required-positions.test.js`.
+- ✅ Covered: series removal from a split box/violin plot equals a fresh unsplit plot. Evidence:
+  `test/unit/actions/statistics/grouped-distributions.test.js`.
 - ✅ Covered: caller option and earlier-program immutability plus unsupported `pathOrder` rejection.
 - Evidence: `test/unit/actions/encodings/remove-encoding.test.js`.
 
@@ -233,7 +282,7 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
 
 - Signature: `encodeChannels({ target, channels })`.
 - Availability: Full `ggaction` entry only. Basic에는 등록하거나 선언하지 않는다.
-- `target`: 필수 explicit mark ID다. 한 transaction이 여러 mark나 composition child를 수정하지 않는다.
+- `target`: 선택 mark ID다. 생략하면 다른 encoder와 같은 mark(현재 mark, 또는 chart의 mark가 속한 하나의 mark)를 쓰고, 정할 수 없으면 `ambiguous-resource`(mark id를 `candidates`로)로, mark가 없으면 `missing-resource`로 거부한다. 한 transaction이 여러 mark나 composition child를 수정하지 않는다.
 - `channels`: 최소 한 property가 있는 plain object다. 허용 key는 정확히 `x`, `y`, `x2`, `y2`,
   `theta`, `r`, `xOffset`, `yOffset`, `group`, `pathOrder`, `color`, `stroke`, `size`, `shape`,
   `opacity`, `strokeWidth`, `strokeDash`, `angle`, `text`, `dx`, `dy`다. `radius`, range action, bar width와
@@ -298,29 +347,49 @@ field이면 dataset row grain을 사용하고 상수 위치를 각 행에 broadc
 Source-owned Text의 inherited aliases는 domain, guide inference/rebinding, scale/Canvas dependency에서 제외한다.
 근거: `test/unit/actions/marks/text-scale-ownership.test.js`, `test/contracts/source-text-scale.test.js`.
 
-- Signature: `encodeX({ field, target?, fieldType?, scale?, coordinate?, aggregate?, bin?, stack? })`
+- Signature: `encodeX({ field?, target?, fieldType?, scale?, coordinate?, aggregate?, bin?, stack? })`
 - `field`: Implemented, dataset에 존재하는 field. 현재 supported mark grain에 맞는 값 type이 필요하다.
+  Channel에 이미 encoding이 있으면 생략할 수 있다: `field`도 `datum`도 말하지 않은 요청은 encoded field(또는 datum)와,
+  말하지 않은 `fieldType`·`aggregate`·`bin`·`stack`·`scale` id를 그대로 두고 말한 option만 다시 말한다
+  (`statePositionRequest`, `src/actions/encodings/position/resolve.js`). 예: `encodeY({ aggregate: "mean" })`,
+  `encodeX({ fieldType: "ordinal" })`, `encodeX({ scale: { zero: true } })`. Encoding이 없는 channel은 계속 field를
+  요구한다. `aggregate: "count"`는 field를 갖지 않으므로 field를 이어받지 않고, histogram의 count는 반대편 binned position(x 또는 y)을 따른다.
+  `encodeY`, `encodeTheta`, `encodeR`가 같은 규칙을 쓴다. Evidence: `test/unit/actions/encodings/position-requests.test.js`.
 - `target`: Implemented, mark ID. 생략하면 current mark, 아니면 유일한 eligible mark를 추론한다.
 - `fieldType`: Implemented. Point와 rect x/y는 quantitative/temporal/ordinal/nominal, line과 area는 아래 canonical
   compatibility matrix, bar는 quantitative/temporal/ordinal을 mark grain에 맞게 지원한다. Rect categorical x/y는
   band scale cell을 만들고 continuous x는 matching x2와 함께 ranged cell을 완성한다.
+  생략 시 channel에 직접 말한(authored) fieldType이 있으면 유지하고, 라이브러리가 추론한 type이거나 없으면 field의
+  값에서 다시 읽는다(직접 말했는지는 `src/actions/encodings/position/statedType.js`가 기록한다; `editPlot`과 같은
+  규칙). 같은 field를 다시 encode하면 그 field의 type을 유지한다. 값 추론은 `inferFieldTypeOfValues`,
+  `src/grammar/scales/fields.js`): 모든 값이 number면 quantitative, 모든 값이 날짜 문자열
+  (`YYYY-MM-DD` 또는 `YYYY/MM/DD`, 시각 선택)이면 temporal(band 위에 서는 bar/rect는 nominal), number가 하나도
+  없으면 nominal이다. Number와 text가 섞인 field는 quantitative로 두어 맞지 않는 row를 오류로 알린다.
+  `aggregate`나 `bin`이 있는 요청과 arc channel은 값 추론을 하지 않는다(요약되는 field는 measure, arc theta는
+  count/sum일 때만 nominal). `encodeY`와 polar position channel, 이 encoder를 거치는 모든 complete-plot
+  facade(`createLinePlot`, `createAreaPlot`, `createScatterPlot` 등)가 같은 규칙을 쓴다.
 - `scale`: Implemented. 위 shared contract를 사용한다. 기본 ID는 `x`, auto range는 left-to-right plot bounds다.
 - `coordinate`: Implemented, coordinate ID. 생략 시 positional action이 Cartesian `main` coordinate를
   만들거나 existing compatible coordinate를 사용하고 layer에 저장한다.
-- `bin`: Implemented for quantitative bar x and quantitative-x aggregate line. `{ maxBins?: PositiveInteger }`,
+- `bin`: Implemented for quantitative bar x/y and quantitative-x aggregate line. `{ maxBins?: PositiveInteger }`,
   `{ step: PositiveFinite }`, `{ boundaries: readonly [Finite, Finite, ...Finite[]] }` 중 하나다.
   생략된 maxBins default는 `10`; 세 mode는 mutually exclusive이며 bin boundaries와 bar x/width 또는
   line midpoint/aggregate grain을 결정한다. 자동 생성은 요청된 maxBins가 더 크더라도 최대 10,000개
   bin으로 제한하고, 명시적 step이 10,000개를 초과하는 bin을 요구하면 materialization 전에 거부한다.
   Explicit boundaries는 최대 10,001개, 즉 10,000 bins다.
-- `aggregate`, `stack`: Horizontal bar의 quantitative x measure에 사용한다. Binned histogram x와
-  category x에서는 거부된다.
+  Bar는 한 위치만 bin한다(binned position, `binnedPositionChannel`, `src/grammar/binnedPosition.js`): x를 bin하면
+  vertical, y를 bin하면 horizontal이며 반대 위치가 count 또는 aggregate measure다. 이미 binned인 반대 위치,
+  categorical 반대 위치, aggregate/stack이 함께 있는 bin은 거부한다. Binned y bar는 binned x bar를 x↔y로 바꾼 것과
+  같은 bin 경계·count·stack/group/fill·weight·filter·facet·tick values·labels·selection을 만든다.
+  Evidence: `test/unit/actions/encodings/binned-position-channel.test.js`.
+- `aggregate`, `stack`: Horizontal bar의 quantitative x measure와 binned y bar의 count/aggregate x에 사용한다.
+  Binned x 자체와 category x에서는 거부된다.
 - Effect: x encoding과 scale을 semantic state에 저장하고 scale 및 compatible mark/guide consumers를
   rematerialize한다.
 - Bar order independence: quantitative measure를 category보다 먼저 쓰면 field/type/scale과 명시적
   aggregate/stack만 저장한다. 생략한 aggregate/stack은 아직 결정하지 않으며 graphic items는 비어 있다.
   반대 category가 완성되면 같은 Bar policy와 wrapped position action으로 mean/null을 적용한다.
-  Histogram의 y-first는 같은 field의 binned x가 완성될 때 count/zero로 결정한다. 다른 quantitative Y도 명시한 aggregate로 bin별 집계하며 기본 stack은 null(overlay)이다. 명시적 집계·stack·scale
+  Histogram의 measure-first는 같은 field의 반대편 binned position이 완성될 때 count/zero로 결정한다(x/y 대칭). 다른 quantitative Y도 명시한 aggregate로 bin별 집계하며 기본 stack은 null(overlay)이다. 명시적 집계·stack·scale
   설정은 보존하며 잘못된 field/type/value는 미완성 상태에서도 즉시 거부한다. 두 위치가 모두 있는
   지원 불가 pair는 거부한다. Scale의 자동 zero 결정도 role이 완성될 때 적용한다.
 - Line order independence: direct quantitative line은 y가 아직 없어도 x semantic과 scale을 저장한다.
@@ -332,7 +401,9 @@ Source-owned Text의 inherited aliases는 domain, guide inference/rebinding, sca
   없는 경우 inherited y branch만 제거해 vertical full-span을 만든다. Explicit data나 field x는 이 정리를
   적용하지 않는다.
 - Rule/Rect/independent Text datum inference: finite number datum은 quantitative, 다른 supported scalar datum은 nominal로 추론한다.
-  Temporal 또는 ambiguous datum은 `fieldType`을 명시해야 하며 rule field mode는 계속 explicit `fieldType`을 요구한다. Rect field mode는 기존 기본값을 유지한다.
+  Temporal 또는 ambiguous datum은 `fieldType`을 명시해야 한다. Rule primary field mode는 field의 값이 한 type으로 읽히면
+  (`inferFieldTypeOfValues`) `fieldType`을 생략할 수 있고, 값이 type을 말하지 않으면(빈 field, 섞인 값) 계속
+  `fieldType`을 요구한다. Rule secondary(`encodeX2`/`encodeY2`) field mode는 계속 explicit `fieldType`을 요구한다. Rect field mode는 기존 기본값을 유지한다.
 - Reassignment: 같은 target에 다시 호출하면 compatible field와 scale binding을 교체한다. scale ID를
   생략하면 현재 x scale을 재사용하고, explicit new ID는 이전 scale을 남긴 채 axis/vertical grid를
   새 scale에 rebind한다. inferred title은 새 field로 바뀌고 custom title/style은 유지된다.
@@ -341,7 +412,14 @@ Source-owned Text의 inherited aliases는 domain, guide inference/rebinding, sca
 
 ### Formal values — `encodeX`
 
-- Implemented: `encodeX({ field: FieldName; target?: UserId; fieldType?: "quantitative" | "temporal" | "ordinal"; scale?: PositionScale; coordinate?: UserId; aggregate?: AggregateOperation; bin?: BinDefinition; stack?: "zero" | "normalize" | null })`; 실제 조합은 canonical matrix와 mark grain policy가 제한한다.
+- Implemented: `encodeX({ field?: FieldName; target?: UserId; fieldType?: "quantitative" | "temporal" | "ordinal"; scale?: PositionScale; coordinate?: UserId; aggregate?: AggregateOperation; bin?: BinDefinition; stack?: "zero" | "normalize" | null })`; 실제 조합은 canonical matrix와 mark grain policy가 제한한다.
+- ✅ Covered: 생략된 `fieldType`의 값 추론(text → nominal, date text → temporal 또는 band mark에서 nominal, number →
+  quantitative, 섞인 값 → row 오류, 명시한 type과 기존 channel type 유지). Evidence:
+  `test/unit/actions/charts/plot-request-words.test.js`, `test/unit/actions/encodings/aggregate-line-y-encoding.test.js`,
+  `test/unit/actions/encodings/bar-authoring-order.test.js`.
+- ✅ Covered: `field` 없는 재진술(aggregate/fieldType/scale 단독), encoding 없는 channel의 field 요구, count와 histogram
+  y 예외, 자기 scale의 종류 변경과 shared scale 거부, Line의 y-categories-first 순서. Evidence:
+  `test/unit/actions/encodings/position-requests.test.js`.
 - Implemented quantitative extension: `{ scale?: { type?: "log" | "pow" | "sqrt" | "symlog"; base?: PositiveFiniteExceptOne; exponent?: PositiveFinite; constant?: PositiveFinite; clamp?: boolean; reverse?: boolean } }` for compatible point, line, area, bar and rule materializers.
 - Implemented point fallback: `{ scale?: { unknown?: Finite } }`; temporal `time` remains UTC-only.
 - Implemented Rule/Rect/independent Text datum shorthand: `encodeX({ datum, target?, fieldType?, scale?, coordinate? })`; omitted
@@ -365,6 +443,9 @@ Source-owned Text의 inherited aliases는 domain, guide inference/rebinding, sca
 - `bin`
   - ✅ Covered: default via histogram, representative positive integer, invalid integer/value와
     quantitative-x line bin/aggregate grain 및 action-order convergence.
+  - ✅ Covered: binned y bar와 count/mean x의 transposed equality, count-first order, weight, color stack,
+    binned y tick values와 양쪽 bin/categorical 반대 위치 거부. Evidence:
+    `test/unit/actions/encodings/binned-position-channel.test.js`.
   - ✅ Covered: exact step, negative/positive constant, zero policy, irregular boundaries, half-open/final-upper
     assignment, empty-bin omission, exclusivity와 explicit-domain conflicts.
   - ✅ Covered: exact minimum `1`, representative/default values and invalid integer classes; unbounded performance
@@ -418,14 +499,19 @@ type AggregateOperation =
 ```
 
 - Signature: `encodeY({ field?, target?, fieldType?, scale?, coordinate?, aggregate?, stack? })`
-- `field`: point/line/ordinal-bar에서는 필수 field다. Rect는 field/datum 중 정확히 하나이며 area datum은 별도 endpoint 계약을 따른다. histogram count y는 x field에서 추론한다.
+- `field`: point/line/ordinal-bar에서는 y가 아직 encoding되지 않았을 때 필수 field다. 이미 encoding된 y는 `encodeX`의
+  `field` 규칙대로 field 없이 option만 다시 말할 수 있다. Rect는 field/datum 중 정확히 하나이며 area datum은 별도 endpoint 계약을 따른다. histogram count y는 x field에서 추론한다.
+- Line의 categories는 measure보다 먼저 y에 말할 수 있다: `createLineMark().encodeY({ field: <text> })`는 y를 nominal로
+  저장하고 quantitative x가 올 때 horizontal line으로 materialize하며 x→y 순서와 같은 chart를 만든다. 이미 있는 x가
+  measure가 아니면(temporal/categorical) `Line y encoding of a nominal field requires a quantitative encoding on the other
+  axis, or an aggregate.`(`code: "invalid-option"`, `optionPath: "aggregate"`)로 거부한다.
 - `target`, `fieldType`, `scale`, `coordinate`: x와 같은 selection/storage contract이다. Continuous y
   auto range는 bottom-to-top, ordinal y band는 top-to-bottom이다.
 - `aggregate`: line과 ordinal/binned bar는 `"count" | "sum" | "mean" | "median" | "min" | "max" |
   "distinct" | "valid" | "missing" | "variance" | "varianceP" | "stdev" | "stdevP" | "stderr" |
   "q1" | "q3" | "ciLower" | "ciUpper"`를 지원한다. Count histogram은 count를 사용하고 raw quantitative
   point/area는 aggregate를 생략한다.
-- Binned X bar도 별도 quantitative Y의 모든 AggregateOperation을 bin/series별 계산한다. 빈 bin과 유효 통계가 없는 cell은 생략하고 실제 lower/upper 경계까지 폭을 채운다. Color는 overlay/stack/fill/group/diverging을 지원하며 기존 count histogram은 그대로 유지한다. Non-count bin은 통계 weight를 거부한다. Evidence: `test/unit/actions/charts/binned-bar-aggregate.test.js`.
+- Binned X bar도 별도 quantitative Y의 모든 AggregateOperation을 bin/series별 계산한다. 빈 bin과 유효 통계가 없는 cell은 생략하고 실제 lower/upper 경계까지 폭을 채운다. Row가 있는 모든 cell의 통계가 정의되지 않으면 아래 `statistic-undefined` 규칙으로 거부한다. Color는 overlay/stack/fill/group/diverging을 지원하며 기존 count histogram은 그대로 유지한다. Non-count bin은 통계 weight를 거부한다. Evidence: `test/unit/actions/charts/binned-bar-aggregate.test.js`.
 - `count`는 group row 수, `valid`/`missing`은 null·undefined·NaN 여부, `distinct`는 valid value의
   SameValueZero distinct count를 반환한다. 이 네 연산은 nominal input도 허용하되 output scale은 linear다.
 - 나머지 연산은 finite quantitative sample만 사용한다. Sample variance/stdev/stderr와 CI는 `n < 2`,
@@ -433,6 +519,29 @@ type AggregateOperation =
   interpolation이다. 문자열 CI endpoint는 호환 기본인 95% normal approximation
   `mean ± 1.96 * stderr`다. Sum, mean, quantile과 moments는 scaled finite
   arithmetic을 사용하며 최종 statistic 자체가 finite number로 표현될 수 없으면 action을 원자적으로 거부한다.
+- **정의되지 않은 통계의 단일 규칙**: 통계가 정의되지 않은 final group에는 item이 없다. 그 group은 mark를
+  그리지 않고 automatic position domain, axis, legend 어디에도 나타나지 않는다. 이 규칙은 plot 종류와 경로에
+  상관없이 같다(encoder aggregate를 쓰는 bar/line/rect/interval, plot이 소유한 summary를 읽는
+  area/radar/heatmap/summary로 그린 point, 그리고 `create*`, `editPlot`, `switchMark`, `filterMarks`). Aggregated
+  bar/line의 categorical channel(color, stroke, strokeDash, shape, xOffset/yOffset) domain도 그려지는 final
+  group의 row에서만 읽으므로, 모든 group의 통계가 정의되지 않은 series는 legend entry와 offset slot이 없다.
+  예외는 둘이다. `missing: "break"`를 말한 area는 그 group을 값 없는 표본으로 유지해 축에 남기고 거기서 끊는다.
+  명시 domain(저자가 준 scale domain, 생성 시 고정되는 radar의 spoke 순서)은 그대로 유지한다.
+  근거: 누락값은 final item grain에서 한 번 해소한다는 문법 규칙과, automatic domain은 그려지는 item에서
+  나온다는 기존 bar/line/rect 계약을 그대로 따른다. 빈 자리를 축에 남기는 대안은 한 점짜리 구간이 보이지 않는
+  line/area에서 아무것도 그리지 않는 차트를 만들 수 있어 택하지 않았다.
+- 모든 final group의 통계가 정의되지 않으면 그릴 것이 없으므로 요청을 원자적으로 거부한다:
+  `code: "invalid-value"`, `reason: "statistic-undefined"`, `statistic`(요청이 말한 통계), `field`,
+  `candidates`(값 하나로 정의되는 `"mean" | "median" | "sum" | "min" | "max"`; 평균 구간은 `["iqr"]`),
+  그리고 실제로 그려지는 다음 호출을 가리키는 `use`. 메시지는 `The statistic <op>(<field>) is undefined for every
+  one of the <n> groups: it needs at least two finite values of "<field>" in a group, and no group has two.`처럼
+  저자의 group으로 말하고 내부 summary의 row 번호를 말하지 않는다. `use`는 요청마다 실제로 시도해 정한다:
+  통계를 말한 요청은 같은 호출(`createBarPlot({ y: { aggregate: "mean" } })`, `editPlot({ aggregate: "mean" })`,
+  `encodeY({ aggregate: "mean" })`), 통계를 말하지 않은 요청(`filterMarks` 등)은 먼저 부를
+  `editPlot({ target, aggregate: "mean" })`(row마다 mark를 그리는 scatter는
+  `switchMark({ target, to: "point", aggregate: "mean" })`), 평균 구간은
+  `{ center: "median", extent: "iqr" }`를 말한 같은 호출이다. Evidence:
+  `test/unit/actions/charts/undefined-statistic.test.js`.
 - `{ op: "quantile", probability }`는 finite quantitative sample을 정렬해 linear interpolation한다.
   Probability는 필수 `[0, 1]` 값이며 `0`/`1`은 min/max다.
 - `{ op: "first" | "last", orderBy, order? }`는 valid comparable order key를 가진 row를 stable
@@ -456,11 +565,12 @@ type AggregateOperation =
   duplicate group/x, ranged area, negative value와 bar center stack은 atomic하게 거부한다.
   Normalize/fill partition과 representable centered half-total은 normalized sums로 total overflow를 피한다.
   Absolute stack/diverging endpoint 또는 positive segment 두께를 finite number로 표현할 수 없으면 거부한다.
-- `bin`: 현재 y에서는 지원되지 않는다.
+- `bin`: quantitative bar y에서 `encodeX.bin`과 같은 `BinDefinition`을 받는다. 반대 x는 count 또는 aggregate
+  measure이고 bar는 horizontal histogram grain이 된다. Line/area y bin은 지원하지 않는다.
 - Effect: y semantic, scale, final bar/line aggregate grain을 저장하고 mark geometry와
   existing guides를 rematerialize한다.
-- Bar의 measure-first·histogram y-first는 위 `encodeX`의 공통 order contract를 따른다. 생략 field는
-  binned x가 이미 있을 때만 추론하며, 위치가 없으면 field를 명시해야 한다.
+- Bar의 measure-first·histogram measure-first는 위 `encodeX`의 공통 order contract를 따른다. 생략 field는
+  반대편 binned position이 이미 있을 때만 추론하며, 위치가 없으면 field를 명시해야 한다.
 - Line order independence: direct quantitative line은 x가 아직 없어도 y semantic과 scale을 저장하고,
   compatible x가 완성되면 x→y와 동일한 final line을 materialize한다. Complete direct quantitative pair는
   row grain을 보존하고 x ascending/source-order tie로 정렬하며 같은 x의 y를 암묵적으로 합계 내지 않는다.
@@ -479,7 +589,7 @@ type AggregateOperation =
 
 ### Formal values — `encodeY`
 
-- Implemented: `encodeY({ field?: FieldName; target?: UserId; fieldType?: "quantitative" | "temporal" | "ordinal" | "nominal"; scale?: PositionScale; coordinate?: UserId; aggregate?: AggregateOperation; stack?: "zero" | "normalize" | "center" | null })`; `"center"`는 aligned non-negative grouped area y 전용이고, nominal은 compatible count-style aggregate에만 허용되며 mark/pair policy가 조합을 제한한다.
+- Implemented: `encodeY({ field?: FieldName; target?: UserId; fieldType?: "quantitative" | "temporal" | "ordinal" | "nominal"; scale?: PositionScale; coordinate?: UserId; aggregate?: AggregateOperation; bin?: BinDefinition; stack?: "zero" | "normalize" | "center" | null })`; `bin`은 quantitative bar y 전용이고, `"center"`는 aligned non-negative grouped area y 전용이고, nominal은 compatible count-style aggregate에만 허용되며 mark/pair policy가 조합을 제한한다.
 - Implemented quantitative extension: `{ scale?: { type?: "log" | "pow" | "sqrt" | "symlog"; base?: PositiveFiniteExceptOne; exponent?: PositiveFinite; constant?: PositiveFinite; clamp?: boolean; reverse?: boolean } }` for compatible point, line, area, bar and rule materializers.
 - Implemented point fallback: `{ scale?: { unknown?: Finite } }`; temporal `time` remains UTC-only.
 - Implemented Rule/Rect/independent Text datum shorthand: `encodeY({ datum, target?, fieldType?, scale?, coordinate? })`;
@@ -490,6 +600,10 @@ type AggregateOperation =
 
 - `field`, `target`, `coordinate`
   - ✅ Covered: raw quantitative point/area, aggregate line/bar, inferred histogram count and target ambiguity.
+- `bin`
+  - ✅ Covered: binned y bar의 default/explicit boundaries, count/mean/weighted x, color stack, x↔y transposed
+    equality와 binned x·categorical x·temporal y·line y 거부. Evidence:
+    `test/unit/actions/encodings/binned-position-channel.test.js`.
 - `fieldType`
   - ✅ Covered: quantitative combinations, nominal count/distinct/valid/missing, ordinal point/horizontal bar와
     invalid compatibility.
@@ -529,7 +643,7 @@ type AggregateOperation =
 - Bar vertical: `ordinal | nominal | temporal x + quantitative aggregate y` 또는 raw `y/y2`.
 - Bar horizontal: `quantitative aggregate x + ordinal | nominal | temporal y` 또는 raw `x/x2`.
 - Bar orientation은 complete pair에서 추론하며 semantic mark에 중복 저장하지 않는다. Histogram은
-  binned quantitative x/count y로 vertical을 결정한다.
+  binned quantitative x/count y로 vertical, binned quantitative y/count x로 horizontal을 결정한다.
 - Temporal normalization은 source dataset을 바꾸지 않는다. 생략/auto에서 1000–9999 정수와 4자리 문자열은 UTC
   year, `YYYY-MM-DD`/`YYYY/MM/DD`는 검증된 UTC date, 그 밖의 valid string과 finite number는
   timestamp로 해석한다.
@@ -564,7 +678,7 @@ type AggregateOperation =
   ungrouped. Horizon omission/undefined infers stored group. Their editors preserve omitted grouping, reject
   explicit undefined and clear with false. `"auto"` stays a literal field name, not a sentinel.
 - Data-only groupBy options are unchanged. False is normalized before transform creation and is not stored as a field.
-- Numeric color remains nominal by default and repeated Bar values still use mean. Explicit type and aggregate win.
+- Numeric color remains nominal by default and repeated Bar values still use mean. Explicit type and aggregate win. `aggregate`만 적은 color는 `fieldType` 없이 quantitative로 읽는다. Stack/group series color가 있는 aggregate bar에 quantitative color를 적으면 series color를 대체한다: series 분할(`group`, `xOffset`)은 그대로 남고 각 조각이 자기 measure로 칠해지며 범례는 gradient로 바뀐다.
 - ✅ Covered: parser boundaries, owner/entry matrix, same/new binding transitions, scale/Canvas/legend/selection,
   grouping opt-out and independent primitive/public graphics and pixels. Evidence:
   `test/unit/actions/encodings/temporal-input-units.test.js`, `group-inference-opt-out.test.js`,
@@ -575,8 +689,11 @@ type AggregateOperation =
 - Signature: `encodeXOffset({ field, target?, fieldType?, scale?, paddingInner?, paddingOuter? })`
 - `field`: categorical grouping field. Categorical x position을 가진 point/rule 또는 complete histogram/ordinal
   aggregate bar에 허용된다. Existing grouped bar color가 있으면 같은 field만 직접 설정할 수 있고 field 교체는
-  atomic `encodeColor`가 소유한다.
-- `target`: optional eligible bar, point, or rule ID.
+  atomic `encodeColor`가 소유한다. Category-placed density area(`placement.type: "category"`, placement channel이
+  x)에도 허용되며 이때 field는 `placement.series.field`와 같아야 한다. Area는 각 (category, series) density
+  path를 그 slot 중심에 놓고 slot bandwidth로 폭을 정한다. Ranged bar(box body)는 `layout: "group"`으로
+  같은 sub-band rectangle을 쓴다.
+- `target`: optional eligible bar, point, rule, or category-density area ID.
 - `fieldType`: `"nominal" | "ordinal"`; 기본값은 nominal이다.
 - `scale`: ordinal scale contract; 기본 ID `xOffset`, domain은 grouping order, automatic range는 parent x band 또는
   point-scale step 크기의 categorical slot이다.
@@ -612,12 +729,16 @@ type AggregateOperation =
   - ✅ Covered: categorical point-scale slots, reversed offset range, parent scale edit, Canvas resize, vertical error-bar
     main/cap alignment and cap reconstruction.
 - Evidence: `test/unit/actions/encodings/x-offset-encoding.test.js`.
+- Category-density area와 ranged bar
+  - ✅ Covered: grouped violin slot containment/non-overlap, grouped box body/whisker/cap/median/outlier slot alignment.
+  - Evidence: `test/unit/actions/statistics/grouped-distributions.test.js`.
 
 ## `encodeYOffset`
 
 - Signature: `encodeYOffset({ field, target?, fieldType?, scale?, paddingInner?, paddingOuter? })`
-- `encodeXOffset`과 같은 categorical sub-slot 계약을 y category에 적용한다. Categorical y를 가진 point/rule 또는
-  horizontal aggregate bar를 지원하며 grouped bar color가 있으면 같은 field를 사용해야 한다.
+- `encodeXOffset`과 같은 categorical sub-slot 계약을 y category에 적용한다. Categorical y를 가진 point/rule,
+  horizontal aggregate/ranged bar 또는 y category-placed density area를 지원하며 grouped bar color가 있으면 같은
+  field를 사용해야 한다.
 - 기본 scale ID는 `yOffset`이며 auto range는 parent y band 또는 point-scale step 크기다. Explicit/reversed range,
   padding intent, Canvas/parent-scale rematerialization과 shared-consumer compatibility는 xOffset과 동일하다.
 - `encodeColor({ layout: "group" })`은 horizontal bar에서 이 action을 wrapped child로 호출한다.
@@ -716,7 +837,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   ambiguity requires an explicit ID. Text is rejected before any write.
 - Constant mode accepts exactly one non-empty graphical color string, creates no scale, removes an
   active stroke field binding and its own legend, and rematerializes the target without changing fill.
-- Field mode defaults `fieldType` to `"nominal"`. Nominal/ordinal values use an independent ordinal
+- Field mode without `fieldType` takes the type its values have, as `encodeColor` does (numeric on a per-row mark is
+  quantitative; a series mark or non-numeric values give `"nominal"`). Nominal/ordinal values use an independent ordinal
   `stroke` scale by default. Quantitative and temporal values use the same sequential color mapping as
   `encodeColor`; quantitative values also support quantize, quantile, and threshold scales. Temporal
   units follow the color temporal contract and are invalid on categorical fields.
@@ -962,7 +1084,7 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - `target`: active path-order owner. 생략하면 current/unique active owner만 추론한다.
 - Effect: complete `encoding.pathOrder` branch를 structural removal하고 해당 path를 다시 materialize한다.
 - Result: 기존 automatic independent-position ordering으로 복귀한다. Earlier programs와 caller data는 바뀌지 않는다.
-- Error: active owner가 없거나 target이 ambiguous/unknown이면 추측하지 않고 명확히 거부한다.
+- Error: target이 ambiguous/unknown이면 추측하지 않고 명확히 거부한다. Active owner가 없으면 chart를 그대로 반환한다(LIFECYCLE.md).
 
 ### Formal values — `removePathOrder`
 
@@ -978,25 +1100,64 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ## `orderCategories`
 
-- Signature: `orderCategories({ target?, channel, values } | { target?, channel, by, direction? })`.
+- Signature: `orderCategories({ target?, channel?, values } | { target?, channel?, by?, direction? })`.
 - `channel`: nominal/ordinal Cartesian `"x" | "y"` 또는 Polar `"theta"` (Arc/Point/Line). Temporal/quantitative position과 appearance channel은
-  지원하지 않는다.
+  지원하지 않는다(`code: "invalid-option"`, `reason: "channel"`, `candidates: ["x", "y", "theta"]`; color/stroke/shape/strokeDash에는
+  message가 scale domain으로 순서를 정하는 `edit<Channel>Scale({ domain: [...] })`를 덧붙인다). 생략하면 target mark의 범주형 position이 하나일 때 그 channel을 쓴다. 둘 이상이면
+  (예: 양 축이 범주형인 heatmap) 후보를 나열하며 거부한다. 명시한 `channel`에 범주가 없고 같은 mark의 다른
+  position에 있으면 `Unknown categorical position mark target "<id>" on channel "x". Its categories are on y: omit channel or
+  pass channel: "y".`로
+  거부하며 details의 `candidates`가 그 channel들이다. 한 plot의 member layer들(box와 outlier 등)은 각자 읽는
+  dataset이 달라도 같은 order를 공유한다.
 - `target`: explicit compatible mark ID. 생략하면 current compatible mark, 아니면 unique compatible mark만
   추론하며 ambiguity는 explicit ID를 요구한다.
 - `values`: non-empty unique observed category list. 빠진 observed category는 source first appearance 순서로
   뒤에 붙고, dataset에 없는 값은 state 변경 전에 거부한다. Explicit mode는 `direction`과 함께 쓸 수 없다.
-- `by`: `"category" | "count" | { field, aggregate }`. Summary `aggregate`는
-  `"sum" | "mean" | "min" | "max"`이며 모든 source row의 summary field가 finite number여야 한다.
+  이 검사는 저자가 목록을 줄 때만 한다. 저장된 목록은 이후 field 재지정이나 data 축소로 일부 값이
+  사라져도 무효가 되지 않는다: 지금 없는 값은 건너뛰고, 다시 나타나면 제자리로 돌아온다.
+  목록은 field의 범주를 정렬한다: mark filter(mark 위의 filter든 plot 자신의 summary 아래의 row filter든)가 지금
+  숨긴 범주도 plot을 만든 row에 있으면 받아들이고(`unfilteredMarkDataset`), `removeMarkFilter` 뒤에 그 순서로
+  돌아온다. 어떤 row에도 없는 값만 `invalid-value`로 거부하며 `candidates`는 filter 전 범주다.
+- `by`: `"category" | "count" | "value" | { field, aggregate }`. `"value"`는 `by`를 생략한 것과 같다(plot이 그리는
+  measure). Summary `aggregate`는 `"sum" | "mean" | "median" | "min" | "max"`이며 모든 source row의 summary field가
+  finite number여야 한다. `aggregate: "count"`는 field와 무관하게 범주의 row 수이므로 `by: "count"`로 읽는다. 그 밖의
+  aggregate는 `reason: "statistic-unsupported"`, `optionPath: "by.aggregate"`, `candidates`(count 포함)로 거부한다.
+  Target의 data가 statistical summary(`summary`, `boxSummary`, `density`, `ecdf`)나 mark filter이면 그 upstream의
+  observation rows에서 요약한다. 따라서 dot·lollipop·box·violin에도 같은 호출이 통한다.
   Category mode는 하나의 primitive type만 비교하고 number는 numeric, boolean은 `false < true`, string은
   code-point lexical order를 사용한다.
+- `values`도 `by`도 없는 요청(`orderCategories()`, `orderCategories({ direction: "descending" })`)은 plot이 각 범주에
+  그리는 자기 measure로 정렬한다(`ownMeasure`, `src/actions/categoryOrder/index.js`). Mark filter는 row만 숨기고 field의
+  뜻을 바꾸지 않으므로(`compositionChannel`이 `markFilter`를 지나 읽는다) filter가 있어도 결과가 같다. 반대 position(x↔y, theta는
+  radius)의 `{ field, aggregate }`가 `sum | mean | median | min | max`이면 그 summary, `aggregate: "count"`와 count
+  Arc theta는 `"count"`, weighted Arc theta는 `{ field: <weight>, aggregate: "sum" }`다. Mark가 범주마다 하나의 summary를
+  그리지 않으면(모든 row를 그리는 point 등) 기존 문장에 안내를 덧붙여 거부한다: `Category order requires exactly one of
+  values or by. Mark "<id>" draws no single summary for each category: pass by: { field: "<f>", aggregate } with sum, mean,
+  median, min, max, or by: "category".` Details는 `code: "invalid-option"`, `optionPath: "by"`, `use: "orderCategories"`,
+  `candidates`다. `values`와 `by`를 함께 말하면 계속 거부한다. Evidence:
+  `test/unit/actions/encodings/category-order-own-measure.test.js`.
+- 생략한 `by`로 만든 순서는 plot이 그리는 것을 따른다. Layer와 channel마다 `materializationConfigs.measureOrders`에
+  `{ measure: true }`를 기록하고(명시 순서·`removeCategoryOrder`·`removeMark`가 지운다), plot을 다시 만드는 편집
+  (`editPlot({ aggregate })`, `editEndpointPlot({ summary })`, 값 field 변경)은 같은 `direction`으로 새 measure의 순서를 다시
+  요청한다. 새 plot이 범주마다 하나의 summary를 그리지 않으면 저장된 순서를 유지한다. `by`를 명시한 순서는 그 통계를
+  유지한다. Evidence: `test/unit/actions/charts/plot-edits-keep-decisions.test.js`.
 - `direction`: computed mode의 `"ascending" | "descending"`, 기본값은 ascending이다. Count/summary/category
   tie는 source first appearance 순서를 유지한다.
 - Effect: normalized intent를 `semanticSpec.layers[target].encoding[channel].categoryOrder`에 저장한다. Source
   theta에서도 weighted Arc의 각 category weight와 기존 color/shape/dash 배정을 보존하며 path vertex·drawing order는 바꾸지 않는다.
   Source row와 semantic scale domain은 바꾸지 않고 resolved scale domain, 모든 compatible scale consumer의 mark
   geometry, connected axis와 selection item order를 한 action에서 rematerialize한다.
-- Scale authority: semantic scale domain은 `"auto"`여야 한다. Existing explicit domain과 category-order
-  assignment를 동시에 두어 precedence를 추측하지 않는다.
+- Order source: mark가 관측치의 파생 뷰(final-item filter, chart facade가 소유한 범주별 summary)를 표시할 때,
+  관측 열을 기준으로 한 `{ field, aggregate }`와 `"count"`는 그 열(관측치)을 아직 담고 있는 가장 가까운 입력을
+  읽는다. 표시 중인 데이터에 있는 열(예: facade의 출력 집계 열)을 지정하면 표시 행을 정렬한다. 결과는 mark가
+  현재 보여 주는 범주로만 투영한다. 직접 만든 summary의 행 수(`"count"`)는 기존처럼 해당 표의 행을 센다.
+  이 규칙은 endpoint facade 전체(dot, lollipop, dumbbell)와 `filterMarks`가 걸린 mark에 똑같이 적용된다.
+  Evidence: `test/unit/actions/charts/switch-category-mark.test.js`,
+  `test/unit/actions/charts/authored-state-through-rebuilds.test.js`.
+- Scale authority: explicit domain은 scale이 담는 범주를, category order는 그 순서를 정한다. 둘은 서로를
+  막지 않는다. Explicit domain이 있는 scale에 order를 주면 domain의 범주를 그 규칙으로 정렬한다.
+  반대로 order가 있는 scale에 `editScale({ domain: [...] })`로 목록을 주면, 목록이 스스로 순서를 말하므로
+  기존 order assignment를 교체(제거)한다. Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
 - Shared scales: 같은 dataset/field를 읽는 consumer만 assignment를 공유할 수 있다. Facet shared policy는 base
   resolved order를 모든 셀에 적용하고 independent policy는 각 cell dataset에서 computed intent를 다시 푼다.
 - Active final-item filtering은 원 source에서 explicit stored order를 검증하고 현재 visible category로만 투영한다. 필터 해제는 authored order를 복원한다. 새 order 입력은 현재 관측 dataset에 없는 값을 여전히 거부한다.
@@ -1005,7 +1166,7 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ### Formal values — `orderCategories`
 
-- Implemented: `orderCategories({ target?: UserId; channel: "x" | "y" | "theta" } & ({ values: readonly CategoryValue[] } | { by: "category" | "count" | { field: FieldName; aggregate: "sum" | "mean" | "min" | "max" }; direction?: "ascending" | "descending" }))`.
+- Implemented: `orderCategories({ target?: UserId; channel?: "x" | "y" | "theta" } & ({ values: readonly CategoryValue[] } | { by?: "category" | "count" | "value" | { field: FieldName; aggregate: "sum" | "mean" | "median" | "min" | "max" | "count" }; direction?: "ascending" | "descending" }))`; 생략한 `by`와 `"value"`는 plot 자신의 measure다.
 - Proposed (NOT IMPLEMENTED): locale/natural collation, comparator callbacks, null placement, temporal ordering,
   appearance-channel ordering and source-row reordering.
 
@@ -1014,7 +1175,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - ✅ Covered: complete/partial explicit list, unknown/duplicate values and first-appearance completion.
 - ✅ Covered: category/count and sum/mean/min/max in both direction families, stable ties and caller ownership.
 - ✅ Covered: x/y/theta, Bar/Point/Arc/Polar Line, current/unique/explicit/ambiguous target, incompatible channel/type and shared consumers.
-- ✅ Covered: linked categorical legend order, weighted sector conservation, explicit domain conflicts and reset.
+- ✅ Covered: linked categorical legend order, weighted sector conservation, explicit domain combination and reset.
+- ✅ Covered: omitted channel inference, stored list after re-encoding and narrower data.
+- ✅ Covered: omitted `values`/`by` (own measure of bar, horizontal bar, aggregate line, pie theta), direction alone, the
+  no-single-summary refusal and the both-stated refusal. Evidence:
+  `test/unit/actions/encodings/category-order-own-measure.test.js`.
 - Evidence for theta: `test/unit/actions/guides/legend-order.test.js`, `test/charts/theta-legend-order/`, `test/contracts/category-legend-order-types.test.js`.
 - ✅ Covered: scale domain, mark geometry, axes, selection item order, reassignment, shared/independent facet replay.
 - Evidence: `test/unit/grammar/category-order.test.js`,
@@ -1023,8 +1188,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ## `removeCategoryOrder`
 
-- Signature: `removeCategoryOrder({ target?, channel })`.
-- Target/channel resolution은 `orderCategories`와 같고 active category-order assignment가 반드시 있어야 한다.
+- Signature: `removeCategoryOrder({ target?, channel? })`.
+- Target/channel resolution은 `orderCategories`와 같다. 단 removal이므로 target을 recency(current mark)로 고르지
+  않는다: assignment가 있는 mark가 하나면 그 mark, 여럿이면 `code: "ambiguous-resource"`와 `candidates`로 거절한다.
+  Active category-order assignment가 없으면 chart를 그대로 반환한다(LIFECYCLE.md).
+  `channel`을 생략하면 범주형 position이 여럿이어도 assignment가 하나뿐일 때 그 channel을 쓴다.
 - Effect: complete `encoding[channel].categoryOrder` assignment를 structural removal하고 automatic observed
   first-appearance domain, mark geometry, connected axis와 selection item order를 다시 materialize한다.
 - Earlier program, source row order, semantic scale definition과 guide identity는 유지한다.
@@ -1043,21 +1211,48 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ## `encodeHistogram`
 
-- Signature: `encodeHistogram({ field, target?, coordinate?, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, weight? })`
-- `field`, `target`, `coordinate`: binned x에 전달되는 field와 optional target/coordinate다.
-- `maxBins`: positive integer, 기본값 `10`; `encodeX.bin.maxBins`로 전달된다.
+- Signature: `encodeHistogram({ field?, target?, coordinate?, orientation?, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, weight? })`
+- `field`, `target`, `coordinate`: binned position에 전달되는 field와 optional target/coordinate다. 이미 histogram을
+  그리는 target에서는 `field`를 생략할 수 있고 그 histogram의 field를 유지한다. 처음 그리는 target에서 생략하면
+  `encodeHistogram requires field …` (`code: "invalid-option"`, `optionPath: "field"`)로 거부한다.
+- `orientation`: `"vertical" | "horizontal"`, 기본값 `"vertical"`. Vertical은 x를 bin하고 y로 count하며,
+  horizontal은 y를 bin하고 x로 count한다. 다른 값은 `invalid-option`(`optionPath: "orientation"`,
+  `candidates`)으로 거부한다. 이미 histogram을 그리는 target에서 생략하면 그 방향을 유지한다. 이미 그려진
+  histogram에 다른 방향을 말하면 그 histogram을 전치한다: `createHistogram` plot의
+  `editPlot({ orientation })`과 같은 전치(같은 plot revision 경로)이며 bin과 count는 같고 scale과 guide는 반대
+  축으로 옮겨지며 field, bin mode, `weight`, `stack`, color와 그 scale은 유지된다. `field`를 함께 말해도 생략해도
+  같고, 같은 호출의 다른 option(bin mode, `stack`, `weight`, 다른 `field`)은 전치된 histogram에 이어서 적용된다.
+  Bar mark와 encoder로 조립한 histogram도 `editPlot({ target, orientation })`으로 같은 결과를 얻는다(조립한
+  binned count bar를 histogram plot으로 읽고 encoder가 받은 bin mode/weight/stack을 그대로 다시 말한다).
+  측정 field에 준 scale(`xScale`의 domain 등)은 field와 함께 반대 축으로 간다. Bin을 다른 field의 통계로 재는
+  조립 bar(`encodeX({ field, bin })` + `encodeY({ field, aggregate })`)도 `editPlot({ target, orientation })`으로
+  `createBarPlot({ x: { field, bin }, y })`의 전치와 같게 돌아간다(binned 위치를 category처럼 읽고 bin을 유지). `editPlot`이 없는 Basic
+  entry에서는 `incompatible-resource`, `reason: "orientation-turn"`, `optionPath: "orientation"`으로 거부하고
+  메시지가 full entry의 `editPlot({ target, orientation })`을 가리킨다. Evidence:
+  `test/unit/actions/encodings/histogram-turn.test.js`.
+- 다시 말한 histogram은 요청이 말한 것만 바꾼다: 생략한 방향, bin mode(`maxBins`/`binStep`/`binBoundaries`),
+  `weight`, `stack`은 그대로 유지한다. 한 bin option을 말하면 다른 두 bin option은 사라진다. 두 개 이상을 함께
+  말하면 `encodeHistogram accepts only one of maxBins, binStep, or binBoundaries.`
+  (`code: "invalid-option"`, `optionPath`, `candidates`)다. Histogram plot이 소유한 mark이면 plot record도 같은
+  revision을 기록해 이후 `editPlot`이 encoding과 같은 histogram을 다시 그린다(`editPlot({ maxBins })`도 같은
+  bin-mode 교체 규칙을 따른다). Evidence: `test/unit/actions/encodings/restated-encoders.test.js`.
+- `maxBins`: positive integer, 기본값 `10`; binned position의 `bin.maxBins`로 전달된다.
 - `binStep`, `binBoundaries`: exact-width/explicit-boundary modes이며 maxBins와 mutually exclusive다.
-- `stack`: `"zero" | "normalize" | null`, 기본값 `"zero"`; `encodeY`로 전달된다.
-- `xScale`, `yScale`: optional scale objects이며 각각 child x/y action에 전달된다.
-- `weight`: optional `StatisticalWeight`이며 binned x provenance에 저장된다. Bin extent, every rendered
-  segment mass, stack/group layout, y-scale domain, positive-row selection membership와 semantic value/share
-  labels가 같은 weighted count를 사용한다. 새 encode 호출에서 생략하면 unweighted로 교체된다.
-- Effect: wrapped `encodeX`와 `encodeY`를 원자적으로 결합해 bin/count semantics와 concrete rects를 만든다.
+- `stack`: `"zero" | "normalize" | null`, 기본값 `"zero"`; count position action으로 전달된다.
+- `xScale`, `yScale`: optional scale objects이며 orientation과 무관하게 각각 child x/y action에 전달된다.
+  Binned position scale은 non-point quantitative, count scale은 zero-supporting type이어야 한다.
+- `weight`: optional `StatisticalWeight`이며 binned position provenance에 저장된다. Bin extent, every rendered
+  segment mass, stack/group layout, count-scale domain, positive-row selection membership와 semantic value/share
+  labels가 같은 weighted count를 사용한다. 다시 말한 호출에서 생략하면 유지되고, `weight: undefined`로
+  명시하면 제거된다.
+- Effect: binned position action(vertical `encodeX`, horizontal `encodeY`)과 count position action을 원자적으로
+  결합해 bin/count semantics와 concrete rects를 만든다. Horizontal 결과는 vertical 결과를 x↔y, width↔height로
+  바꾼 것과 같다.
 - Coverage: histogram unit/chart tests가 defaults, stack, bin boundaries, scale rules와 trace hierarchy를 검증한다.
 
 ### Formal values — `encodeHistogram`
 
-- Implemented: `encodeHistogram({ field: FieldName; target?: UserId; coordinate?: UserId; maxBins?: PositiveInteger; binStep?: PositiveFinite; binBoundaries?: readonly [Finite, Finite, ...Finite[]]; stack?: "zero" | "normalize" | null; xScale?: NonPointQuantitativePositionScale; yScale?: NonPointZeroSupportingPositionScale; weight?: StatisticalWeight })`; 세 bin option은 mutually exclusive다.
+- Implemented: `encodeHistogram({ field: FieldName; target?: UserId; coordinate?: UserId; orientation?: "vertical" | "horizontal"; maxBins?: PositiveInteger; binStep?: PositiveFinite; binBoundaries?: readonly [Finite, Finite, ...Finite[]]; stack?: "zero" | "normalize" | null; xScale?: NonPointQuantitativePositionScale; yScale?: NonPointZeroSupportingPositionScale; weight?: StatisticalWeight })`; 세 bin option은 mutually exclusive다.
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
@@ -1065,6 +1260,10 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 - `field`, `target`, `coordinate`
   - ✅ Covered: shortest/inferred call, explicit forwarding, missing/invalid child prerequisites.
+- `orientation`
+  - ✅ Covered: omission→`"vertical"`, `"horizontal"`의 transposed equality(plain/stacked/normalized/grouped/
+    weighted/filtered/faceted), 각 channel의 scale option 유지와 invalid value의 typed refusal. Evidence:
+    `test/unit/actions/charts/horizontal-histogram.test.js`.
 - `maxBins`
   - ✅ Covered: omission→`10`, representative explicit values, invalid through child `encodeX`.
   - ✅ Covered: exact minimum, representative large count, sparse and constant-source bin behavior through shared
@@ -1083,7 +1282,15 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
     inferred guide refresh, explicit guide-value preservation, atomic failure와 primitive/public parity.
 - `weight`
   - ✅ Covered: frequency mass, zero-weight extent/membership, scale and rectangle geometry, facade forwarding,
-    omission removal, invalid fractional/all-zero input and immutable failure.
+    omission keeps the weight, `weight: undefined` removes it, invalid fractional/all-zero input and immutable failure.
+- Restatement
+  - ✅ Covered: omitted field/bins/weight/stack kept, exclusive bin modes, plot record agreement through a later
+    `editPlot`. Evidence: `test/unit/actions/encodings/restated-encoders.test.js`.
+  - ✅ Covered: 다른 `orientation`의 재진술(field 포함/생략)이 `createHistogram` + `editPlot({ orientation })`과
+    같은 bar, 같은 resolved scale을 만드는 것, 되돌리기의 동일성(`maxBins`/`binStep`/`binBoundaries`),
+    stack(`"zero"`/`"normalize"`/`null`)·color·weight·guide 유지, 측정 field scale의 축 이동, 전치와 다른
+    option의 동시 진술, 조립 histogram의 `editPlot({ target, orientation })`, Basic entry의 typed refusal.
+    Evidence: `test/unit/actions/encodings/histogram-turn.test.js`.
 - Evidence: `test/unit/actions/encodings/encode-histogram.test.js`와 histogram chart tests.
 
 ## `encodeDensity`
@@ -1104,12 +1311,21 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - `densityScale`: position scale object, 기본 `{ nice: true, zero: true }`; baseline을 그리기 위해 domain이
   zero를 포함해야 한다.
 - `placement`: 생략 또는 `{ type: "baseline" }`은 기존 baseline이다. Category branch는
-  `{ type: "category", side?, width?, split?, scale? }`를 받는다. `side` default는 `"both"`,
+  `{ type: "category", side?, width?, split?, series?, scale? }`를 받는다. `side` default는 `"both"`,
   `width` default는 `{ band: 0.8, resolve: "shared" }`다. Split은 exactly two value를 left/right 또는
-  top/bottom half로 배치하며 `side`와 mutually exclusive다. Category branch에서 `densityScale`은
+  top/bottom half로 배치하며 `side`와 mutually exclusive다. `series: { field }`는 category·split과 다른 field로
+  (category, series[, split])마다 독립 profile을 계산하고 output row에 series 값을 남긴다; 값 수 제한은 없으며
+  missing series row는 생략한다. Series를 band 안에 나란히 놓는 것은 같은 field의 `encodeXOffset`/`encodeYOffset`이
+  소유한다(offset이 없으면 series profile은 category 중심에 겹친다). Independent width resolve는
+  (category, series[, split]) 단위로 최대값을 찾는다. Category branch에서 `densityScale`은
   category scale과 의미가 겹치므로 거부한다.
 - Effect: density data 생성, layer data rebinding, x/y encoding, optional group encoding, baseline-closed 또는
   category-centered full/half closed area path materialization을 하나의 hierarchy로 수행한다.
+- 이미 density를 그리는 area에 다시 말하면 wrapped `editDensity`로 그 density를 revise한다: 요청이 말한 option만
+  바뀌고 나머지는 유지되며, density plot의 record도 같이 갱신된다. `editDensity`가 받지 않는 생성 전용 option
+  (`as`, `coordinate`, `densityScale`)은 `Density area target "<id>" already draws a density; <options> can only be
+  set when it is created. …` (`code: "invalid-option"`, `optionPath`, `candidates`: 다시 말할 수 있는 option)로
+  거부한다.
 - Limits: `steps <= 10,000`, 전체 non-empty profile output `<= 10,000` rows,
   `validRows * steps <= 10,000,000` work units다.
 - Coverage: density data/mark/chart/guide tests가 두 orientation, grouped/ungrouped, explicit/auto
@@ -1144,6 +1360,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - `placement`
   - ✅ Covered: baseline omission compatibility, full/left/right/top/bottom, split inferred/explicit domain,
     shared/independent width, band containment, category scale, invalid side/split/band/densityScale combinations.
+  - ✅ Covered: `series` per-(category, series) profiles equal to the profiles of that series' rows alone, offset slots
+    and removal (`test/unit/actions/statistics/grouped-distributions.test.js`).
 - Evidence: density encoding/data/mark/chart tests.
 
 ## `editDensity`
@@ -1154,7 +1372,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - 최소 한 density option이 필요하다. `source`와 `field`는 input provenance를 replace하고 `groupBy`는 field 또는
   grouping removal을 뜻하는 `false`를 받는다. 생략한 option과 output fields, densityChannel, coordinate,
   coordinate와 position scale IDs는 기존 provenance와 encoding에서 유지한다. `densityChannel`은 x/y role을
-  교체하고 `valueScale`은 현재 value-axis scale definition을 patch한다. `placement`는
+  교체하고 `valueScale`은 현재 value-axis scale definition을 patch한다. Baseline density에서
+  `densityChannel`을 바꾸면 곡선을 전치한다: value scale definition은 value와 함께 반대 축으로 가고 density
+  scale(zero를 포함하는 linear)이 그 자리에 온다. 결과는 처음부터 그 `densityChannel`로 만든 density와 같고
+  `createDensityPlot`의 `editPlot({ orientation })`과 같은 곡선·scale이다. `encodeDensity`를 다른
+  `densityChannel`로 다시 말해도 같다. `placement`는
   category width/split/scale를 revise하거나 `{ type: "baseline" }`으로 baseline mode를 복원한다.
 - `weight` object는 replace, `false`는 remove이며 omission은 현재 weighted/unweighted state를 보존한다.
 - `${target}DensityDataRevision${n}` ID로 wrapped `createDensityData`를 호출하고 layer data를 explicit
@@ -1184,6 +1406,9 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - `densityChannel`, `valueScale`
   - ✅ Covered: category orientation handoff, stable x/y scale IDs, quantitative definition patch, incompatible
     scale-ID rejection, axes/grid normalization.
+  - ✅ Covered: baseline density의 전치(`editDensity`, field를 말하거나 생략한 `encodeDensity`), 처음부터 그
+    방향으로 만든 density 및 `createDensityPlot` + `editPlot({ orientation })`과의 동일성, 되돌리기, 저자가 준
+    value scale의 축 이동. Evidence: `test/unit/actions/encodings/density-turn.test.js`.
 - `source`, `field`, `groupBy`
   - ✅ Covered: source/field replacement, output field and position identity retention, group add/change/removal,
     category-field reconciliation, grouping-color reassignment/removal, legend cleanup and invalid provenance.
@@ -1214,6 +1439,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - Effect: namespaced immutable derived dataset을 만들고 area layer를 rebind한 뒤 x, folded `[0, 1]` y/y2,
   group과 sign/band color encoding을 명시적으로 작성한다. Concrete result는 ordinary closed path collection이며
   renderer는 Horizon 의미를 알지 않는다. y axis와 legend는 만들지 않고 x axis/grid만 guide-compatible하다.
+- 이미 Horizon을 접는 area에 다시 말하면 wrapped `editHorizon`으로 그 transform을 revise한다: 요청이 말한
+  option만 바뀌고 나머지(bands, palette …)는 유지되며 Horizon plot의 record도 같이 갱신된다.
   전체 run-by-band generated row 수는 최대 `10,000`이며 signed deviation/fold extent가 finite로
   표현되지 않으면 materialization 전에 `RangeError`다.
 - Facet replay: shared y scale이면 parent auto extent를 모든 cell에 고정하고, independent y scale이면 cell마다
@@ -1270,7 +1497,21 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   persistence and shared-scale consumer rematerialization.
 - Evidence: `test/unit/actions/encodings/edit-horizon.test.js`, facet replay tests and stable Horizon chart tests.
 
+## Restated field encoders
+
+`encodeColor`, `encodeStroke`, `encodeSize`, `encodeShape`, `encodeOpacity`, `encodeStrokeWidth`, `encodeStrokeDash`,
+`encodeAngle`, `encodeText`, `encodeGroup`을 `field`(group은 `field`/`fields`)도 상수(`value`, text는 `content`)도 없이
+다시 말하면, 대상 mark가 그 channel에 이미 encode한 field와 그 `fieldType`/`temporalUnit`/`aggregate`를 유지한 채
+요청이 말한 option(palette, scale, format …)만 바꾼다. 예: `encodeColor({ palette: "set2" })`는 같은 field를 다시
+칠한다. 그 channel에 field가 없거나 요청이 target 외에 아무것도 말하지 않으면 기존 문장
+`<encoder> requires exactly one of …`로 거부하며, 이제 `code: "invalid-option"`, `optionPath: "field"`가 붙는다.
+Area plot에 categorical color field를 덧붙이면(`encodeColor`) area가 자기 group이 없을 때 그 color로 series를
+나누어(`group.inferredFrom: "color"`), 같은 color로 만든 area plot과 같은 path를 그린다.
+Evidence: `test/unit/actions/encodings/restated-encoders.test.js`, `test/unit/actions/guides/legend-for-every-mark.test.js`.
+
 ## `encodeColor`
+
+- Full Geo shape/point/line share ordinary and conditional field color and native scale/legend policies; line maps to stroke. Geo point shares ordinary and conditional equal-area `encodeSize`. Exact feature eligibility, join/LOD lifecycle and incompatible policies are owned by [Geographic feature mappings](GEOMETRY.md#feature-color-and-size).
 
 - Tick의 quantitative/temporal color는 row 단위로 기존 scale mapper를 사용해 concrete segment stroke를 칠한다. Quantitative quantize/quantile/threshold와 기존 color gradient/interval/symbols 범례를 재사용한다. Color는 x/y/angle/length/strokeWidth/opacity를 바꾸지 않는다. Tick의 categorical color/aggregate/layout/point-only unknown은 지원하지 않는다.
 - Tick color와 field stroke는 동시에 보유할 수 없다. Color가 있으면 encodeStroke(field/value)와 editTickMark.stroke를 거부한다. 반대 방향도 기존 encoding을 먼저 removeEncoding으로 제거한다. Color assignment는 고정 stroke 설정을 지우며 제거 뒤 기본 Tick 색을 사용한다. 공유 pure color-consumer 정책이 action/rematerialization/persistence의 같은 제약을 소유한다.
@@ -1298,6 +1539,21 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 - User authorization: the requested Fixed/Variable appearance modes approve constant `value` branches
   on the existing encodeColor/encodeSize APIs, following encodeOpacity/encodeStroke vocabulary.
+- Constant color는 mark type과 무관한 한 호출이다: `encodeColor({ value })`는 Bar/Point/Area/Arc/Rect/Text의 fill,
+  Line의 stroke를 바꾸고 기존 color field encoding과 그 legend를 대체한다. Line·Area가 categorical color field로만
+  series를 나누고 있었으면(`group` encoding 없음) 그 field를 `group`으로 옮긴 뒤 color를 제거한다. 따라서 series
+  수와 path는 그대로이고 색만 하나가 된다. 그 밖의 mark(bar, dot, lollipop, box, violin, strip, histogram 등과 series
+  offset으로 나란히 놓인 area)가 plot의 color series(plot 기록의 `color`, `groupBy`·`split`으로 말하지 않은 것)로만
+  나뉘어 있었으면 그 series도 끝난다: `editPlot({ color: false })` 뒤에 constant를 말한 것과 같은 chart이며, 뒤의
+  `switchMark({ to: "pie" })`는 거부할 series가 없다(`releaseEncoding`, `src/actions/encodings/encodedProperty.js`).
+  이 종류들에서 `editPlot`의 `groupBy`/`split`은 `color`와 같은 series로 기록되므로 함께 끝난다. 기록이 `groupBy`로
+  따로 말한 split(area, density, ECDF)이나 `group` encoding은 별개의 결정이라 남는다. Typed editor(`editPointMark({ fill })` 등)가 encoding이 있는 property에
+  constant를 말해도 같은 뜻이다: editor 자신은 `{ reason: "encoded-property", use: "encodeColor" }`(Line은
+  `encodeStroke`)로 거부하고, 공통 recovery가 그 encoding과 legend를 놓아 준 뒤 같은 요청을 다시 말한다
+  (LIFECYCLE.md의 Later statements decide). Color뿐 아니라 stroke·opacity·shape·strokeWidth·strokeDash·size에 같다:
+  `encodeSize` 뒤의 `encodeRadius({ value })`와 conditional size 위의 constant point radius도 size encoding을 대체한다.
+  Evidence: `test/unit/actions/encodings/constant-color-series.test.js`,
+  `test/unit/actions/encodings/constant-replaces-encoding.test.js`.
 - `encodeColor({ value, target? })` assigns one non-empty graphical color string. Exactly one of value/field
   is required; constants reject fieldType, scale, palette, layout, aggregate and temporalUnit. It composes the
   existing wrapped removeEncoding and mark editor, removes only the replaced channel's legend participation,
@@ -1325,7 +1581,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   기존 series마다 값 하나를 요구한다. Continuous color 자체는 grouping을 만들지 않는다. Gradient 및
   discretized legend를 지원하며 temporal은 sequential만 허용한다. Unknown fallback은 Point 전용이다.
 - `target`: point, line, bar, rect, text, arc 또는 area ID; current/unique inference를 지원한다.
-- `fieldType`: `"nominal" | "ordinal" | "quantitative" | "temporal"`; 기본값은 nominal이다.
+- `fieldType`: `"nominal" | "ordinal" | "quantitative" | "temporal"`. 생략하면 aggregate가 있을 때 quantitative,
+  없으면 field 값이 정한다(`inferAppearanceFieldType`, `src/actions/encodings/shared.js`): 행마다 item 하나를 그리는
+  mark(point, rect, text, tick, geo)에서 모든 값이 수인 field는 quantitative, 그 밖은 nominal이다. Row를 series로 묶는
+  mark(bar, line, area, arc, trail)의 color는 그 series를 이름 짓으므로 값과 관계없이 nominal이다. `encodeStroke`와
+  size/opacity(문자 field는 받는 곳에서 nominal)도 같은 helper를 쓴다.
   Ordinal은 숫자를 포함한 ordered category를 categorical palette와 first-appearance domain으로 매핑한다.
 - `layout`: bar는 `"stack" | "fill" | "group" | "overlay" | "diverging"`, area는 group을 제외하고
   `"center"`를 포함한 다섯 layout을 지원한다. Count histogram default는 stack, non-count binned bar default는 overlay, ordinal aggregate bar default는
@@ -1381,7 +1641,7 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ### Formal values — `encodeColor`
 
-- Implemented: `encodeColor({ value: string; target?: UserId } | { field: FieldName; target?: UserId; fieldType?: "nominal" | "ordinal"; layout?: "stack" | "fill" | "group" | "overlay" | "diverging" | "center"; scale?: ColorScale } | { field: FieldName; target?: UserId; fieldType: "quantitative" | "temporal"; aggregate?: AggregateOperation; scale?: SequentialColorScale | DiscretizedColorScale })`; `"center"` is area-only, ordinal supports ordered categorical values including finite numbers, rect supports categorical or continuous fill without layout/aggregate, discretized scales support quantitative point/rect/text/Area consumers and quantitative aggregate bars, `unknown` supports row-owned points and explicit-domain categorical Cartesian lines, and mark compatibility narrows the categorical layout set.
+- Implemented: `encodeColor({ value: string; target?: UserId } | { field: FieldName; target?: UserId; fieldType?: "nominal" | "ordinal"; layout?: "stack" | "fill" | "group" | "overlay" | "diverging" | "center" | "wiggle"; scale?: ColorScale } | { field: FieldName; target?: UserId; fieldType: "quantitative" | "temporal"; aggregate?: AggregateOperation; scale?: SequentialColorScale | DiscretizedColorScale })`; `"center"`/`"wiggle"` are area-only, ordinal supports ordered categorical values including finite numbers, rect supports categorical or continuous fill without layout/aggregate, discretized scales support quantitative point/rect/text/Area consumers and quantitative aggregate bars, `unknown` supports row-owned points and explicit-domain categorical Cartesian lines, and mark compatibility narrows the categorical layout set.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `encodeColor`
@@ -1394,7 +1654,7 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - `aggregate`
   - ✅ Covered: matching-field inheritance, explicit alternate-field aggregate, ambiguous omission and invalid operation.
 - `layout`
-  - ✅ Covered: omission, all six values, bar/area compatibility, normalized, signed and centered baseline policies,
+  - ✅ Covered: omission, all seven values, bar/area compatibility, normalized, signed and centered baseline policies,
     group/overlay zero endpoint, positive/mixed/all-negative/zero partitions, incompatible explicit domain,
     aligned/missing/duplicate center topology, no-auto-opacity overlay, invalid transition atomicity와
     center의 wrapped `layoutSeries` ownership.
@@ -1470,6 +1730,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - Evidence: line-series encoding and scale tests; `test/unit/actions/encodings/ordinal-stroke-dash.test.js` and `test/contracts/ordinal-stroke-dash-types.test.js`.
 
 ## `encodeSize`
+
+- Full Geo point shares the same ordinary and conditional field and CSS-pixel area mapping. Geographic radiusDeg is incompatible; first switch to radiusPx. See [Geographic feature mappings](GEOMETRY.md#feature-color-and-size).
 
 - Signature: `encodeSize({ value, target? } | { field, target?, fieldType?, scale? })`
 - `value`: nonnegative finite graphical area in square pixels, including zero. Exactly one of value/field;
@@ -1584,7 +1846,10 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - 상수로 전환할 때 target이 소유한 opacity legend만 제거하며 다른 layer의 범례는 보존한다.
 - `value`: field와 mutually exclusive인 finite `[0, 1]` number.
 - `field`: value와 mutually exclusive인 quantitative point/rule/line/area/bar/rect field. auto linear range는 `[0.2, 1]`이다.
-- `target`: optional point, rule, line, area, bar 또는 rect ID.
+- `target`: optional point, rule, line, area, bar 또는 rect ID. Constant mode는 Arc target(pie·donut)도 받는다:
+  명시한 target이나 implicit target이 Arc이면 wrapped `editArcMark({ target, opacity })`로 위임하므로 같은 호출이
+  어떤 chart에서도 통한다. Field mode의 Arc는 여전히 지원하지 않는다.
+  Evidence: `test/unit/actions/encodings/constant-opacity-any-mark.test.js`.
 - Effect: constant는 graphical config, field는 semantic encoding과 linear scale을 저장한다. 같은 target에
   다시 호출하면 constant↔field 또는 field↔field를 structural copy로 교체하고 target mark/legend를 rematerialize한다.
 - Line은 final-series grain이며 모든 source row의 field 값이 같아야 한다. Width처럼 implicit grouping을
@@ -1652,7 +1917,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ## `encodeTheta`
 
-- Signature: `encodeTheta({ field, target?, fieldType?, scale?, coordinate?, aggregate?, weight? })`. Point also accepts `datum` instead of field without aggregate/weight; it uses the same type and scale policies.
+- Signature: `encodeTheta({ field?, target?, fieldType?, scale?, coordinate?, aggregate?, weight? })`. `field` is required
+  until theta is encoded; afterwards options stated alone keep the encoded field (`encodeX`의 `field` 규칙). Point also accepts `datum` instead of field without aggregate/weight; it uses the same type and scale policies.
 - Public angle unit은 degree다. 0°는 12시 방향이고 양의 방향은 clockwise다.
 - `fieldType`은 quantitative, temporal, ordinal, nominal을 지원한다. Quantitative는 linear, temporal은 time,
   discrete 값은 point/band scale을 사용한다.
@@ -1673,7 +1939,7 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ### Formal values — `encodeTheta`
 
-- Implemented: `encodeTheta({ field: FieldName; target?: UserId; fieldType?: FieldType; scale?: ThetaScaleOptions; coordinate?: UserId; aggregate?: "count" | "sum"; weight?: FieldName })`; Point datum alternative follows the shared position datum value/type contract.
+- Implemented: `encodeTheta({ field?: FieldName; target?: UserId; fieldType?: FieldType; scale?: ThetaScaleOptions; coordinate?: UserId; aggregate?: "count" | "sum"; weight?: FieldName })`; Point datum alternative follows the shared position datum value/type contract.
 - Theta scale type: `"linear" | "time" | "point" | "band"`.
 - Range: `"auto" | readonly [Finite, Finite]`, with absolute span `<= 360`.
 - Proposed (NOT IMPLEMENTED): —
@@ -1692,6 +1958,7 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 - Signature: `encodeR({ field?, aggregate?: "count" | "sum", mapping?: "area" | "radius-length" | false, target?, fieldType?: "quantitative", scale?, coordinate? })`
 - Point also accepts finite numeric `datum` instead of field, with optional quantitative fieldType and RadiusScaleOptions, without aggregate/mapping.
+- Once the radius is encoded, options stated without `field` or `datum` keep the encoded one (`encodeX`의 `field` 규칙).
 - Radius is semantic Polar position, distinct from graphical `encodeRadius`/`encodePointRadius` glyph size.
 - Auto range is `[0, min(plotWidth, plotHeight) / 2]`. Explicit range values are non-negative logical Canvas
   pixels and must fit current plot bounds.
@@ -1748,8 +2015,9 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 ## `removePointRadius`
 
 - Signature: `removePointRadius({ target? } = {})`.
-- Resolves the current or unique point mark with an explicit constant glyph radius. Missing and ambiguous ownership
-  are errors.
+- Resolves the current or unique point mark with an explicit constant glyph radius. Ambiguous ownership is an error;
+  when no point mark has one, the chart is returned unchanged (LIFECYCLE.md). `removeEncoding({ channel: "radius" })`
+  reaches this action when no mark encodes a Polar radius.
 - Removes only `materializationConfigs.marks[target].radius`, clears the concrete point collection and
   rematerializes it with the theme default radius. Semantic Polar `encoding.radius` is preserved.
 - Field-driven size cannot coexist with the explicit radius and is therefore not changed by this action.
@@ -1878,18 +2146,25 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 ## `layoutSeries`
 
 - Implemented: `layoutSeries({target?,mode}): ChartProgram`. Assignment, full and Basic; Basic supports Bar only
-  and excludes center from its type. Target uses current/unique eligible Bar or Area. Mode is required.
-- Modes: group/stack/fill/overlay/diverging/center. Aggregate/histogram Bar supports all except center;
-  ranged Bar supports overlay only. Raw Area supports all except group, with center vertical only.
+  and excludes center/wiggle from its type. Target uses current/unique eligible Bar or Area. Mode is required.
+- Modes: group/stack/fill/overlay/diverging/center/wiggle. Aggregate/histogram Bar supports all except center/wiggle;
+  ranged Bar supports overlay and group (each interval in its category sub-band, as a grouped box body stands).
+  Raw Area supports all except group, with center vertical only.
   Two-field ribbons only overlay. Density delegates to its existing statistical grain/orientation limits.
   Horizon, Line, Point, Arc, Rect and Rule use their own layout owners and reject this action.
 - Canonical state: `layer.layout.mode`. Identity: `encoding.group` field/fields, in stable first-source appearance.
   Color is appearance and does not reorder the series. Bar color retains its per-aggregate-cell categorical or
   quantitative grain; Area color is constant within a series. Tuple keys never add derived source fields.
-- Stack/fill/center require finite nonnegative values. Diverging accumulates signs separately from zero.
+- Stack/fill/center/wiggle require finite nonnegative values. Diverging accumulates signs separately from zero.
   Fill total zero has zero thickness and domain [0,1]. Center spans ±total/2. Numeric overflow/precision failures
   reject the entire action. Raw Area requires an aligned unique group×position grid and one zero datum endpoint;
   an incomplete simple vertical range can obtain its y2=0 through encodeY2. Missing rows are never synthesized.
+- Wiggle is vertical raw/density Area only, with increasing quantitative or temporal independent positions and no
+  explicit pathOrder. Each connected run starts at baseline 0. For sample j, Δv_i=v_i,j−v_i,j−1 and
+  c_i=Σ(k<i)Δv_k+Δv_i/2; Δbaseline=−Σ(v_i,j·c_i)/Σv_i,j minimizes current-thickness-weighted squared
+  layer-center movement. An all-zero column retains the previous baseline; a shared missing break resets the next
+  run to 0. Input series order and thickness are preserved. Explicit domains must contain every resolved bound.
+  Sample and total cell counts are each bounded by 10,000; finite overflow or unrepresentable positive thickness rejects.
 - Reassignment recomputes scales, geometry, guides and selection. Overlay clears accumulation. Group creates the
   category-axis offset through its existing owner; leaving group removes active offsets and padding. Only an
   automatically generated, unreferenced offset scale is removed; explicit or shared scales are retained.
@@ -1901,13 +2176,16 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   marker. An offset conflicting with an explicit group rejects; independent color remains valid at its cell grain.
 - Removing color preserves group/layout. Removing a group required by active accumulation/grouping rejects;
   first assign overlay. Incomplete lower encodings remain empty rather than silently recreating endpoints.
+- The Area facade reuses this final layout/domain plan before creating children and initializes the same
+  canonical mode before its position assignments. Direct layoutSeries still requires complete positions;
+  same-policy Area consumers retain the existing shared-scale rules.
 - Effects are explicit wrapped semantic/scale/offset/mark/guide owners. Renderers still consume only graphics.
   Every invalid target, mode, grain, shared-scale constraint or downstream guide/selection preflight is immutable.
 
 ### Formal values — `layoutSeries`
 
 - Implemented: `SeriesLayoutOptions = {target?:string; mode:ColorLayout}`.
-- Basic: `BasicSeriesLayoutOptions` excludes center; no encodeLayout alias.
+- Basic: `BasicSeriesLayoutOptions` excludes center/wiggle; no encodeLayout alias.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `layoutSeries`
@@ -1915,7 +2193,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - ✅ Covered: complete mode math and group/stack/group transitions, raw shared breaks, tuple/color independence,
   legacy adapters, automatic/user offset ownership, invalid topology and immutable failures, Basic boundary.
 - Evidence: `test/unit/actions/encodings/series-layout.test.js`, `test/unit/actions/encodings/bar-authoring-order.test.js`,
-  `test/charts/area-layout/`, `test/contracts/area-endpoint-types.test.js`.
+  `test/charts/area-layout/`, `test/charts/streamgraph/`, `test/unit/wiggle-area.test.js`,
+  `test/unit/grammar/stream-baseline.test.js`, `test/contracts/area-endpoint-types.test.js`.
 
 Parallel reencoding은 field identity로 axis component recipe와 explicit title을 보존하며 removed field를 정리한다. 전체/선택 생성 범위와 cleanup은 [Parallel field-axis contract](AXES.md#shared-parallel-field-axis-contract)를 따른다.
 

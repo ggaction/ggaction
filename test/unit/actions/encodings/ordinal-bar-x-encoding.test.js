@@ -125,7 +125,7 @@ test("validates ordinal bar x options before changing the program", () => {
   );
   assert.throws(
     () => program.encodeX({ field: "missing", fieldType: "ordinal" }),
-    /nominal value/
+    /is not a column of the data/
   );
   assert.throws(
     () => program.encodeX({

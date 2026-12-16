@@ -5,6 +5,8 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { getErrorDetails } from "../../../../src/diagnostics.js";
 import { action } from "../../../../src/extension.js";
+import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const rows = [{ group: "A", key: "x", value: 1 }, { group: "A", key: "x", value: 2 },
   { group: "A", key: "y", value: null }, { group: "B", key: "y", value: 4 }];
@@ -75,7 +77,7 @@ test("pivot validates public and generic options atomically, including explicit 
   assert.throws(() => generic.materializePivotData({ id: "generic" }), /already materialized/);
   assert.throws(() => source.createDerivedData({ id: "bad", source: "raw", transform: [{ ...definition, columns: undefined }] }), /array/);
   assert.throws(() => source.createPivotData({ id: "bad", field: "absent", op: "count", columns: [{ value: "x", as: "x" }] }),
-    error => getErrorDetails(error).code === "missing-resource");
+    error => getErrorDetails(error).reason === "field-unavailable" && getErrorDetails(error).candidates.includes("key"));
 });
 
 test("nested pivot creation leaves ownership to its aggregate caller", () => {
@@ -89,11 +91,11 @@ test("nested pivot creation leaves ownership to its aggregate caller", () => {
 
 test("pivot is Full-only and Basic rejects even a valid generic transform", () => {
   const p = basicChart().createData({ id: "raw", values: rows }), before = JSON.stringify(p);
-  assert.equal(p.createPivotData, undefined);
-  assert.equal(p.editPivotData, undefined);
+  assert.equal(hasAction(p, "createPivotData"), false);
+  assert.equal(hasAction(p, "editPivotData"), false);
   assert.equal(p.materializePivotData, undefined);
   assert.throws(() => p.createDerivedData({ id: "wide", source: "raw", transform: data(pivot(), "wide").transform }), /Unsupported dataset transform "pivot"/);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("pivot source revision keeps columns and logical identity and rejects new categories atomically", () => {
@@ -128,10 +130,10 @@ test("pivot aliases follow typed column roles through encodings and reject remov
   assert.throws(() => absent.editPivotData({ target: "wide", columns: [{ value: "x", as: "x" }] }), /Cannot remove referenced/);
 });
 
-test("pivot edit requires dependent recomputation and lookup diamonds materialize once in order", () => {
+test("pivot edit recomputes dependents and lookup diamonds materialize once in order", () => {
   const p = pivot().createComputedData({ id: "left", source: "raw", as: "copy", expression: { field: "value" } })
     .createLookupData({ id: "joined", field: "group", lookup: { data: "wide", key: "group", fields: ["y"], as: ["total"] } });
-  assert.throws(() => p.editPivotData({ target: "wide", op: "count" }), /recompute/);
+  assert.throws(() => p.editPivotData({ target: "wide", op: "count", dependents: "reject" }), /recompute/);
   const edited = p.editPivotData({ target: "wide", op: "count", dependents: "recompute" });
   assert.deepEqual(current(edited, "joined", "lookup").values.map(r => r.total), [1, 1, 1, 1]);
   const next = p.reviseData({ source: "raw", id: "newRaw", values: rows.map(r => ({ ...r, value: r.value === null ? null : r.value + 1 })) });

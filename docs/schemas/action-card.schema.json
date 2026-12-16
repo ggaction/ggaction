@@ -282,6 +282,10 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500
+          },
+          "advanced": {
+            "const": true,
+            "description": "An option an ordinary request never states: a value another call hands over, or a policy whose default is what a chart author wants."
           }
         }
       }

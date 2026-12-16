@@ -1,3 +1,2 @@
-export type CreateHeatmapOptions =
-  | PreGriddedHeatmapOptions
-  | BinnedHeatmapOptions;
+export type CreateHeatmapOptions = WithRoleWords<CreateHeatmapOwnOptions & PlotSummaryRoleWords, "x" | "color",
+  ({ category: PlotCategoryRole; x?: never } | { x: HeatmapCategoryPositionChannel }) & { value: PlotSummarizedMeasureRole; color?: never }>;

@@ -4,7 +4,7 @@ title: Graph Plots
 description: Draw and revise nodes, directed edges, parallel edges and self-loops from an explicit graph layout.
 ---
 
-# Graph plots
+# Graph Plots
 
 Create [observed graph data and a layout](data/source-and-derived.md#observed-graph-data), then draw the stored node positions. Full supports fixed, circular and deterministic force layouts. The [graph tutorial](../tutorials/graphs.md) uses the same program as the browser and renderer examples.
 
@@ -18,6 +18,70 @@ Coordinates are layout-local. Other authored positions, including dormant source
 The node patch cannot be combined with `options` or `order` and does not apply to circular or flow layouts.
 For pointer and keyboard controls, see [node movement](interaction.md#move-graph-nodes-with-pointer-or-keyboard).
 
+
+## Example with real data
+
+<!-- showcase-program:country-similarity-network:start -->
+
+{% include chart-example.html id="country-similarity-network" %}
+
+`createCountrySimilarityNetwork` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
+Draw the returned program with `render` in a browser or `renderToPNG` in Node.
+
+```javascript
+import { chart } from "ggaction";
+
+// Gapminder's six regional clusters, in cluster-number order.
+const REGIONS = ["South Asia", "Europe & Central Asia", "Sub-Saharan Africa", "Americas",
+  "East Asia & Pacific", "Middle East & North Africa"];
+const COLORS = ["#f59e0b", "#3b82f6", "#10b981", "#ef4444", "#8b5cf6", "#ec4899"];
+
+// Each country links to its three nearest neighbors in standardized
+// (life expectancy, fertility) space for 2005.
+export function createCountrySimilarityNetwork(gapminder) {
+  const countries = gapminder
+    .filter(row => row.year === 2005)
+    .map(row => ({
+      country: row.country,
+      region: REGIONS[row.cluster],
+      lifeExpectancy: row.life_expect,
+      fertility: row.fertility
+    }));
+
+  return chart()
+    .createCanvas({ width: 900, height: 640 })
+    .createData({ id: "countries", keyField: "country", values: countries })
+    .createInferredGraphData({
+      id: "similar",
+      data: "countries",
+      nodeKey: "country",
+      ruleId: "three-nearest",
+      rule: "knn",
+      features: ["lifeExpectancy", "fertility"],
+      metric: "euclidean",
+      preprocess: "standardize",
+      attributes: ["region"],
+      options: { k: 3, symmetrize: "union" }
+    })
+    .layoutGraph({ id: "placement", graph: "similar", method: "force", options: { seed: 7, iterations: 400, linkDistance: 70, collisionRadius: 14 } })
+    .createGraphPlot({
+      nodes: {
+        radius: 6,
+        stroke: "#ffffff",
+        strokeWidth: 1,
+        overrides: countries.map(row => ({ key: row.country, fill: COLORS[REGIONS.indexOf(row.region)] }))
+      },
+      edges: { stroke: "#cbd5e1", strokeWidth: 1 },
+      labels: { fontSize: 9, fill: "#334155" }
+    })
+    .createTitle({
+      text: "Countries with similar health and family size, 2005",
+      subtitle: "Each country links to its 3 nearest neighbors in life expectancy and fertility · color: region"
+    });
+}
+```
+
+<!-- showcase-program:country-similarity-network:end -->
 
 ## createGraphPlot
 
@@ -33,6 +97,8 @@ Nodes accept `radius`, `fill`, `stroke`, `strokeWidth`, `opacity`, and `override
 
 Edges accept `stroke`, `strokeWidth`, `opacity`, `parallelGap`, `loopRadius`, `arrowSize`, and `arrows`. Defaults are #94a3b8, 1.5, 1, 16, 20, 8 and `"auto"`. Auto arrows follow graph direction; true forces arrows and false hides them. Dimensions are nonnegative finite pixel values. Opacity is in [0,1]. Parallel edges retain separate curved routes in source order; self-loops remain visible. A directed edge and its arrow share one logical identity.
 
+A plot admits up to 10,000 concrete graphics by default, counting each node body, each label and two per edge. Set `maxItems` to an integer from 1 to 100,000 to state a larger or smaller capacity explicitly; editing and saved charts keep it, and graph animation keeps the default limit.
+
 ## editGraphPlot
 
 ```typescript
@@ -43,7 +109,9 @@ Chart authoring. Apply a nonempty patch to layout binding, placement, node/edge 
 
 ## Stored edge routes
 
-Set `routes` to an [edge route resource](edge-routes.md) from the same graph and layout. Omission preserves an edited plot’s binding; `routes:false` restores native curves. Bundled paths retain original edge identities and row membership. Native `parallelGap` and `loopRadius` apply after routes are detached.
+Set `routes` to an [edge route resource](edge-routes.md) from the same graph and layout. Omission preserves an edited plot’s binding; `routes:false` restores native curves. Bundled paths retain original edge identities and row membership. [Explicit bounded execution](edge-routes.md#explicit-bounded-execution) prepares version 2 routes with required worker budgets and deadlines. Native `parallelGap` and `loopRadius` apply after routes are detached.
+
+When a version 2 route depends on the graph or its layout, call `editGraphData`, `editInferredGraphData` or `editLayout` through `prepareGraphEdgeRoutes({kind:"update", edit:{action, args}})` and [`applyGraphEdgeRoutesUpdate`](edge-routes.md#applygraphedgeroutesupdate); a direct call fails with "Bounded routes require prepareGraphEdgeRoutes and authentic prepared application." To draw world-space routes on a map, convert them with [`createGeoRouteData`](geometry.md#creategeoroutedata).
 
 ## Labels and identity
 
@@ -51,7 +119,7 @@ Labels are disabled by default. `labels:{}` displays original node keys; `labels
 
 Overrides must initially name existing distinct keys. A later source revision can make a stored override dormant. Inspection reports `orphan-style`, and only the same typed key can regain that style. Number `1` and string `"1"` remain different.
 
-Selection fields include `kind:"node"|"edge"`, `key`, and node attributes as `attribute:<name>`. Edges additionally expose sourceKey, targetKey, weight, origin, directed and ruleId. Node degree/incoming/outgoing fields describe retained adjacency. Exact source rows distinguish the node and edge tables. An edge selection includes its arrow; a node selection includes its label.
+Selection fields include `kind:"node"|"edge"`, `key`, and node attributes as `attribute:<name>`; an attribute whose name is not one of the graph's own fields is also selected by its plain name, and a plain name that means both is refused with `reason: "ambiguous-field"`. Edges additionally expose sourceKey, targetKey, weight, origin, directed and ruleId. Node degree/incoming/outgoing fields describe retained adjacency. Exact source rows distinguish the node and edge tables. An edge selection includes its arrow; a node selection includes its label.
 
 Highlight `color` or `stroke` changes node borders, edge paths and arrow fill; label paint stays readable. Opacity and offset affect every component of the selected item. Fill, size, shape, fontSize and strokeDash highlights are unsupported. Use node style edits to change node fill or radius. Removing a highlight restores the current baseline.
 
@@ -79,7 +147,7 @@ graph works with the same `layoutGraph` and `createGraphPlot` actions.
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Runnable complete example.** Runs as written with ggaction installed.
 
 <!-- snippet-context:end -->
 
@@ -140,10 +208,183 @@ refresh dependent inferred graphs; layout, canvas, and paint edits preserve the
 topology. `candidateGraph: null` removes a candidate input, so provide metric
 features in the same edit when switching to a complete metric MST.
 
+`maxNodes` and `maxEdges` each default to 10,000. Explicit values apply to source
+preparation, generated relationships, revisions, and restore. An MST candidate
+uses its own stored capacity; the inferred output uses its own edge limit.
+These capacities do not increase the computation work budget or graphical item
+limits. A request that exceeds either applicable limit fails without changing
+the previous program.
+
+For an explicitly larger inference workload, set
+`execution: { policy: "bounded-inference@1", maxWork: 100000000, maxBytes: 134217728 }`.
+Both limits must be positive safe integers, at most the values shown. `maxWork`
+uses the existing work units within each inference operation; it is not a count
+of CPU instructions or a time guarantee. Omitting `execution` retains the
+original 10-million-unit limit. The definition, edits, source revisions, and
+restore preserve the explicit policy. A candidate graph is validated with its
+own stored policy.
+
+`maxBytes` bounds the encoded input and normalized result separately, including
+typed values and diagnostics. It does not bound total JavaScript heap use.
+Graphical item limits and layout or route computation limits remain separate.
+Large inference results do not imply support for rendering the entire graph or
+meeting a latency target. Ordinary inference action calls remain synchronous.
+
 Inference supports the Full entry point. Resource-backed graph plots currently
 reject automatic facet partitioning. Mark filtering keeps the inferred topology;
 create an explicitly filtered dataset and a separate inferred graph when you need
 recomputation.
+
+## Prepare inference in a worker
+
+`ggaction/graph` exports three inference helpers (route helpers are described in [Edge routes](edge-routes.md#prepare-in-a-worker)):
+`createGraphInferenceExecutor({ createWorker })`, `computeGraphInference(job, signal?)`,
+and `prepareInferredGraphData(program, request, { executor, requestToken, signal? })`.
+The request is `{ kind: 'create', ...createOptions }` or `{ kind: 'edit', ...editOptions }`.
+Only a settled Full program can prepare inference. The ordinary create/edit methods
+remain synchronous.
+
+A worker factory is required. Each request owns one fresh worker, and an executor
+accepts one pending request; another request fails instead of joining a queue.
+There is no result cache. The worker must call `computeGraphInference` with the
+unchanged job and return its completion. The host supplies this trusted computation
+provider; the library checks the result's shape and consistency, not that the computation itself is correct.
+The library validates the complete model, source binding, metric weights and
+saved diagnostics before exposing a prepared handle.
+
+### Run inference in a browser worker
+
+In a browser, the worker is two lines. Save it as `inference-worker.js` beside
+the page's module:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `self` from that setup.
+
+<!-- snippet-context:end -->
+
+```javascript
+import { computeGraphInference } from "ggaction/graph";
+self.onmessage = ({ data: { job } }) => self.postMessage(computeGraphInference(job));
+```
+
+The page creates the executor with a module `Worker`, prepares the graph off
+the main thread, and applies it. Bundlers such as Vite recognize
+`new Worker(new URL(..., import.meta.url), { type: "module" })` and bundle the
+worker file with its `ggaction/graph` import:
+
+```html
+<canvas id="chart" aria-label="Network of countries linked to their nearest neighbors"></canvas>
+```
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use this section's HTML and module with inference-worker.js beside them, and serve gapminder.json from the site root.
+
+<!-- snippet-context:end -->
+
+```javascript
+import { chart, render } from "ggaction";
+import { createGraphInferenceExecutor, prepareInferredGraphData } from "ggaction/graph";
+
+const rows = await fetch("/gapminder.json").then(response => response.json());
+const countries = rows.filter(row => row.year === 2005);
+
+const base = chart()
+  .createCanvas({ width: 640, height: 480 })
+  .createData({ id: "countries", keyField: "country", values: countries });
+const executor = createGraphInferenceExecutor({
+  createWorker: () => new Worker(new URL("./inference-worker.js", import.meta.url), { type: "module" })
+});
+let program;
+try {
+  const prepared = await prepareInferredGraphData(base, {
+    kind: "create", id: "similar", nodeKey: "country", ruleId: "nearest",
+    rule: "knn", features: ["life_expect", "fertility"], metric: "euclidean",
+    preprocess: "standardize", options: { k: 3, symmetrize: "union" }
+  }, { executor, requestToken: "similar-1" });
+  program = base
+    .createInferredGraphData({ prepared, requestToken: "similar-1" })
+    .layoutGraph({ id: "placement", method: "force", options: { seed: 7, linkDistance: 60 } })
+    .createGraphPlot({ labels: { fontSize: 9 } });
+} finally {
+  executor.dispose();
+}
+render(program, document.querySelector("#chart").getContext("2d"));
+```
+
+The same pattern works for edge routes with `createGraphRouteExecutor` and a
+worker that calls `computeGraphEdgeRoutesAsync`; see
+[edge routes](edge-routes.md).
+
+### Run inference in a Node.js worker
+
+This complete Node ES-module example uses the adjacent
+[`inference-worker.mjs`](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/graph-inference/worker.mjs) file. Save that
+worker beside the host module. In a browser, use a module `Worker` directly as the
+factory result and have its message handler call the same `computeGraphInference`;
+Node-specific worker adapters are not needed in the browser.
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Runs as written with ggaction installed.
+
+<!-- snippet-context:end -->
+
+```javascript
+import { Worker } from 'node:worker_threads';
+import { chart } from 'ggaction';
+import { createGraphInferenceExecutor, prepareInferredGraphData } from 'ggaction/graph';
+
+const base = chart().createData({ id: 'points', keyField: 'id', values: [
+  { id: 'a', x: 0 }, { id: 'b', x: 1 }, { id: 'c', x: 4 }
+] });
+const executor = createGraphInferenceExecutor({ createWorker() {
+  const worker = new Worker(new URL('./inference-worker.mjs', import.meta.url));
+  const listeners = new Map();
+  return {
+    postMessage(message) { worker.postMessage(message); },
+    addEventListener(type, listener) {
+      const wrapped = value => listener(type === 'message' ? { data: value } : { error: value });
+      listeners.set(listener, wrapped); worker.on(type, wrapped);
+    },
+    removeEventListener(type, listener) {
+      worker.off(type, listeners.get(listener)); listeners.delete(listener);
+    },
+    terminate() { void worker.terminate(); }
+  };
+} });
+let program;
+try {
+  const prepared = await prepareInferredGraphData(base, {
+    kind: 'create', id: 'neighbors', nodeKey: 'id', ruleId: 'nearest',
+    rule: 'knn', features: ['x'], metric: 'manhattan', options: { k: 1 }
+  }, { executor, requestToken: 'neighbors-1' });
+  program = base.createInferredGraphData({ prepared, requestToken: 'neighbors-1' });
+} finally {
+  executor.dispose();
+}
+```
+
+Preparation does not change the program or its trace. Apply the authentic handle
+with the exact original receiver, action kind and request token. Prepared application
+accepts only `prepared` and `requestToken`; it cannot be mixed with ordinary source
+or edit fields. A changed or restored program, another token, or a cloned handle
+fails. Prepared edits run the existing dependency refresh and remain atomic on failure.
+Stored resources contain no worker, promise, request token or handle.
+
+Pass an `AbortSignal` to cancel preparation. Cancellation and `dispose()` terminate
+the request's worker and remove its listeners once; late messages cannot publish
+results. Disposing twice is harmless, and a disposed executor rejects new work.
+An aborted signal takes precedence over inspecting job input. A prepared handle
+remains revocable by its original signal until application.
+
+Each encoded job and completion is limited to 128 MiB, or the smaller explicit
+`execution.maxBytes`. The existing inference work and capacity policies still apply.
+These are admission bounds, not total heap or latency guarantees. Worker startup,
+message copying, main-thread input preparation, result validation and the explicit
+commit remain real costs. Source data revisions still update the graph synchronously;
+preparation does not turn them into asynchronous updates.
 
 ## Outlines and shadows
 

@@ -56,26 +56,6 @@ export const powerXOptions = {"target": "power", "lower": "lo", "upper": "hi", "
 export const powerYOptions = {"target": "power", "lower": "bottom", "upper": "top", "scale": {"id": "y", "domain": [0, 270]}};
 export const powerColorOptions = {"target": "power", "field": "value", "fieldType": "quantitative", "scale": {"id": "powerColor", "domain": [-2, 2], "range": ["blue", "red"], "interpolate": "rgb"}};
 export const powerEditOptions = {"target": "power", "type": "pow", "exponent": 3};
-export const publicCalls = [
-  { op: "createCanvas", args: layout },
-  { op: "createData", args: gamma1DataOptions },
-  { op: "createRectMark", args: gamma1MarkOptions },
-  { op: "encodeXRange", args: gamma1XOptions },
-  { op: "encodeYRange", args: gamma1YOptions },
-  { op: "encodeColor", args: gamma1ColorOptions },
-  { op: "createData", args: gamma22DataOptions },
-  { op: "createRectMark", args: gamma22MarkOptions },
-  { op: "encodeXRange", args: gamma22XOptions },
-  { op: "encodeYRange", args: gamma22YOptions },
-  { op: "encodeColor", args: gamma22ColorOptions },
-  { op: "editColorScale", args: gamma22EditOptions },
-  { op: "createData", args: powerDataOptions },
-  { op: "createRectMark", args: powerMarkOptions },
-  { op: "encodeXRange", args: powerXOptions },
-  { op: "encodeYRange", args: powerYOptions },
-  { op: "encodeColor", args: powerColorOptions },
-  { op: "editColorScale", args: powerEditOptions }
-];
 export function createColorControls() {
   return chart()
     .createCanvas(layout)
@@ -100,8 +80,6 @@ export function createColorControls() {
 
 export const zeroGammaEditOptions = { target: "gamma22", gamma: 0 };
 export const belowZeroGammaEditOptions = { target: "gamma22", gamma: -0.1 };
-export const zeroGammaPublicCalls = [...publicCalls, { op: "editColorScale", args: zeroGammaEditOptions }];
-export const belowZeroGammaPublicCalls = [...publicCalls, { op: "editColorScale", args: belowZeroGammaEditOptions }];
 export function createZeroGammaControls() {
   return createColorControls().editColorScale(zeroGammaEditOptions);
 }

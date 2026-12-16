@@ -25,13 +25,14 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editSemantic"
   ],
   "editableVia": [
-    "editCoordinate"
+    "editCoordinate",
+    "removeCoordinate"
   ],
   "supports": {
     "entryPoints": [
@@ -79,6 +80,15 @@
     "editCoordinate({ target, polarFrame: { center?, radius? } | \"auto\" })"
   ],
   "snippet": "program.editCoordinate({ target: \"polar\", polarFrame: { center: { x: 0.25, y: 0.5 }, radius: { unit: \"fraction\", value: 0.8 } } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Coordinate id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editCoordinate option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, aspect, polarFrame, projection)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editcoordinate"
 }

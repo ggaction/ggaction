@@ -49,18 +49,29 @@
     {
       "name": "prepared",
       "required": true,
-      "type": "PreparedFontResource<\"replace\">"
+      "type": "PreparedFontResource<\"replace\">",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": true,
-      "type": "string"
+      "type": "string",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "replaceFontResource({ prepared, requestToken })"
   ],
   "snippet": "program.replaceFontResource({ prepared: preparedFontReplace, requestToken: \"current\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"prepared\": Expected an authentic prepared font resource.",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown replaceFontResource option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#replacefontresource"
 }

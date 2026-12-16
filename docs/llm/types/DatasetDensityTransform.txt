@@ -8,7 +8,7 @@ export interface DatasetDensityTransform {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
   as: readonly [string, string];
   resolve: "shared";
   placement?: {
@@ -20,6 +20,7 @@ export interface DatasetDensityTransform {
       readonly band: number;
       readonly resolve: DensityWidthResolution;
     };
+    readonly series?: { readonly field: string };
     readonly split?: {
       readonly field: string;
       readonly domain?: readonly [unknown, unknown];
@@ -37,6 +38,7 @@ export interface DatasetDensityTransform {
         readonly bandwidth?: never;
         readonly bandwidths: readonly {
           readonly group?: unknown;
+          readonly series?: unknown;
           readonly split?: unknown;
           readonly bandwidth: number;
         }[];

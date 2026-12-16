@@ -1,12 +1,22 @@
 export interface CanvasOptions {
+  /**
+   * Outer width of the whole figure. A facet, grid or repeat keeps its chart's width as the
+   * whole figure and shares it among the cells; a width asked of a composition is its whole figure.
+   */
   width?: number;
+  /** Outer height of the whole figure, with the same meaning as `width`. */
   height?: number;
   background?: string;
-  margin?: number | Partial<Record<"top" | "right" | "bottom" | "left", number>>;
+  margin?: number | "auto" | Partial<Record<"top" | "right" | "bottom" | "left", number | "auto">>;
   /** Preserve outer dimensions and authored margins while reserving guide lanes. False disables. */
   responsive?: false | ResponsiveCanvasOptions;
   /** Exact inner dimensions with automatic outer guide margins; false disables this mode. */
   plot?: { width: number; height: number } | false;
+  /**
+   * What a fixed-size Canvas does when guides do not fit its margins. "auto" (default) keeps the
+   * outer size and takes the space from the plot; "strict" keeps the margins exact and rejects the edit.
+   */
+  layout?: "auto" | "strict";
   /** Optional inner plot outline. Defaults off; an object replaces the complete style on edit. */
   plotBorder?: false | {
     /** Non-empty color string. Defaults to #ddd. */

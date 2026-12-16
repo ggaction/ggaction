@@ -1,3 +1,5 @@
+import { createTablePlot, editTablePlot } from "./table.js";
+import { createTrailPlot, editTrailPlot } from "./trail.js";
 import { createWaterfallPlot, editWaterfallPlot } from "./waterfall.js";
 import { applyWaterfallMark, materializeWaterfallPlot } from "../marks/waterfall.js";
 import { createOHLCPlot, editOHLCPlot } from "./ohlc.js";
@@ -7,6 +9,10 @@ import { applyPyramidMark, materializePyramidPlot } from "../marks/pyramid.js";
 import { createRosePlot, createRadialBarPlot } from "./radial.js";
 import { createAreaPlot } from "./area.js";
 import { createHeatmap } from "./heatmap.js";
+import { switchCategoryMark } from "./switchCategoryMark.js";
+import { editPlot, registerPlotEncodingRules, switchMark } from "./plots.js";
+import { registerUndefinedStatisticRefusal } from "./undefinedStatistic.js";
+import { registerFrameRefusal } from "./frameRefusal.js";
 import { createBarPlot } from "./bar.js";
 import { createHistogram } from "./histogram.js";
 import { createLinePlot } from "./line.js";
@@ -28,12 +34,19 @@ import { createBeeswarmPlot } from "./beeswarm.js";
 import { createRaincloudPlot, editRaincloudPlot } from "./raincloud.js";
 
 export function registerChartActions(ProgramClass) {
+  Object.assign(ProgramClass.prototype, { createTablePlot, editTablePlot, createTrailPlot, editTrailPlot });
   Object.assign(ProgramClass.prototype, { createWaterfallPlot, editWaterfallPlot, applyWaterfallMark, materializeWaterfallPlot });
   Object.assign(ProgramClass.prototype, { createOHLCPlot, editOHLCPlot, applyOHLCMark, materializeOHLCPlot });
   Object.assign(ProgramClass.prototype, { createPyramidPlot, editPyramidPlot, applyPyramidMark, materializePyramidPlot });
   ProgramClass.prototype.createRosePlot = createRosePlot;
   ProgramClass.prototype.createRadialBarPlot = createRadialBarPlot;
   ProgramClass.prototype.createAreaPlot = createAreaPlot;
+  ProgramClass.prototype.switchCategoryMark = switchCategoryMark;
+  ProgramClass.prototype.editPlot = editPlot;
+  ProgramClass.prototype.switchMark = switchMark;
+  registerPlotEncodingRules();
+  registerUndefinedStatisticRefusal();
+  registerFrameRefusal();
   ProgramClass.prototype.createBarPlot = createBarPlot;
   ProgramClass.prototype.createHeatmap = createHeatmap;
   ProgramClass.prototype.createHistogram = createHistogram;

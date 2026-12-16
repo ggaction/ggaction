@@ -1,3 +1,7 @@
+import { encodedProperty } from "./encodedProperty.js";
+import { restateEncodedField } from "./shared.js";
+import { valueOrField, annotateError } from "../../core/diagnostics.js";
+import { validateGeoEncodingChannel } from "../../grammar/geo/encoding.js";
 import { validatePointShape } from "../../grammar/pointShapes.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
 import { removeEncoding } from "./remove.js";
@@ -5,7 +9,7 @@ import { canMaterializeBar } from "../../materialization/marks/index.js";
 import { action } from "../../core/action.js";
 import { validatePathSeriesAppearance } from "../../grammar/pathSeries.js";
 import { validatePathGroupAppearance } from "../../materialization/marks/grouping.js";
-import { assertEncodingSelectionCompatibility } from "../../materialization/selection/compatibility.js";
+import { assertEncodingReleasable } from "./shared.js";
 import {
   readScaleField,
   validateOpacityValue
@@ -16,6 +20,7 @@ import {
 } from "../scales/definitions.js";
 import {
   findLayer,
+  selectImplicitLayer,
   resolveEligibleLayer
 } from "../../selectors/layers.js";
 import {
@@ -23,6 +28,7 @@ import {
   releaseDetachedEncodingScale,
   applyDetachedScaleRematerialization,
   clearMarkGraphic,
+  inferAppearanceFieldType,
   rematerializeEncoding,
   resolveReassignmentScaleOptions,
   resolveTarget,
@@ -46,9 +52,10 @@ function encodeAppearanceField(program, channel, args, operation) {
     APPEARANCE_MARK_TYPES[operation],
     "point mark"
   );
+  if (layer.mark.type === "geo") validateGeoEncodingChannel(layer, channel);
   const fieldTypes = channel === "shape" ? ["nominal"] : ["quantitative", "nominal", "ordinal"];
   const dataset = applyRequestedItemMissingPolicy(layer, sourceDataset, args.field);
-  const fieldType = args.fieldType ?? fieldTypes[0];
+  const fieldType = args.fieldType ?? inferAppearanceFieldType(layer, dataset.values, args.field, channel, fieldTypes, args.scale);
   if (!fieldTypes.includes(fieldType)) {
     throw new Error(`${operation} requires a ${fieldTypes.join(" or ")} field.`);
   }
@@ -100,14 +107,13 @@ const encodeRadius = /* @__PURE__ */ action(
     );
 
     if (!Number.isFinite(args.value) || args.value < 0) {
-      throw new RangeError(
-        "encodeRadius requires a non-negative finite value."
-      );
+      throw annotateError(new RangeError("encodeRadius requires a non-negative finite value."),
+        { optionPath: "value", expected: "non-negative finite number" });
     }
 
     const layer = findLayer(this, target);
     if (layer.encoding?.size !== undefined || layer.conditionals?.size !== undefined) {
-      throw new Error("encodeRadius cannot be combined with a size encoding.");
+      throw encodedProperty("encodeRadius cannot be combined with a size encoding.", layer, ["size"]);
     }
     const baseline = layer.conditionals?.pointRadius === undefined ? this : this.editSemantic({ property: `layer[${target}].conditionals.pointRadius`, remove: true });
     return baseline
@@ -160,9 +166,10 @@ const encodeSize = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, [...FIELD_OPTIONS, "value"], "encodeSize");
+    args = restateEncodedField(this, args, "size", { types: APPEARANCE_MARK_TYPES.encodeSize, options: FIELD_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
-      throw new Error("encodeSize requires exactly one of value or field.");
+      throw valueOrField("encodeSize");
     }
     if (hasValue) {
       if (args.fieldType !== undefined || args.scale !== undefined) {
@@ -174,6 +181,10 @@ const encodeSize = /* @__PURE__ */ action(
       const { id: target, layer } = resolveTarget(this, args.target, APPEARANCE_MARK_TYPES.encodeSize, "point mark");
       const next = layer.encoding?.size === undefined ? this
         : removeEncoding.call(this, { target, channel: "size" });
+      if (layer.mark.type === "geo") {
+        validateGeoEncodingChannel(layer, "size");
+        return next.editGeoPointMark({ target, radiusPx: Math.sqrt(args.value / Math.PI) });
+      }
       return next.encodeRadius({ target, value: Math.sqrt(args.value / Math.PI) });
     }
     return encodeAppearanceField(this, "size", args, "encodeSize");
@@ -187,9 +198,10 @@ const encodeShape = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, [...FIELD_OPTIONS, "value"], "encodeShape");
+    args = restateEncodedField(this, args, "shape", { types: APPEARANCE_MARK_TYPES.encodeShape, options: FIELD_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
-      throw new Error("encodeShape requires exactly one of value or field.");
+      throw valueOrField("encodeShape");
     }
     if (hasValue) {
       if (args.fieldType !== undefined || args.scale !== undefined) {
@@ -231,6 +243,14 @@ function withoutConstantOpacity(program, target) {
   return program._withMarkConfig(target, config);
 }
 
+function constantArcTarget(program, target) {
+  if (target !== undefined && typeof target !== "string") return undefined;
+  const layer = target !== undefined ? findLayer(program, target) : selectImplicitLayer(program,
+    program.semanticSpec.layers.filter(candidate =>
+      candidate.mark?.type === "arc" || APPEARANCE_MARK_TYPES.encodeOpacity.includes(candidate.mark?.type)));
+  return layer?.mark?.type === "arc" ? layer.id : undefined;
+}
+
 const encodeOpacity = /* @__PURE__ */ action(
   {
     op: "encodeOpacity",
@@ -238,13 +258,23 @@ const encodeOpacity = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, OPACITY_OPTIONS, "encodeOpacity");
+    args = restateEncodedField(this, args, "opacity", { types: APPEARANCE_MARK_TYPES.encodeOpacity, options: OPACITY_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {
-      throw new Error("encodeOpacity requires exactly one of value or field.");
+      throw valueOrField("encodeOpacity");
     }
     if (hasValue && (args.fieldType !== undefined || args.scale !== undefined)) {
       throw new Error("Constant opacity does not accept fieldType or scale.");
+    }
+    if (hasValue) {
+      // One opacity for a pie or donut is a property of its arcs: the same
+      // call works whatever mark the chart draws.
+      const arc = constantArcTarget(this, args.target);
+      if (arc !== undefined) {
+        validateOpacityValue(args.value, "encodeOpacity");
+        return this.editArcMark({ target: arc, opacity: args.value });
+      }
     }
     const { id: target, dataset: sourceDataset, layer } = resolveTarget(
       this,
@@ -254,7 +284,7 @@ const encodeOpacity = /* @__PURE__ */ action(
     );
     if (hasValue) {
       validateOpacityValue(args.value, "encodeOpacity");
-      assertEncodingSelectionCompatibility(this, target, ["opacity"]);
+      assertEncodingReleasable(this, target, ["opacity"]);
       const config = withoutConstantOpacity(this, target).markConfigs[target];
       const withoutLegend = this.guideConfigs.legend?.opacity?.target === target
         ? this.removeOpacityLegend()

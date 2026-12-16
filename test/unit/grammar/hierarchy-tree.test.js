@@ -3,11 +3,13 @@ import test from "node:test";
 import { normalizeHierarchyNodes } from "../../../src/grammar/hierarchy/normalize.js";
 import { layoutHierarchyTree } from "../../../src/grammar/hierarchy/tree.js";
 import { naiveHierarchyTree } from "../../oracles/hierarchy-tree.js";
+import { within } from "../../support/numeric-assertions.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 
 const options = { nodeSize: [2, 4], siblingGap: 2, depthGap: 6, orientation: "vertical" };
 const model = parents => normalizeHierarchyNodes(parents.map((parentKey, key) => ({ key, parentKey, value: 1 })));
 const positions = result => result.nodes.map(({ x, y }) => [x, y]);
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 1e-10 * Math.max(1, Math.abs(expected)), `${actual} != ${expected}`);
+const close = within(1e-10, { relative: true });
 
 test("tidy tree has literal sibling centers, parent midpoints and depth spacing", () => {
   const hierarchy = model([null, 0, 0, 1, 1]);
@@ -83,7 +85,7 @@ test("tree scaling and translation-free input identity preserve contour relation
   assert.ok(Object.isFrozen(result) && Object.isFrozen(result.nodes) && Object.isFrozen(result.nodes[0]) && Object.isFrozen(result.options.nodeSize));
   const scaled = layoutHierarchyTree(hierarchy, { ...options, nodeSize: [4, 8], siblingGap: 4, depthGap: 12 });
   assert.deepEqual(positions(scaled), positions(result).map(([x, y]) => [2 * x, 2 * y]));
-  assert.equal(JSON.stringify(hierarchy), before);
+  assertStateUnchanged(hierarchy, before);
 });
 
 test("tree rejects invalid layout options, malformed models and finite overflow without changing input", () => {
@@ -105,7 +107,7 @@ test("tree rejects invalid layout options, malformed models and finite overflow 
   assert.throws(() => layoutHierarchyTree(model([null, 0, 0, 0]), extreme), /finite/);
   assert.throws(() => layoutHierarchyTree(null, options));
   assert.throws(() => layoutHierarchyTree(hierarchy, null));
-  assert.equal(JSON.stringify(hierarchy), before);
+  assertStateUnchanged(hierarchy, before);
 });
 
 test("tree charges layout work cumulatively after shared model validation", () => {

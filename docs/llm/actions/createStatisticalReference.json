@@ -36,7 +36,9 @@
     "createReferenceLine",
     "createReferenceBand"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "removeStatisticalReference"
+  ],
   "supports": {
     "entryPoints": [
       "default"
@@ -55,7 +57,7 @@
   "inference": [
     {
       "input": "source",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "target",
@@ -81,18 +83,19 @@
     },
     {
       "name": "source",
-      "required": true,
-      "type": "string"
+      "required": false,
+      "type": "string | undefined"
     },
     {
       "name": "axis",
-      "required": true,
-      "type": "\"x\" | \"y\""
+      "required": false,
+      "type": "\"x\" | \"y\" | undefined"
     },
     {
       "name": "population",
       "required": false,
-      "type": "\"boundData\" | \"visibleItems\" | undefined"
+      "type": "\"boundData\" | \"visibleItems\" | undefined",
+      "advanced": true
     },
     {
       "name": "field",
@@ -209,6 +212,15 @@
     "createStatisticalReference({ source, axis, statistic?, statistics? })"
   ],
   "snippet": "program.createStatisticalReference({ source: \"points\", axis: \"y\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"source\" (from createReferenceLine): createReferenceLine statistical source must be a mark id, and this chart has no mark to read.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createStatisticalReference option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, axis, population, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createstatisticalreference"
 }

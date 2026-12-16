@@ -7,10 +7,11 @@ import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
 import { resolveFacetProgramLayout } from "../../../../src/materialization/facets.js";
 import { createRegionChart } from "../../../../examples/facet-header-rotation/program.js";
 import { createFacetFieldTitles } from "../../../../examples/facet-field-titles/program.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const items = p => p.graphicSpec.objects[`${p.compositionSpec.id}-headers`].items;
 const config = p => p.materializationConfigs.facets[p.compositionSpec.id].headers;
-const close = (a, b) => assert(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const close = within(1e-9);
 const unit = () => createRegionChart().editCanvas({ margin: 80 });
 const facet = (side = "left", title = { text: "Region" }, extra = {}) => unit().facet({
   field: "region", columns: 1, ...extra, headers: { column: { side, offset: 40, ...(title === undefined ? {} : { title }) } }
@@ -85,12 +86,29 @@ test("invalid title shapes, roles, values and empty edits reject atomically", ()
   assert.throws(() => facet("left", { fontSize: 12 }), /text/);
 });
 
-test("title collision, insufficient along span and overflow reject without mutating ancestors", () => {
+test("insufficient along span and overflow reject without mutating ancestors; a title offset is a minimum", () => {
   const p = createFacetFieldTitles(), before = serializeProgram(p);
-  for (const title of [{ offset: 35, alongOffset: -42.5 }, { alongOffset: 1000 }, { text: "Region".repeat(50) }]) {
+  for (const title of [{ alongOffset: 1000 }, { text: "Region".repeat(50) }]) {
     assert.throws(() => p.editFacetHeaders({ role: "column", title }), /space|text|Canvas/);
     assert.equal(serializeProgram(p), before);
   }
+  // A title written into the lane of the headers it names stands out past
+  // them; the written offset is kept as the author's intent.
+  const moved = p.editFacetHeaders({ role: "column", title: { offset: 35, alongOffset: -42.5 } });
+  assert.deepEqual(config(moved).column.title, { text: "Region", offset: 35, alongOffset: -42.5 });
+  const bounds = items(moved).map(item => ({ text: item.properties.text, ...resolveTextBounds(item.properties) }));
+  const region = bounds.find(item => item.text === "Region");
+  for (const header of bounds.filter(item => item !== region)) assert.ok(region.right <= header.left);
+  assert.ok(region.left >= 0);
+  assert.equal(serializeProgram(p), before);
+  // Panels that asked for exact layout keep the written offset and refuse the collision.
+  const strict = createRegionChart().editCanvas({ layout: "strict", margin: { left: 80, top: 20, right: 15, bottom: 30 } })
+    .facet({ field: "region", columns: 1, headers: { fontSize: 12, fontWeight: 400,
+      column: { side: "left", offset: 35, rotation: -Math.PI / 2 } } })
+    .editFacetGuides({ axes: "outer", legend: false })
+    .editCompositionLayout({ spacing: "plot", gap: 25 })
+    .editFacetHeaders({ role: "column", title: { text: "Region", offset: 64 } });
+  assert.throws(() => strict.editFacetHeaders({ role: "column", title: { offset: 35, alongOffset: -42.5 } }), /space|text|Canvas/);
 });
 
 test("layout, source, metrics, theme and editable persistence retain the title", () => {

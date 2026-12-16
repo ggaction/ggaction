@@ -1,8 +1,10 @@
 import { positionBindings } from "../../../core/encodingBindings.js";
 import { normalizeOffsetScalePolicy } from "../../../grammar/bars/geometry.js";
+import { binnedPositionChannel } from "../../../grammar/binnedPosition.js";
 
 function resolveParentSlot(consumer, resolvedScales, parentChannel) {
-  if (parentChannel === "x" && consumer.layer.encoding?.x?.bin !== undefined) {
+  // A binned parent's slot is its bin, whichever position is binned.
+  if (parentChannel === binnedPositionChannel(consumer.layer)) {
     return 1;
   }
   const bindings = positionBindings(consumer.layer, parentChannel);

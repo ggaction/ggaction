@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "marks",
   "summary": "Edit constant area appearance.",
-  "signature": "editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: \"error\" | \"break\"; }>): ChartProgram;",
+  "signature": "editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;",
   "intents": [
     "edit area mark",
     "edit",
@@ -128,13 +128,18 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"break\" | \"error\" | undefined"
+      "type": "PathMissingPolicy | undefined"
     }
   ],
   "callPatterns": [
     "editAreaMark({ target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow?, clip?, fill? })"
   ],
   "snippet": "program.editAreaMark({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editAreaMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, missing, blend, clip, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editareamark"
 }

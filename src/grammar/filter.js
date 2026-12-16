@@ -1,3 +1,5 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
+import { unknownOption } from "../core/validation.js";
 import { normalizeOrderedRange, orderedRangeContains } from "./orderedRange.js";
 import { inspectPredicateExpression, normalizePredicateExpression } from "./expressionAst.js";
 import { evaluatePredicateExpression } from "./conditionalEncoding.js";
@@ -21,7 +23,7 @@ function validatePredicate(predicate) {
     key => !["op", "value"].includes(key)
   );
   if (unknown !== undefined) {
-    throw new Error(`Unknown filter predicate property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown filter predicate property "${unknown}".`), unknown);
   }
   if (!FILTER_COMPARISON_OPERATORS.includes(predicate.op)) {
     throw new Error(`Unsupported filter comparison operator "${predicate.op}".`);
@@ -70,7 +72,7 @@ export function validateFilterTransform(transform) {
   const supported = ["type", "field", "oneOf", "noneOf", "predicate", "range", "nulls"];
   const unknown = Object.keys(transform).find(key => !supported.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown filter transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown filter transform property "${unknown}".`), unknown);
   }
   if (typeof transform.field !== "string" || transform.field.length === 0) {
     throw new TypeError("Filter field must be a non-empty field string.");
@@ -82,9 +84,7 @@ export function validateFilterTransform(transform) {
     key => Object.hasOwn(transform, key)
   );
   if (modes.length !== 1) {
-    throw new Error(
-      "Filter transform requires exactly one of oneOf, noneOf, predicate, or range."
-    );
+    throw exactlyOneOf("Filter transform requires exactly one of oneOf, noneOf, predicate, or range.", ["oneOf", "noneOf", "predicate", "range"]);
   }
   if (modes[0] === "predicate") {
     validatePredicate(transform.predicate);
@@ -128,9 +128,7 @@ export function normalizeFilterTransform({
     ...(nulls === undefined ? {} : { nulls })
   };
   if (selected.length !== 1) {
-    throw new Error(
-      "filterData requires exactly one of oneOf, noneOf, predicate, or range."
-    );
+    throw exactlyOneOf("filterData requires exactly one of oneOf, noneOf, predicate, or range.", ["oneOf", "noneOf", "predicate", "range"]);
   }
   validateFilterTransform(transform);
   return cloneAndFreeze(transform);
@@ -157,7 +155,7 @@ export function normalizeFilterTransformEdit(transform, patch) {
       const next = { ...legacy };
       const rangePatch = patch.range;
       const unknown = Object.keys(rangePatch).find(key => !["min", "max", "inclusive", "minInclusive", "maxInclusive"].includes(key));
-      if (unknown !== undefined) throw new Error(`Unknown filter range property "${unknown}".`);
+      if (unknown !== undefined) throw unknownOption(new Error(`Unknown filter range property "${unknown}".`), unknown);
       if (rangePatch.inclusive !== undefined && (rangePatch.minInclusive !== undefined || rangePatch.maxInclusive !== undefined)) {
         throw new Error("Filter range cannot combine inclusive with endpoint inclusivity.");
       }
@@ -186,6 +184,10 @@ export function normalizeFilterTransformEdit(transform, patch) {
         }
       }
       modeValue = next;
+    } else if (mode === "predicate" && previousMode === "predicate" && !fieldChanged &&
+      isPlainObject(patch.predicate) && isPlainObject(transform.predicate)) {
+      // A partial comparison patches the stored one: a new value keeps its operator.
+      modeValue = { ...transform.predicate, ...patch.predicate };
     } else {
       modeValue = patch[mode];
     }

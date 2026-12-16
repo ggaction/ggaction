@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { x: 1, y: 2, series: "A", weight: 1 },
@@ -42,9 +43,12 @@ for (const { channel, method, range, constant } of modes) {
   test(`${channel} round-trips field, value, field and rejects ineffective scalar edits`, () => {
     const args = { field: "weight", scale: { domain: [1, 3], range } };
     const field = position(base())[method](args);
-    const snapshot = JSON.stringify(field);
-    assert.throws(() => field.editLineMark({ [channel]: constant }), /conflicts with a field encoding/);
-    assert.equal(JSON.stringify(field), snapshot);
+    const snapshot = stateSnapshot(field);
+    // The typed editor says the same constant the encoder does.
+    const edited = field.editLineMark({ [channel]: constant });
+    assert.equal(edited.semanticSpec.layers[0].encoding[channel], undefined);
+    assert.deepEqual(values(edited, channel), [constant, constant]);
+    assertStateUnchanged(field, snapshot);
     const scalar = field[method]({ value: constant });
     assert.equal(scalar.semanticSpec.layers[0].encoding[channel], undefined);
     assert.equal(scalar.markConfigs.paths[channel], constant);
@@ -69,9 +73,7 @@ for (const { channel, method, range, constant } of modes) {
     assert.throws(() => position(base(mixed))[method]({ field: "weight" }), /one value within each series/);
     const selected = program[method]({ field: "weight", scale: { domain: [1, 3], range } })
       .selectMarks({ id: "chosen", channel, op: "eq", value: 1 });
-    const before = JSON.stringify(selected);
-    assert.throws(() => selected[method]({ value: constant }), /selection "chosen" references that channel/);
-    assert.equal(JSON.stringify(selected), before);
+    assertRefusedUntouched(selected, () => selected[method]({ value: constant }), /selection "chosen" references that channel/);
   });
 
   test(`${channel} replaces only its legend and preserves another scale consumer`, () => {

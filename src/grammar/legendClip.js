@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 export function normalizeLegendClipHeight(value,{edit=false}={}){
  if(value===undefined||edit&&value==='auto')return undefined;
  if(!Number.isFinite(value)||value<=0)throw new RangeError('Legend clipHeight must be a positive finite number.');
@@ -8,7 +9,8 @@ export function validateLegendClip(kind,config){
  normalizeLegendClipHeight(config.clipHeight);
  const supported=['size','opacity','colorSize'].includes(kind)||kind==='gradient'&&config.representation==='symbols'||
   ['series','color','stroke'].includes(kind)&&config.symbol?.layers?.some(layer=>layer.type==='point');
- if(!supported)throw new Error('Legend clipHeight requires a point-bearing sample block.');
+ if(!supported)throw annotateError(new Error('Legend clipHeight requires a point-bearing sample block.'),
+  {code:'invalid-option',reason:'block-option',optionPath:'clipHeight'});
 }
 export function patchLegendClipHeight(config,value){
  const {clipHeight:_old,...rest}=config,clipHeight=normalizeLegendClipHeight(value,{edit:true});

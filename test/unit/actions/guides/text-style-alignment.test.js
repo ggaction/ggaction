@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { chart } from '../../../../src/index.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
 import { resolveConcreteGraphicBounds } from '../../../../src/grammar/schemas/graphicBounds.js';
+import { within } from "../../../support/numeric-assertions.js";
 const rows=[{x:1,y:2,g:'A'},{x:2,y:3,g:'Long\nlabel'},{x:3,y:5,g:'B'}];
 const base=()=>chart().createCanvas({plot:{width:360,height:320},margin:220}).createData({id:'d',values:rows});
 const scatter=()=>base().createScatterPlot({id:'p',data:'d',x:'x',y:'y',color:{field:'g',fieldType:'nominal'}}).createGuides({legend:{target:'p',channels:['color']}});
 const items=(p,id)=>p.graphicSpec.objects[id].items??[p.graphicSpec.objects[id]];
 const bounds=(p,id)=>resolveConcreteGraphicBounds(p.graphicSpec,id,p.materializationConfigs.textMetrics);
 const replay=p=>deserializeProgram(serializeProgram(p));
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
+const close = within(1e-6);
 
 test('title and subtitle align independently inside their block, on all four edges',()=>{
  for(const position of ['top','bottom','left','right']){
@@ -84,7 +85,7 @@ test('focused legend label alignment matches creation for categorical, discretiz
   assert.deepEqual(r.graphicSpec,q.graphicSpec,kind);
   assert.deepEqual(replay(q).graphicSpec,q.graphicSpec);
   const before=serializeProgram(q);
-  for(const align of [undefined,null,'start','justify'])assert.throws(()=>q.editLegendLabels({target:'p',channel,align}),/align/);
+  for(const align of [undefined,'justify'])assert.throws(()=>q.editLegendLabels({target:'p',channel,align}),/align/);
   assert.equal(serializeProgram(q),before);
  }
 });

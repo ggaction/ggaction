@@ -4,6 +4,8 @@ import { isSourceOwnedText } from "../grammar/text.js";
 import { POSITION_ENCODING_CHANNELS } from "../core/vocabulary.js";
 import { materializedLegendUsesScale } from "./legends.js";
 import { buildMaterializationPlan } from "./planner.js";
+import { axisScaleBindings } from "./coordinateBounds.js";
+import { findScaleConsumers } from "./scales/consumers/common.js";
 
 const POLAR_AXES = Object.freeze([
   Object.freeze({ channel: "theta", prefix: "Theta" }),
@@ -63,6 +65,9 @@ function semanticGuideUsesScale(program, id) {
 }
 
 export function needsCanvasScaleRematerialization(program, scale) {
+  // A scale nothing draws through and no axis displays has nothing to lay out
+  // (its marks were just removed and its guides are about to follow).
+  if (findScaleConsumers(program, scale.id).length === 0 && axisScaleBindings(program, scale.id).length === 0) return false;
   return (
     (scale.range === "auto" ||
       usesRadialScale(program, scale.id) ||

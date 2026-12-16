@@ -5,18 +5,20 @@
 This chart bins car displacement, counts the rows in each bin, and stacks those
 counts by origin. The complete module uses the public npm package. The
 repository also contains a
-[runnable browser example](https://github.com/ggaction/ggaction/tree/0a46877e019d00163dc55c681ce4833b14d8e541/examples/cars-histogram)
-and its [complete program](https://github.com/ggaction/ggaction/blob/0a46877e019d00163dc55c681ce4833b14d8e541/examples/cars-histogram/program.js).
+[runnable browser example](https://github.com/ggaction/ggaction/tree/main/examples/cars-histogram)
+and its [complete program](https://github.com/ggaction/ggaction/blob/main/examples/cars-histogram/program.js).
 
 Start with the Vite project from [Getting Started](../../../getting-started/), then
 place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/0a46877e019d00163dc55c681ce4833b14d8e541/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/data/cars.json --output public/cars.json
 ```
 
 ## Complete program
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -27,17 +29,12 @@ const cars = await response.json();
 
 const rows = cars.filter(
   car =>
-    Number.isFinite(car.Displacement) &&
     typeof car.Origin === "string" &&
     car.Origin.length > 0
 );
 
 const program = chart()
-  .createCanvas({
-    width: 432,
-    height: 460,
-    margin: { top: 80, right: 60, bottom: 130, left: 80 }
-  })
+  .createCanvas({ width: 432, height: 460 })
   .createData({ id: "cars", values: rows })
   .createHistogram({
     id: "bars",
@@ -45,7 +42,7 @@ const program = chart()
     maxBins: 10,
     xScale: { nice: true, zero: false },
     color: { field: "Origin", scale: { palette: "tableau10" } },
-    guides: { legend: { position: "bottom", layout: "legacy-bottom" } }
+    guides: { legend: { position: "bottom" } }
   })
   .createTitle({
     text: "Displacement distribution",
@@ -58,15 +55,15 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
-| `createHistogram` | Bar layer, atomic bin/count positions, nominal stack identity, scales, and guides | Category-colored bin rects plus bin-aligned axes, grid, and bottom legend |
+| `createHistogram` | Bar layer, bin/count positions set together, nominal stack identity, scales, and guides | Category-colored bin rects plus bin-aligned axes, grid, and bottom legend |
 | `createTitle` | Chart title and subtitle text | Plot-centered title graphics |
 
-The facade calls atomic `encodeHistogram` because its x binning and y
+`createHistogram` calls `encodeHistogram`, which sets both positions together, because its x binning and y
 count/stack meaning are interdependent. That action still exposes wrapped
 `encodeX` and `encodeY` children. The source dataset remains unchanged; bin
-counts and stacked geometry are derived and materialized separately.
+counts and stacked geometry are derived and drawn separately.
 
 Use `maxBins` for an inferred nice partition, `binStep` for an exact
 zero-anchored width, or `binBoundaries` for explicitly authored irregular
@@ -77,18 +74,19 @@ and grids while preserving compatible color grouping and legends.
 To compare proportions instead of absolute counts, set the color layout to
 `"fill"`. It invokes normalized y stacking and produces a `[0, 1]` axis:
 
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
 ```javascript
-program.encodeColor({ field: "Origin", layout: "fill" });
+const updated = program.encodeColor({ field: "Origin", layout: "fill" });
 ```
 
 Legends default to the right for every supported chart. This example passes
-`position: "bottom", layout: "legacy-bottom"` to retain its compact row near
-the Canvas bottom. The default `layout: "edge"` uses the plot margin instead;
-reserve enough space and set an offset below any x-axis title.
+`position: "bottom"`: the legend is placed below the x-axis title and the plot
+gives up the room, so no margin has to be reserved.
 
 ## Key action trace
 
-The atomic histogram action exposes its interdependent position actions as
+The one-call histogram action exposes its interdependent position actions as
 children, while guide selection remains a separate aggregate.
 
 ```text
@@ -110,8 +108,10 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-histogram/`.
-- View the [complete chart program](https://github.com/ggaction/ggaction/blob/0a46877e019d00163dc55c681ce4833b14d8e541/examples/cars-histogram/program.js).
+- Run the complete program in the [Getting Started](../../../getting-started/) project, or clone the repository, serve its root, and open `examples/cars-histogram/`.
+- View the [complete chart program](https://github.com/ggaction/ggaction/blob/main/examples/cars-histogram/program.js).
 - Continue with [Encodings](../../../api/encodings/),
  [Guides](../../../api/guides/), [Titles](../../../api/titles/), and the
  [Basic Chart contract](../../../api/basic-charts/#createhistogram).
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

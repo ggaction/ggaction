@@ -25,7 +25,7 @@ resources, defaults, and guides that ggaction can infer.
   {% endfor %}
 </div>
 
-Every flow begins with `createCanvas`, `createData`, and a semantic mark or
+Every flow begins with `createCanvas`, `createData`, and a mark or
 composite action. Follow each action’s required selectors even when only one resource exists. Use stable explicit IDs for later edits; omission is available only where the action documents inference. See [authoring conventions](../concepts/authoring-conventions.md).
 
 Each recipe labels its primary snippet as runnable. Later snippets revise the

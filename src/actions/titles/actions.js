@@ -1,8 +1,10 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { materializeTextFont } from "../../materialization/textFont.js";
 import { paintedTitleComponent, titleTextProperties } from "../../layout/title.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { action } from "../../core/action.js";
 import { noOptions } from "../../core/validation.js";
+import { duplicateGuide, missingGuide } from "../guides/singular.js";
 import {
   normalizeTitleEditOptions,
   normalizeTitleOptions,
@@ -131,13 +133,13 @@ export const createTitle = /* @__PURE__ */ action(
   withGuideLayoutValidation(function (args = {}) {
     const options = normalizeTitleOptions(args);
     if (Object.keys(this.semanticSpec.title).length > 0) {
-      throw new Error("createTitle requires missing semantic title state.");
+      throw duplicateGuide("createTitle requires missing semantic title state.", "editTitle");
     }
     if (
       this.graphicSpec.objects.chartTitle !== undefined ||
       this.graphicSpec.objects.chartSubtitle !== undefined
     ) {
-      throw new Error("createTitle requires missing chart title graphics.");
+      throw duplicateGuide("createTitle requires missing chart title graphics.", "editTitle");
     }
     const { text, subtitle, ...config } = options;
     let next = this.editSemantic({ property: "title.text", value: text });
@@ -163,7 +165,13 @@ export const editTitle = /* @__PURE__ */ action(
   },
   withGuideLayoutValidation(function (args = {}) {
     if (this.semanticSpec.title.text === undefined) {
-      throw new Error("editTitle requires an existing chart title.");
+      // No title yet: this edit is the request to make one.
+      if (args.text === undefined) {
+        throw annotateError(new Error("editTitle needs text because the chart has no title yet: editTitle({ text })."),
+          { code: "invalid-option", reason: "required-option", optionPath: "text", candidates: ["text"] });
+      }
+      const { subtitle, ...rest } = args;
+      return this.createTitle(subtitle === false ? rest : args);
     }
     const previous = requireTitleConfig(this);
     const normalized = normalizeTitleEditOptions(
@@ -206,7 +214,7 @@ export const removeTitle = /* @__PURE__ */ action(
       this.graphicSpec.objects.chartTitle === undefined &&
       this.graphicSpec.objects.chartSubtitle === undefined
     ) {
-      throw new Error("removeTitle requires an existing chart title.");
+      return this;
     }
     let next = this;
     if (next.semanticSpec.title.subtitle !== undefined) {

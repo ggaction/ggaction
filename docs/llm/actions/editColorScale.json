@@ -26,7 +26,7 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editScale"
@@ -160,6 +160,11 @@
     "editColorScale({ id?, target?, domain?, range?, palette?, type?, unknown?, whitePoint? })"
   ],
   "snippet": "program.editColorScale({ palette: \"set2\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editColorScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editcolorscale"
 }

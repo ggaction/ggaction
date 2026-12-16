@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,13 +58,14 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "fields",
@@ -103,9 +104,18 @@
     }
   ],
   "callPatterns": [
-    "editImputedData({ target, dependents?, fields?, groupBy?, edges?, maxGap?, method?, value? })"
+    "editImputedData({ target?, dependents?, fields?, groupBy?, edges?, maxGap?, method?, value? })"
   ],
   "snippet": "program.editImputedData({ target: \"imputed\", value: 0 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editImputedData requires target.",
+      "fix": "Call details.use (createImputedData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editImputedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, fields, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editimputeddata"
 }

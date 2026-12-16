@@ -1,4 +1,5 @@
 import { normalizeSelectionRegion, normalizeScreenPolygon, normalizeScreenAngles, selectRegionItemKeys } from "./selectionRegion.js";
+import { annotateError } from "../core/diagnostics.js";
 import { ownArray, ownRecord } from "../core/ownData.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { normalizeMarkSelector, MARK_SELECTOR_GRAINS, selectMarkItemKeys } from "./markSelection.js";
@@ -80,7 +81,8 @@ export function selectExpressionItemKeys(items, selector, parameters = {}) {
   }]));
   for (const field of inspected.fields) {
     if (Object.hasOwn(fields, field)) continue;
-    if (items.length !== 0) throw new Error(`Selection field "${field}" is not uniquely defined at the target ${normalized.grain} grain.`);
+    if (items.length !== 0) throw annotateError(new Error(`Selection field "${field}" is not uniquely defined at the target ${normalized.grain} grain.`),
+      { code: "invalid-value", reason: "selection-grain", optionPath: "select", field });
     Object.defineProperty(fields, field, { value: { type: "unknown", optional: true }, enumerable: true });
   }
   const evaluated = evaluatePredicateExpression(normalized.where, rows, { fields, parameters });

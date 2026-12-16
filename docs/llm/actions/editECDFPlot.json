@@ -32,7 +32,9 @@
     "H3"
   ],
   "wraps": [
+    "removeEncoding",
     "removeMark",
+    "removeScale",
     "createECDFPlot"
   ],
   "editableVia": [
@@ -90,12 +92,27 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
       "required": false,
       "type": "ECDFOutputFields | undefined"
+    },
+    {
+      "name": "line",
+      "required": false,
+      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; strokeWidth?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; }) | undefined"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "false | EndpointLabelOptions | undefined"
+    },
+    {
+      "name": "guides",
+      "required": false,
+      "type": "false | CartesianPathGuideOptions | undefined"
     },
     {
       "name": "groupBy",
@@ -114,9 +131,14 @@
     }
   ],
   "callPatterns": [
-    "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, groupBy?, weight? })"
+    "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, line?, labels? })"
   ],
   "snippet": "program.editECDFPlot({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editECDFPlot requires an ECDF plot.",
+      "fix": "Call details.use (createECDFPlot)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editecdfplot"
 }

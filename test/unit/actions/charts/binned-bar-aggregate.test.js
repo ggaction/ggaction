@@ -5,6 +5,8 @@ import { chart as basicChart } from '../../../../src/basic.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
 import { renderToSVG } from '../../../../src/renderers/svg.js';
 import { resolveBarItems } from '../../../../src/materialization/selection/items/bar.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const values = [{ X: 1, Y: 2, C: 'A' }, { X: 2, Y: 6, C: 'A' },
   { X: 1, Y: 10, C: 'B' }, { X: 9, Y: 3, C: 'A' }, { X: 10, Y: 7, C: 'B' }];
@@ -17,7 +19,7 @@ const bars = p => p.graphicSpec.objects.bars.items.map(i => i.properties);
 
 test('binned aggregate bars fill exact intervals and keep independent measure/color cells', () => {
   for (const factory of [chart, basicChart]) {
-    const before = base(factory), snapshot = JSON.stringify(before);
+    const before = base(factory), snapshot = stateSnapshot(before);
     for (const [op, heights] of Object.entries({ mean: [120, 300, 90, 210], median: [120, 300, 90, 210],
       sum: [240, 300, 90, 210], min: [60, 300, 90, 210], max: [180, 300, 90, 210] })) {
       const p = before.createBarPlot(options(op));
@@ -30,7 +32,7 @@ test('binned aggregate bars fill exact intervals and keep independent measure/co
       assert.match(renderToSVG(p), /<rect/);
       assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
     }
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
   }
 });
 
@@ -45,8 +47,8 @@ test('binned bars share exact values with item labels and all four series layout
   assert.deepEqual(filled.resolvedScales.y.domain, [0, 1]);
   const rects = bars(filled);
   for (const i of [0, 2]) {
-    assert.ok(Math.abs(rects[i].height + rects[i + 1].height - 300) < 1e-9);
-    assert.ok(Math.abs(rects[i + 1].y + rects[i + 1].height - rects[i].y) < 1e-9);
+    assertClose(rects[i].height + rects[i + 1].height, 300, { tolerance: 1e-9 });
+    assertClose(rects[i + 1].y + rects[i + 1].height, rects[i].y, { tolerance: 1e-9 });
   }
   assert.deepEqual(bars(p.layoutSeries({ mode: 'group' })).map(b => [b.x, b.width]), [[100, 100], [200, 100], [300, 100], [400, 100]]);
   assert.deepEqual(p.layoutSeries({ mode: 'group' }).layoutSeries({ mode: 'overlay' }).graphicSpec, p.graphicSpec);
@@ -69,10 +71,10 @@ test('measure-first and bin-first authoring converge and invalid transitions are
   assert.deepEqual(a.semanticSpec.layers, b.semanticSpec.layers);
   assert.deepEqual(a.resolvedScales, b.resolvedScales);
   assert.deepEqual(a.graphicSpec, b.graphicSpec);
-  const before = JSON.stringify(a);
+  const before = stateSnapshot(a);
   assert.throws(() => a.encodeX({ ...x, weight: { field: 'Y', kind: 'frequency' } }), /weights require count/);
   assert.throws(() => a.encodeY({ field: 'Y', aggregate: 'bad' }), /Unsupported aggregate/);
-  assert.equal(JSON.stringify(a), before);
+  assertStateUnchanged(a, before);
 });
 
 test('binned aggregates preserve native missing, signed and parameterized statistic policies', () => {
@@ -88,4 +90,23 @@ test('binned aggregates preserve native missing, signed and parameterized statis
   assert.ok(signed.resolvedScales.y.domain[0] <= -3);
   assert.throws(() => signed.layoutSeries({ mode: 'fill' }), /non-negative/);
   assert.equal(signed.semanticSpec.layers[0].layout.mode, 'overlay');
+});
+
+test('binned aggregate bars bin y as they bin x, and editPlot turns them both ways', () => {
+  // Fractions of each position's range: the canvas spans x 100..500 and y 400..100.
+  const fraction = values => values.map(value => Number(value.toFixed(9)));
+  const along = { x: b => fraction([(b.x - 100) / 400, b.width / 400]),
+    y: b => fraction([(400 - b.y - b.height) / 300, b.height / 300]) };
+  const horizontalOptions = layout => { const { x, y, ...rest } = options('mean', layout); return { ...rest, x: y, y: x }; };
+  const data = base();
+  for (const layout of ['overlay', 'stack', 'fill']) {
+    const vertical = data.createBarPlot(options('mean', layout));
+    const horizontal = data.createBarPlot(horizontalOptions(layout));
+    assert.deepEqual(horizontal.semanticSpec.layers[0].encoding.y.bin, { boundaries: [0, 5, 10] });
+    assert.deepEqual(bars(horizontal).map(b => [along.y(b), along.x(b)]), bars(vertical).map(b => [along.x(b), along.y(b)]), layout);
+    const turned = vertical.editPlot({ orientation: 'horizontal' });
+    assert.deepEqual(turned.semanticSpec.layers, horizontal.semanticSpec.layers, layout);
+    assert.deepEqual(turned.graphicSpec, horizontal.graphicSpec, layout);
+    assert.deepEqual(turned.editPlot({ orientation: 'vertical' }).graphicSpec, vertical.graphicSpec, layout);
+  }
 });

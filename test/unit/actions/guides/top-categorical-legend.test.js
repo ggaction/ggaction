@@ -158,7 +158,7 @@ test("validates top layout vocabulary and available margin", () => {
     /Unsupported legend titlePosition/
   );
   const cramped = chart()
-    .createCanvas({ width: 300, height: 200, margin: 10 })
+    .createCanvas({ layout: "strict", width: 300, height: 200, margin: 10 })
     .createData({ id: "data", values: [
       { value: 1, group: "A" }, { value: 2, group: "A" }
     ] })

@@ -1,6 +1,6 @@
 import { validateUserId } from "../../../core/identifiers.js";
 import { validateDataRows } from "../../../core/validation.js";
-import { findDataset, hasDataset } from "../../../selectors/datasets.js";
+import { findDataset, hasDataset, missingDataset } from "../../../selectors/datasets.js";
 import { validateDataSourceReceipt } from "../../../materialization/dataSourceState.js";
 import {
   validateDatasetSchema,
@@ -36,7 +36,7 @@ export function validateDatasetSemanticValue(
   if (property === "source") {
     validateUserId(value, "Dataset source id");
     if (!hasDataset(program, value)) {
-      throw new Error(`Unknown source dataset "${value}".`);
+      throw missingDataset(program, value, `Unknown source dataset "${value}".`);
     }
     return;
   }

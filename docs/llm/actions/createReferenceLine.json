@@ -40,6 +40,7 @@
     "createDerivedData"
   ],
   "editableVia": [
+    "removeReferenceLine",
     "editRuleMark",
     "editRectMark",
     "editScale",
@@ -182,12 +183,13 @@
     {
       "name": "axis",
       "required": false,
-      "type": "\"x\" | \"y\""
+      "type": "\"x\" | \"y\" | undefined"
     },
     {
       "name": "population",
       "required": false,
-      "type": "\"boundData\" | \"visibleItems\" | undefined"
+      "type": "\"boundData\" | \"visibleItems\" | undefined",
+      "advanced": true
     },
     {
       "name": "field",
@@ -215,6 +217,15 @@
     "createReferenceLine({ space: \"plot\", x: 0.5 })"
   ],
   "snippet": "program.createReferenceLine({ y: 5 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\": createReferenceLine requires exactly one of x or y.",
+      "fix": "Pass one of details.candidates (x, y)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createReferenceLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, x, y, space, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createreferenceline"
 }

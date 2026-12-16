@@ -1,11 +1,13 @@
 import { cloneAndFreeze } from "../core/immutable.js";
 import { readNominalField, readQuantitativeField, readTemporalField } from "./scales/index.js";
+import { layoutWiggleSeries } from "./streamBaseline.js";
 import { layoutSeriesPartition, validateColorLayout } from "./seriesLayout.js";
 import { stableOrderPathValues } from "./pathOrder.js";
 import { deriveCategoricalDensitySeries } from "./categoricalDensity.js";
 import { validatePathSeriesAppearance } from "./pathSeries.js";
 import { readAreaEndpoint, validateAreaEndpointPair } from "./areaEndpoints.js";
 import { validateGeneratedItemLimit } from "../core/validation.js";
+import { annotateError } from "../core/diagnostics.js";
 
 function indexSegments(segments) {
   const indexed = [];
@@ -109,16 +111,13 @@ export function deriveAreaSeries(rows, layer, options = {}) {
       emit();
       return segments;
     }
-    if (values.length < 2) {
-      throw new Error(
-        `Area series on mark "${layer.id}" requires at least two points.`
-      );
-    }
+    // One point bounds no area: it is an isolated sample, as across a gap.
+    if (values.length < 2) return [];
     return { key: item.key, values: values.map(({ sourceIndex, ...value }) => value), ...(options.lineage ? { sourceIndices: values.map(value => value.sourceIndex) } : {}) };
   });
-  // Explicit gaps may leave only isolated samples. Preserve their finite
-  // coordinate domains, but do not invent a segment connecting across a gap.
-  const empty = series.length === 0 && missing === "break";
+  // Gaps or single points may leave only isolated samples. Preserve their
+  // finite coordinate domains, but do not invent a segment connecting them.
+  const empty = series.length === 0;
   const finiteEndpoints = [...lower, ...upper].filter(Number.isFinite);
   return cloneAndFreeze({
     orientation,
@@ -336,16 +335,18 @@ export function layoutDensityAreaSeries(derived, layout = "overlay") {
     throw new Error("Density area layout requires aligned non-empty samples.");
   }
 
+  if (layout === "wiggle") validateGeneratedItemLimit(sampleCount * derived.series.length, "Wiggle cell count");
+  const columns = Array.from({ length: sampleCount }, (_, sample) => derived.series.map(series => {
+    if (series.values[sample].x !== derived.series[0].values[sample].x) {
+      throw new Error("Density area layout requires one shared sample grid.");
+    }
+    return series.values[sample].y;
+  }));
+  const wiggle = layout === "wiggle" ? layoutWiggleSeries(columns) : undefined;
   const valuesBySeries = derived.series.map(() => []);
   for (let sample = 0; sample < sampleCount; sample += 1) {
     const x = derived.series[0].values[sample].x;
-    const densities = derived.series.map(series => {
-      if (series.values[sample].x !== x) {
-        throw new Error("Density area layout requires one shared sample grid.");
-      }
-      return series.values[sample].y;
-    });
-    const resolvedSegments = layoutSeriesPartition(densities, layout);
+    const resolvedSegments = wiggle?.[sample] ?? layoutSeriesPartition(columns[sample], layout);
     const segments = indexSegments(resolvedSegments);
     let zeroThicknessEndpoint = layout === "center"
       ? resolvedSegments[0]?.start ?? 0
@@ -367,7 +368,8 @@ export function layoutDensityAreaSeries(derived, layout = "overlay") {
     mode: derived.mode,
     series: derived.series.map((series, index) => ({
       key: series.key,
-      values: valuesBySeries[index]
+      values: valuesBySeries[index],
+      ...(series.sourceIndices===undefined?{}:{sourceIndices:series.sourceIndices})
     }))
   });
 }
@@ -376,8 +378,11 @@ export function layoutRawAreaGroups(groups, { layer, vertical, primary, secondar
   const mode = layer.layout?.mode ?? "overlay";
   validateColorLayout(mode);
   if (mode === "overlay") return;
-  if (mode === "group" || (mode === "center" && !vertical)) {
+  if (mode === "group" || (["center", "wiggle"].includes(mode) && !vertical)) {
     throw new Error(`Area layout "${mode}" is incompatible with this orientation.`);
+  }
+  if (mode === "wiggle" && (!["quantitative", "temporal"].includes(layer.encoding.x.fieldType) || layer.encoding.pathOrder !== undefined)) {
+    throw new Error("Wiggle requires increasing quantitative or temporal positions without pathOrder.");
   }
   const primaryDatum = Object.hasOwn(primary, "datum");
   const secondaryDatum = Object.hasOwn(secondary, "datum");
@@ -391,7 +396,11 @@ export function layoutRawAreaGroups(groups, { layer, vertical, primary, secondar
   const indices = series.map(item => {
     const index = new Map();
     for (const value of item.values) {
-      if (index.has(value[position])) throw new Error("Area layout requires unique group/position rows.");
+      if (index.has(value[position])) {
+        throw annotateError(new Error("Area layout requires unique group/position rows: a stacked or filled area adds " +
+          "one value per series at each position. Summarize the rows first, or keep the series overlaid."),
+        { code: "incompatible-resource", reason: "series-unaligned" });
+      }
       index.set(value[position], value);
     }
     return index;
@@ -399,15 +408,22 @@ export function layoutRawAreaGroups(groups, { layer, vertical, primary, secondar
   const positions = [...new Set(series.flatMap(item => item.values.map(value => value[position])))].sort((a, b) => a - b);
   validateGeneratedItemLimit(positions.length * series.length, "Area layout cell count");
   if (indices.some(index => index.size !== positions.length || positions.some(value => !index.has(value)))) {
-    throw new Error("Area layout requires an aligned row for every group and position.");
+    throw annotateError(new Error("Area layout requires an aligned row for every group and position: a stacked or " +
+      "filled area adds the series at each position, and some series have no row there. Complete the rows first " +
+      "(createCompleteData), or keep the series overlaid."), { code: "incompatible-resource", reason: "series-unaligned" });
   }
-  for (const position of positions) {
+  const columns = positions.map(position => {
+    const points = indices.map(index => index.get(position));
+    return points.some(point => point[measure] == null) ? null : points.map(point => point[measure]);
+  });
+  const wiggle = mode === "wiggle" ? layoutWiggleSeries(columns) : undefined;
+  for (const [sample, position] of positions.entries()) {
     const points = indices.map(index => index.get(position));
     if (points.some(point => point[measure] == null)) {
       for (const point of points) { point[lower] = null; point[upper] = null; }
       continue;
     }
-    const segments = layoutSeriesPartition(points.map(point => point[measure]), mode);
+    const segments = wiggle?.[sample] ?? layoutSeriesPartition(columns[sample], mode);
     const byIndex = new Map(segments.map(segment => [segment.index, segment]));
     let endpoint = mode === "center" ? segments[0]?.start ?? 0 : 0;
     points.forEach((point, index) => {

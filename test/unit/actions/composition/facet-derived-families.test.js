@@ -15,8 +15,15 @@ function transformDatasets(program, type) {
   );
 }
 
+// The derivation that made the cell is the last facet recipe in its trace: a
+// facet whose cells were shared the figure again derived them once more.
+function lastDerivation(node) {
+  return (node.children ?? []).reduce((found, child) => lastDerivation(child) ?? found,
+    undefined) ?? (node.op === "facet" ? node : undefined);
+}
+
 function replayOperations(child) {
-  return child.trace.children.at(-1).children.filter(
+  return lastDerivation(child.trace.children.at(-1)).children.filter(
     node => node.op === "replayDerivedData"
   );
 }

@@ -82,6 +82,7 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`editMarkLabelPlacement`](current/MARKS.md#editmarklabelplacement) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`removeMarkLabels`](current/MARKS.md#removemarklabels) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createAnnotation`](current/MARKS.md#createannotation) | marks | Aggregate create-only | Intentional | ✅ / ✅ / ✅ |
+| user-facing | [`editAnnotation`](current/MARKS.md#editannotation) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createTextMark`](current/MARKS.md#createtextmark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editTextMark`](current/MARKS.md#edittextmark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`layoutLabels`](current/MARKS.md#layoutlabels) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
@@ -93,6 +94,10 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`packPoints`](current/MARKS.md#packpoints) | marks | Assignment | Reassignment — Implemented | ✅ / ✅ / ✅ |
 | user-facing | [`removePointPacking`](current/MARKS.md#removepointpacking) | marks | Assignment | Reassignment — Implemented | ✅ / ✅ / ✅ |
 | user-facing | [`removeMark`](current/MARKS.md#removemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeReferenceLine`](current/MARKS.md#removereferenceline) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeReferenceBand`](current/MARKS.md#removereferenceband) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeStatisticalReference`](current/MARKS.md#removestatisticalreference) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeAnnotation`](current/MARKS.md#removeannotation) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createLineMark`](current/MARKS.md#createlinemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editLineMark`](current/MARKS.md#editlinemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createBarMark`](current/MARKS.md#createbarmark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
@@ -141,6 +146,7 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`encodeBarWidth`](current/ENCODINGS.md#encodebarwidth) | encodings | Assignment | Reassignment — Implemented | ✅ / ✅ / ✅ |
 | user-facing | [`createRegression`](current/STATISTICS.md#createregression) | statistics | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editRegression`](current/STATISTICS.md#editregression) | statistics | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeRegression`](current/STATISTICS.md#removeregression) | statistics | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createErrorBar`](current/STATISTICS.md#createerrorbar) | statistics | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editErrorBar`](current/STATISTICS.md#editerrorbar) | statistics | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createErrorBand`](current/STATISTICS.md#createerrorband) | statistics | Mutable resource | Complete | ✅ / ✅ / ✅ |
@@ -201,6 +207,8 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`editLegendSymbols`](current/LEGEND_AND_TITLE.md#editlegendsymbols) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editLegendBorder`](current/LEGEND_AND_TITLE.md#editlegendborder) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGuides`](current/LEGEND_AND_TITLE.md#createguides) | legend_and_title | Aggregate create-only | Intentional; guide child actions own edits and removal | ✅ / ✅ / ✅ |
+| user-facing | [`removeAxes`](current/LEGEND_AND_TITLE.md#removeaxes) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeGuides`](current/LEGEND_AND_TITLE.md#removeguides) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`removeLegend`](current/LEGEND_AND_TITLE.md#removelegend) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createTitle`](current/LEGEND_AND_TITLE.md#createtitle) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editTitle`](current/LEGEND_AND_TITLE.md#edittitle) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
@@ -277,6 +285,7 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`facetGrid`](current/COMPOSITION.md#facetgrid) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`repeatCharts`](current/COMPOSITION.md#repeatcharts) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editFacetSource`](current/COMPOSITION.md#editfacetsource) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeFacet`](current/COMPOSITION.md#removefacet) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editFacetHeaders`](current/COMPOSITION.md#editFacetHeaders) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editFacetScales`](current/COMPOSITION.md#editfacetscales) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editFacetGuides`](current/COMPOSITION.md#editfacetguides) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
@@ -300,6 +309,9 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`createBeeswarmPlot`](current/COMPLETE_CHARTS.md#createbeeswarmplot) | charts | Aggregate create-only | Intentional | ✅ / ✅ / ✅ |
 | user-facing | [`createRaincloudPlot`](current/COMPLETE_CHARTS.md#createraincloudplot) | charts | Mutable resource | Intentional | ✅ / ✅ / ✅ |
 | user-facing | [`editRaincloudPlot`](current/COMPLETE_CHARTS.md#editraincloudplot) | charts | Mutable resource | Intentional | ✅ / ✅ / ✅ |
+| user-facing | [`switchCategoryMark`](current/BASIC_CHARTS.md#switchcategorymark) | charts | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`editPlot`](current/COMPLETE_CHARTS.md#editplot) | charts | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`switchMark`](current/COMPLETE_CHARTS.md#switchmark) | charts | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createBarPlot`](current/BASIC_CHARTS.md#createbarplot) | charts | Aggregate create-only | Intentional | ✅ / ✅ / ✅ |
 | user-facing | [`createHistogram`](current/BASIC_CHARTS.md#createhistogram) | charts | Aggregate create-only | Intentional | ✅ / ✅ / ✅ |
 | user-facing | [`createHeatmap`](current/BASIC_CHARTS.md#createheatmap) | charts | Aggregate create-only | Intentional | ✅ / ✅ / ✅ |
@@ -355,20 +367,26 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`editCalendarPlot`](current/CALENDAR.md#editcalendarplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`bundleGraphEdges`](current/EDGE_ROUTES.md#bundlegraphedges) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editEdgeRoute`](current/EDGE_ROUTES.md#editedgeroute) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`applyGraphEdgeRoutesUpdate`](current/EDGE_ROUTES.md#applygraphedgeroutesupdate) | core | Immutable create-only | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGeometryData`](current/GEOMETRY.md#creategeometrydata) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editGeometryData`](current/GEOMETRY.md#editgeometrydata) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGeoJoinData`](current/GEOMETRY.md#creategeojoindata) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editGeoJoinData`](current/GEOMETRY.md#editgeojoindata) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`createGeoRouteData`](current/GEOMETRY.md#creategeoroutedata) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`editGeoRouteData`](current/GEOMETRY.md#editgeoroutedata) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGeoLODData`](current/GEOMETRY.md#creategeoloddata) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editGeoLODData`](current/GEOMETRY.md#editgeoloddata) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createProjection`](current/GEOMETRY.md#createprojection) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editProjection`](current/GEOMETRY.md#editprojection) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`navigateProjection`](current/GEOMETRY.md#navigateprojection) | core | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGeoShapeMark`](current/GEOMETRY.md#creategeoshapemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editGeoShapeMark`](current/GEOMETRY.md#editgeoshapemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGeoPointMark`](current/GEOMETRY.md#creategeopointmark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editGeoPointMark`](current/GEOMETRY.md#editgeopointmark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGeoLineMark`](current/GEOMETRY.md#creategeolinemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editGeoLineMark`](current/GEOMETRY.md#editgeolinemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`createGeoAnnotation`](current/GEOMETRY.md#creategeoannotation) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`editGeoAnnotation`](current/GEOMETRY.md#editgeoannotation) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGraticule`](current/GEOMETRY.md#creategraticule) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editGraticule`](current/GEOMETRY.md#editgraticule) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createPyramidPlot`](current/PYRAMID.md#createpyramidplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
@@ -377,6 +395,10 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`editOHLCPlot`](current/OHLC.md#editohlcplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createWaterfallPlot`](current/WATERFALL.md#createwaterfallplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editWaterfallPlot`](current/WATERFALL.md#editwaterfallplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`createTrailPlot`](current/TRAIL.md#createtrailplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`editTrailPlot`](current/TRAIL.md#edittrailplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`createTablePlot`](current/TABLE.md#createtableplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`editTablePlot`](current/TABLE.md#edittableplot) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 
 ## Planned direct actions
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function encodedProgram() {
   return chart()
@@ -101,7 +102,10 @@ test("validates nested options and rejects partial duplicate axes", () => {
     /Label value count must not exceed 10000/
   );
   const partial = program.createXAxisLine();
-  assert.throws(() => partial.createXAxis(), /missing x-axis line/);
+  // The axis is completed around the line that is there.
+  const completed = partial.createXAxis();
+  assert.deepEqual(completed.graphicSpec.objects.xAxisLine, partial.graphicSpec.objects.xAxisLine);
+  assert.ok(completed.graphicSpec.objects.xAxisLabels);
 });
 
 test("edits complete axes through existing leaf actions", () => {
@@ -136,7 +140,7 @@ test("edits complete axes through existing leaf actions", () => {
 
 test("validates complete-axis facade options before leaf edits", () => {
   const program = encodedProgram().createAxes();
-  assert.throws(() => program.editXAxis(), /at least one axis change/);
+  assertLeavesChartUnchanged(program, () => program.editXAxis(), "an edit that states nothing changes nothing");
   assert.throws(
     () => program.editXAxis({ ticksAndLabels: {}, labels: {} }),
     /cannot combine/

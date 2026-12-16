@@ -1,3 +1,5 @@
+import { currentDataId } from "../../selectors/datasets.js";
+import { noChange, nothingStated, annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 
@@ -50,15 +52,17 @@ function resolveBin2DOwner(program, requested) {
   }
   const owners = ownerEntries(program);
   const current = owners.filter(([, config]) =>
-    config?.current === program.context.currentData
+    config?.current === currentDataId(program)
   );
   if (current.length === 1) return current[0][0];
   if (current.length > 1) {
-    throw new Error("2D bin owner is ambiguous; provide target.");
+    throw annotateError(new Error("2D bin owner is ambiguous; provide target."),
+      { code: "ambiguous-resource", optionPath: "target", candidates: current.map(([id]) => id) });
   }
   if (owners.length === 1) return owners[0][0];
-  if (owners.length === 0) throw new Error("No 2D bin owner is available.");
-  throw new Error("2D bin owner is ambiguous; provide target.");
+  if (owners.length === 0) throw annotateError(new Error("No 2D bin owner is available."), { code: "missing-resource" });
+  throw annotateError(new Error("2D bin owner is ambiguous; provide target."),
+    { code: "ambiguous-resource", optionPath: "target", candidates: owners.map(([id]) => id) });
 }
 
 function requireCurrentBin2D(program, id, config) {
@@ -116,7 +120,7 @@ function applyBin2DRevision(program, {
   owner,
   source,
   transform,
-  dependents = "reject"
+  dependents
 }) {
   return reviseDerivedData(program, {
     resolved: resolveDerivedDataOwner(program, owner, "bin2d"),
@@ -140,7 +144,7 @@ export const createBin2DData = /* @__PURE__ */ closedAction(
     const source = resolveDatasetReference(
       this,
       validateUserId(
-        args.source ?? previous?.source ?? this.context.currentData,
+        args.source ?? previous?.source ?? currentDataId(this),
         "Source dataset id"
       ),
       "Source dataset"
@@ -174,7 +178,7 @@ export const editBin2DData = /* @__PURE__ */ closedAction(
   }, EDIT_OPTIONS,
   function (args = {}) {
     if (!EDITABLE.some(option => Object.hasOwn(args, option))) {
-      throw new Error("editBin2DData requires at least one transform or source option.");
+      throw nothingStated(new Error("editBin2DData requires at least one transform or source option."));
     }
     const owner = resolveBin2DOwner(this, args.target);
     const previous = requireCurrentBin2D(this, owner, ownerConfig(this, owner));
@@ -195,7 +199,7 @@ export const editBin2DData = /* @__PURE__ */ closedAction(
         requestedBin2DTransform(previous.transform[0])
       )
     ) {
-      throw new Error("editBin2DData requires an actual transform or source change.");
+      throw noChange("editBin2DData requires an actual transform or source change.");
     }
     preflight(this, source, transform);
     return applyBin2DRevision(this, {

@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../src/persistence.j
 import { decodeValue, encodeValue } from "../../../src/persistence/codec.js";
 import { getMarkItems, comparePrograms } from "../../../src/inspection.js";
 import { resolveStoredSelection } from "../../../src/materialization/selection/state.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const values = (keys, offset = 0) => ({ type: "FeatureCollection", features: keys.map((id, i) => ({
   type: "Feature", id, properties: { value: i + 1 }, geometry: { type: "Point", coordinates: [i * 10 + offset, 10] }
@@ -32,7 +33,7 @@ test("geographic levels retain exact inputs and use asymmetric hysteresis thresh
   q = q.editGeoLODData({ zoom: 3.799 }); assert.equal(resource(q).options.activeLevel, "state");
   assert.equal(serializeProgram(p), before);
   assert.deepEqual(deserializeProgram(serializeProgram(q)).graphicSpec, q.graphicSpec);
-  assert.equal(typeof basic().createGeoLODData, "undefined"); assert.equal(typeof basic().editGeoLODData, "undefined");
+  assert.equal(hasAction(basic(), "createGeoLODData"), false); assert.equal(hasAction(basic(), "editGeoLODData"), false);
 });
 
 test("county selection keeps its authored key while state is its current representation", () => {
@@ -81,7 +82,8 @@ test("revising an inactive level validates the whole hierarchy before one fitted
 
 test("LOD edits retain the current level identity and reject invalid or cyclic definitions atomically", () => {
   const p = plotted(5), before = serializeProgram(p);
-  const invalid = [() => p.editGeoLODData({}), () => p.editGeoLODData({ zoom: null }),
+  assert.deepEqual(p.editGeoLODData({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  const invalid = [() => p.editGeoLODData({ zoom: null }),
     () => p.editGeoLODData({ zoom: undefined }), () => p.editGeoLODData({ levels: [levels[0]] }),
     () => p.editGeoLODData({ levels: [{ ...levels[0], geometry: "regions" }, levels[1]] }),
     () => p.createGeoLODData({ id: "regions", levels }), () => p.createGeoLODData({ id: "other", levels: [] }),

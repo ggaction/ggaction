@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { mapOrdinalPositionValues } from "../../../../src/grammar/scales/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   { category: "A", value: 1, id: "a1" },
@@ -181,7 +182,8 @@ test("rejects invalid components, roles, colors, targets, and owned-child remova
   const program = create();
   assert.throws(() => program.editRaincloudPlot({ target: "missing", side: "after" }),
     /Unknown Raincloud/);
-  assert.throws(() => program.editRaincloudPlot({ target: "rain" }), /at least one/);
+  // An authored request that names only the plot changes nothing (LIFECYCLE.md).
+  assert.deepEqual(program.editRaincloudPlot({ target: "rain" }).semanticSpec, program.semanticSpec);
   assert.throws(() => program.removeMark({ target: "rainPoints" }), /owned by "rainCloud"/);
   assert.equal(program.semanticSpec.layers.some(layer => layer.id === "rainPoints"), true);
 });
@@ -201,10 +203,10 @@ test("raincloud palette range edits rebuild retained roles and preserve immutabl
   const original=create({color});
   const before=serializeProgram(original);
   const revised={...color,scale:{...color.scale,range:{palette:{name:"magma",count:7,extent:[0.08,0.92]}}}};
-  const input=JSON.stringify(revised);
+  const input=stateSnapshot(revised);
   const edited=original.editRaincloudPlot({target:"rain",color:revised});
   assert.equal(serializeProgram(original),before);
-  assert.equal(JSON.stringify(revised),input);
+  assertStateUnchanged(revised, input);
   assert.deepEqual(edited.semanticSpec.scales.find(scale=>scale.id==="rainColors").range,revised.scale.range);
   assert.deepEqual(edited.semanticSpec.datasets.find(data=>data.id==="source").values,rows);
   assert.deepEqual(owner(edited)[1].raincloudPlot.childIds,owner(original)[1].raincloudPlot.childIds);

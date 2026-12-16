@@ -7,6 +7,7 @@ import { serializeProgram, deserializeProgram } from '../../../../src/persistenc
 import { renderToSVG } from '../../../../src/renderers/svg.js';
 import { renderToPNGBuffer } from '../../../../src/renderers/png.js';
 import { renderToPDFBuffer } from '../../../../src/renderers/pdf.js';
+import { hasAction } from "../../../../src/core/programActions.js";
 const rows=Object.freeze([{x:0,y:0,v:35,panel:'A'},{x:1,y:1,v:60,panel:'B'},{x:2,y:0,v:85,panel:'A'}].map(Object.freeze));
 const scale=Object.freeze({domain:Object.freeze([35,85]),range:Object.freeze(['blue','red'])});
 const options=Object.freeze({field:'v',fieldType:'quantitative',scale});
@@ -67,7 +68,9 @@ test('temporal Tick color retains raw dates and uses the shared color legend',()
 });
 test('Tick color and stroke assignments reject ambiguous paint atomically',()=>{
  const p=position(base()).encodeColor(options),before=serializeProgram(p),s=position(base()).encodeStroke(options),strokeBefore=serializeProgram(s);
- for(const update of [()=>p.encodeStroke({value:'green'}),()=>p.encodeStroke(options),()=>p.editTickMark({stroke:'green'})])assert.throws(update,/Tick color and stroke cannot coexist/);
+ assert.throws(()=>p.encodeStroke(options),/Tick color and stroke cannot coexist/);
+ // A constant stroke is the later statement about the tick's colour.
+ for(const update of [()=>p.encodeStroke({value:'green'}),()=>p.editTickMark({stroke:'green'})]){const q=update();assert.equal(q.semanticSpec.layers[0].encoding.color,undefined);assert.deepEqual([...new Set(q.graphicSpec.objects[q.semanticSpec.layers[0].id].items.map(item=>item.properties.stroke))],['green']);}
  assert.throws(()=>s.encodeColor(options),/Tick color and stroke cannot coexist/);
  assert.equal(serializeProgram(p),before);assert.equal(serializeProgram(s),strokeBefore);
  const withLegend=p.createLegend({values:[40,60,80]}),removed=withLegend.removeEncoding({channel:'color'});
@@ -80,7 +83,7 @@ test('Tick color and stroke assignments reject ambiguous paint atomically',()=>{
 test('unsupported categorical, layout, aggregate and unknown requests retain prior state',()=>{
  const p=position(base()),before=serializeProgram(p);
  for(const bad of [{field:'panel'},{field:'panel',fieldType:'ordinal'},{...options,layout:'overlay'},{...options,aggregate:'mean'},{...options,scale:{...scale,unknown:'gray'}}])assert.throws(()=>p.encodeColor(bad));
- assert.equal(serializeProgram(p),before);assert.equal(basic().createTickMark,undefined);assert.equal(basic().createRugPlot,undefined);
+ assert.equal(serializeProgram(p),before);assert.equal(hasAction(basic(), "createTickMark"), false);assert.equal(hasAction(basic(), "createRugPlot"), false);
 });
 test('missing Tick color follows error/skip without replacing raw data',()=>{
  const data=[{x:0,y:0,v:35},{x:1,y:1,v:null},{x:2,y:0,v:85}];

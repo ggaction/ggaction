@@ -9,7 +9,8 @@ import {
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
-import { findLayer } from "../../selectors/layers.js";
+import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/index.js";
 import { resolveScalePreview, validatePendingMeasuredScale } from
@@ -17,9 +18,10 @@ import { resolveScalePreview, validatePendingMeasuredScale } from
 import { isPendingMeasuredRadiusConsumer } from
   "../../materialization/scales/policies/arc.js";
 import {
-  getMarkRematerializationStep,
   getScaleConsumerMarkSteps,
-  getSourceDependentMarkSteps
+  getSourceDependentMarkSteps,
+  getMarkMaterializationStep,
+  getExistingMarkRematerializationStep
 } from "../../materialization/marks/index.js";
 import {
   applyMaterializationPlan,
@@ -38,7 +40,7 @@ export const ENCODING_CHANNEL_ORDER = Object.freeze([
   "opacity", "strokeWidth", "strokeDash", "angle", "text", "dx", "dy"
 ]);
 
-const CHANNEL_METHODS = Object.freeze({
+export const CHANNEL_METHODS = Object.freeze({
   x: "encodeX",
   y: "encodeY",
   x2: "encodeX2",
@@ -65,6 +67,7 @@ const CHANNEL_METHODS = Object.freeze({
 const FORBIDDEN_PAYLOAD_KEYS = Object.freeze(["target", "coordinate", "id"]);
 
 const DEFERRED_MARK_OPERATIONS = Object.freeze([
+  "materializeGeoMark",
   "rematerializeOverlay",
   "materializeEmptyMark",
   "rematerializePointMark",
@@ -230,6 +233,12 @@ function instantiateProgram(state, ProgramClass) {
   });
 }
 
+// Inside an atomic assignment a scale and the encodings that read it change
+// together; nothing is drawn until the assignment is whole.
+export function defersEncodingMaterialization(program) {
+  return deferredClassByProgram.get(Object.getPrototypeOf(program.constructor)) === program.constructor;
+}
+
 export function createDeferredEncodingProgram(program) {
   return instantiateProgram(
     programState(program),
@@ -320,9 +329,12 @@ const rematerializeEncodingScales = /* @__PURE__ */ action(
 
 function finalMaterializationPlan(program, target, scaleIds) {
   const layer = findLayer(program, target);
+  // A mark that cannot be drawn yet (a bar with one position) is not redrawn:
+  // its channels are assigned and it waits for the rest, as it does when the
+  // channels are encoded one call at a time.
   const targetStep = layer === undefined
     ? undefined
-    : getMarkRematerializationStep(program, layer);
+    : getMarkMaterializationStep(program, layer) ?? getExistingMarkRematerializationStep(program, layer);
   const directMarks = [
     ...(targetStep === undefined ? [] : [targetStep]),
     ...getScaleConsumerMarkSteps(program, scaleIds)
@@ -423,13 +435,27 @@ function applyEncodingAssignments(program, plan) {
   return instantiateProgram(plan.state, program.constructor);
 }
 
+// An untargeted request encodes the mark the other encoders would: the
+// current mark, or the one mark the chart's marks belong to.
+function withEncodingTarget(program, args) {
+  if (!isPlainObject(args) || args.target !== undefined) return args;
+  const layers = program.semanticSpec.layers;
+  const layer = selectImplicitLayer(program, layers);
+  if (layer !== undefined) return { ...args, target: layer.id };
+  throw annotateError(new Error(layers.length === 0
+    ? "encodeChannels requires a mark to encode, and this chart has none."
+    : "encodeChannels target is ambiguous; provide target."), layers.length === 0
+    ? { code: "missing-resource", reason: "missing-resource", optionPath: "target", candidates: [] }
+    : { code: "ambiguous-resource", optionPath: "target", candidates: layers.map(candidate => candidate.id) });
+}
+
 export const encodeChannels = /* @__PURE__ */ action(
   {
     op: "encodeChannels",
     description: "Atomically assign multiple encoding channels to one mark."
   },
   function (args = {}) {
-    const { target, requests } = normalizeEncodeChannelsArgs(args);
+    const { target, requests } = normalizeEncodeChannelsArgs(withEncodingTarget(this, args));
     // Nested native owners may still be completing explicit plot-snapshot intent.
     // Their final proposal is admitted by the outer owner.
     if (this.actionStack.length === 1) assertEncodingAssignmentFrame(this, target, requests);

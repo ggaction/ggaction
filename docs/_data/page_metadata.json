@@ -9,20 +9,20 @@
     "title": "Getting Started",
     "source": "docs/getting-started.md",
     "editSource": "docs/getting-started.md",
-    "description": "This walkthrough installs ggaction, creates a complete scatterplot from an inline dataset, and renders it to Browser Canvas.",
+    "description": "This walkthrough draws the scatterplot above from 392 real car models, changes it, and saves it as an image. It takes about ten minutes.",
     "image": "/assets/images/getting-started.png"
   },
-  "/mcp/": {
-    "title": "Local MCP for LLM Chart Authoring",
-    "source": "docs/mcp.md",
-    "editSource": "docs/mcp.md",
-    "description": "The ggaction package includes a local, read only MCP server that helps a language model choose current actions and syntax valid call templates without preloading the complete…"
+  "/editing-charts/": {
+    "title": "Editing a Chart",
+    "source": "docs/editing-charts.md",
+    "editSource": "docs/editing-charts.md",
+    "description": "A chart is a ChartProgram value and every action returns a new one. To change a chart, append one call to the program you already have."
   },
-  "/llm-authoring/": {
-    "title": "LLM Chart Authoring Contract",
-    "source": "docs/llm-authoring.md",
-    "editSource": "docs/llm-authoring.md",
-    "description": "\"A bounded public contract for complete ggaction programs: exact Canvas and data bootstrap, common histogram and regression tasks, renderers, canonical limitation IDs, and open decisions.\""
+  "/revise-by-appending/": {
+    "title": "Revise a Chart by Appending Calls",
+    "source": "docs/revise-by-appending.md",
+    "editSource": "docs/revise-by-appending.md",
+    "description": "Start from a bar chart and sort, recolor, change the statistic, redraw, facet, and unfacet it, one appended call per request."
   },
   "/tutorials/": {
     "title": "Tutorials",
@@ -31,49 +31,36 @@
     "description": "Tutorials build complete, runnable charts and explain what each action adds. Choose the visual relationship that matches the question you want to answer."
   },
   "/tutorials/scatterplot/": {
-    "title": "Scatterplot Tutorial",
+    "title": "Cars Scatterplot Tutorial",
     "source": "docs/tutorials/scatterplot.md",
     "editSource": "docs/tutorials/scatterplot.md",
     "description": "This tutorial uses the public npm package. The repository also contains a runnable browser example and its canonical program."
-  },
-  "/tutorials/polar-points/": {
-    "title": "Polar Point Tutorial",
-    "source": "docs/tutorials/polar-points.md",
-    "editSource": "docs/tutorials/polar-points.md",
-    "description": "This tutorial maps car acceleration to angle, horsepower to distance from the center, and origin to color.",
-    "image": "/assets/images/cars-polar-scatterplot.png"
-  },
-  "/tutorials/polar-lines/": {
-    "title": "Polar Line and Radar Tutorial",
-    "source": "docs/tutorials/polar-lines.md",
-    "editSource": "docs/tutorials/polar-lines.md",
-    "description": "Polar line marks use the same encodeTheta and encodeR actions as Polar points. The line stays open by default; closed: true turns each grouped series into a radar path.",
-    "image": "/assets/images/gapminder-polar-trends.png"
-  },
-  "/tutorials/polar-arcs/": {
-    "title": "Polar Arc Tutorial",
-    "source": "docs/tutorials/polar-arcs.md",
-    "editSource": "docs/tutorials/polar-arcs.md",
-    "description": "Arc marks turn Polar positions into closed sector paths. Map a quantitative theta field directly to proportional sectors, aggregate categorical theta by count or weighted sum, or…",
-    "image": "/assets/images/pie-plot.png"
-  },
-  "/tutorials/line-chart/": {
-    "title": "Line Chart Tutorial",
-    "source": "docs/tutorials/line-chart.md",
-    "editSource": "docs/tutorials/line-chart.md",
-    "description": "This chart shows mean acceleration over time for each origin. The complete module below uses the public npm package."
-  },
-  "/tutorials/histogram/": {
-    "title": "Histogram Tutorial",
-    "source": "docs/tutorials/histogram.md",
-    "editSource": "docs/tutorials/histogram.md",
-    "description": "This chart bins car displacement, counts the rows in each bin, and stacks those counts by origin. The complete module uses the public npm package."
   },
   "/tutorials/grouped-bar/": {
     "title": "Bar Chart Tutorial",
     "source": "docs/tutorials/grouped-bar.md",
     "editSource": "docs/tutorials/grouped-bar.md",
-    "description": "This tutorial uses a grouped bar chart as one concrete bar chart layout. It aggregates job percentages by year and places the mean for men and women side by side."
+    "description": "This tutorial uses a grouped bar chart as one concrete bar chart layout. It aggregates job percentages by year and places the mean for men and women side by side.",
+    "image": "/assets/images/cars-mpg-bars.png"
+  },
+  "/tutorials/line-chart/": {
+    "title": "Cars Line Chart Tutorial",
+    "source": "docs/tutorials/line-chart.md",
+    "editSource": "docs/tutorials/line-chart.md",
+    "description": "This chart shows mean acceleration over time for each origin. The complete module below uses the public npm package."
+  },
+  "/tutorials/histogram/": {
+    "title": "Cars Histogram Tutorial",
+    "source": "docs/tutorials/histogram.md",
+    "editSource": "docs/tutorials/histogram.md",
+    "description": "This chart bins car displacement, counts the rows in each bin, and stacks those counts by origin. The complete module uses the public npm package."
+  },
+  "/tutorials/hierarchical-authoring/": {
+    "title": "Choose the Right Authoring Level",
+    "source": "docs/tutorials/hierarchical-authoring.md",
+    "editSource": "examples/hierarchical-authoring/program.js",
+    "description": "A chart can begin as one high level action and remain editable through its lower level parts.",
+    "image": "/assets/images/hierarchical-authoring.png"
   },
   "/tutorials/regression-scatterplot/": {
     "title": "Regression Scatterplot Tutorial",
@@ -81,15 +68,15 @@
     "editSource": "docs/tutorials/regression-scatterplot.md",
     "description": "This tutorial filters the cars dataset to Japan and the USA, maps point size to Acceleration and point color/shape to Origin, then adds one linear fit and 95% mean response…"
   },
-  "/tutorials/area-layout/": {
-    "title": "Area and Series Layout",
-    "source": "docs/tutorials/area-layout.md",
-    "editSource": "examples/area-layout/program.js",
-    "description": "An area measures the space between a value and a baseline, or between two explicit bounds.",
-    "image": "/assets/images/area-layout.png"
+  "/tutorials/interactive-chart/": {
+    "title": "Make a Chart Interactive",
+    "source": "docs/tutorials/interactive-chart.md",
+    "editSource": "docs/tutorials/interactive-chart.md",
+    "description": "Build a Gapminder bubble chart in a web page, add tooltips, brushing and legend toggles, and animate it through fifty years.",
+    "image": "/assets/images/gapminder-bubbles.png"
   },
   "/tutorials/density-area/": {
-    "title": "Density Area Tutorial",
+    "title": "Density Area Chart Tutorial",
     "source": "docs/tutorials/density-area.md",
     "editSource": "docs/tutorials/density-area.md",
     "description": "Use createDensityPlot to complete a density chart in one action:",
@@ -103,36 +90,183 @@
     "image": "/assets/images/horizon-plot.png"
   },
   "/tutorials/error-bar/": {
-    "title": "Error Bar Tutorial",
+    "title": "Error Bar Chart Tutorial",
     "source": "docs/tutorials/error-bar.md",
     "editSource": "docs/tutorials/error-bar.md",
     "description": "This chart keeps individual car observations visible while summarizing acceleration by Origin."
   },
   "/tutorials/error-band/": {
-    "title": "Error Band Tutorial",
+    "title": "Error Band Chart Tutorial",
     "source": "docs/tutorials/error-band.md",
     "editSource": "docs/tutorials/error-band.md",
     "description": "This chart summarizes life expectancy over time for each Gapminder cluster."
-  },
-  "/tutorials/mark-selection/": {
-    "title": "Mark Selection Tutorial",
-    "source": "docs/tutorials/mark-selection.md",
-    "editSource": "examples/mark-selection/program.js",
-    "description": "Select final visual items by data field, semantic channel, or concrete graphic property, then filter, reuse, or highlight that selection."
-  },
-  "/tutorials/endpoint-plots/": {
-    "title": "Dot, Lollipop, and Dumbbell Plots",
-    "source": "docs/tutorials/endpoint-plots.md",
-    "editSource": "examples/dumbbell-plot/program.js",
-    "description": "These three Full entry actions share one categorical endpoint model. Each starts from immutable rows and produces ordinary point and rule children, so existing mark, scale, label,…",
-    "image": "/assets/images/dumbbell-plot.png"
   },
   "/tutorials/ecdf/": {
     "title": "Empirical Cumulative Distribution Plots",
     "source": "docs/tutorials/ecdf.md",
     "editSource": "examples/ecdf-plot/program.js",
     "description": "An empirical cumulative distribution function answers: “What share of the observations is less than or equal to this value?” createECDFPlot owns that statistical definition and…",
-    "image": "/assets/images/ecdf-plot.png"
+    "image": "/assets/images/cars-mpg-ecdf.png"
+  },
+  "/tutorials/endpoint-plots/": {
+    "title": "Dot, Lollipop, and Dumbbell Plots",
+    "source": "docs/tutorials/endpoint-plots.md",
+    "editSource": "examples/dumbbell-plot/program.js",
+    "description": "These three Full entry actions share one categorical endpoint model. Each starts from immutable rows and produces ordinary point and rule children, so existing mark, scale, label,…",
+    "image": "/assets/images/life-expectancy-dumbbell.png"
+  },
+  "/tutorials/polar-points/": {
+    "title": "Polar Point Chart Tutorial",
+    "source": "docs/tutorials/polar-points.md",
+    "editSource": "docs/tutorials/polar-points.md",
+    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
+    "image": "/assets/images/cars-polar-scatterplot.png"
+  },
+  "/tutorials/polar-lines/": {
+    "title": "Polar Lines and Radar Tutorial",
+    "source": "docs/tutorials/polar-lines.md",
+    "editSource": "docs/tutorials/polar-lines.md",
+    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
+    "image": "/assets/images/gapminder-polar-trends.png"
+  },
+  "/tutorials/polar-arcs/": {
+    "title": "Polar Arc Tutorial",
+    "source": "docs/tutorials/polar-arcs.md",
+    "editSource": "docs/tutorials/polar-arcs.md",
+    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
+    "image": "/assets/images/pie-plot.png"
+  },
+  "/tutorials/area-layout/": {
+    "title": "Area and Series Layout",
+    "source": "docs/tutorials/area-layout.md",
+    "editSource": "examples/area-layout/program.js",
+    "description": "An area measures the space between a value and a baseline, or between two explicit bounds.",
+    "image": "/assets/images/area-layout.png"
+  },
+  "/tutorials/mark-selection/": {
+    "title": "Mark Selection and Highlighting Tutorial",
+    "source": "docs/tutorials/mark-selection.md",
+    "editSource": "examples/mark-selection/program.js",
+    "description": "Select final visual items by data field, encoded channel, or drawn graphic property, then filter, reuse, or highlight that selection."
+  },
+  "/tutorials/geographic-marks/": {
+    "title": "Draw Geometry on a Map",
+    "source": "docs/tutorials/geographic-marks.md",
+    "editSource": "examples/geographic-marks/program.js",
+    "description": "A geometry resource preserves source features. A projection maps their coordinates, and one Geo coordinate shares that projection among shapes, points and lines.",
+    "image": "/assets/images/geographic-marks.png"
+  },
+  "/tutorials/hierarchy/": {
+    "title": "Hierarchy Tutorial",
+    "source": "docs/tutorials/hierarchy.md",
+    "editSource": "examples/tree-layouts/program.js",
+    "description": "Build one typed hierarchy and reuse it in tree and treemap layouts.",
+    "image": "/assets/images/tree-layouts.png"
+  },
+  "/tutorials/partition/": {
+    "title": "Partition Tutorial",
+    "source": "docs/tutorials/partition.md",
+    "editSource": "examples/partition-layouts/program.js",
+    "description": "Reuse one partition layout as an icicle or sunburst and focus its subtrees.",
+    "image": "/assets/images/partition-layouts.png"
+  },
+  "/tutorials/graphs/": {
+    "title": "Graph Tutorial",
+    "source": "docs/tutorials/graphs.md",
+    "editSource": "examples/graph-plots/program.js",
+    "description": "Keep observed connections separate from the positions used to draw them.",
+    "image": "/assets/images/graph-plots.png"
+  },
+  "/tutorials/edge-routes/": {
+    "title": "Bundle Existing Graph Edges",
+    "source": "docs/tutorials/edge-routes.md",
+    "editSource": "examples/edge-routes/program.js",
+    "description": "Route A–C along existing A–B–C connections without adding a junction or changing graph identity.",
+    "image": "/assets/images/edge-routes.png"
+  },
+  "/tutorials/flows/": {
+    "title": "Draw Conserved Flows",
+    "source": "docs/tutorials/flows.md",
+    "editSource": "examples/flow-layouts/program.js",
+    "description": "Build a Sankey diagram from explicit node and edge tables, including cyclic feedback.",
+    "image": "/assets/images/penguin-sankey.png"
+  },
+  "/tutorials/contours/": {
+    "title": "Draw Levels, Bands and Density",
+    "source": "docs/tutorials/contours.md",
+    "editSource": "examples/contours/program.js",
+    "description": "A scalar grid states where measurements were sampled. Contours interpolate the boundaries between those samples.",
+    "image": "/assets/images/penguin-density-contours.png"
+  },
+  "/tutorials/calendar/": {
+    "title": "Place Observations on a Calendar",
+    "source": "docs/tutorials/calendar.md",
+    "editSource": "examples/calendar/program.js",
+    "description": "A calendar makes each civil day a stable location. This example uses the 366 days of 2024, then leaves every fifth observation absent.",
+    "image": "/assets/images/us-births-calendar.png"
+  },
+  "/tutorials/ohlc/": {
+    "title": "Show open, high, low and close",
+    "source": "docs/tutorials/ohlc.md",
+    "editSource": "examples/ohlc/program.js",
+    "description": "Keep each observation's four prices together. A high low stem and an open close body are one chart item, so selecting either part selects the same source row.",
+    "image": "/assets/images/ibm-candlesticks.png"
+  },
+  "/tutorials/waterfall/": {
+    "title": "Show contributions and totals",
+    "source": "docs/tutorials/waterfall.md",
+    "editSource": "examples/waterfall/program.js",
+    "description": "Declare each row's role so its effect on the running balance is explicit.",
+    "image": "/assets/images/temperature-waterfall.png"
+  },
+  "/tutorials/trail/": {
+    "title": "Show Width Along a Series",
+    "source": "docs/tutorials/trail.md",
+    "editSource": "examples/trail/program.js",
+    "description": "Keep position and sample width separate. These two signals have constant vertical positions while the first ribbon widens and the second narrows.",
+    "image": "/assets/images/gapminder-life-trails.png"
+  },
+  "/tutorials/table/": {
+    "title": "Combine Values and Small Charts in a Table",
+    "source": "docs/tutorials/table.md",
+    "editSource": "examples/table/program.js",
+    "description": "Keep a source row's name, value and ordered observations together. The amount uses both an exact number and a bar.",
+    "image": "/assets/images/gapminder-country-table.png"
+  },
+  "/tutorials/pyramid/": {
+    "title": "Compare Ordered Stages",
+    "source": "docs/tutorials/pyramid.md",
+    "editSource": "examples/pyramid/program.js",
+    "description": "These three observations count visits, trials and returns. The order expresses the process. Pyramid keeps it even if a later count exceeds an earlier one.",
+    "image": "/assets/images/pyramid.png"
+  },
+  "/tutorials/image-assets/": {
+    "title": "Image Assets Tutorial",
+    "source": "docs/tutorials/image-assets.md",
+    "editSource": "examples/image-assets/program.js",
+    "description": "Prepare image bytes explicitly, then use one image mark to control its fit, alignment, viewport and alternative text.",
+    "image": "/assets/images/image-assets.png"
+  },
+  "/tutorials/font-assets/": {
+    "title": "Prepared Fonts Tutorial",
+    "source": "docs/tutorials/font-assets.md",
+    "editSource": "examples/font-assets/program.js",
+    "description": "Keep font loading explicit, measure with the loaded bytes, and save the final text layout for offline output.",
+    "image": "/assets/images/font-assets.png"
+  },
+  "/tutorials/responsive-guides/": {
+    "title": "Fit Labels Inside a Fixed Canvas",
+    "source": "docs/tutorials/responsive-guides.md",
+    "editSource": "examples/responsive-guides/program.js",
+    "description": "Use a fixed outer size when a chart must fit an existing panel. The Canvas policy reserves space for guides, and the label policy decides how much text can fit.",
+    "image": "/assets/images/responsive-guides.png"
+  },
+  "/tutorials/nested-responsive/": {
+    "title": "Arrange Nested Panels with Shared Guides",
+    "source": "docs/tutorials/nested-responsive.md",
+    "editSource": "examples/nested-responsive/program.js",
+    "description": "Compare five regional panels with an overview. Each child keeps a fixed Canvas; content spacing accounts for rotated headers, long labels, strokes and shared guides.",
+    "image": "/assets/images/nested-responsive.png"
   },
   "/recipes/": {
     "title": "Chart Recipes",
@@ -140,39 +274,60 @@
     "editSource": "docs/recipes/index.md",
     "description": "Use a recipe when you know the chart type and want the shortest supported action flow."
   },
+  "/recipes/marginal/": {
+    "title": "Marginal Distribution Recipe",
+    "source": "docs/recipes/marginal.md",
+    "editSource": "examples/marginal/program.js",
+    "description": "Keep the scatterplot and both marginal distributions on the same observations.",
+    "image": "/assets/images/marginal.png"
+  },
+  "/recipes/bullet/": {
+    "title": "Bullet Comparison Recipe",
+    "source": "docs/recipes/bullet.md",
+    "editSource": "examples/bullet/program.js",
+    "description": "A Bullet comparison places reference ranges, an actual measure and a target on one quantitative scale.",
+    "image": "/assets/images/bullet.png"
+  },
+  "/recipes/combo/": {
+    "title": "Combo Chart Recipe",
+    "source": "docs/recipes/combo.md",
+    "editSource": "examples/linked-overlay/program.js",
+    "description": "Use createOverlay when a line should follow the endpoints of existing bars. The bars and line share the same meaning, scale and final positions.",
+    "image": "/assets/images/linked-overlay.png"
+  },
   "/recipes/scatterplot/": {
     "title": "Scatterplot Recipe",
     "source": "docs/recipes/scatterplot.md",
     "editSource": "docs/recipes/scatterplot.md",
-    "description": "Add color: \"group\", size: \"amount\", or shape: \"category\" to the same call for field driven appearance. The default point radius is 3.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/recipes/line-chart/": {
     "title": "Line Chart Recipe",
     "source": "docs/recipes/line-chart.md",
     "editSource": "docs/recipes/line-chart.md",
-    "description": "For multiple series, add color: \"group\", groupBy: \"group\", or strokeDash: { field: \"group\" } to the facade call.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/recipes/histogram/": {
     "title": "Histogram Recipe",
     "source": "docs/recipes/histogram.md",
     "editSource": "docs/recipes/histogram.md",
-    "description": "Add color: { field: \"group\", layout: \"stack\" } to the createHistogram options.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-histogram.png"
   },
   "/recipes/bar-chart/": {
     "title": "Bar Chart Recipe",
     "source": "docs/recipes/bar-chart.md",
     "editSource": "docs/recipes/bar-chart.md",
-    "description": "The current complete bar chart example uses grouped bars. Grouping is a layout choice inside the bar chart, not a separate top level chart type.",
-    "image": "/assets/images/jobs-grouped-bar.png"
+    "description": "This recipe draws average fuel economy for each cylinder count, with one bar per region of origin.",
+    "image": "/assets/images/cars-mpg-bars.png"
   },
   "/recipes/heatmap/": {
     "title": "Heatmap Recipe",
     "source": "docs/recipes/heatmap.md",
     "editSource": "docs/recipes/heatmap.md",
-    "description": "This mode derives rectangular x/y bounds and a count for each cell. It emits the complete grid by default, including zero count cells.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.",
     "image": "/assets/images/gapminder-life-expectancy-heatmap.png"
   },
   "/recipes/regression-scatterplot/": {
@@ -186,63 +341,63 @@
     "title": "Density Area Recipe",
     "source": "docs/recipes/density-area.md",
     "editSource": "docs/recipes/density-area.md",
-    "description": "Use createGuides({ grid: { horizontal: {}, vertical: {} } }) for both grid directions.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-density-area.png"
   },
   "/recipes/horizon/": {
     "title": "Horizon Chart Recipe",
     "source": "docs/recipes/horizon.md",
     "editSource": "docs/recipes/horizon.md",
-    "description": "values contains finite numeric value and ordered numeric or ISO date time values, with one observation per time. For example, use monthly dates such as \"2024 01 01\".",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.",
     "image": "/assets/images/gapminder-horizon.png"
   },
   "/recipes/error-bar/": {
     "title": "Error Bar Recipe",
     "source": "docs/recipes/error-bar.md",
     "editSource": "docs/recipes/error-bar.md",
-    "description": "When one compatible layer is already encoded, call createErrorBar() without options to reuse its fields, data, coordinate, and scales.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-error-bar.png"
   },
   "/recipes/error-band/": {
     "title": "Error Band Recipe",
     "source": "docs/recipes/error-band.md",
     "editSource": "docs/recipes/error-band.md",
-    "description": "values contains ISO date strings in time, finite numbers in value, and non empty series names.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.",
     "image": "/assets/images/gapminder-error-band.png"
   },
   "/recipes/box-plot/": {
     "title": "Box Plot Recipe",
     "source": "docs/recipes/box-plot.md",
     "editSource": "docs/recipes/box-plot.md",
-    "description": "Use whisker: { type: \"minmax\" } for observed minimum and maximum whiskers without an outlier layer.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-box-plot.png"
   },
   "/recipes/violin-plot/": {
     "title": "Violin Plot Recipe",
     "source": "docs/recipes/violin-plot.md",
     "editSource": "docs/recipes/violin-plot.md",
-    "description": "Add color: \"category\" for category fills. Use split: { field } when the field has exactly two values, or provide an explicit two value domain when side assignment must be stable…",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-acceleration-violins.png"
   },
   "/recipes/composition/": {
     "title": "Composition Recipe",
     "source": "docs/recipes/composition.md",
     "editSource": "docs/recipes/composition.md",
-    "description": "pointRows and barRows are arrays of plain row objects containing the named fields. Every child must already have one complete materialized Canvas.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/program-composition.png"
   },
   "/recipes/facet/": {
     "title": "Facet Recipe",
     "source": "docs/recipes/facet.md",
     "editSource": "docs/recipes/facet.md",
-    "description": "cars is an array of plain row objects containing the encoded fields and Origin. Facet values retain source first appearance order.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-origin-scatterplot-facet.png"
   },
   "/recipes/parallel-coordinates/": {
     "title": "Parallel Coordinates Recipe",
     "source": "docs/recipes/parallel-coordinates.md",
     "editSource": "docs/recipes/parallel-coordinates.md",
-    "description": "cars is an array of plain row objects. Every eligible row becomes one open path across the ordered dimensions.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-parallel-coordinates.png"
   },
   "/recipes/rose-chart/": {
@@ -256,21 +411,21 @@
     "title": "Gradient Plot Recipe",
     "source": "docs/recipes/gradient-plot.md",
     "editSource": "docs/recipes/gradient-plot.md",
-    "description": "cars contains plain rows with non empty categorical Origin and finite numeric Acceleration.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
     "image": "/assets/images/cars-gradient-plot.png"
   },
   "/recipes/annotations/": {
     "title": "Annotation Recipe",
     "source": "docs/recipes/annotations.md",
     "editSource": "docs/recipes/annotations.md",
-    "description": "films is an array of plain row objects containing the two position fields and the label field.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve imdb selected.json from the site root.",
     "image": "/assets/images/annotated-imdb-scatterplot.png"
   },
   "/recipes/path-ordering/": {
     "title": "Path Ordering Recipe",
     "source": "docs/recipes/path-ordering.md",
     "editSource": "docs/recipes/path-ordering.md",
-    "description": "observations is an array of plain row objects. Source rows may be shuffled; the order field controls vertices independently inside each color/group series.",
+    "description": "Runnable complete example. Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.",
     "image": "/assets/images/gapminder-development-trajectories.png"
   },
   "/troubleshooting/": {
@@ -279,11 +434,29 @@
     "editSource": "docs/troubleshooting.md",
     "description": "ggaction reports an error when stored state does not determine one safe action. It does not silently select the first mark, scale, dataset, or coordinate."
   },
+  "/errors-and-recovery/": {
+    "title": "Errors and Recovery",
+    "source": "docs/errors-and-recovery.md",
+    "editSource": "docs/errors-and-recovery.md",
+    "description": "ggaction rejects ambiguous state, invalid options, incompatible resources, and renderer allocation failures instead of guessing."
+  },
   "/gallery/": {
     "title": "Chart Gallery",
     "source": "docs/gallery.md",
     "editSource": "docs/gallery.md",
     "description": "Browse complete ggaction charts by Cartesian, statistical, Polar, composition, and static selection task."
+  },
+  "/mcp/": {
+    "title": "Local MCP for LLM Chart Authoring",
+    "source": "docs/mcp.md",
+    "editSource": "docs/mcp.md",
+    "description": "The ggaction package includes a local, read only MCP server that helps a language model choose current actions and syntax valid call templates without preloading the complete…"
+  },
+  "/llm-authoring/": {
+    "title": "LLM Chart Authoring Contract",
+    "source": "docs/llm-authoring.md",
+    "editSource": "docs/llm-authoring.md",
+    "description": "\"A bounded public contract for writing and revising ggaction programs: exact Canvas and data bootstrap, append-only editing and recovery, common histogram and regression tasks, renderers, canonical limitation IDs, and open decisions.\""
   },
   "/gallery/all/": {
     "title": "All Chart Examples",
@@ -316,35 +489,35 @@
     "title": "Canvas",
     "source": "docs/api/canvas.md",
     "editSource": "docs/api/canvas.md",
-    "description": "Creates the program's single canvas and establishes bounds for later position encodings.",
+    "description": "The Canvas is the drawing surface: its size, background, margins, and how the layout makes room for guides. Every chart starts with one; editCanvas resizes or restyles it later.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/data/": {
     "title": "Data",
     "source": "docs/api/data.md",
     "editSource": "docs/api/data.md",
-    "description": "Data actions own immutable source rows, explicit derivation provenance, and statistical result datasets.",
+    "description": "Data actions put rows into a chart and derive new datasets from them: filters, summaries, bins, and statistics.",
     "image": "/assets/images/cars-regression-scatterplot.png"
   },
   "/api/data/source-and-derived/": {
     "title": "Source and Derived Data",
     "source": "docs/api/data/source-and-derived.md",
     "editSource": "docs/api/data/source-and-derived.md",
-    "description": "Contextual fragment. Use an ES module with the imports, data, and prepared resource state described in this section.",
+    "description": "Put rows into a chart with createData, and derive new datasets from them. A chart keeps the rows you give it and never changes them.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/data/filtering/": {
-    "title": "Data Filtering",
+    "title": "Data and Mark Filtering",
     "source": "docs/api/data/filtering.md",
     "editSource": "docs/api/data/filtering.md",
-    "description": "Create a named derived dataset without replacing or mutating its source.",
+    "description": "Keep only the rows or marks you want to show: filter a dataset into a new one, or filter the marks a chart draws.",
     "image": "/assets/images/mark-selection-points.png"
   },
   "/api/data/statistical-transforms/": {
     "title": "Statistical Data Transforms",
     "source": "docs/api/data/statistical-transforms.md",
     "editSource": "docs/api/data/statistical-transforms.md",
-    "description": "This heading shows common options. For the full callable contract and all branches, see createRegressionData and the exact declarations.",
+    "description": "Compute regression fits, densities, and other statistics from a dataset, as new rows a chart can draw.",
     "image": "/assets/images/cars-regression-scatterplot.png"
   },
   "/api/data/time-units/": {
@@ -363,27 +536,27 @@
     "title": "Rectangular 2D Bins",
     "source": "docs/api/data/bin2d.md",
     "editSource": "docs/api/data/bin2d.md",
-    "description": "createBin2DData groups two quantitative fields into a rectangular grid. editBin2DData partially revises an existing logical grid owner."
+    "description": "Count rows in a grid of rectangular cells over two quantitative fields, to draw a two dimensional histogram or heatmap."
   },
   "/api/marks/": {
     "title": "Marks",
     "source": "docs/api/marks.md",
     "editSource": "docs/api/marks.md",
-    "description": "Marks define the semantic form of a layer. Create a mark first, then connect it to data through position, grouping, and appearance encodings.",
+    "description": "Marks are what a chart draws for its data: points, bars, lines, areas, text, and more.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/marks/point/": {
     "title": "Point Marks",
     "source": "docs/api/marks/point.md",
     "editSource": "docs/api/marks/point.md",
-    "description": "Point marks represent individual observations or derived items. Their semantic type is point; circle, square, diamond, and other symbols are graphical realizations of that meaning.",
+    "description": "Point marks draw one symbol per observation or derived item: a circle, square, diamond, or another shape.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/marks/line-area/": {
     "title": "Line and Area Marks",
     "source": "docs/api/marks/line-area.md",
     "editSource": "docs/api/marks/line-area.md",
-    "description": "Line and area marks materialize ordered backend neutral paths. Lines connect values; areas close two edges or one density edge against a baseline.",
+    "description": "Line and area marks draw values in order as paths. Lines connect values; areas close two edges or one density edge against a baseline.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/marks/bar/": {
@@ -418,7 +591,7 @@
     "title": "Encodings",
     "source": "docs/api/encodings.md",
     "editSource": "docs/api/encodings.md",
-    "description": "Encoding actions connect data fields or constants to chart channels. Ordinary authors choose the relationship; ggaction infers a unique target, coordinate, scale ID, and field…",
+    "description": "An encoding connects a data field, or a constant, to a visual channel such as x, y, color, or size.",
     "image": "/assets/images/cars-regression-scatterplot.png"
   },
   "/api/regression/": {
@@ -432,7 +605,7 @@
     "title": "Error Bars",
     "source": "docs/api/error-bars.md",
     "editSource": "docs/api/error-bars.md",
-    "description": "createErrorBar() materializes vertical or horizontal intervals from either grouped statistics or existing center/lower/upper fields.",
+    "description": "createErrorBar() draws vertical or horizontal intervals from either grouped statistics or existing center/lower/upper fields.",
     "image": "/assets/images/cars-error-bar.png"
   },
   "/api/error-bands/": {
@@ -463,36 +636,56 @@
     "description": "Use createViolinPlot to compare kernel density profiles inside categorical bands.",
     "image": "/assets/images/cars-acceleration-violins.png"
   },
+  "/api/distribution-plots/": {
+    "title": "Distribution Plots",
+    "source": "docs/api/distribution-plots.md",
+    "editSource": "docs/api/distribution-plots.md",
+    "description": "Show every observation, its density, and its summary with strip, beeswarm, and raincloud plots.",
+    "image": "/assets/images/penguin-mass-raincloud.png"
+  },
   "/api/guides/": {
     "title": "Guides",
     "source": "docs/api/guides.md",
     "editSource": "docs/api/guides.md",
-    "description": "Creates the applicable Cartesian, Polar, or Parallel axes, Cartesian or Polar grid, and categorical legend supported by the current semantic encodings.",
+    "description": "Guides are the axes, grid, and legends that explain a chart. createGuides adds every one the chart's encodings call for in one call.",
     "image": "/assets/images/cars-histogram.png"
   },
   "/api/titles/": {
     "title": "Titles",
     "source": "docs/api/titles.md",
     "editSource": "docs/api/titles.md",
-    "description": "Creates one chart title and an optional subtitle on any Canvas edge.",
+    "description": "Give a chart a title and a subtitle, and move or restyle them.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/rendering/": {
     "title": "Rendering",
     "source": "docs/api/rendering.md",
     "editSource": "docs/api/rendering.md",
-    "description": "Render one fully materialized ChartProgram to Browser Canvas, a browser safe SVG string, a Node PNG file, or a single page vector PDF.",
+    "description": "Render a ChartProgram to Browser Canvas, a browser safe SVG string, a Node PNG file, or a single page vector PDF.",
     "image": "/assets/images/cars-scatterplot.png"
   },
+  "/api/animation/": {
+    "title": "Animate and Export Chart Frames",
+    "source": "docs/api/animation.md",
+    "editSource": "docs/api/animation.md",
+    "description": "Prepare a transition between two immutable charts, sample it at an explicit time, and pass the returned frame directly to Canvas, SVG, PNG, or PDF."
+  },
+  "/api/live/": {
+    "title": "Live Charts",
+    "source": "docs/api/live.md",
+    "editSource": "docs/api/live.md",
+    "description": "ggaction/live is the shortest path to an interactive chart in a browser.",
+    "image": "/assets/images/gapminder-bubbles.png"
+  },
   "/api/interaction/": {
-    "title": "Inspect Chart Items",
+    "title": "Interaction sessions",
     "source": "docs/api/interaction.md",
     "editSource": "docs/api/interaction.md",
-    "description": "Inspect overlapping marks and guides in Canvas or SVG while preserving an immutable chart program.",
+    "description": "Inspect and edit charts through pointer, keyboard and headless commands while preserving an immutable chart program.",
     "image": "/assets/images/inspect-chart.png"
   },
   "/recipes/inspect-chart/": {
-    "title": "Inspect Overlapping Chart Items",
+    "title": "Inspect overlapping chart items",
     "source": "docs/recipes/inspect-chart.md",
     "editSource": "examples/inspect-chart/program.js",
     "description": "Create a chart with two observations at the same location, then inspect both through Canvas or SVG. Open the live example to compare the two surfaces.",
@@ -509,28 +702,28 @@
     "title": "Position Encodings",
     "source": "docs/api/position-encodings.md",
     "editSource": "docs/api/position-encodings.md",
-    "description": "Choose the position family from the semantic mark and field relationship.",
+    "description": "Position encodings place marks by a field: along x and y, around a circle, or across parallel axes.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/position/quantitative/": {
     "title": "Quantitative Positions",
     "source": "docs/api/position/quantitative.md",
     "editSource": "docs/api/position/quantitative.md",
-    "description": "Contextual fragment. Use an ES module with the imports, data, and prepared resource state described in this section.",
+    "description": "Place marks by numbers on a continuous x or y axis, with the domain, zero, and nice ticks you want.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/position/temporal/": {
     "title": "Temporal Line Positions",
     "source": "docs/api/position/temporal.md",
     "editSource": "docs/api/position/temporal.md",
-    "description": "Contextual fragment. Use an ES module with the imports, data, and prepared resource state described in this section. Caller provided receivers: program.",
+    "description": "Place lines and points along time, from dates or timestamps in your rows.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/position/ordinal-bars/": {
-    "title": "Ordinal Bar Positions",
+    "title": "Bar Positions",
     "source": "docs/api/position/ordinal-bars.md",
     "editSource": "docs/api/position/ordinal-bars.md",
-    "description": "Contextual fragment. Use an ES module with the imports, data, and prepared resource state described in this section. Caller provided receivers: program.",
+    "description": "Place bars by category: one bar per category, stacked, grouped, horizontal, or along time.",
     "image": "/assets/images/jobs-grouped-bar.png"
   },
   "/api/position/category-ordering/": {
@@ -544,161 +737,161 @@
     "title": "Histogram Positions",
     "source": "docs/api/position/histogram.md",
     "editSource": "docs/api/position/histogram.md",
-    "description": "Prefer the atomic action for ordinary chart authoring:",
+    "description": "Place histogram bars: bin a quantitative field on one axis and count or sum rows on the other.",
     "image": "/assets/images/cars-histogram.png"
   },
   "/api/position/offsets/": {
     "title": "Ordinal Offsets",
     "source": "docs/api/position/offsets.md",
     "editSource": "docs/api/position/offsets.md",
-    "description": "Contextual fragment. Use an ES module with the imports, data, and prepared resource state described in this section. Caller provided receivers: program.",
+    "description": "Place grouped marks side by side within a category, as in a grouped bar chart.",
     "image": "/assets/images/jobs-grouped-bar.png"
   },
   "/api/series-encodings/": {
     "title": "Series Encodings",
     "source": "docs/api/series-encodings.md",
     "editSource": "docs/api/series-encodings.md",
-    "description": "Series appearance is authored through color, stroke color, stroke dash, stroke width, and opacity.",
+    "description": "Tell series apart by color, stroke color, dash pattern, stroke width, or opacity. Each page below covers one of them.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/series/color/": {
     "title": "Color Encoding",
     "source": "docs/api/series/color.md",
     "editSource": "docs/api/series/color.md",
-    "description": "Map a nominal or ordinal field to point fills, line series strokes, area fills, bar fills, rect fills, or arc sector fills.",
+    "description": "Color marks by a field, so each category or value gets its own color, or give every mark one color.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/series/stroke-dash/": {
     "title": "Stroke Dash Encoding",
     "source": "docs/api/series/stroke-dash.md",
     "editSource": "docs/api/series/stroke-dash.md",
-    "description": "Map a nominal or ordinal field to line series or rule dash patterns, or apply one constant pattern to every series.",
+    "description": "Dash lines and rules by a field, so each series gets its own pattern, or give every series one pattern.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/appearance/": {
     "title": "Appearance Encodings",
     "source": "docs/api/appearance.md",
     "editSource": "docs/api/appearance.md",
-    "description": "Appearance actions change final mark style without changing position. Use the focused pages below for selection, point appearance, and mark specific style.",
+    "description": "Appearance actions change how marks look (color, size, shape, opacity, stroke, and fill) without moving them. Start here to find the action for the property you want to change.",
     "image": "/assets/images/cars-regression-scatterplot.png"
   },
   "/api/appearance/selection-and-highlighting/": {
     "title": "Selection and Highlighting",
     "source": "docs/api/appearance/selection-and-highlighting.md",
     "editSource": "docs/api/appearance/selection-and-highlighting.md",
-    "description": "selectMarks is the advanced reusable selection action. Selection by itself stores its meaning in semanticSpec.resources and leaves graphicSpec unchanged:",
+    "description": "Pick out some marks of a chart and draw them differently: highlight the selected ones, dim the rest, or keep a named selection that later edits reuse.",
     "image": "/assets/images/mark-selection-points.png"
   },
   "/api/appearance/point/": {
     "title": "Point Appearance",
     "source": "docs/api/appearance/point.md",
     "editSource": "docs/api/appearance/point.md",
-    "description": "Broadcast a non negative finite graphical radius to a point mark.",
+    "description": "Set the size of every point to one radius, or let a field decide each point's size.",
     "image": "/assets/images/cars-regression-scatterplot.png"
   },
   "/api/appearance/mark-style/": {
     "title": "Mark Style",
     "source": "docs/api/appearance/mark-style.md",
     "editSource": "docs/api/appearance/mark-style.md",
-    "description": "Point, Rect, Bar, Area, Arc, and Text marks accept FillPaint in their create and edit options. The same fill reaches their chart facades and attached labels.",
+    "description": "Give marks a stroke, a dash pattern, or a pattern or gradient fill. These options style every mark of a layer the same way, or follow a field.",
     "image": "/assets/images/jobs-grouped-bar.png"
   },
   "/api/scales/": {
     "title": "Scale Options",
     "source": "docs/api/scales.md",
     "editSource": "docs/api/scales.md",
-    "description": "Scales map semantic field or datum values into concrete positions and appearance values.",
+    "description": "Scales turn data values into positions, colors, sizes, and other appearance values.",
     "image": "/assets/images/cars-density-area.png"
   },
   "/api/scales/position/": {
     "title": "Position Scales",
     "source": "docs/api/scales/position.md",
     "editSource": "docs/api/scales/position.md",
-    "description": "The field type, channel, mark recipe, and all consumers of a shared scale must agree. editScale validates that complete matrix before applying any semantic or graphical change.",
+    "description": "Change how x and y map values to positions: the domain, the range, zero, nice ticks, padding, and the scale type.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/scales/ordinal-and-dash/": {
-    "title": "Ordinal and Dash Scales",
+    "title": "Ordinal and Stroke Dash Scales",
     "source": "docs/api/scales/ordinal-and-dash.md",
     "editSource": "docs/api/scales/ordinal-and-dash.md",
-    "description": "Band/point position, color, and stroke dash encodings use ordered discrete domains. Automatic domains preserve first appearance order.",
+    "description": "Set the order and the values of categories: which categories a band, point, color, or dash scale shows, in which order, and what each one gets.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/scales/continuous-color/": {
     "title": "Continuous Color Scales",
     "source": "docs/api/scales/continuous-color.md",
     "editSource": "docs/api/scales/continuous-color.md",
-    "description": "Use a name directly or an object with optional sampling controls:",
+    "description": "Color quantitative values along a palette, from a named scheme or your own colors.",
     "image": "/assets/images/cars-density-area.png"
   },
   "/api/scales/discretized-color/": {
     "title": "Discretized Color Scales",
     "source": "docs/api/scales/discretized-color.md",
     "editSource": "docs/api/scales/discretized-color.md",
-    "description": "Quantitative Point, aggregate Bar, and Rect color can create concrete color classes instead of a continuous gradient:",
+    "description": "Color quantitative values in a few classes (quantize, quantile, or thresholds) instead of a continuous gradient.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/scales/missing-values/": {
-    "title": "Missing Scale Values",
+    "title": "Scale Missing Values",
     "source": "docs/api/scales/missing-values.md",
     "editSource": "docs/api/scales/missing-values.md",
-    "description": "Point encodings can provide an unknown fallback inside their scale options:",
+    "description": "Decide what a scale shows for a value it cannot place: a missing value, or a category outside its domain.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/coordinates/": {
     "title": "Coordinates",
     "source": "docs/api/coordinates.md",
     "editSource": "docs/api/coordinates.md",
-    "description": "Position encoding actions normally manage coordinates automatically:",
+    "description": "Coordinates decide how positions are laid out: Cartesian x and y, polar angle and radius, or parallel dimensions.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/axes/": {
     "title": "Axes",
     "source": "docs/api/axes.md",
     "editSource": "docs/api/axes.md",
-    "description": "Cartesian axis lines, ticks, labels and titles must not overlap a chart title or legend on the same edge.",
+    "description": "Axes show what each position means: a line, ticks, labels, and a title for x, y, or a polar or parallel dimension.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/grids/": {
     "title": "Grids",
     "source": "docs/api/grids.md",
     "editSource": "docs/api/grids.md",
-    "description": "Cartesian grid creators and editors accept strokeDashMap: [{ value, strokeDash }] alongside the uniform strokeDash pattern.",
+    "description": "Grid lines run behind the marks at the axis ticks, so values are easier to read across the plot.",
     "image": "/assets/images/cars-histogram.png"
   },
   "/api/legends/": {
     "title": "Legends",
     "source": "docs/api/legends.md",
     "editSource": "docs/api/legends.md",
-    "description": "Legends are inferred from final mark encodings and materialized as concrete graphics.",
+    "description": "A legend explains what color, size, shape, stroke width, or opacity means in the chart.",
     "image": "/assets/images/cars-density-area.png"
   },
   "/api/legends/categorical/": {
     "title": "Categorical and Size Legends",
     "source": "docs/api/legends/categorical.md",
     "editSource": "docs/api/legends/categorical.md",
-    "description": "Creates inferred legend blocks. It supports combined line series, color stacked histogram, grouped ordinal bar, grouped area, independent stroke, composite point series,…",
+    "description": "Show what each color, shape, size, or stroke width stands for, one entry per category or sampled value.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/legends/continuous/": {
     "title": "Continuous Legends",
     "source": "docs/api/legends/continuous.md",
     "editSource": "docs/api/legends/continuous.md",
-    "description": "Rule opacity is a supported encoding but does not currently have an opacity legend.",
+    "description": "Show a continuous color or other quantitative channel as a gradient bar with ticks, or as sampled values.",
     "image": "/assets/images/cars-multi-legend-layout.png"
   },
   "/api/legends/composite/": {
     "title": "Composite Legend Symbols",
     "source": "docs/api/legends/composite.md",
     "editSource": "docs/api/legends/composite.md",
-    "description": "Legend symbols are graphical recipes composed from line, point, and swatch layers. The default line shorthand remains supported:",
+    "description": "Build legend symbols from lines, points, and swatches, so a legend entry looks like the marks it stands for.",
     "image": "/assets/images/cars-regression-scatterplot.png"
   },
   "/api/legends/editing/": {
     "title": "Editing Legends",
     "source": "docs/api/legends/editing.md",
     "editSource": "docs/api/legends/editing.md",
-    "description": "Whole, focused and block editors and removeLegend also accept an existing shared legend on a facet, row column facet grid or field repeat parent.",
+    "description": "Move, restyle, retitle, or remove a legend that a chart already has, including a legend shared by facets.",
     "image": "/assets/images/cars-density-area.png"
   },
   "/concepts/chart-program/": {
@@ -735,7 +928,7 @@
     "title": "Responsive Charts",
     "source": "docs/responsive-charts.md",
     "editSource": "docs/responsive-charts.md",
-    "description": "A ggaction ChartProgram has concrete logical Canvas dimensions. Responsive behavior belongs to the host: measure a container, rebuild the immutable program with the new width and…"
+    "description": "A ggaction ChartProgram has concrete logical Canvas dimensions. Responsive behavior belongs to the host: measure a container, append editCanvas({ width, height }) to the program,…"
   },
   "/performance/": {
     "title": "Performance and Large Charts",
@@ -753,13 +946,7 @@
     "title": "Program Inspection",
     "source": "docs/inspection.md",
     "editSource": "docs/inspection.md",
-    "description": "Repeated comparisons reuse unchanged immutable resources while preserving exact value comparisons and change reports."
-  },
-  "/errors-and-recovery/": {
-    "title": "Errors and Recovery",
-    "source": "docs/errors-and-recovery.md",
-    "editSource": "docs/errors-and-recovery.md",
-    "description": "ggaction rejects ambiguous state, invalid options, incompatible resources, and renderer allocation failures instead of guessing."
+    "description": "Inspection answers \"what does this chart contain?\" without changing it: which datasets, marks, scales, and guides it has, how many items each mark draws, and what a call would do…"
   },
   "/versioning/": {
     "title": "Versioning and Documentation Provenance",
@@ -793,7 +980,7 @@
     "description": "This page describes implemented behavior only. A dash means that the current chart authoring API does not support that combination."
   },
   "/reference/actions/": {
-    "title": "Complete Action Reference",
+    "title": "Action Reference",
     "source": "docs/reference/actions.md",
     "editSource": "scripts/action-card-source.js",
     "description": "Find every public ggaction action by task, API layer, or exact action name."
@@ -859,7 +1046,7 @@
     "description": "The extension entry point is for developers adding traceable domain actions and installing them on the complete chart() program."
   },
   "/extension/primitives/": {
-    "title": "Primitive API",
+    "title": "Primitive Extension API",
     "source": "docs/extension/primitives.md",
     "editSource": "docs/extension/primitives.md",
     "description": "A named Canvas or collection can reorder its existing direct children with editGraphics({ target, property: \"children\", value: orderedIds }).",
@@ -869,56 +1056,56 @@
     "title": "Summaries, Bins, and Data Shaping",
     "source": "docs/api/data/summaries-and-shaping.md",
     "editSource": "docs/api/data/summaries-and-shaping.md",
-    "description": "This heading shows common options. For the full callable contract and all branches, see createSummaryData and the exact declarations.",
+    "description": "Summarize rows by group (counts, sums, means), bin values, and reshape tables between wide and long form.",
     "image": "/assets/images/cars-histogram.png"
   },
   "/api/data/expressions-and-normalization/": {
     "title": "Expressions and Normalization",
     "source": "docs/api/data/expressions-and-normalization.md",
     "editSource": "docs/api/data/expressions-and-normalization.md",
-    "description": "Add a scalar field to every source row with a serializable formula. Full and Basic support both existing v1 expressions and explicit v2 expressions.",
+    "description": "Add a computed field to every row, or rescale a field, before a chart draws it.",
     "image": "/assets/images/cars-regression-scatterplot.png"
   },
   "/api/data/missing-data/": {
     "title": "Missing Keys and Values",
     "source": "docs/api/data/missing-data.md",
     "editSource": "docs/api/data/missing-data.md",
-    "description": "Materialize missing keys inside each observed group without silently turning absence into zero:",
+    "description": "Fill in rows a dataset lacks and values it leaves empty, so lines and areas do not skip or join over gaps by accident.",
     "image": "/assets/images/repair-missing-observations.png"
   },
   "/api/data/revisions-and-removal/": {
     "title": "Data Revisions and Removal",
     "source": "docs/api/data/revisions-and-removal.md",
     "editSource": "docs/api/data/revisions-and-removal.md",
-    "description": "Aligned array datasets use editFlattenData({target, fields?, as?, dependents?}) in the Full entry point. Basic supports creation without expanding its public editing surface.",
+    "description": "To change the rows of a chart you already have, append reviseData({ values }): every mark, scale, and guide that reads the dataset follows the new rows, and the decisions you made…",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/composition/facets/": {
     "title": "Facets and Field Repetition",
     "source": "docs/api/composition/facets.md",
     "editSource": "docs/api/composition/facets.md",
-    "description": "A facet can set gap: { x: 32, y: 48 } to leave more space between rows than between columns. The existing number form applies the same gap in both directions.",
+    "description": "Draw one chart once per category (a facet) or once per field (a repetition), so the panels can be compared side by side.",
     "image": "/assets/images/facet-grid.png"
   },
   "/api/composition/editing/": {
     "title": "Editing Compositions",
     "source": "docs/api/composition/editing.md",
     "editSource": "docs/api/composition/editing.md",
-    "description": "Call createAdjacentPlot on a complete chart to add a new view to its left, right, top or bottom. By default it creates a line using the source fields and aggregation.",
+    "description": "Change a figure made of several charts: add a chart beside one you have, share scales between them, or edit one view of the figure.",
     "image": "/assets/images/program-composition.png"
   },
   "/api/marks/labels/": {
     "title": "Attached Mark Labels",
     "source": "docs/api/marks/labels.md",
     "editSource": "docs/api/marks/labels.md",
-    "description": "Create final item labels in one call, then use the lower text actions to refine them:",
+    "description": "Write a label beside each bar, point, line end, or sector, from a field or a fixed text.",
     "image": "/assets/images/edit-selected-labels.png"
   },
   "/api/marks/label-layout/": {
     "title": "Label Collision Layout",
     "source": "docs/api/marks/label-layout.md",
     "editSource": "docs/api/marks/label-layout.md",
-    "description": "Use explicit offsets for intentional placement, or assign collision aware placement after the text encoding is complete:",
+    "description": "Keep labels readable: move labels that overlap each other or their marks, or place them at fixed offsets.",
     "image": "/assets/images/gapminder-country-labels.png"
   },
   "/recipes/repair-missing-observations/": {
@@ -936,7 +1123,7 @@
     "image": "/assets/images/compare-weighted-distributions.png"
   },
   "/recipes/switch-encoding-modes/": {
-    "title": "Switch encoding modes atomically",
+    "title": "Switch encoding modes in one call",
     "source": "docs/recipes/switch-encoding-modes.md",
     "editSource": "examples/switch-encoding-modes/program.js",
     "description": "Switch two supported channels between field encodings and constants as one validated chart revision.",
@@ -974,15 +1161,8 @@
     "title": "Remove resources in dependency order",
     "source": "docs/recipes/remove-dependent-resources.md",
     "editSource": "examples/remove-dependent-resources/program.js",
-    "description": "Use the ownership error to identify a live consumer, then delete the consumer and its temporary dataset in order.",
+    "description": "Use the error that names what still uses the dataset to identify a live consumer, then delete the consumer and its temporary dataset in order.",
     "image": "/assets/images/remove-dependent-resources.png"
-  },
-  "/tutorials/hierarchical-authoring/": {
-    "title": "Choose the Right Authoring Level",
-    "source": "docs/tutorials/hierarchical-authoring.md",
-    "editSource": "examples/hierarchical-authoring/program.js",
-    "description": "A chart can begin as one high level action and remain editable through its lower level parts.",
-    "image": "/assets/images/hierarchical-authoring.png"
   },
   "/concepts/authoring-conventions/": {
     "title": "Authoring Conventions",
@@ -1010,39 +1190,24 @@
     "editSource": "docs/version.md",
     "description": "The current site documents ggaction with a contract. A published release contract matches that package version."
   },
+  "/migrating-to-0.0.30/": {
+    "title": "Migrating to 0.0.30",
+    "source": "docs/migrating-to-0.0.30.md",
+    "editSource": "docs/migrating-to-0.0.30.md",
+    "description": "This page lists the calls that behave differently in 0.0.30 than in 0.0.29, and what to write to keep the earlier result. Each row was run against both releases."
+  },
   "/api/axes/complete/": {
     "title": "Complete Axes and Labels",
     "source": "docs/api/axes/complete.md",
     "editSource": "docs/api/axes/complete.md",
-    "description": "Use underlay: true when the complete Cartesian axis should be painted before ordinary marks. The plot border accepts the same choice.",
+    "description": "Draw a whole axis in one call and style its line, ticks, labels, and title together, or paint it under the marks.",
     "image": "/assets/images/cars-line-chart.png"
-  },
-  "/tutorials/image-assets/": {
-    "title": "Image Assets Tutorial",
-    "source": "docs/tutorials/image-assets.md",
-    "editSource": "examples/image-assets/program.js",
-    "description": "Prepare image bytes explicitly, then use one image mark to control its fit, alignment, viewport and alternative text.",
-    "image": "/assets/images/image-assets.png"
-  },
-  "/tutorials/font-assets/": {
-    "title": "Prepared Fonts Tutorial",
-    "source": "docs/tutorials/font-assets.md",
-    "editSource": "examples/font-assets/program.js",
-    "description": "Keep font loading explicit, measure with the loaded bytes, and save the final text layout for offline output.",
-    "image": "/assets/images/font-assets.png"
   },
   "/api/hierarchy/": {
     "title": "Hierarchy Resources and Plots",
     "source": "docs/api/hierarchy.md",
     "editSource": "docs/api/hierarchy.md",
     "description": "Build, arrange, revise and inspect trees and treemaps from typed hierarchy data.",
-    "image": "/assets/images/tree-layouts.png"
-  },
-  "/tutorials/hierarchy/": {
-    "title": "Hierarchy Tutorial",
-    "source": "docs/tutorials/hierarchy.md",
-    "editSource": "examples/tree-layouts/program.js",
-    "description": "Build one typed hierarchy and reuse it in tree and treemap layouts.",
     "image": "/assets/images/tree-layouts.png"
   },
   "/api/graphs/": {
@@ -1052,25 +1217,11 @@
     "description": "Draw and revise nodes, directed edges, parallel edges and self-loops from an explicit graph layout.",
     "image": "/assets/images/graph-plots.png"
   },
-  "/tutorials/graphs/": {
-    "title": "Graph Tutorial",
-    "source": "docs/tutorials/graphs.md",
-    "editSource": "examples/graph-plots/program.js",
-    "description": "Keep observed connections separate from the positions used to draw them.",
-    "image": "/assets/images/graph-plots.png"
-  },
   "/api/edge-routes/": {
     "title": "Edge Routes",
     "source": "docs/api/edge-routes.md",
     "editSource": "docs/api/edge-routes.md",
     "description": "Bundle existing graph edges, retain their identities, and prepare bounded vector routes in a worker.",
-    "image": "/assets/images/edge-routes.png"
-  },
-  "/tutorials/edge-routes/": {
-    "title": "Edge Route Tutorial",
-    "source": "docs/tutorials/edge-routes.md",
-    "editSource": "examples/edge-routes/program.js",
-    "description": "Route A–C along existing A–B–C connections without adding a junction or changing graph identity.",
     "image": "/assets/images/edge-routes.png"
   },
   "/api/partition/": {
@@ -1080,32 +1231,19 @@
     "description": "Draw, focus and revise icicles and sunbursts from one typed hierarchy.",
     "image": "/assets/images/partition-layouts.png"
   },
-  "/tutorials/partition/": {
-    "title": "Partition Tutorial",
-    "source": "docs/tutorials/partition.md",
-    "editSource": "examples/partition-layouts/program.js",
-    "description": "Reuse one partition layout as an icicle or sunburst and focus its subtrees.",
-    "image": "/assets/images/partition-layouts.png"
-  },
   "/api/flows/": {
     "title": "Flow Data and Sankey Layouts",
     "source": "docs/api/flows.md",
     "editSource": "docs/api/flows.md",
-    "description": "Use explicit node and edge tables to show how quantities move between named entities. Build a flow graph, store a layout, then draw links and nodes as separate marks.",
-    "image": "/assets/images/flow-layouts.png"
-  },
-  "/tutorials/flows/": {
-    "title": "Draw Conserved Flows",
-    "source": "docs/tutorials/flows.md",
-    "editSource": "examples/flow-layouts/program.js",
-    "description": "Start with a node table and an edge table whose values have one shared unit.",
+    "description": "Store conserved node and edge flows, lay them out as DAG or cyclic Sankey diagrams, and draw nodes and links.",
     "image": "/assets/images/flow-layouts.png"
   },
   "/api/geometry/": {
     "title": "Geometry and Projections",
     "source": "docs/api/geometry.md",
     "editSource": "docs/api/geometry.md",
-    "description": "Keep geographic or planar shapes in an immutable resource with explicit feature identity."
+    "description": "Draw maps from GeoJSON or TopoJSON: country shapes colored by a value, points placed by longitude and latitude, routes, graticules and annotations.",
+    "image": "/assets/images/world-gdp-map.png"
   },
   "/api/contours/": {
     "title": "Contours and Two-Dimensional Density",
@@ -1114,20 +1252,6 @@
     "description": "Create contour geometry from an explicit scalar grid or a point dataset, then draw level boundaries or filled bands.",
     "image": "/assets/images/contour-bands.png"
   },
-  "/tutorials/contours/": {
-    "title": "Draw Levels, Bands and Density",
-    "source": "docs/tutorials/contours.md",
-    "editSource": "examples/contours/program.js",
-    "description": "A scalar grid states where measurements were sampled. Contours interpolate the boundaries between those samples.",
-    "image": "/assets/images/contours.png"
-  },
-  "/tutorials/responsive-guides/": {
-    "title": "Fit Labels Inside a Fixed Canvas",
-    "source": "docs/tutorials/responsive-guides.md",
-    "editSource": "examples/responsive-guides/program.js",
-    "description": "Use a fixed outer size when a chart must fit an existing panel. The Canvas policy reserves space for guides, and the label policy decides how much text can fit.",
-    "image": "/assets/images/responsive-guides.png"
-  },
   "/api/calendar/": {
     "title": "Calendar Plots",
     "source": "docs/api/calendar.md",
@@ -1135,39 +1259,11 @@
     "description": "Aggregate observations by civil day and place each date in a week/weekday cell. These chart authoring actions require the Full ggaction entry point.",
     "image": "/assets/images/calendar.png"
   },
-  "/tutorials/calendar/": {
-    "title": "Place Observations on a Calendar",
-    "source": "docs/tutorials/calendar.md",
-    "editSource": "examples/calendar/program.js",
-    "description": "A calendar makes each civil day a stable location. This example uses the 366 days of 2024, then leaves every fifth observation absent.",
-    "image": "/assets/images/calendar.png"
-  },
-  "/tutorials/nested-responsive/": {
-    "title": "Arrange Nested Panels with Shared Guides",
-    "source": "docs/tutorials/nested-responsive.md",
-    "editSource": "examples/nested-responsive/program.js",
-    "description": "Compare five regional panels with an overview. Each child keeps a fixed Canvas; content spacing accounts for rotated headers, long labels, strokes and shared guides.",
-    "image": "/assets/images/nested-responsive.png"
-  },
-  "/tutorials/geographic-marks/": {
-    "title": "Draw Geometry on a Map",
-    "source": "docs/tutorials/geographic-marks.md",
-    "editSource": "examples/geographic-marks/program.js",
-    "description": "A geometry resource preserves source features. A projection maps their coordinates, and one Geo coordinate shares that projection among shapes, points and lines.",
-    "image": "/assets/images/geographic-marks.png"
-  },
   "/api/pyramid/": {
     "title": "Pyramid Plots",
     "source": "docs/api/pyramid.md",
     "editSource": "docs/api/pyramid.md",
     "description": "Show ordered stages as adjacent trapezoids. Use width to compare their spans, or area to make each trapezoid's area proportional to its value.",
-    "image": "/assets/images/pyramid.png"
-  },
-  "/tutorials/pyramid/": {
-    "title": "Compare Ordered Stages",
-    "source": "docs/tutorials/pyramid.md",
-    "editSource": "examples/pyramid/program.js",
-    "description": "These three observations count visits, trials and returns. The order expresses the process. Pyramid keeps it even if a later count exceeds an earlier one.",
     "image": "/assets/images/pyramid.png"
   },
   "/api/ohlc/": {
@@ -1177,13 +1273,6 @@
     "description": "Show each observation's open, high, low and close as one selectable item. A thin line spans the low and high; a rectangle spans the open and close.",
     "image": "/assets/images/ohlc.png"
   },
-  "/tutorials/ohlc/": {
-    "title": "Show open, high, low and close",
-    "source": "docs/tutorials/ohlc.md",
-    "editSource": "examples/ohlc/program.js",
-    "description": "Keep each observation's four prices together. A high low stem and an open close body are one chart item, so selecting either part selects the same source row.",
-    "image": "/assets/images/ohlc.png"
-  },
   "/api/waterfall/": {
     "title": "Waterfall Plots",
     "source": "docs/api/waterfall.md",
@@ -1191,11 +1280,18 @@
     "description": "Show ordered contributions, subtotals and totals as one bar per source row. Connectors show the running balance between stages.",
     "image": "/assets/images/waterfall.png"
   },
-  "/tutorials/waterfall/": {
-    "title": "Show Contributions and Totals",
-    "source": "docs/tutorials/waterfall.md",
-    "editSource": "examples/waterfall/program.js",
-    "description": "Declare each row's role so its effect on the running balance is explicit.",
-    "image": "/assets/images/waterfall.png"
+  "/api/trail/": {
+    "title": "Trail Plots",
+    "source": "docs/api/trail.md",
+    "editSource": "docs/api/trail.md",
+    "description": "Draw a filled ribbon whose width changes at each sample. A width is measured in logical screen pixels, independently of the position scales.",
+    "image": "/assets/images/trail.png"
+  },
+  "/api/table/": {
+    "title": "Table Plots",
+    "source": "docs/api/table.md",
+    "editSource": "docs/api/table.md",
+    "description": "Show keyed rows with formatted values, in cell bars and sparklines. Table plots are available in the Full entry.",
+    "image": "/assets/images/table.png"
   }
 }

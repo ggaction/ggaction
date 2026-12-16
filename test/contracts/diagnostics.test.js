@@ -16,7 +16,8 @@ test("Full and Basic share structured option errors without retaining supplied d
   for (const factory of [chart, basicChart]) {
     const program = factory();
     const error = caught(() => program.createData({ values: [{ secret: "private" }], unknown: true }));
-    assert.deepEqual(getErrorDetails(error), { code: "invalid-option", operation: "createData", optionPath: "unknown" });
+    assert.deepEqual(getErrorDetails(error), { code: "invalid-option", reason: "unknown-option", operation: "createData",
+      action: "createData", optionPath: "unknown", candidates: ["id", "values", "schema", "keyField", "keyFields", "keys"] });
     assert.equal(JSON.stringify(getErrorDetails(error)).includes("private"), false);
     assert.equal(Object.isFrozen(getErrorDetails(error)), true);
     assert.equal(program.trace.children.length, 0);
@@ -29,7 +30,7 @@ test("Full and Basic share structured option errors without retaining supplied d
 test("resource diagnostics distinguish missing, ambiguous, and live consumers", () => {
   const empty = chart();
   assert.deepEqual(getErrorDetails(caught(() => requireDataset(empty, "missing"))), {
-    code: "missing-resource", resourceId: "missing"
+    code: "missing-resource", reason: "missing-resource", resourceId: "missing", candidates: []
   });
   const program = empty.createData({ values: [{ x: 1 }] })
     .createPointMark({ id: "a" }).createPointMark({ id: "b" });
@@ -62,7 +63,7 @@ test("unknown failures retain identity and use a fallback code without message p
   const fail = action({ op: "customFailure", description: "Raise an external error." }, () => { throw original; });
   const received = caught(() => fail.call(chart()));
   assert.equal(received, original);
-  assert.deepEqual(getErrorDetails(received), { code: "action-failed", operation: "customFailure" });
+  assert.deepEqual(getErrorDetails(received), { code: "action-failed", operation: "customFailure", action: "customFailure" });
   for (const value of [null, undefined, "error", 1, {}, new Error("ordinary")]) {
     assert.equal(getErrorDetails(value), undefined);
   }

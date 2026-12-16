@@ -1,4 +1,5 @@
-import { retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin } from "./filterGeometry.js";
+import { stepRequired } from "../../core/diagnostics.js";
+import { histogramBin, retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin } from "./filterGeometry.js";
 import { resolveMarkVisibilitySelection } from "../../materialization/selection/filter.js";
 import { closedAction } from "../../core/action.js";
 import { normalizeMarkVisibility, updateVisibilityCategories } from "../../grammar/markVisibility.js";
@@ -7,7 +8,7 @@ import { resolveLegendBlock } from "../../materialization/legendTargets.js";
 import { validateVisibilityBinding } from "../../materialization/markVisibility.js";
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
 import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
-import { findMarkVisibilityDataset, unfilteredMarkDataset, hasDataset } from "../../selectors/datasets.js";
+import { findMarkVisibilityDataset, unfilteredMarkDataset, nextGeneratedDatasetId } from "../../selectors/datasets.js";
 import { requireLayer, resolveEligibleLayer } from "../../selectors/layers.js";
 
 export function preserveMarkVisibility(program, target, operation) {
@@ -21,12 +22,10 @@ export function preserveMarkVisibility(program, target, operation) {
 function installMarkVisibility(program, target, visibility) {
   const layer = requireLayer(program, target);
   validateVisibilityBinding(layer, visibility);
-  const base = `${target}VisibleData`;
-  let id = base, index = 2;
-  while (hasDataset(program, id)) id = `${base}${index++}`;
+  const id = nextGeneratedDatasetId(program, `${target}VisibleData`);
   const { items } = resolveMarkVisibilitySelection(program, target, visibility);
   const boundaries = retainedHistogramBoundaries(layer, items);
-  const originalBin = layer.mark?.type === "bar" ? layer.encoding?.x?.bin : undefined;
+  const originalBin = histogramBin(layer);
   const next = preserveHistogramBin(program.createDerivedData({ id, source: layer.data,
     transform: [{ type: "markFilter", target, visibility }] }), layer, boundaries);
   return next._withMarkConfig(target, { ...next.markConfigs[target], visibilityFilter: {
@@ -37,7 +36,7 @@ function installMarkVisibility(program, target, visibility) {
 export const removeMarkVisibility = /* @__PURE__ */ closedAction(
   { op: "removeMarkVisibility", description: "Remove category visibility while preserving the user's filter." }, ["target"],
   function (args = {}) {
-    const layer = resolveEligibleLayer(this, { target: args.target, label: "mark visibility",
+    const layer = resolveEligibleLayer(this, { target: args.target, label: "mark visibility", current: null,
       predicate: candidate => findMarkVisibilityDataset(this, candidate) !== undefined });
     const dataset = findMarkVisibilityDataset(this, layer);
     const { visibilityFilter: ignored, ...remaining } = this.markConfigs[layer.id] ?? {};
@@ -60,7 +59,7 @@ export const setMarkVisibility = /* @__PURE__ */ closedAction(
     if (layer.data === undefined || this.markConfigs[target]?.itemFilterable === false) throw new Error("Mark visibility requires an independent data-backed final-item filter owner.");
     const previous = findMarkVisibilityDataset(this, layer)?.transform[0].visibility;
     if (previous && (previous.field !== block.config.field || JSON.stringify(previous.channels) !== JSON.stringify(block.channels))) {
-      throw new Error("Remove mark visibility before changing its controlling legend block.");
+      throw stepRequired("Remove mark visibility before changing its controlling legend block: removeMarkVisibility.", { use: "removeMarkVisibility" });
     }
     const base = previous ? this.removeMarkVisibility({ target }) : this;
     const baseLayer = requireLayer(base, target), original = unfilteredMarkDataset(base, baseLayer);

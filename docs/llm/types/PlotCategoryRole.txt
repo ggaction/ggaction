@@ -1,0 +1,2 @@
+export type PlotCategoryRole = string | { field: string; fieldType?: "nominal" | "ordinal" };
+/** A measured field, named as a string or as `{ field }`. */

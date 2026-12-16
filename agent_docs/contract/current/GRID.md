@@ -197,7 +197,7 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 - `count`는 explicit values를 제거하고 count mode를 사용한다. Finite `values`는 count를 제거하며,
   `values: "auto"`는 current axis/scale inference를 복원한다. `count`와 `values`는 mutually exclusive다.
 - Style option은 전달한 property만 바꾸고 wrapped `rematerializeHorizontalGrid`가 concrete lines를
-  완전히 다시 만든다. 최소 한 option이 필요하다.
+  완전히 다시 만든다. 최소 한 option이 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md).
 
 ### Formal values — `editHorizontalGrid`
 
@@ -214,7 +214,7 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 
 ## `editVerticalGrid`
 
-- Signature와 behavior는 horizontal edit와 같으며 existing vertical grid와 x scale을 사용한다.
+- Signature와 behavior는 horizontal edit와 같으며 vertical grid와 x scale을 사용한다.
 - Scale/coordinate binding을 유지하고 wrapped `rematerializeVerticalGrid`만 호출한다.
 
 ### Formal values — `editVerticalGrid`
@@ -232,8 +232,9 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 ## `editGrid`
 
 - Signature: `editGrid({ horizontal?, vertical? })` where each selected direction is `EditGridOptions`.
-- 최소 한 existing direction patch가 필요하다. Boolean은 removal과 혼동되므로 받지 않으며 direction
-  binding은 leaf edit과 동일하게 유지한다.
+- 최소 한 direction patch가 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). Boolean은 removal과 혼동되므로 받지 않으며 direction
+  binding은 leaf edit과 동일하게 유지한다. Leaf edit는 singular guide lifecycle([`../README.md`](../README.md))을
+  따르므로 없는 direction의 patch는 그 grid를 만든다(`visible: false`는 만든 뒤 숨긴다).
 - Effect: 모든 nested patch를 먼저 검증하고 wrapped `editHorizontalGrid`/`editVerticalGrid`를
   deterministic horizontal→vertical order로 호출한다.
 
@@ -250,9 +251,18 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 ## `removeGrid`
 
 - Signature: `removeGrid({ horizontal?, vertical? } = {})`.
-- No options removes every existing direction. Explicit booleans select only `true` directions; an explicit
-  false/false selection is invalid. Each selected direction removes semantic guide state, concrete lines and
-  stored materialization config while preserving scales, coordinates and marks.
+- No options removes every existing direction. Explicit booleans select only `true` directions. Each selected
+  existing direction removes semantic guide state, concrete lines and stored materialization config while
+  preserving scales, coordinates and marks. A selected direction that has no grid, and a call that selects
+  nothing, change nothing (singular guide lifecycle).
+- Plot record가 있는 chart에서 `removeGrid`는 고른 direction을 각 plot의 결정으로
+  `plots.<owner>.options.guides.grid.<direction> = false`에 기록한다(그려진 grid가 없던 strip에서도; polar kind는
+  모든 direction을 지울 때 `guides.grid = false`). Request invariant `keepGridDecision`
+  (`src/actions/guides/grids/removalRecord.js`). 이후 `switchMark`·`editPlot` rebuild는 새 kind의 기본 grid와
+  상관없이 그 direction을 다시 그리지 않으며, 회전하면 결정이 axis role을 따라간다(`carriedGuides`, 지운 axis와 같은 규칙).
+  모든 direction을 지운 결정은 polar↔Cartesian 전환도 건넌다. 그 direction에 grid가 다시 생기면(`createGrid`,
+  `editGrid`, `edit*Grid`, `createGuides`) 기록을 거둔다. Evidence:
+  `test/unit/actions/charts/grid-decisions-through-rebuilds.test.js`.
 
 ### Formal values — `removeGrid`
 

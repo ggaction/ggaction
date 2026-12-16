@@ -63,6 +63,11 @@
     "removeMarkVisibility({ target? })"
   ],
   "snippet": "program.removeMarkVisibility({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeMarkVisibility option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/advanced/#removemarkvisibility"
 }

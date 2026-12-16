@@ -88,7 +88,7 @@
       "required": [
         "status",
         "contractId",
-        "sourceCommit",
+        "sourceRef",
         "baseline",
         "manifest"
       ],
@@ -101,13 +101,12 @@
         },
         "contractId": {
           "type": "string",
-          "pattern": "^sha256:[a-f0-9]{64}$"
+          "description": "The release's source fingerprint; \"development\" between releases, when the fingerprint is computed only at release.",
+          "pattern": "^(sha256:[a-f0-9]{64}|development)$"
         },
-        "sourceCommit": {
-          "type": [
-            "string",
-            "null"
-          ]
+        "sourceRef": {
+          "type": "string",
+          "minLength": 1
         },
         "baseline": {
           "type": "object",

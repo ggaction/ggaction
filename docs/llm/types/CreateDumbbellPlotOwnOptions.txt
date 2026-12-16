@@ -1,0 +1,16 @@
+export interface CreateDumbbellPlotOwnOptions extends EndpointPlotBaseOptions {
+  start: EndpointValueChannel;
+  end: EndpointValueChannel;
+  startPoint?: CreateScatterPlotOptions["point"];
+  endPoint?: CreateScatterPlotOptions["point"];
+  connector?: RuleStyleOptions & { clip?: boolean };
+  labels?: false | (EndpointLabelOptions & { endpoint?: "start" | "end" | "both" });
+}
+/**
+ * `editEndpointPlot` is `editPlot` under the endpoint plots' name: the options
+ * of the plot's create action (`createDotPlot`, `createLollipopPlot` or
+ * `createDumbbellPlot`, not `id`); an option the plot's kind does not take is
+ * refused typed (`invalid-option`). The roles and guides are typed here; the
+ * kind's appearance options (`point`, `stem`, `connector`, `labels`) are
+ * accepted as `editPlot` accepts them.
+ */

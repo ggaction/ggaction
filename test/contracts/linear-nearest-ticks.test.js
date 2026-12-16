@@ -60,7 +60,11 @@ test("label-only axes support nearest selection and supply it to later ticks", (
   assert.deepEqual(deserializeProgram(serializeProgram(only)).graphicSpec, only.graphicSpec);
   assert.equal(withTicks.guideConfigs.axis.y.ticks.rounding, "nearest");
   assert.deepEqual(labels(withTicks), nearest);
-  assert.throws(() => axis().editYAxisLabels({ rounding: "ceiling" }), /conflicts/);
+  // Ticks and labels share one sample: a label-side request reaches both.
+  const ceiling = axis().editYAxisLabels({ rounding: "ceiling" });
+  assert.equal(ceiling.guideConfigs.axis.y.ticks.rounding, "ceiling");
+  assert.equal(ceiling.guideConfigs.axis.y.labels.rounding, "ceiling");
+  assert.equal(ceiling.graphicSpec.objects.yAxisTicks.items.length, ceiling.graphicSpec.objects.yAxisLabels.items.length);
 });
 
 test("explicit grid policies remove inherited rounding and auto restores it", () => {

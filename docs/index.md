@@ -14,14 +14,40 @@ chart authoring itself as an immutable, traceable sequence of graphical actions.
 Build, inspect, select, and revise charts one meaningful action at a time.
 
 Start with a complete example, then use the API pages when you need to customize
-one part. The main, basic, extension, SVG, PNG, and PDF entry points include TypeScript declarations.
+one part. Every package entry includes TypeScript declarations.
 
 <p class="docs-release-status"><strong>Experimental {{ site.version }}</strong> · APIs may change before 1.0.0. Review the <a href="https://github.com/ggaction/ggaction/blob/main/CHANGELOG.md">changelog</a> when upgrading.</p>
 
 ## Start here
 
-Learn [how the same chart stays editable across authoring levels](./tutorials/hierarchical-authoring.md),
-then [choose from every complete chart family](./api/chart-picker.md).
+New here? [Build your first chart](./getting-started.md), then
+[make it interactive](./tutorials/interactive-chart.md) or
+[choose from every chart family](./api/chart-picker.md).
+
+To change a chart, append one call to it. You do not go back to earlier code:
+
+```javascript
+import { chart } from "ggaction";
+
+const sales = [
+  { region: "North", revenue: 120 }, { region: "South", revenue: 80 },
+  { region: "East", revenue: 95 }, { region: "West", revenue: 60 }
+];
+
+const program = chart()
+  .createCanvas()
+  .createData({ values: sales })
+  .createBarPlot({ x: "region", y: "revenue" });
+
+// Each request is one appended call on the program you have.
+const titled = program.editTitle({ text: "Revenue by region" });
+const sorted = titled.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" });
+const asDots = sorted.switchMark({ to: "dot" });
+```
+
+[Editing a Chart](./editing-charts.md) lists the call for each kind of change,
+and [Revise a Chart by Appending Calls](./revise-by-appending.md) walks
+through six of them.
 
 <div class="docs-entry-grid">
   <a href="./getting-started/">
@@ -36,9 +62,17 @@ then [choose from every complete chart family](./api/chart-picker.md).
     <strong>Find an action</strong>
     <span>Look up exact signatures, defaults, inference, and related guides.</span>
   </a>
-  <a href="./mcp/">
-    <strong>Connect an LLM locally</strong>
-    <span>Use one read-only MCP search tool without preloading the full documentation.</span>
+  <a href="./tutorials/interactive-chart/">
+    <strong>Make a chart interactive</strong>
+    <span>Add tooltips, brushing, legend toggles, and animated data updates in a web page.</span>
+  </a>
+  <a href="./api/geometry/">
+    <strong>Draw a map</strong>
+    <span>Project GeoJSON countries, color them by a value, and place points by longitude and latitude.</span>
+  </a>
+  <a href="./editing-charts/">
+    <strong>Change a chart you have</strong>
+    <span>Append one call per request: sort, recolor, change the statistic, redraw, facet.</span>
   </a>
 </div>
 
@@ -51,6 +85,18 @@ and distributions.
   {% assign essential_charts = site.data.chart_examples | where: "home_group", "essentials" | where: "featured", true | sort: "home_order" %}
   {% for example in essential_charts %}
     {% include chart-gallery-card.html example=example eager=forloop.first %}
+  {% endfor %}
+</div>
+
+## Maps, networks, and flows
+
+Draw geographic data, hierarchies, networks, flows, calendars, and financial
+series with the same immutable action chain.
+
+<div class="docs-chart-gallery docs-chart-gallery--secondary">
+  {% assign domain_charts = site.data.chart_examples | where: "home_group", "domains" | where: "featured", true | sort: "home_order" %}
+  {% for example in domain_charts %}
+    {% include chart-gallery-card.html example=example %}
   {% endfor %}
 </div>
 

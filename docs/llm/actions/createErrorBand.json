@@ -157,6 +157,15 @@
     "createErrorBand({ id?, target?, data?, coordinate?, x?, y?, groupBy?, fill? })"
   ],
   "snippet": "program.createErrorBand({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": createErrorBand requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": createErrorBand x interval requires a quantitative field.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    }
+  ],
   "route": "/reference/actions/statistics/#createerrorband"
 }

@@ -1,3 +1,4 @@
+import { annotateError, duplicateIdError, nothingStated } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { normalizeCompositionLegends } from "../../core/compositionState.js";
 import { normalizeCompositionShares } from "../../core/compositionScales.js";
@@ -34,10 +35,35 @@ function option(args, name, fallback) {
   return Object.hasOwn(args, name) ? args[name] : fallback;
 }
 
+// A slot is named by the plot it holds: a child with one plot takes that
+// plot's id. A child with several plots (or none) is `view-N` by position.
+function heldPlotId(program) {
+  const plots = Object.keys(program.materializationConfigs?.plots ?? {});
+  if (plots.length !== 1) return undefined;
+  try {
+    return validateUserId(plots[0], "Composition child ID");
+  } catch {
+    return undefined;
+  }
+}
+
+function slotIds(entries) {
+  const held = entries.map(entry => entry.named ? undefined : heldPlotId(entry.program));
+  const named = new Set(entries.filter(entry => entry.named).map(entry => entry.id));
+  const counts = new Map();
+  for (const id of held) if (id !== undefined) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return entries.map((entry, index) => {
+    if (entry.named) return entry;
+    const id = held[index];
+    const unique = id !== undefined && counts.get(id) === 1 && !named.has(id);
+    return { id: unique ? id : entry.id, program: entry.program };
+  });
+}
+
 function normalizeChildEntry(entry, index) {
   const fallbackId = `view-${index + 1}`;
   if (entry instanceof CoreChartProgram) {
-    return { id: fallbackId, program: entry };
+    return { id: fallbackId, program: entry, named: false };
   }
   if (!isPlainObject(entry)) {
     throw new TypeError(`Composition program ${index} must be a ChartProgram or wrapper.`);
@@ -50,7 +76,8 @@ function normalizeChildEntry(entry, index) {
     id: entry.id === undefined
       ? fallbackId
       : validateUserId(entry.id, "Composition child ID"),
-    program: entry.program
+    program: entry.program,
+    named: entry.id !== undefined
   };
 }
 
@@ -84,9 +111,10 @@ function normalizeCompositionInput(args, direction) {
     direction === "horizontal" ? "hconcat" : "vconcat"
   );
   if (!Array.isArray(args.programs) || args.programs.length < 2) {
-    throw new TypeError("Composition requires at least two programs.");
+    throw annotateError(new TypeError("Composition requires at least two programs: hconcat(a, b) or hconcat({ programs: [a, b] })."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "programs", expected: "an array of two or more programs" });
   }
-  const entries = args.programs.map(normalizeChildEntry);
+  const entries = slotIds(args.programs.map(normalizeChildEntry));
   const ids = entries.map(entry => entry.id);
   if (new Set(ids).size !== ids.length) {
     throw new Error("Composition child IDs must be unique.");
@@ -178,7 +206,7 @@ const editCompositionLayout = /* @__PURE__ */ closedAction(
   }, LAYOUT_EDIT_OPTIONS,
   function (args = {}) {
     if (!LAYOUT_EDIT_OPTIONS.some(option => Object.hasOwn(args, option))) {
-      throw new TypeError("editCompositionLayout requires at least one layout option.");
+      throw nothingStated(new TypeError("editCompositionLayout requires at least one layout option."));
     }
     const current = this.compositionSpec;
     if (Object.hasOwn(args, "legends") && current.type === "facet") throw new Error("Facet uses editFacetGuides for legend placement.");
@@ -295,12 +323,25 @@ const insertCompositionChild = /* @__PURE__ */ closedAction(
   }, INSERTION_OPTIONS,
   function (args = {}) {
     requireConcat(this, "insertCompositionChild");
-    const id = validateUserId(args.id, "Composition child ID");
-    if (Object.hasOwn(this.children, id)) {
-      throw new Error(`Composition child "${id}" already exists.`);
-    }
     if (!(args.program instanceof CoreChartProgram)) {
       throw new TypeError("insertCompositionChild program must be a ChartProgram.");
+    }
+    // Without an id the slot takes the id of the one plot it holds.
+    const held = args.id === undefined ? heldPlotId(args.program) : undefined;
+    if (args.id === undefined && (held === undefined || Object.hasOwn(this.children, held))) {
+      let slot = this.compositionSpec.children.length + 1;
+      while (Object.hasOwn(this.children, `view-${slot}`)) slot += 1;
+      const free = `view-${slot}`;
+      throw annotateError(new Error(held === undefined
+        ? `insertCompositionChild needs an id: the program holds ${Object.keys(args.program.materializationConfigs?.plots ?? {}).length} plots, so no plot names its slot.`
+        : `insertCompositionChild needs an id: the slot "${held}", named by the program's plot, already exists.`), {
+        code: "invalid-option", reason: "role-missing", optionPath: "id",
+        use: "insertCompositionChild", candidates: [free]
+      });
+    }
+    const id = held ?? validateUserId(args.id, "Composition child ID");
+    if (Object.hasOwn(this.children, id)) {
+      throw duplicateIdError(`Composition child "${id}" already exists.`, id, "replaceCompositionChild");
     }
     if (args.before !== undefined && args.after !== undefined) {
       throw new Error("insertCompositionChild before and after are mutually exclusive.");
@@ -315,7 +356,10 @@ const insertCompositionChild = /* @__PURE__ */ closedAction(
       const property = args.before !== undefined ? "before" : "after";
       const anchor = validateUserId(args[property], `Composition child ${property}`);
       const index = order.indexOf(anchor);
-      if (index < 0) throw new Error(`Unknown composition child "${anchor}".`);
+      if (index < 0) {
+        throw annotateError(new Error(`Unknown composition child "${anchor}".`),
+          { code: "missing-resource", reason: "missing-resource", resourceId: anchor, optionPath: property, candidates: order });
+      }
       order.splice(index + (property === "after" ? 1 : 0), 0, id);
     } else {
       order.push(id);
@@ -388,7 +432,7 @@ const editCompositionScales = /* @__PURE__ */ closedAction({
   op: "editCompositionScales", description: "Edit shared scale policies across adjacent chart views.", scope: "composition"
 }, ["share"], function ({ share } = {}) {
   requireConcat(this, "editCompositionScales");
-  if (share === undefined || !Object.keys(share).length) throw new Error("editCompositionScales requires a nonempty share edit.");
+  if (share === undefined || !Object.keys(share).length) throw nothingStated(new Error("editCompositionScales requires a nonempty share edit."));
   const patch = normalizeCompositionShares(share);
   return applyCompositionState(this, { children: this.children,
     compositionSpec: { ...this.compositionSpec, share: { ...this.compositionSpec.share, ...patch } } });

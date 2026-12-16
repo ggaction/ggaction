@@ -1,0 +1,2 @@
+export type RaincloudPositionRole = RaincloudCategoryChannel | RaincloudValueChannel;
+/** `createRaincloudPlot` options, in its own words or in the shared role words. */

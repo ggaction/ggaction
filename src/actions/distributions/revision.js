@@ -1,8 +1,12 @@
 import { assertProgramSingleY } from "../../materialization/frameState.js";
-import { ownedChildren } from "../../selectors/markOwners.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { ownedChildren, plotOwner } from "../../selectors/markOwners.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { DEFAULT_TICK_COUNT } from "../guides/tickValues.js";
+import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
+import { typedPosition } from "./fieldTypes.js";
+import { fieldTypeOf, fieldTypeRefused } from "../charts/fieldFit.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { resolvePositionScaleDefinition } from "../scales/definitions.js";
 
@@ -97,6 +101,9 @@ export function resolveDistributionRoles(program, owner, current, args, {
   defaultFieldType = false
 }) {
   const previous = currentDistributionPositions(owner, current);
+  // The rows a role is read from are the plot's source, not the summary its
+  // marks draw: a field named for a role lives where the plot was made from.
+  const rows = findDataset(program, args.data ?? current.source ?? owner.data);
   const position = channel => {
     let value = Object.hasOwn(args, channel)
       ? resolvePosition(args[channel], channel, operation)
@@ -104,6 +111,9 @@ export function resolveDistributionRoles(program, owner, current, args, {
     if (typeof value?.field !== "string" || value.field.length === 0) {
       throw new TypeError(`${operation} ${channel} field must be a non-empty string.`);
     }
+    // A restated field takes the type its values have in the data the plot
+    // will read; a type is assumed only where no value can be read.
+    if (Object.hasOwn(args, channel)) value = typedPosition(rows, value, `${operation} ${channel}`);
     if (defaultFieldType) {
       value = { fieldType: value.fieldType ?? "quantitative", ...value };
     }
@@ -111,9 +121,21 @@ export function resolveDistributionRoles(program, owner, current, args, {
   };
   const positions = normalize(position("x"), position("y"));
   if (positions.orientation === undefined) {
-    throw new Error(
+    // A restated position whose field is of another type than the one it
+    // replaced is that mistake (charts/fieldFit.js).
+    for (const channel of ["x", "y"].filter(key => Object.hasOwn(args, key))) {
+      const before = previous[channel], now = position(channel);
+      if (now.field === before?.field || now.fieldType === undefined) continue;
+      const discrete = type => ["nominal", "ordinal"].includes(type);
+      if (discrete(now.fieldType) === discrete(before.fieldType)) continue;
+      const values = rows?.values;
+      throw fieldTypeRefused({ operation, target: plotOwner(program, owner.id), key: channel, field: now.field,
+        holds: fieldTypeOf(values, now.field), reads: fieldTypeOf(values, before.field) ?? before.fieldType, rows: values,
+        fallback: before.field });
+    }
+    throw annotateError(new Error(
       `${operation} requires one categorical axis and one quantitative axis.`
-    );
+    ), { code: "invalid-value", candidates: ["x", "y"] });
   }
   const vertical = positions.orientation === "vertical";
   const plan = channel => resolveDistributionScalePlan(program, {
@@ -368,7 +390,11 @@ function rebindAxisOwner(program, channel, axisId, {
   }
   const labels = next.guideConfigs.axis?.[axisId]?.labels;
   if (labels !== undefined) {
-    const tickConfig = next.guideConfigs.axis[axisId].ticks;
+    // An axis may show labels without ticks: the labels then keep their own sample.
+    const tickConfig = next.guideConfigs.axis[axisId].ticks ?? normalizeTickConfig(
+      previousTitle !== nextTitle && labels.mode === "values" ? { ...labels, inferredValues: true } : labels,
+      scale
+    );
     next = next._withGuideConfig(axisId, "labels", {
       ...labels,
       scale: nextScale,

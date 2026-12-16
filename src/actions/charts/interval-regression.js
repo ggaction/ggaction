@@ -1,4 +1,7 @@
+import { isPlainObject } from "../../core/immutable.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { assertFacadeBindingFrame, assertFacadePositionFrame } from "./frame.js";
+import { framePositionScaleId } from "../encodings/position/frameScale.js";
 import { resolveErrorBar } from "../errorBars/create.js";
 import { intervalPositionBindings } from "../intervals/resolve.js";
 import { action } from "../../core/action.js";
@@ -7,6 +10,7 @@ import { findDataset } from "../../selectors/datasets.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import {
   applyFacadeGuides,
+  inferFacadeFieldType,
   normalizeAppearance,
   normalizeEncoding,
   normalizeFieldEncoding,
@@ -22,6 +26,7 @@ const INTERVAL_OPTIONS = Object.freeze([
   "color", "point", "errorBar", "guides"
 ]);
 const POINT_OPTIONS = Object.freeze([
+  "maxItems",
   "clip",   "shape", "fill", "opacity", "stroke", "strokeWidth", "radius",
   ...STROKE_STYLE_PROPERTIES
 ]);
@@ -30,13 +35,17 @@ const ERROR_BAR_OPTIONS = Object.freeze([
   ...STROKE_STYLE_PROPERTIES
 ]);
 
-function intervalChannel(value, operation, channel, id) {
+function intervalChannel(program, coordinate, value, operation, channel, id, data) {
   const encoding = normalizeFieldEncoding(value, `${operation} ${channel}`);
+  let fieldType = channel === "y" ? "quantitative" : undefined;
+  if (fieldType === undefined) {
+    try { fieldType = inferFacadeFieldType(program, data, encoding, `${operation} ${channel}`); } catch { /* The plot says so itself. */ }
+  }
   return {
     ...encoding,
     scale: {
       ...(encoding.scale ?? {}),
-      id: encoding.scale?.id ?? `${id}${channel.toUpperCase()}`
+      id: framePositionScaleId(program, { coordinate, channel, said: encoding.scale?.id, own: `${id}${channel.toUpperCase()}`, fieldType })
     }
   };
 }
@@ -85,6 +94,22 @@ function applyIntervalPointPositions(program, id, config) {
   return next;
 }
 
+// A colour field the author's rows have but the interval's summary does not
+// (it summarizes by its category alone) is said as such: the summary keeps a
+// field it groups by, which `groupBy` names.
+function assertColourSummarized(program, color, summary, source, operation) {
+  if (typeof color?.field !== "string" || summary === source) return;
+  const columns = rows => [...new Set((rows ?? []).slice(0, 64).flatMap(row => isPlainObject(row) ? Object.keys(row) : []))];
+  const kept = columns(findDataset(program, summary)?.values).filter(name => !name.startsWith("__"));
+  if (kept.length === 0 || kept.includes(color.field) || !columns(findDataset(program, source)?.values).includes(color.field)) return;
+  const grouped = kept.filter(name => columns(findDataset(program, source)?.values).includes(name));
+  throw annotateError(new Error(`${operation} color "${color.field}" is a column of "${source}", but the interval summarizes ` +
+    `its rows by ${grouped.map(name => `"${name}"`).join(", ") || "its position"} alone, so no interval has one "${color.field}". ` +
+    `groupBy: "${color.field}" summarizes by it as well.`), {
+    code: "invalid-value", reason: "field-unavailable", optionPath: "color", field: color.field, candidates: grouped
+  });
+}
+
 export const createIntervalPlot = /* @__PURE__ */ action(
   {
     op: "createIntervalPlot",
@@ -95,8 +120,8 @@ export const createIntervalPlot = /* @__PURE__ */ action(
     validateFacadeOptions(args, INTERVAL_OPTIONS, operation);
     const id = resolveFacadeId(this, args.id, { defaultId: "intervalPlot", operation });
     const data = resolveFacadeData(this, args.data, operation);
-    const x = intervalChannel(args.x, operation, "x", id);
-    const y = intervalChannel(args.y, operation, "y", id);
+    const x = intervalChannel(this, args.coordinate, args.x, operation, "x", id, data);
+    const y = intervalChannel(this, args.coordinate, args.y, operation, "y", id, data);
     const point = normalizeAppearance(args.point, POINT_OPTIONS, `${operation} point`);
     const { radius, ...pointAppearance } = point;
     if (radius !== undefined) validateNonNegativeFinite(radius, `${operation} point radius`);
@@ -131,7 +156,10 @@ export const createIntervalPlot = /* @__PURE__ */ action(
     next = next.createPointMark({ id, data: config.data, ...pointAppearance });
     next = applyIntervalPointPositions(next, id, config);
     if (radius !== undefined) next = next.encodePointRadius({ target: id, value: radius });
-    if (color !== undefined) next = next.encodeColor(targetArgs(color, id));
+    if (color !== undefined) {
+      assertColourSummarized(next, color, config.data, data, operation);
+      next = next.encodeColor(targetArgs(color, id));
+    }
     next = next._withMarkConfig(id, {
       ...next.markConfigs[id],
       intervalPlot: { intervalId, materialized: true }

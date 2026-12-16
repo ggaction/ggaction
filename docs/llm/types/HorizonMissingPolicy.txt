@@ -1,1 +1,1 @@
-export type HorizonMissingPolicy = "break" | "error";
+export type HorizonMissingPolicy = "break" | "error" | MissingDropWord;

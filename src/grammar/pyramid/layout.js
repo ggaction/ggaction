@@ -1,4 +1,5 @@
 import { cloneAndFreeze } from "../../core/immutable.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { encodeRowKey } from "../../core/itemIdentity.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties, validateGeneratedItemLimit, validateWorkLimit } from "../../core/validation.js";
@@ -12,7 +13,10 @@ export function normalizePyramidOptions(input) {
     if (!Number.isFinite(options[field]) || options[field] <= 0) throw new RangeError(`Pyramid ${field} must be positive and finite.`);
   }
   if (!Number.isFinite(options.gap) || options.gap < 0) throw new RangeError("Pyramid gap must be nonnegative and finite.");
-  if (!["down", "up", "right", "left"].includes(options.orientation)) throw new TypeError("Pyramid orientation must be down, up, right or left.");
+  if (!["down", "up", "right", "left"].includes(options.orientation)) {
+    throw annotateError(new TypeError("Pyramid orientation must be down, up, right or left: the side its apex points to."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "orientation", candidates: ["down", "up", "right", "left"] });
+  }
   if (!["width", "area"].includes(options.encoding)) throw new TypeError("Pyramid encoding must be width or area.");
   if (options.encoding === "width") {
     if (Object.hasOwn(input, "taperRatio")) throw new TypeError("Pyramid width encoding cannot specify taperRatio.");

@@ -18,6 +18,7 @@ function operation(name) {
   if (["layoutHierarchy", "layoutGraph", "layoutFlow", "bundleGraphEdges"].includes(name)) return "create";
   if (
     name === "setMarkVisibility" ||
+    name === "navigateProjection" ||
     name === "reviseData" ||
     name === "bindMarkData" ||
     name === "jitterPoints" ||
@@ -25,6 +26,8 @@ function operation(name) {
     name === "fitCanvas" ||
     name === "layoutLabels" ||
     name === "layoutSeries" ||
+    name === "switchCategoryMark" ||
+    name === "switchMark" ||
     name === "orderCategories" ||
     name === "replaceCompositionChild" ||
     name === "replaceImageResource" ||

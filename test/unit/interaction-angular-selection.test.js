@@ -5,6 +5,7 @@ import { createInteractionSession } from "../../src/interaction.js";
 import { resolveStoredSelection } from "../../src/materialization/selection/state.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { resolveCoordinatePolarFrame } from "../../src/materialization/coordinateBounds.js";
+import { assertClose } from "../support/numeric-assertions.js";
 const rows = [0, 5, 90, 180, 355, 360].map(angle => ({ id: `p${angle}`, angle, radius: 1 }));
 const program = (scale = {}, values = rows) => chart().createCanvas({ width: 200, height: 200, margin: 0 })
   .createData({ id: "rows", keyField: "id", values })
@@ -39,8 +40,8 @@ test("angular seam preview preserves typed domain and normalized radians then co
   assert.deepEqual(ids(next), ["p0", "p5", "p355", "p360"]); assert.equal(next.trace.children.length, p.trace.children.length + 1);
   assert.deepEqual(phases, ["preview", "preview", "commit", "settled"]); assert.equal(host.captures.size, 0); assert.equal(host.frames.size, 0);
   const options = stored(next); assert.equal(options.mode, "predicate"); assert.equal(options.predicate.region.theta.ranges.length, 2);
-  assert.ok(Math.abs(options.predicate.screenAngles[0] - 350 * Math.PI / 180) < 1e-14);
-  assert.ok(Math.abs(options.predicate.screenAngles[1] - 10 * Math.PI / 180) < 1e-14);
+  assertClose(options.predicate.screenAngles[0], 350 * Math.PI / 180, { tolerance: 1e-14 });
+  assertClose(options.predicate.screenAngles[1], 10 * Math.PI / 180, { tolerance: 1e-14 });
   assert.deepEqual(ids(deserializeProgram(serializeProgram(next.editCanvas({ width: 400 })))), ids(next));
   assert.equal(serializeProgram(p), serialized); s.destroy();
 });

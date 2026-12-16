@@ -5,6 +5,8 @@ import { chart as basic } from "../../../../src/basic.js";
 import { getMarkItems } from "../../../../src/inspection.js";
 import { decodeValue, encodeValue } from "../../../../src/persistence/codec.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const values = [{ id: "a", x: 1, y: 2, c: 1 }, { id: "b", x: 2, y: 20, c: "1" }, { id: "c", x: 3, y: 4, c: 1 }, { id: "d", x: 4, y: 100, c: false }];
 function base() {
@@ -66,11 +68,11 @@ test("source revisions keep both derived stages, original row provenance and new
 test("invalid visibility and later filter failures preserve the exact earlier program and trace", () => {
   const p = base(), before = serializeProgram(p);
   for (const extra of [{ channel: "x" }, { values: ["unknown"] }, { values: [] }, { values: [null] }, { values: [1, 1] }, { visible: 0 }, { scaleDomain: undefined }, { scaleDomain: "auto" }]) assert.throws(() => p.setMarkVisibility(request(extra)));
-  assert.throws(() => p.removeMarkVisibility());
+  assertLeavesChartUnchanged(p, () => p.removeMarkVisibility(), "removing a visibility rule that is not there changes nothing");
   const q = p.setMarkVisibility(request()), snapshot = serializeProgram(q);
   assert.throws(() => q.filterMarks({ target: "points", property: "unknown", op: "eq", value: 1 }));
   assert.equal(serializeProgram(q), snapshot); assert.equal(serializeProgram(p), before);
-  assert.equal(typeof basic().setMarkVisibility, "undefined"); assert.equal(typeof basic().removeMarkVisibility, "undefined");
+  assert.equal(hasAction(basic(), "setMarkVisibility"), false); assert.equal(hasAction(basic(), "removeMarkVisibility"), false);
 });
 
 test("histogram visibility preserves full bin partitions and independently restores native filter policies", () => {

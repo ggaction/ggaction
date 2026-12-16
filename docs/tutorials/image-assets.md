@@ -3,7 +3,7 @@ layout: default
 title: Image Assets Tutorial
 ---
 
-# Place a retained image
+# Image Assets Tutorial
 
 Prepare image bytes explicitly, then use one image mark to control its fit,
 alignment, viewport and alternative text. The [runnable example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/image-assets/)
@@ -18,6 +18,12 @@ inline asset through `prepareImageResource` and applies the returned handle to t
 same immutable program. Its application-owned decoder reports the source dimensions.
 The synchronous `createImageResource` action stores the validated bytes. Then
 `createImageMark` places that resource in a square viewport.
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
 
 ```js
 // Fragment after the exact prepared resource has been committed.
@@ -51,6 +57,12 @@ mark that references the resource. Item keys and alternative text remain stable.
 Run this browser ES module with `ggaction` installed and a `<canvas id="chart">` element.
 The decoder also supports Node with the optional native Canvas peer.
 The decoration primitives reproduce the example title and viewport background.
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Install ggaction and provide a canvas with id chart; the explicit decoder supplies image dimensions and backend objects. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
+<!-- snippet-context:end -->
 
 ```js
 import { chart, prepareImageResource, prepareImageRendering, render } from "ggaction";
@@ -112,3 +124,5 @@ render(program, document.querySelector("#chart").getContext("2d"), {images});
 ## Add a pixel-alpha shadow
 
 Use `editImageMark({target:"image",shadow:{color:"#0008",offsetX:4,offsetY:4,blurRadius:6}})` after creating an image mark. Use `shadow:false` to remove it. The actual image transparency shapes the shadow, and the image viewport clips the result. PNG and PDF prepare it automatically. For Canvas or SVG, call `prepareShadowRendering` with a Canvas factory and the image decoder, then pass the returned `shadows` handle to the renderer. Canvas also needs `prepareImageRendering` as above. Dispose the shadow handle when done and prepare again after editing the chart. See [rendering](../api/rendering.md) for the complete host contract.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

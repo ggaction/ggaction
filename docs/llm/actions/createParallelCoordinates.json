@@ -36,11 +36,14 @@
     "createCoordinate",
     "createLineMark",
     "encodeParallelCoordinates",
+    "createGuides",
     "encodeColor",
-    "encodeStrokeDash",
-    "createGuides"
+    "encodeStrokeDash"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"
@@ -133,6 +136,15 @@
     "createParallelCoordinates({ dimensions, id?, data?, coordinate?, target?, key?, missing?, color? })"
   ],
   "snippet": "program.createParallelCoordinates({ dimensions: [\"a\", \"b\"] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"dimensions\" (from encodeParallelCoordinates): Parallel coordinates require at least two dimensions.",
+      "fix": "Pass one of details.candidates (dimensions)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createParallelCoordinates option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, dimensions, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createparallelcoordinates"
 }

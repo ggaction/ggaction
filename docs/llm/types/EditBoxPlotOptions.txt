@@ -1,9 +1,10 @@
-export interface EditBoxPlotOptions {
+export interface EditBoxPlotOptions extends Omit<Partial<BoxPlotOptions>, "id" | "summary" | "color" | "target" | "data" | "x" | "y" | "whisker" | "width" | "outliers" | "box" | "median" | "outlier"> {
+  color?: BoxPlotOptions["color"] | false;
   summary?: BoxPlotSummaryFields | false;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   whisker?: BoxPlotWhisker;
   width?: BoxPlotWidth;
   outliers?: boolean;
@@ -19,6 +20,7 @@ export interface EditBoxPlotOptions {
     strokeWidth?: number;
   };
   outlier?: StrokeStyleDetails & {
+    fill?: string;
     shape?: PointShape;
     radius?: number;
     opacity?: number;

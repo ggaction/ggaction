@@ -50,12 +50,14 @@
     {
       "name": "prepared",
       "required": true,
-      "type": "PreparedDataUpdate<\"create\" | \"parameter\" | \"revise\">"
+      "type": "PreparedDataUpdate<\"create\" | \"parameter\" | \"revise\">",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": true,
-      "type": "string"
+      "type": "string",
+      "advanced": true
     }
   ],
   "callPatterns": [

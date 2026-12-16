@@ -4,11 +4,12 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { assertGuideCollisionBlocks } from "../../../../src/layout/guideCollisions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const kinds = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 const edges = ["left", "right", "top", "bottom"];
 function base(kind, create = chart) {
-  let p = create().createCanvas({ width: 1200, height: 1000, margin: 300 })
+  let p = create().createCanvas({ layout: "strict", width: 1200, height: 1000, margin: 300 })
     .createData({ values: [{ x: 0, y: 0, m: 0, g: "A" }, { x: 10, y: 10, m: 10, g: "B" },
       { x: 5, y: 4, m: 0, g: "A" }, { x: 6, y: 3, m: 10, g: "B" }] });
   p = kind === "strokeWidth" ? p.createLineMark() : p.createPointMark();
@@ -34,10 +35,10 @@ function overlappingAxis(p, position) {
 }
 const safeAxis = position => ({ position, text: "AXIS", fontSize: 6, offset: 5 });
 function rejectsWithoutMutation(program, apply) {
-  const before = JSON.stringify(program);
+  const before = stateSnapshot(program);
   const context = program.context;
   assert.throws(() => apply(program), /overlap.*margin space/);
-  assert.equal(JSON.stringify(program), before);
+  assertStateUnchanged(program, before);
   assert.strictEqual(program.context, context);
   assert.equal(Object.hasOwn(program.context, "deferGuideLayoutValidation"), false);
 }

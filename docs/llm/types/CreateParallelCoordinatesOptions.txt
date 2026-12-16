@@ -16,3 +16,5 @@ export interface CreateParallelCoordinatesOptions {
   };
   guides?: false | ParallelGuideOptions;
 }
+
+/** `createScatterPlot` options, in its own words or in the shared role words. */

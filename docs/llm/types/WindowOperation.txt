@@ -14,5 +14,5 @@ export type WindowOperation =
       as: string;
       frame: WindowFrame;
       minPeriods?: number;
-      missing?: "error" | "skip";
+      missing?: "error" | "skip" | MissingDropWord;
     };

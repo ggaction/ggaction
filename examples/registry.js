@@ -1,4 +1,29 @@
+import { createWorldGdpMap } from "./world-gdp-map/program.js";
+import { createWorldEarthquakesMap } from "./world-earthquakes-map/program.js";
+import { createGlobalTemperatureHeatmap } from "./global-temperature-heatmap/program.js";
+import { createUsBirthsCalendar } from "./us-births-calendar/program.js";
+import { createPenguinDensityContours } from "./penguin-density-contours/program.js";
+import { createPenguinSankey } from "./penguin-sankey/program.js";
+import { createCountrySimilarityNetwork } from "./country-similarity-network/program.js";
+import { createWorldPopulationTreemap, createWorldPopulationSunburst } from "./world-population-treemap/program.js";
+import { createFlareRadialTree } from "./flare-radial-tree/program.js";
+import { createIbmCandlesticks } from "./ibm-candlesticks/program.js";
+import { createTemperatureWaterfall } from "./temperature-waterfall/program.js";
+import { createGapminderLifeTrails } from "./gapminder-life-trails/program.js";
+import { createGapminderCountryTable } from "./gapminder-country-table/program.js";
+import { createPenguinMassRaincloud } from "./penguin-mass-raincloud/program.js";
+import { createPenguinFlipperBeeswarm } from "./penguin-flipper-beeswarm/program.js";
+import { createCarsMpgEcdf } from "./cars-mpg-ecdf/program.js";
+import { createLifeExpectancyDumbbell } from "./life-expectancy-dumbbell/program.js";
+import { createFertilityLollipop } from "./fertility-lollipop/program.js";
+import { createGapminderBubbles } from "./gapminder-bubbles/program.js";
+import { createCarsMpgBars } from "./cars-mpg-bars/program.js";
+import { createMarginal } from "./marginal/program.js";
+import { createBullet } from "./bullet/program.js";
 import { createGeographicMarks } from "./geographic-marks/program.js";
+import { createTable } from "./table/program.js";
+import { createTrail } from "./trail/program.js";
+import { variants as trailVariants } from "./trail/fixture.js";
 import { createWaterfall } from "./waterfall/program.js";
 import { variants as waterfallVariants } from "./waterfall/fixture.js";
 import { createOHLC } from "./ohlc/program.js";
@@ -58,6 +83,7 @@ import { createBarTransition } from "./color-transitions/program.js";
 import { createMidpoint } from "./color-midpoint/program.js";
 import { createRoseHole } from "./radial-sectors/program.js";
 import { createLinkedThetaLegend } from "./theta-legend-order/program.js";
+import { createStreamgraph } from "./streamgraph/program.js";
 import { createAreaSimple } from "./area-layout/program.js";
 import { createDotPlotExample } from "./dot-plot/program.js";
 import { createLollipopPlotExample } from "./lollipop-plot/program.js";
@@ -177,8 +203,10 @@ function example({ id, data, width, height, createProgram, ...options }) {
 
 export const DOCUMENTATION_ONLY_PROGRAMS = Object.freeze({
   "readme-rose-sequence": "Paper Nightingale sequence used by the generated README animation, with progressive intermediate states.",
-  "getting-started": "Inline-data program for the Getting Started guide.",
-  "readme-authoring-sequence": "Stepwise animation for the repository README."
+  "getting-started": "Program for the Getting Started guide over the repository cars dataset.",
+  "readme-authoring-sequence": "Stepwise animation for the repository README.",
+  "edit-by-appending": "Walkthrough that revises one bar chart by appending editPlot, switchMark and editTitle; tested by test/docs/edit-by-appending.test.js.",
+  "switch-category-mark": "Walkthrough that switches a grouped summary between bars and dots with switchCategoryMark; tested by test/docs/edit-by-appending.test.js."
 });
 
 // Ordered authoring lessons reuse the chart families below. Their exact displayed
@@ -187,7 +215,7 @@ export const DOCUMENTATION_WORKFLOWS = Object.freeze([
   example({ id: "inspect-chart", data: {}, width: 420, height: 300, createProgram: createInspectionChart, workflow: true, browser: { path: "inspect-chart/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "inspect-chart", width: 420, height: 300 } } } }),
   example({ id: "hierarchical-authoring", data: {}, width: 1240, height: 300, createProgram: createHierarchicalAuthoring, workflow: true, browser: { path: "hierarchical-authoring/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "hierarchical-authoring", width: 1240, height: 300 } } } }),
   example({ id: "remove-dependent-resources", data: {}, width: 740, height: 280, createProgram: createResourceRemovalWorkflow, workflow: true, browser: { path: "remove-dependent-resources/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "remove-dependent-resources", width: 740, height: 280 } } } }),
-  example({ id: "edit-facet-source", data: {}, width: 810, height: 322, createProgram: createFacetSourceWorkflow, workflow: true, browser: { path: "edit-facet-source/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "edit-facet-source", width: 810, height: 322 } } } }),
+  example({ id: "edit-facet-source", data: {}, width: 640, height: 300, createProgram: createFacetSourceWorkflow, workflow: true, browser: { path: "edit-facet-source/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "edit-facet-source", width: 640, height: 300 } } } }),
   example({ id: "apply-custom-theme", data: {}, width: 1112, height: 280, createProgram: createCustomThemeWorkflow, workflow: true, browser: { path: "apply-custom-theme/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "apply-custom-theme", width: 1112, height: 280 } } } }),
   example({ id: "edit-selected-labels", data: {}, width: 860, height: 320, createProgram: createSelectedLabelsWorkflow, workflow: true, browser: { path: "edit-selected-labels/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "edit-selected-labels", width: 860, height: 320 } } } }),
   example({ id: "edit-scales-and-guides", data: {}, width: 900, height: 320, createProgram: createScaleGuidesWorkflow, workflow: true, browser: { path: "edit-scales-and-guides/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "edit-scales-and-guides", width: 900, height: 320 } } } }),
@@ -314,6 +342,20 @@ export const PUBLIC_CHARTS = Object.freeze([
     browser: { path: "area-layout/", canvas: "#chart",
       state: { global: "__ggactionExample", expected: { id: "area-layout", width: 1000, height: 700 } } }
   }),
+  example({ id: "streamgraph", data: {}, width: 380, height: 280, docsGroup: "tutorials", createProgram: createStreamgraph,
+    browser: { path: "streamgraph/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "streamgraph", width: 380, height: 280 } } }
+  }),
+  example({ id: "marginal", data: {}, width: 472, height: 400, docsGroup: "tutorials", createProgram: () => createMarginal(),
+    browser: { path: "marginal/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "marginal", width: 472, height: 400 } } } }),
+  example({ id: "bullet", data: {}, width: 360, height: 160, docsGroup: "tutorials", createProgram: () => createBullet(),
+    browser: { path: "bullet/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "bullet", width: 360, height: 160 } } } }),
+  example({ id: "table", data: {}, width: 360, height: 220, docsGroup: "tutorials", createProgram: createTable,
+    browser: { path: "table/", canvas: "#chart", state: { global: "__ggactionExample", expected: { id: "table", width: 360, height: 220 } } }
+  }),
+  ...trailVariants.map(variant => example({ id: variant.chart, programDirectory: "trail", testDirectory: "trail", data: {}, width: 420, height: 240, docsGroup: "tutorials",
+    createProgram: () => createTrail(variant.id),
+    browser: { path: `browser-host/?chart=${variant.chart}`, canvas: "#chart", state: { global: "__ggactionExample", expected: { id: variant.chart, width: 420, height: 240 } } }
+  })),
   ...waterfallVariants.map(variant => example({ id: variant.chart, programDirectory: "waterfall", testDirectory: "waterfall", data: {}, width: 500, height: 320, docsGroup: "tutorials",
     createProgram: () => createWaterfall(variant.id),
     browser: { path: `browser-host/?chart=${variant.chart}`, canvas: "#chart", state: { global: "__ggactionExample", expected: { id: variant.chart, width: 500, height: 320 } } }
@@ -350,6 +392,12 @@ export const PUBLIC_CHARTS = Object.freeze([
     browser: { path: "responsive-guides/", canvas: "#chart",
       state: { global: "__ggactionExample", expected: { id: "responsive-guides", width: 400, height: 320 } } }
   }),
+  example({ id: "geographic-fields", programDirectory: "geographic-marks", testDirectory: "geographic-marks", data: {}, width: 640, height: 480, docsGroup: "tutorials",
+    createProgram: () => createGeographicMarks("fields"), browser: { path: "browser-host/?chart=geographic-fields", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "geographic-fields", width: 640, height: 480 } } } }),
+  example({ id: "geographic-annotations", programDirectory: "geographic-marks", testDirectory: "geographic-marks", data: {}, width: 640, height: 480, docsGroup: "tutorials",
+    createProgram: () => createGeographicMarks("annotations"), browser: { path: "browser-host/?chart=geographic-annotations", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "geographic-annotations", width: 640, height: 480 } } } }),
   example({ id: "geographic-marks", programDirectory: "geographic-marks", testDirectory: "geographic-marks", data: {}, width: 640, height: 480, docsGroup: "tutorials",
     createProgram: () => createGeographicMarks("planar"), browser: { path: "browser-host/?chart=geographic-marks", canvas: "#chart",
       state: { global: "__ggactionExample", expected: { id: "geographic-marks", width: 640, height: 480 } } } }),
@@ -1149,6 +1197,75 @@ export function publicCharts(options = {}) {
   );
 }
 
+
+// Real-data documentation showcase. Each program composes already-qualified
+// public chart families over a pinned dataset from data/ or data/showcase/.
+export const SHOWCASE_CHARTS = Object.freeze([
+  example({ id: "cars-mpg-bars", data: "cars", width: 760, height: 440, docsGroup: "showcase", createProgram: createCarsMpgBars,
+    browser: { path: "browser-host/?chart=cars-mpg-bars", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "cars-mpg-bars", width: 760, height: 440 } } } }),
+  example({ id: "gapminder-bubbles", data: "gapminder", width: 820, height: 500, docsGroup: "showcase", createProgram: createGapminderBubbles,
+    browser: { path: "browser-host/?chart=gapminder-bubbles", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "gapminder-bubbles", width: 820, height: 500 } } } }),
+  example({ id: "world-gdp-map", data: "worldCountries", width: 960, height: 540, docsGroup: "showcase", createProgram: createWorldGdpMap,
+    browser: { path: "browser-host/?chart=world-gdp-map", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "world-gdp-map", width: 960, height: 540 } } } }),
+  example({ id: "world-earthquakes-map", data: { countries: "worldCountries", earthquakes: "earthquakes" }, width: 960, height: 540, docsGroup: "showcase", createProgram: createWorldEarthquakesMap,
+    browser: { path: "browser-host/?chart=world-earthquakes-map", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "world-earthquakes-map", width: 960, height: 540 } } } }),
+  example({ id: "global-temperature-heatmap", data: "globalTemperatures", width: 960, height: 360, docsGroup: "showcase", createProgram: createGlobalTemperatureHeatmap,
+    browser: { path: "browser-host/?chart=global-temperature-heatmap", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "global-temperature-heatmap", width: 960, height: 360 } } } }),
+  example({ id: "us-births-calendar", data: "usBirths", width: 960, height: 250, docsGroup: "showcase", createProgram: createUsBirthsCalendar,
+    browser: { path: "browser-host/?chart=us-births-calendar", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "us-births-calendar", width: 960, height: 250 } } } }),
+  example({ id: "penguin-density-contours", data: "penguins", width: 760, height: 520, docsGroup: "showcase", createProgram: createPenguinDensityContours,
+    browser: { path: "browser-host/?chart=penguin-density-contours", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "penguin-density-contours", width: 760, height: 520 } } } }),
+  example({ id: "penguin-sankey", data: "penguins", width: 900, height: 520, docsGroup: "showcase", createProgram: createPenguinSankey,
+    browser: { path: "browser-host/?chart=penguin-sankey", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "penguin-sankey", width: 900, height: 520 } } } }),
+  example({ id: "country-similarity-network", data: "gapminder", width: 900, height: 640, docsGroup: "showcase", createProgram: createCountrySimilarityNetwork,
+    browser: { path: "browser-host/?chart=country-similarity-network", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "country-similarity-network", width: 900, height: 640 } } } }),
+  example({ id: "world-population-treemap", data: "gapminder", width: 960, height: 600, docsGroup: "showcase", createProgram: createWorldPopulationTreemap,
+    browser: { path: "browser-host/?chart=world-population-treemap", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "world-population-treemap", width: 960, height: 600 } } } }),
+  example({ id: "world-population-sunburst", programDirectory: "world-population-treemap", data: "gapminder", width: 760, height: 640, docsGroup: "showcase", createProgram: createWorldPopulationSunburst,
+    browser: { path: "browser-host/?chart=world-population-sunburst", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "world-population-sunburst", width: 760, height: 640 } } } }),
+  example({ id: "flare-radial-tree", data: "flare", width: 760, height: 760, docsGroup: "showcase", createProgram: createFlareRadialTree,
+    browser: { path: "browser-host/?chart=flare-radial-tree", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "flare-radial-tree", width: 760, height: 760 } } } }),
+  example({ id: "ibm-candlesticks", data: "ibmDaily", width: 960, height: 560, docsGroup: "showcase", createProgram: createIbmCandlesticks,
+    browser: { path: "browser-host/?chart=ibm-candlesticks", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "ibm-candlesticks", width: 960, height: 560 } } } }),
+  example({ id: "temperature-waterfall", data: "globalTemperatures", width: 900, height: 460, docsGroup: "showcase", createProgram: createTemperatureWaterfall,
+    browser: { path: "browser-host/?chart=temperature-waterfall", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "temperature-waterfall", width: 900, height: 460 } } } }),
+  example({ id: "gapminder-life-trails", data: "gapminder", width: 900, height: 520, docsGroup: "showcase", createProgram: createGapminderLifeTrails,
+    browser: { path: "browser-host/?chart=gapminder-life-trails", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "gapminder-life-trails", width: 900, height: 520 } } } }),
+  example({ id: "gapminder-country-table", data: "gapminder", width: 960, height: 700, docsGroup: "showcase", createProgram: createGapminderCountryTable,
+    browser: { path: "browser-host/?chart=gapminder-country-table", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "gapminder-country-table", width: 960, height: 700 } } } }),
+  example({ id: "penguin-mass-raincloud", data: "penguins", width: 900, height: 460, docsGroup: "showcase", createProgram: createPenguinMassRaincloud,
+    browser: { path: "browser-host/?chart=penguin-mass-raincloud", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "penguin-mass-raincloud", width: 900, height: 460 } } } }),
+  example({ id: "penguin-flipper-beeswarm", data: "penguins", width: 900, height: 460, docsGroup: "showcase", createProgram: createPenguinFlipperBeeswarm,
+    browser: { path: "browser-host/?chart=penguin-flipper-beeswarm", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "penguin-flipper-beeswarm", width: 900, height: 460 } } } }),
+  example({ id: "cars-mpg-ecdf", data: "cars", width: 900, height: 460, docsGroup: "showcase", createProgram: createCarsMpgEcdf,
+    browser: { path: "browser-host/?chart=cars-mpg-ecdf", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "cars-mpg-ecdf", width: 900, height: 460 } } } }),
+  example({ id: "life-expectancy-dumbbell", data: "gapminder", width: 900, height: 620, docsGroup: "showcase", createProgram: createLifeExpectancyDumbbell,
+    browser: { path: "browser-host/?chart=life-expectancy-dumbbell", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "life-expectancy-dumbbell", width: 900, height: 620 } } } }),
+  example({ id: "fertility-lollipop", data: "gapminder", width: 900, height: 520, docsGroup: "showcase", createProgram: createFertilityLollipop,
+    browser: { path: "browser-host/?chart=fertility-lollipop", canvas: "#chart",
+      state: { global: "__ggactionExample", expected: { id: "fertility-lollipop", width: 900, height: 520 } } } })
+]);
+
 export function publicChart(id) {
   const chart = PUBLIC_CHARTS.find(candidate => candidate.id === id);
   if (!chart) throw new Error(`Unknown public chart "${id}".`);
@@ -1156,7 +1273,7 @@ export function publicChart(id) {
 }
 
 export function publicExamples(options = {}) {
-  return [...PUBLIC_CHARTS, ...DOCUMENTATION_WORKFLOWS].filter(example =>
+  return [...SHOWCASE_CHARTS, ...PUBLIC_CHARTS, ...DOCUMENTATION_WORKFLOWS].filter(example =>
     (options.docsGroup === undefined || example.docsGroup === options.docsGroup) &&
     (options.browser === undefined || Boolean(example.browser) === options.browser)
   );

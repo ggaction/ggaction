@@ -22,6 +22,7 @@ import {
   REALISTIC_CARTESIAN_FACADE_COVERAGE_RECIPES,
   realisticCartesianFacadeCoverageFactors
 } from "../support/scenarios/realistic-cartesian-facade-coverage-recipes.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const actionCards = JSON.parse(readFileSync(
   new URL("../../knowledge/action-cards.json", import.meta.url),
@@ -30,16 +31,18 @@ const actionCards = JSON.parse(readFileSync(
 const inventoryPromise = buildPublicOptionInventory(actionCards);
 const ACTIONS = new Set(REALISTIC_CARTESIAN_FACADE_COVERAGE_EXPECTED_ACTIONS);
 const EXPECTED_TARGETS = Object.freeze({
-  createScatterPlot: Object.freeze({ requirements: 617, diversity: 14 }),
-  createBarPlot: Object.freeze({ requirements: 558, diversity: 11 }),
-  createLinePlot: Object.freeze({ requirements: 502, diversity: 9 }),
+  createScatterPlot: Object.freeze({ requirements: 643, diversity: 14 }),
+  createBarPlot: Object.freeze({ requirements: 608, diversity: 11 }),
+  createLinePlot: Object.freeze({ requirements: 533, diversity: 9 }),
   createParallelCoordinates: Object.freeze({ requirements: 148, diversity: 5 })
 });
 const EXPECTED_REQUIREMENT_DIGESTS = Object.freeze({
   // Locked after public declarations match the runtime-supported facade branches.
-  createScatterPlot: "cedffa655099ec26a03e85b2d8b9cc38e3de3564a30b9457070219a81f818c5d",
-  createBarPlot: "6fbd6bc5c9b2f748a1b3c58e58156984d6532825ec98573b23b43415f03ac784",
-  createLinePlot: "3f9b0abda751c6ee4ab1126101aea93fe1057e6bef82fdbee5051ac460a33913",
+  // Round 4 adds guide offset resets ("auto"), short rotation units, responsive
+  // axis labels, the "drop" missing word and createLinePlot's plot-level `missing`.
+  createScatterPlot: "64ee38be9ba6151d50228c28de97dca40b1a5282e6e8c7fa8130d5058e68fc05",
+  createBarPlot: "2a9f4a9f58c2eddcab2bf2e7d6d3c7533dacab7e0e58cfc472f61ebde1449956",
+  createLinePlot: "f56dc727ed672e193942b83605b1cc1588d42d66b2139b9dd0d5b65b8f2dd13d",
   createParallelCoordinates: "2abf137b2fc05b6e61dbf787a2cbf3f5f17278f96e549eb5241b229a8ff16e53"
 });
 const EXPECTED_DIVERSITY_DIGESTS = Object.freeze({
@@ -352,8 +355,10 @@ function assertMaterializedFacadeOptions(program, facade, label) {
       const requested = guides.axes?.[channel]?.ticksAndLabels;
       if (!requested || requested === false) continue;
       const config = program.guideConfigs.axis[channel];
-      assert.equal(config.ticks.alongOffset, 1, `${label} ${channel} tick displacement`);
-      assert.equal(config.labels.alongOffset, 1, `${label} ${channel} label displacement`);
+      // "auto" gives a displacement back to its default, none.
+      const displacement = stated => stated === "auto" ? 0 : 1;
+      assert.equal(config.ticks.alongOffset, displacement(requested.ticks.alongOffset), `${label} ${channel} tick displacement`);
+      assert.equal(config.labels.alongOffset, displacement(requested.labels.alongOffset), `${label} ${channel} label displacement`);
       assert.equal(config.labels.flush, requested.labels.flush, `${label} ${channel} flush policy`);
       assert.equal(config.labels.colorMap, undefined, `${label} ${channel} automatic label colors`);
       const labels = program.graphicSpec.objects[`${channel}AxisLabels`];
@@ -380,7 +385,7 @@ function assertMaterializedFacadeOptions(program, facade, label) {
       const lines = program.graphicSpec.objects[`${direction}GridLines`].items;
       assert.equal(lines.length, expected.length, `${label} ${direction} grid cardinality`);
       for (const [index, line] of lines.entries()) {
-        assert.ok(Math.abs(line.properties[`${channel}1`] - expected[index] - 1) < 1e-8, `${label} ${direction} concrete grid position`);
+        assertClose(line.properties[`${channel}1`] - expected[index], 1, { tolerance: 1e-8, message: `${label} ${direction} concrete grid position` });
       }
     }
     const legend = guides.legend;
@@ -531,14 +536,14 @@ async function buildProjection() {
   return projectionPromise;
 }
 
-test("defines four bounded facade recipes and a 880-chart schedule", () => {
+test("defines four bounded facade recipes and a 920-chart schedule", () => {
   assert.deepEqual(REALISTIC_CARTESIAN_FACADE_COVERAGE_COUNTS, {
     recipes: 4,
     advanced: 4,
-    variantsPerAction: {createScatterPlot:44,createBarPlot:41,createLinePlot:50,createParallelCoordinates:41},
-    minimumSelections: 880
+    variantsPerAction: {createScatterPlot:44,createBarPlot:49,createLinePlot:50,createParallelCoordinates:41},
+    minimumSelections: 920
   });
-  assert.ok(REALISTIC_CARTESIAN_FACADE_COVERAGE_COUNTS.minimumSelections <= 900);
+  assert.ok(REALISTIC_CARTESIAN_FACADE_COVERAGE_COUNTS.minimumSelections <= 940);
   assert.deepEqual(
     REALISTIC_CARTESIAN_FACADE_COVERAGE_RECIPES.map(recipe =>
       recipe.expectedDirectActions[0]
@@ -554,7 +559,7 @@ test("defines four bounded facade recipes and a 880-chart schedule", () => {
     assert.equal(recipe.complexity, "advanced", recipe.id);
     assert.equal(recipe.enforceFactorEffects, true, recipe.id);
     assert.equal(recipe.datasets.length, 50, recipe.id);
-    const profileCount=recipe.expectedDirectActions[0] === "createScatterPlot" ? 44 : recipe.expectedDirectActions[0] === "createLinePlot" ? 50 : 41;
+    const profileCount=recipe.expectedDirectActions[0] === "createScatterPlot" ? 44 : recipe.expectedDirectActions[0] === "createLinePlot" ? 50 : recipe.expectedDirectActions[0] === "createBarPlot" ? 49 : 41;
     assert.equal(recipe.factors.variant.length, profileCount, recipe.id);
     assert.equal(recipe.minimumSelections, profileCount*5, recipe.id);
     assert.ok(recipe.minimumSelections <= 540, recipe.id);
@@ -723,9 +728,9 @@ test("locks the exact assigned option, literal, aggregate, and diversity target 
     actionRequirementCount += requirementIds.length;
     diversityCount += diversityIds.length;
   }
-  assert.equal(actionRequirementCount, 1825);
+  assert.equal(actionRequirementCount, 1932);
   assert.equal(target.familyLiterals.length, 15);
-  assert.equal(actionRequirementCount + target.familyLiterals.length, 1840);
+  assert.equal(actionRequirementCount + target.familyLiterals.length, 1947);
   assert.equal(diversityCount, 39);
 });
 
@@ -743,7 +748,7 @@ test("keeps every orthogonal profile materially distinct under one authentic wit
         assertMaterializedFacadeOptions(program, directEntries(program, recipe.expectedDirectActions[0])[0], `${recipe.id}/${variant.id}`);
         return strippedFingerprint(program);
       });
-      const count=recipe.expectedDirectActions[0] === "createScatterPlot" ? 44 : recipe.expectedDirectActions[0] === "createLinePlot" ? 50 : 41;
+      const count=recipe.expectedDirectActions[0] === "createScatterPlot" ? 44 : recipe.expectedDirectActions[0] === "createLinePlot" ? 50 : recipe.expectedDirectActions[0] === "createBarPlot" ? 49 : 41;
       assert.equal(hashes.length, count, `${recipe.id} fingerprints`);
       assert.equal(new Set(hashes).size, count, `${recipe.id} material distinction`);
     }
@@ -800,7 +805,7 @@ test("direct authentic witnesses satisfy every assigned hard minimum and diversi
   timeout: 180_000
 }, async () => {
   const projection = await buildProjection();
-  assert.equal(projection.chartCount, 880);
+  assert.equal(projection.chartCount, 920);
   assert.ok(projection.datasetCount >= 3);
   const deficits = [];
   for (const collection of [projection.optionStats, projection.literalStats, projection.aggregateStats]) {

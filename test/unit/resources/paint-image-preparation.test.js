@@ -8,6 +8,7 @@ import { encodeRGBA8PNG } from "../../../src/core/pngEncoding.js";
 import { prepareImageAsset } from "../../../src/resources/resolveAssets.js";
 import { imagePlacement } from "../../../src/materialization/image.js";
 import { blendOver } from "../../oracles/compositing.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 function bars(blend) {
@@ -28,7 +29,7 @@ function swatch(program, mode, color, opacities) {
   program.graphicSpec.objects.bars.items.forEach(({ properties: p }, i) => {
     const sample = context.getImageData(Math.floor(p.x + p.width / 2), Math.floor(p.y + p.height / 2), 1, 1).data;
     const expected = blendOver([...color, opacities[i]], [0.2, 0.4, 0.6, 1], mode).map(value => Math.round(value * 255));
-    sample.forEach((value, c) => assert.ok(Math.abs(value - expected[c]) <= (c === 3 ? 0 : 1)));
+    sample.forEach((value, c) => assertClose(value, expected[c], { tolerance: (c === 3 ? 0 : 1) }));
     rgba.set(sample, i * 4);
   });
   return { rgba, bytes: encodeRGBA8PNG({ width: 2, height: 1, rgba }) };

@@ -5,6 +5,8 @@ title: Bar Positions
 
 # Bar Positions
 
+Place bars by category: one bar per category, stacked, grouped, horizontal, or along time.
+
 {% include chart-example.html id="bar" lead=true %}
 
 ## At a glance
@@ -31,12 +33,12 @@ title: Bar Positions
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({ field: "year", fieldType: "ordinal" });
+const updated = program.encodeX({ field: "year", fieldType: "ordinal" });
 ```
 
 `fieldType: "ordinal"` describes ordered categories. Their positional scale is
@@ -70,12 +72,12 @@ changing source rows.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeY({
+const updated = program.encodeY({
   field: "perc",
   aggregate: "mean",
   scale: { nice: true, zero: false }
@@ -96,12 +98,12 @@ Positions and width can be authored in either order:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeBarWidth({ band: 0.5 })
   .encodeY({ field: "perc" })
   .encodeX({ field: "year", fieldType: "ordinal" });
@@ -110,7 +112,7 @@ program
 Until the category is known, a measure without an explicit aggregate stores its
 field and scale without choosing an aggregate or creating rectangles. Completing
 the category applies the usual `mean` and `null` stack. Explicit aggregate, stack,
-and scale choices survive. Histogram y may also precede binned x; matching fields
+and scale choices survive. A histogram count may also precede its binned position; matching fields
 then resolve to `count` and `zero` stack. A saved bar width is incompatible with
 histogram bins. Invalid fields, values, and widths fail immediately.
 
@@ -121,16 +123,16 @@ as a separate mark option.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const vertical = program
   .encodeX({ field: "year", fieldType: "temporal" })
   .encodeY({ field: "perc", aggregate: "mean" });
 
-program
+const horizontal = program
   .encodeX({ field: "perc", aggregate: "mean" })
   .encodeY({ field: "year", fieldType: "ordinal" });
 ```

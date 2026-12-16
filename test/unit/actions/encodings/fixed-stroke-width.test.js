@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chart } from '../../../../src/ChartProgram.js';
 import { describeAction } from '../../../../src/inspection.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const base = () => chart().createCanvas({ width: 480, height: 320, margin: { left: 50, right: 160, top: 30, bottom: 50 } })
   .createData({ values: [{ x: 1, y: 2, g: 'A' }, { x: 2, y: 3, g: 'B' }, { x: 3, y: 4, g: 'A' }, { x: 4, y: 2, g: 'B' }] });
@@ -16,7 +17,7 @@ for (const [method, options] of cases) test(`${method} supports fixed width with
   const bare = base()[method]({ id: 'p', ...options });
   assert.doesNotThrow(() => bare.encodeStrokeWidth({ target: 'p', value: 2 }));
   const before = base()[method]({ id: 'p', ...options }).encodeStroke({ target: 'p', value: '#123456' });
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const descriptor = describeAction(before, { action: 'encodeStrokeWidth', target: { kind: 'mark', id: 'p' } });
   assert.ok(['supported', 'needs-input'].includes(descriptor.applicability));
   assert.ok(descriptor.parameterDefinitions.some(p => p.path === 'value'));
@@ -33,7 +34,7 @@ for (const [method, options] of cases) test(`${method} supports fixed width with
   }
   for (const args of [{ value: -1 }, { value: NaN }, { value: 1, field: 'y' }, { value: 1, scale: {} }, { field: 'y' }])
     assert.throws(() => before.encodeStrokeWidth({ target: 'p', ...args }));
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 test('width edits preserve point and area variable stroke mappings', () => {

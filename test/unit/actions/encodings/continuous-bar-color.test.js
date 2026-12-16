@@ -126,16 +126,14 @@ test("normalizes continuous-color aggregate bars before mapping geometry", () =>
   }
 });
 
-test("rejects ambiguous or incompatible aggregate bar color atomically", () => {
+test("a bar colour of another field is summarized as the bar's measure is", () => {
+  const colored = aggregateBars().encodeColor({ field: "alternate", fieldType: "quantitative" });
+  assert.equal(colored.semanticSpec.layers[0].encoding.color.aggregate, "sum");
+});
+
+test("rejects incompatible aggregate bar color atomically", () => {
   const before = aggregateBars();
 
-  assert.throws(
-    () => before.encodeColor({
-      field: "alternate",
-      fieldType: "quantitative"
-    }),
-    /requires aggregate when its field differs/
-  );
   assert.throws(
     () => before.encodeColor({
       field: "alternate",
@@ -208,4 +206,30 @@ test("selects continuous-color bars at their final aggregate rect grain", () => 
     selection.items.map(item => item.channels.color),
     [15, 50]
   );
+});
+
+test("a measure color replaces a series color on stacked and grouped bars, and back", () => {
+  const rows = ["JP", "KR", "US"].flatMap((country, index) => ["a", "b"].flatMap(group =>
+    [1, 2].map(step => ({ country, group, sales: step * (group === "a" ? 3 : 5), cost: step + 4 * index + (group === "a" ? 0 : 2) }))));
+  for (const layout of ["stack", "group"]) {
+    const series = chart().createCanvas().createData({ id: "d", values: rows })
+      .createBarPlot({ id: "main", x: "country", y: { field: "sales", aggregate: "sum" }, color: { field: "group", layout } });
+    assert.equal(series.graphicSpec.objects.main.items.length, 6, layout);
+    for (const request of [{ field: "cost", aggregate: "mean" }, { field: "cost", fieldType: "quantitative", aggregate: "mean" }]) {
+      const measured = series.encodeColor(request);
+      const color = measured.semanticSpec.layers.find(layer => layer.id === "main").encoding.color;
+      assert.deepEqual([color.field, color.fieldType, color.aggregate], ["cost", "quantitative", "mean"], layout);
+      // The series stay split as the author laid them out; each part is painted by its own measure.
+      const layer = measured.semanticSpec.layers.find(item => item.id === "main");
+      assert.equal(layer.encoding.group.field, "group", layout);
+      assert.equal(layer.encoding.xOffset?.field, layout === "group" ? "group" : undefined, layout);
+      assert.equal(measured.graphicSpec.objects.main.items.length, 6, layout);
+      assert.ok(new Set(measured.graphicSpec.objects.main.items.map(item => item.properties.fill)).size > 2, layout);
+      assert.equal(measured.guideConfigs.legend?.gradient !== undefined, true, layout);
+      const back = measured.encodeColor({ field: "group", layout });
+      assert.equal(back.semanticSpec.layers.find(layer => layer.id === "main").encoding.color.field, "group");
+      assert.equal(back.graphicSpec.objects.main.items.length, 6, layout);
+    }
+    assert.equal(series.semanticSpec.layers.find(layer => layer.id === "main").encoding.color.field, "group");
+  }
 });

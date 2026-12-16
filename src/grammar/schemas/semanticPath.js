@@ -1,3 +1,4 @@
+import { unknownOption } from "../../core/validation.js";
 import { CONDITIONAL_CHANNELS } from "../conditionalState.js";
 import { USER_ID_SOURCE } from "../../core/identifiers.js";
 import {
@@ -17,10 +18,13 @@ const ENCODING_PATHS = Object.freeze([
   ...SCALED_ENCODING_CHANNELS.map(channel =>
     `encoding.${channel}.scale`
   ),
-  "encoding.x.bin.maxBins",
-  "encoding.x.bin.step",
-  "encoding.x.bin.boundaries",
-  "encoding.x.weight",
+  // Either Cartesian position can be the binned one.
+  ...CARTESIAN_POSITION_CHANNELS.flatMap(channel => [
+    `encoding.${channel}.bin.maxBins`,
+    `encoding.${channel}.bin.step`,
+    `encoding.${channel}.bin.boundaries`,
+    `encoding.${channel}.weight`
+  ]),
   "encoding.color.layout",
   "encoding.color.aggregate",
   "encoding.group.fields",
@@ -66,6 +70,7 @@ const ENTITY_PATHS = Object.freeze({
       "transform",
       "mark.type",
       "image",
+      "annotationAnchor",
       "alt",
       "hierarchyBinding",
       "hierarchyLabels",
@@ -74,9 +79,11 @@ const ENTITY_PATHS = Object.freeze({
       "partitionView",
       "flowBinding",
       "flowLabels",
+      "table",
       "pyramid",
       "ohlc",
       "waterfall",
+      "trail",
       "calendarBinding",
       "calendarLabels",
       "contourBinding",
@@ -223,7 +230,7 @@ export function parseSemanticPath(property, { allowContainer = false } = {}) {
       !definition.properties.has(propertyPath) &&
       !(allowContainer && definition.removableContainers?.has(propertyPath))
     ) {
-      throw new Error(`Unknown semantic property "${property}".`);
+      throw unknownOption(new Error(`Unknown semantic property "${property}".`), property);
     }
 
     return Object.freeze({
@@ -243,7 +250,7 @@ export function parseSemanticPath(property, { allowContainer = false } = {}) {
       !(allowContainer && (GUIDE_REMOVABLE_CONTAINERS.has(propertyPath) ||
         isNamedAxisPath(propertyPath, true)))
     ) {
-      throw new Error(`Unknown semantic property "${property}".`);
+      throw unknownOption(new Error(`Unknown semantic property "${property}".`), property);
     }
 
     return Object.freeze({
@@ -258,7 +265,7 @@ export function parseSemanticPath(property, { allowContainer = false } = {}) {
     const propertyPath = property.slice("title.".length);
 
     if (!TITLE_PATHS.has(propertyPath)) {
-      throw new Error(`Unknown semantic property "${property}".`);
+      throw unknownOption(new Error(`Unknown semantic property "${property}".`), property);
     }
 
     return Object.freeze({
@@ -269,5 +276,5 @@ export function parseSemanticPath(property, { allowContainer = false } = {}) {
     });
   }
 
-  throw new Error(`Unknown semantic property "${property}".`);
+  throw unknownOption(new Error(`Unknown semantic property "${property}".`), property);
 }

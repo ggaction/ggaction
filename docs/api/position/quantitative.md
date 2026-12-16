@@ -5,6 +5,8 @@ title: Quantitative Positions
 
 # Quantitative Positions
 
+Place marks by numbers on a continuous x or y axis, with the domain, zero, and nice ticks you want.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## At a glance
@@ -18,21 +20,21 @@ title: Quantitative Positions
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" });
 ```
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `field` | non-empty string | required |
+| `field` | non-empty string | required until the channel is encoded; then the encoded field |
 | `target` | point mark ID | current mark |
-| `fieldType` | `"quantitative"` | `"quantitative"` |
+| `fieldType` | `"quantitative"`, `"temporal"`, `"ordinal"`, `"nominal"` | the channel's current type, then the type of the field's values |
 | `coordinate` | coordinate ID | layer coordinate, then `"main"` |
 | `scale.id` | scale ID | channel name |
 | `scale.type` | `"linear"` | `"linear"` |

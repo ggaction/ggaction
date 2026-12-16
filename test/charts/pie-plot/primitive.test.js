@@ -3,6 +3,7 @@ import test from "node:test";
 import { visualVariants } from "./manifest.js";
 import { referenceSectors, rows, targets } from "./reference-values.js";
 import { displayedActionCalls, assertDisplayedProgram } from "../../support/visual-variants.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 for (const variant of visualVariants) {
   test(`authors ${variant.variant} sectors with independently calculated angles and paths`, () => {
@@ -22,7 +23,7 @@ for (const variant of visualVariants) {
       for (const [j, command] of sector.commands.entries()) {
         assert.equal(commands[j].op, command.op);
         for (const key of Object.keys(command).filter(key => key !== "op")) {
-          assert.ok(Math.abs(commands[j][key] - command[key]) < 1e-9, `${i}/${j}/${key}`);
+          assertClose(commands[j][key], command[key], { tolerance: 1e-9, message: `${i}/${j}/${key}` });
         }
       }
     }

@@ -2,6 +2,7 @@ import { assertEquivalentMeaning } from "../../../support/identity-equivalence.j
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const fills = (p, channel = "x") => p.graphicSpec.objects[`${channel}AxisLabels`].items.map(i => i.properties.fill);
 const text = p => p.graphicSpec.objects.xAxisLabels.items.map(i => i.properties.text);
 const colors = [{ value: "2", color: "green" }];
@@ -33,7 +34,7 @@ test("complete, focused, grouped and whole-axis color edits converge without mut
   for (const edited of [p.editXAxisLabels({ colorMap: colors }), p.editXAxisTicksAndLabels({ labels: { colorMap: colors } }), p.editXAxis({ labels: { colorMap: colors } }), p.editXAxis({ ticksAndLabels: { labels: { colorMap: colors } } })]) {
     assertEquivalentMeaning(edited.graphicSpec, direct.graphicSpec);
   }
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   const replay = direct.editCanvas({ width: 540 }).editScale({ id: "x", reverse: true });
   assert.deepEqual(fills(replay), ["red", "green", "red"]);
 });
@@ -66,10 +67,10 @@ test("wrapped lines keep their raw tick color and maps are immutable", () => {
 
 test("color maps reject unknown fields, malformed colors and duplicate typed keys atomically", () => {
   const p = categorical().createXAxis(axis());
-  const snapshot = JSON.stringify(p);
-  for (const colorMap of [null, {}, undefined, [{ value: "2", color: "" }], [{ value: "2", color: 1 }], [{ value: "2", color: "red", label: "extra" }], [{ value: "2" }], [{ value: 0, color: "red" }, { value: -0, color: "blue" }]]) {
+  const snapshot = stateSnapshot(p);
+  for (const colorMap of [{}, undefined, [{ value: "2", color: "" }], [{ value: "2", color: 1 }], [{ value: "2", color: "red", label: "extra" }], [{ value: "2" }], [{ value: 0, color: "red" }, { value: -0, color: "blue" }]]) {
     assert.throws(() => p.editXAxisLabels({ colorMap }), /colorMap|color|duplicate/);
     assert.throws(() => p.editXAxis({ ticksAndLabels: { labels: { colorMap } } }), /colorMap|color|duplicate/);
   }
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
 });

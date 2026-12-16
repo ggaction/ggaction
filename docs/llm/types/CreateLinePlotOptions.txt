@@ -1,7 +1,2 @@
-export type CreateLinePlotOptions = LinePlotCommonOptions & (
-  | { x: LineXPositionChannel; y: Exclude<LineYPositionChannel, { fieldType: "nominal" | "ordinal" }>; guides?: false | LinePlotGuides<"horizontal"> }
-  | { x: string | { field: string; fieldType?: "quantitative"; aggregate?: AggregateOperation; scale?: NonPointQuantitativePositionScaleOptions };
-      y: Extract<LineYPositionChannel, { fieldType: "nominal" | "ordinal" }>; guides?: false | LinePlotGuides<"vertical"> }
-  | { x: { field: string; fieldType?: "quantitative"; aggregate: AggregateOperation; scale?: NonPointQuantitativePositionScaleOptions };
-      y: string | (Exclude<AreaPlotIndependentChannel, string> & { aggregate?: never }); guides?: false | LinePlotGuides<"vertical"> }
-);
+export type CreateLinePlotOptions = WithRoleWords<CreateLinePlotOwnOptions & PlotSeriesRoleWords<"split">, "x" | "y",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;

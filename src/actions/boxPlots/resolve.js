@@ -1,5 +1,6 @@
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
 import { findLayer, hasLayer } from "../../selectors/layers.js";
+import { defaultIdHolder } from "../../selectors/markOwners.js";
 
 const CATEGORY_TYPES = Object.freeze(["nominal", "ordinal"]);
 
@@ -41,6 +42,7 @@ export function resolveBoxPlotId(program, requested) {
     label: "Box-plot id",
     operation: "createBoxPlot",
     ambiguous: hasLayer(program, "boxPlot") ||
-      program.graphicSpec.objects.boxPlot !== undefined
+      program.graphicSpec.objects.boxPlot !== undefined,
+    ...defaultIdHolder(program, "boxPlot")
   });
 }

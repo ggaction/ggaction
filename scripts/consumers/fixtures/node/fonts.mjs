@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { chart, prepareFontResource, prepareTextMetrics, prepareFontRendering, render } from "ggaction";
@@ -10,6 +12,21 @@ import { renderToSVG } from "ggaction/svg";
 import { renderToPNGBuffer } from "ggaction/png";
 import { renderToPDFBuffer } from "ggaction/pdf";
 import { createTransitionScene, renderTransitionScene } from "ggaction/scene";
+
+// A native text measurer reports widths in floating point, and its minor
+// versions differ in the last digits (49 against 48.99995). A measured width
+// is compared at a thousandth of a pixel, which no layout decision depends on.
+const assertMeasured = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-3,
+  `measured width ${actual} is not ${expected} to a thousandth of a pixel`);
+
+// A case writes its files into a new folder under the system temp directory,
+// never into the working directory, so running it from a checkout leaves the
+// checkout clean.
+async function outputFile(name, contents) {
+  const file = path.join(await mkdtemp(path.join(tmpdir(), "ggaction-fonts-")), name);
+  await writeFile(file, contents);
+  return file;
+}
 
 // Original MIT geometric fixture, copied as source data. No checkout imports.
 const bytes = Buffer.from("AAEAAAAKAIAAAwAgT1MvMkVARxsAAAEoAAAAYGNtYXAAVwOLAAABnAAAAERnbHlmD/fnfQAAAewAAABmaGVhZFmHpRQAAACsAAAANmhoZWEFegLCAAAA5AAAACRobXR4CGb/zgAAAYgAAAAUbG9jYQA0AFoAAAHgAAAADG1heHAABwAGAAABCAAAACBuYW1lpua8ewAAAlQAAAIQcG9zdOtXyAoAAARkAAAANgABAAAAAQAABrXagV8PPPUAAwPoAAAAAHwlsIAAAAAAfCWwgP84AAAC7gM0AAAAAwACAAAAAAAAAAEAAANS/2oAAAMg/zgAMgLuAAEAAAAAAAAAAAAAAAAAAAAFAAEAAAAFAAQAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwIaAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAPz8/PwAAACADAQNS/2oAAANSAJYAAAAAAAAAAAAAAAAAAAAgAAAB9AAyAPoAAAJYADIDIAAyAAD/OAAAAAIAAAADAAAAFAADAAEAAAAUAAQAMAAAAAgACAACAAAAIABCAwH//wAAACAAQQMB////4f/B/QMAAQAAAAAAAAAAAAAADQANABoAJwAzAAEAMgAAAcICvAADAAAzIREhMgGQ/nACvAAAAQAyAAACJgK8AAMAADMhESEyAfT+DAK8AAABADIAAALuArwAAwAAMyERITICvP1EArwAAAH/OALk/5wDNAADAAADMzUjyGRkAuRQAAAAAAAMAJYAAQAAAAAAAQAXAAAAAQAAAAAAAgAHABcAAQAAAAAAAwAZAB4AAQAAAAAABAAfADcAAQAAAAAABQALAFYAAQAAAAAABgAdAGEAAwABBAkAAQAuAH4AAwABBAkAAgAOAKwAAwABBAkAAwAyALoAAwABBAkABAA+AOwAAwABBAkABQAWASoAAwABBAkABgA6AUBnZ2FjdGlvbiBNZXRyaWMgRml4dHVyZVJlZ3VsYXJnZ2FjdGlvbi1tZXRyaWMtZml4dHVyZS0xZ2dhY3Rpb24gTWV0cmljIEZpeHR1cmUgUmVndWxhclZlcnNpb24gMS4wZ2dhY3Rpb25NZXRyaWNGaXh0dXJlLVJlZ3VsYXIAZwBnAGEAYwB0AGkAbwBuACAATQBlAHQAcgBpAGMAIABGAGkAeAB0AHUAcgBlAFIAZQBnAHUAbABhAHIAZwBnAGEAYwB0AGkAbwBuAC0AbQBlAHQAcgBpAGMALQBmAGkAeAB0AHUAcgBlAC0AMQBnAGcAYQBjAHQAaQBvAG4AIABNAGUAdAByAGkAYwAgAEYAaQB4AHQAdQByAGUAIABSAGUAZwB1AGwAYQByAFYAZQByAHMAaQBvAG4AIAAxAC4AMABnAGcAYQBjAHQAaQBvAG4ATQBlAHQAcgBpAGMARgBpAHgAdAB1AHIAZQAtAFIAZQBnAHUAbABhAHIAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAwAkACUBAglhY3V0ZWNvbWIAAA==", "base64");
@@ -38,10 +55,37 @@ async function example() {
     { requestToken: "current", decode, measure }), requestToken: "current" });
 }
 export const cases = [
+  { id: "fonts/axis-reflow-closure", async run() {
+    const base = chart().createCanvas({ width: 700, height: 500, margin: 160 })
+      .createData({ values: [{ x: 0, y: 1 }, { x: 1, y: 2 }] })
+      .createScatterPlot({ x: "x", y: "y", guides: false })
+      .createXAxis({ title: false, ticksAndLabels: { values: [0], labels: {
+        fontFamily: family, fontSize: 20, fontWeight: 400, maxWidth: 100,
+        labelMap: [{ value: 0, label: "AB AB AB" }] } } });
+    const font = base.createFontResource({ prepared: await prepareFontResource(base, { kind: "create", id: "font", ...source }, host), requestToken: "current" });
+    const program = font.applyTextMetrics({ prepared: await prepareTextMetrics(font,
+      { id: "reflow", fonts: ["font"], axisLabelReflow: true }, { requestToken: "current", decode, measure }), requestToken: "current" });
+    const before = serializeProgram(program), restored = deserializeProgram(before);
+    assertMeasured(program.materializationConfigs.textMetrics.measurements.find(query => query.text === "B AB").width, 49);
+    const narrow = restored.editXAxisLabels({ maxWidth: 28 });
+    assert.deepEqual(narrow.graphicSpec.objects.xAxisLabels.items.map(item => item.properties.text), ["AB", "AB", "AB"]);
+    assert.deepEqual(restored.editXAxisLabels({ maxWidth: 61 }).graphicSpec.objects.xAxisLabels.items.map(item => item.properties.text), ["AB AB", "AB"]);
+    const fonts = await prepareFontRendering(narrow, { register });
+    try {
+      const canvas = createCanvas(1, 1); render(narrow, canvas.getContext("2d"), { fonts });
+      assert.deepEqual(canvas.toBuffer("image/png"), (await renderToPNGBuffer(narrow)).buffer);
+      assert.match(renderToSVG(narrow), /@font-face/);
+      assert.match((await renderToPDFBuffer(narrow)).buffer.toString("latin1"), /\/ToUnicode/);
+    } finally { fonts.dispose(); }
+    const saved = await outputFile("font-axis-reflow.json", before);
+    const replay = execFileSync(process.execPath, ["--input-type=module", "-e", `import{readFileSync}from"node:fs";import{deserializeProgram}from"ggaction/persistence";globalThis.fetch=()=>{throw Error("Unexpected network");};const p=deserializeProgram(readFileSync(${JSON.stringify(saved)},"utf8")).editXAxisLabels({maxWidth:61});console.log(JSON.stringify(p.graphicSpec.objects.xAxisLabels.items.map(x=>x.properties.text)));`], { encoding: "utf8" });
+    assert.deepEqual(JSON.parse(replay), ["AB AB", "AB"]);
+    assert.equal(serializeProgram(program), before);
+  } },
   { id: "fonts/resource-metrics-offline", async run() {
     assert.equal(createHash("sha256").update(bytes).digest("hex"), expectedHash);
     const program = await example(), before = serializeProgram(program);
-    assert.equal(program.materializationConfigs.textMetrics.measurements.find(value => value.text === "AB").width, 28);
+    assertMeasured(program.materializationConfigs.textMetrics.measurements.find(value => value.text === "AB").width, 28);
     assert.throws(() => program.editTitle({ text: "BBBB" }), error => error.assetCode === "metrics-required");
     assert.equal(serializeProgram(program), before);
     const prepared = await prepareFontResource(program, { kind: "replace", target: "font", ...source, metricsProviderVersion: "installed@2" }, host);
@@ -49,8 +93,8 @@ export const cases = [
     const replaced = program.replaceFontResource({ prepared, requestToken: "current" });
     assert.equal(replaced.materializationConfigs.textMetrics.fonts[0].resource.revision, 1);
     assert.equal(renderToSVG(deserializeProgram(serializeProgram(replaced))), renderToSVG(replaced));
-    await writeFile("font-snapshot.json", serializeProgram(replaced));
-    const result = execFileSync(process.execPath, ["--input-type=module", "-e", 'import{readFileSync}from"node:fs";import{deserializeProgram}from"ggaction/persistence";import{renderToSVG}from"ggaction/svg";const p=deserializeProgram(readFileSync("font-snapshot.json","utf8"));if(!renderToSVG(p).includes("@font-face"))throw new Error("Missing embedded font");console.log(p.materializationConfigs.textMetrics.fonts[0].resource.revision);'], { encoding: "utf8" });
+    const snapshot = await outputFile("font-snapshot.json", serializeProgram(replaced));
+    const result = execFileSync(process.execPath, ["--input-type=module", "-e", `import{readFileSync}from"node:fs";import{deserializeProgram}from"ggaction/persistence";import{renderToSVG}from"ggaction/svg";const p=deserializeProgram(readFileSync(${JSON.stringify(snapshot)},"utf8"));if(!renderToSVG(p).includes("@font-face"))throw new Error("Missing embedded font");console.log(p.materializationConfigs.textMetrics.fonts[0].resource.revision);`], { encoding: "utf8" });
     assert.equal(result.trim(), "1");
     assert.equal(replaced.removeResource({ kind: "font", id: "font", cascade: true }).materializationConfigs.textMetrics, undefined);
     assert.equal(basic().createFontResource, undefined);

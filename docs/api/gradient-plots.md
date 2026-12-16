@@ -16,7 +16,7 @@ The action uses the same categorical/quantitative `x` and `y` roles as
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -45,7 +45,7 @@ Use a categorical color encoding when each category should keep its own hue:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "gradientPlot"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "gradientPlot"`.
 
 <!-- snippet-context:end -->
 
@@ -72,16 +72,19 @@ apply to the strip itself and survive scale, Canvas, density, and facet
 replay. Enable an outline with `encodeStroke` before changing its width.
 Rounded corners use the same `editRectMark` options as other rect marks.
 
-The neutral density legend is independent of the color channel. A later
-`createGuides({ legend: { target: "gradientPlot", channels: ["color"] } })`
-can display a hue legend alongside it. The density legend moves beyond
-right-side channel legends to keep their labels separate.
+The neutral density legend is independent of the color channel. A categorical
+hue field, given at creation or appended with `encodeColor`, brings its own
+color legend alongside it whenever guides are on, as on every other mark; the
+plot's `guides.legend` options style the density legend, not the hue legend.
+`guides: { legend: false }` omits both, and `removeLegend` removes the hue
+legend alone. The density legend moves beyond right-side channel legends to
+keep their labels separate, and returns beside the plot when they are removed.
 
 ## Options and defaults
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -122,7 +125,7 @@ choice is accepted only when one source or target is unambiguous.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `colored`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `colored` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -138,7 +141,7 @@ The same owner can revise its raw source or complete positional roles:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `edited`. Resource selectors used here: `data: "observations"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `edited` from that setup. It refers to `data: "observations"`.
 
 <!-- snippet-context:end -->
 

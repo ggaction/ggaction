@@ -11,6 +11,7 @@ import { renderToPNG } from "../../src/renderers/png.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { assertAtomicFailures } from "../support/program-state.js";
 import { createMockCanvasContext, findCanvasCalls } from "../support/canvas.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 function barProgram(rows = [
   { category: "positive", value: 5 },
@@ -45,8 +46,8 @@ test("anchors signed bar labels outside each final value boundary", () => {
   const bars = labeled.graphicSpec.objects.bars.items.map(item => item.properties);
   const bounds = textBounds(labeled);
 
-  assert.ok(Math.abs(bounds[0].bottom - (bars[0].y - 4)) < 1e-9);
-  assert.ok(Math.abs(bounds[1].top - (bars[1].y + bars[1].height + 4)) < 1e-9);
+  assertClose(bounds[0].bottom, (bars[0].y - 4), { tolerance: 1e-9 });
+  assertClose(bounds[1].top, (bars[1].y + bars[1].height + 4), { tolerance: 1e-9 });
   assert.deepEqual(labeled.markConfigs.labels.labelAuthoring.placement, {
     anchor: "outsideEnd",
     gap: 4,
@@ -102,8 +103,8 @@ test("anchors every stacked segment at its own start and end", () => {
 
   assert.equal(bounds.length, 2);
   assert.notEqual(bars[0].y, bars[1].y);
-  assert.ok(Math.abs(bounds[0].bottom - (bars[0].y - 4)) < 1e-9);
-  assert.ok(Math.abs(bounds[1].bottom - (bars[1].y - 4)) < 1e-9);
+  assertClose(bounds[0].bottom, (bars[0].y - 4), { tolerance: 1e-9 });
+  assertClose(bounds[1].bottom, (bars[1].y - 4), { tolerance: 1e-9 });
 });
 
 test("supports Cartesian Point centers, Polar Point outward anchors, and directed Rect intervals", () => {
@@ -164,7 +165,7 @@ test("supports Cartesian Point centers, Polar Point outward anchors, and directe
       placement: { anchor: "outsideEnd" }
     });
   const rect = band.graphicSpec.objects.band.items[0].properties;
-  assert.ok(Math.abs(textBounds(band)[0].bottom - (rect.y - 4)) < 1e-9);
+  assertClose(textBounds(band)[0].bottom, (rect.y - 4), { tolerance: 1e-9 });
 });
 
 test("recomputes inside fit, reverse direction, Canvas geometry, and Polar frame", () => {

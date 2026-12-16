@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -15,7 +16,7 @@ import { shadowFixture } from "./variants/native/fixture.js";
 import { expectedColor, pixels } from "./variants/native/reference.js";
 import { startStaticServer } from "../../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from "../../support/browser.js";
-const root=fileURLToPath(new URL("../../../",import.meta.url)), directory=path.join(root,".artifacts/test/png/charts/mark-shadows/public");
+const root=fileURLToPath(new URL("../../../",import.meta.url)), directory=testOutputPath("charts/mark-shadows/public");
 const bytes=url=>Buffer.from(url.split(",")[1],"base64"), hash=b=>createHash("sha256").update(b).digest("hex");
 async function decoded(buffer,ratio=1){const image=await loadImage(buffer),canvas=createCanvas(frame.width*ratio,frame.height*ratio);assert.equal(image.width,canvas.width);assert.equal(image.height,canvas.height);canvas.getContext("2d").drawImage(image,0,0);return canvas;}
 const rgba=canvas=>canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;

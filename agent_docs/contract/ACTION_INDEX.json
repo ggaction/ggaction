@@ -1197,7 +1197,7 @@
       "domain": "marks",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "`editPointMark` and encoding actions; shared structured fill paint follows the owning mark editor; pre-fill outline removal restores stored ordinary stroke; per-item normal/multiply/screen/difference blend uses one semantic intent; normalized per-item shadow uses explicit prepared glyph rendering",
+      "update": "`editPointMark` and encoding actions; explicit bounded point maxItems preserves the default capacity and is editable/removable; shared structured fill paint follows the owning mark editor; pre-fill outline removal restores stored ordinary stroke; per-item normal/multiply/screen/difference blend uses one semantic intent; normalized per-item shadow uses explicit prepared glyph rendering",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -1287,7 +1287,7 @@
       "domain": "marks",
       "status": "implemented",
       "lifecycle": "Aggregate create-only",
-      "update": "`editMarkLabelSelection`, `editMarkLabelPlacement`, `encodeText`, `editTextMark`, `layoutLabels`, `removeLabelLayout`; source-owner removal cleans up labels",
+      "update": "`editMarkLabelSelection`, `editMarkLabelPlacement`, `encodeText`, `editTextMark`, `layoutLabels`, `removeLabelLayout`; source-owner removal cleans up labels; Full Geo feature/graticule sources share native Text content, placement, resource identity and source revisions",
       "audit": "Intentional",
       "coverage": {
         "contract": "complete",
@@ -1359,7 +1359,7 @@
       "domain": "marks",
       "status": "implemented",
       "lifecycle": "Aggregate create-only",
-      "update": "`encodeText`, `encodeX/Y`, `editTextMark`, `layoutLabels`, `removeLabelLayout`, `editScale`, and `removeMark`",
+      "update": "`editAnnotation` and native Text/encoding/label actions; screen anchors remain data-less local Canvas pixels; source-owned labels retain source removal lifecycle",
       "audit": "Intentional",
       "coverage": {
         "contract": "complete",
@@ -1369,6 +1369,24 @@
       "contract": {
         "file": "agent_docs/contract/current/MARKS.md",
         "anchor": "createannotation"
+      }
+    },
+    {
+      "name": "editAnnotation",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Atomically edits an existing Text datum or screen anchor, constant content, native style, source-item membership, placement or collision policy; preserves native owner lifecycle",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "editannotation"
       }
     },
     {
@@ -1449,7 +1467,7 @@
       "domain": "marks",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits constant point shape and appearance; pre-fill outline removal restores stored ordinary stroke; per-item normal/multiply/screen/difference blend uses one semantic intent; normalized per-item shadow uses explicit prepared glyph rendering",
+      "update": "Edits constant point shape, appearance, and bounded maxItems capacity; explicit undefined restores the default capacity; pre-fill outline removal restores stored ordinary stroke; per-item normal/multiply/screen/difference blend uses one semantic intent; normalized per-item shadow uses explicit prepared glyph rendering",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -1567,6 +1585,78 @@
       "contract": {
         "file": "agent_docs/contract/current/MARKS.md",
         "anchor": "removemark"
+      }
+    },
+    {
+      "name": "removeReferenceLine",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes one reference line through removeMark; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "removereferenceline"
+      }
+    },
+    {
+      "name": "removeReferenceBand",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes one reference band through removeMark; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "removereferenceband"
+      }
+    },
+    {
+      "name": "removeStatisticalReference",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes one statistical reference through removeMark; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "removestatisticalreference"
+      }
+    },
+    {
+      "name": "removeAnnotation",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes one annotation through removeMark; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "removeannotation"
       }
     },
     {
@@ -2434,6 +2524,24 @@
       }
     },
     {
+      "name": "removeRegression",
+      "layer": "user-facing",
+      "domain": "statistics",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes a regression's line, band, fitted data, own color scale, recipe and source binding while its points and their guides stay",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/STATISTICS.md",
+        "anchor": "removeregression"
+      }
+    },
+    {
       "name": "createErrorBar",
       "layer": "user-facing",
       "domain": "statistics",
@@ -2817,7 +2925,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits the x-axis line",
+      "update": "Edits the x-axis line; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2835,7 +2943,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits the y-axis line",
+      "update": "Edits the y-axis line; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2889,7 +2997,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits x-axis ticks; signed along-axis displacement is preserved during replay",
+      "update": "Edits x-axis ticks; signed along-axis displacement is preserved during replay; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2907,7 +3015,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits y-axis ticks; signed along-axis displacement is preserved during replay",
+      "update": "Edits y-axis ticks; signed along-axis displacement is preserved during replay; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2961,7 +3069,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits x-axis label style/layout and sets or resets a typed categorical labelMap; signed along-axis displacement is preserved during replay; opt-in flush contains unrotated label bounds inside the axis span, with optional mapped-tick edge distance and auto reset; typed per-value color overrides retain global fallback",
+      "update": "Edits x-axis label style/layout and sets or resets a typed categorical labelMap; signed along-axis displacement is preserved during replay; opt-in flush contains unrotated label bounds inside the axis span, with optional mapped-tick edge distance and auto reset; typed per-value color overrides retain global fallback; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2979,7 +3087,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits y-axis label style/layout and sets or resets a typed categorical labelMap; signed along-axis displacement is preserved during replay; opt-in flush contains unrotated label bounds inside the axis span, with optional mapped-tick edge distance and auto reset; typed per-value color overrides retain global fallback",
+      "update": "Edits y-axis label style/layout and sets or resets a typed categorical labelMap; signed along-axis displacement is preserved during replay; opt-in flush contains unrotated label bounds inside the axis span, with optional mapped-tick edge distance and auto reset; typed per-value color overrides retain global fallback; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3105,7 +3213,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits the x-axis title",
+      "update": "Edits the x-axis title; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3123,7 +3231,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits the y-axis title",
+      "update": "Edits the y-axis title; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3159,7 +3267,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits or removes selected existing x-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden",
+      "update": "Edits or removes selected existing x-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden; creates a named component that is missing and skips removal of one that is not there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3177,7 +3285,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits or removes selected existing y-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden",
+      "update": "Edits or removes selected existing y-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden; creates a named component that is missing and skips removal of one that is not there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3195,7 +3303,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete x-axis resource",
+      "update": "Removes the complete x-axis resource; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3213,7 +3321,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete y-axis resource",
+      "update": "Removes the complete y-axis resource; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3285,7 +3393,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits one horizontal grid; signed along-axis displacement is preserved during replay; retained visibility preserves styles when hidden",
+      "update": "Edits one horizontal grid; signed along-axis displacement is preserved during replay; retained visibility preserves styles when hidden; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3303,7 +3411,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits one vertical grid; signed along-axis displacement is preserved during replay; retained visibility preserves styles when hidden",
+      "update": "Edits one vertical grid; signed along-axis displacement is preserved during replay; retained visibility preserves styles when hidden; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3339,7 +3447,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes selected existing grid directions",
+      "update": "Removes selected existing grid directions; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3375,7 +3483,7 @@
       "domain": "legend_and_title",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edit whole-target content, one channel block, or all blocks; retain independent body offsets, title anchors and omitted appearance",
+      "update": "Edit whole-target content, one channel block, or all blocks; retain independent body offsets, title anchors and omitted appearance; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3514,12 +3622,48 @@
       }
     },
     {
+      "name": "removeAxes",
+      "layer": "user-facing",
+      "domain": "legend_and_title",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes every shown axis through the per-axis removers; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/LEGEND_AND_TITLE.md",
+        "anchor": "removeaxes"
+      }
+    },
+    {
+      "name": "removeGuides",
+      "layer": "user-facing",
+      "domain": "legend_and_title",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes selected guide kinds through their removers; returns the program unchanged when none is there",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/LEGEND_AND_TITLE.md",
+        "anchor": "removeguides"
+      }
+    },
+    {
       "name": "removeLegend",
       "layer": "user-facing",
       "domain": "legend_and_title",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes owned or selected channel blocks; optional suppression excludes them from automatic guides until createLegend restores them",
+      "update": "Removes owned or selected channel blocks; optional suppression excludes them from automatic guides until createLegend restores them; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3555,7 +3699,7 @@
       "domain": "legend_and_title",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Self",
+      "update": "Self; creates the title from the same options when it is missing and text is given",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3573,7 +3717,7 @@
       "domain": "legend_and_title",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete chart title resource",
+      "update": "Removes the complete chart title resource; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4293,7 +4437,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits selected theta-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden",
+      "update": "Edits selected theta-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden; creates a named component that is missing and skips removal of one that is not there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4311,7 +4455,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits components and shared angle; retained visibility preserves styles when hidden",
+      "update": "Edits components and shared angle; retained visibility preserves styles when hidden; creates a named component that is missing and skips removal of one that is not there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4329,7 +4473,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete theta axis",
+      "update": "Removes the complete theta axis; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4347,7 +4491,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete radial axis",
+      "update": "Removes the complete radial axis; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4383,7 +4527,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta baseline style",
+      "update": "Edits theta baseline style; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4419,7 +4563,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial baseline style",
+      "update": "Edits radial baseline style; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4455,7 +4599,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta ticks",
+      "update": "Edits theta ticks; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4491,7 +4635,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial ticks",
+      "update": "Edits radial ticks; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4527,7 +4671,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta label style and sets or resets a typed categorical labelMap",
+      "update": "Edits theta label style and sets or resets a typed categorical labelMap; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4563,7 +4707,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial labels",
+      "update": "Edits radial labels; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4599,7 +4743,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta title",
+      "update": "Edits theta title; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4635,7 +4779,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial title",
+      "update": "Edits radial title; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4689,7 +4833,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta grid; retained visibility preserves styles when hidden",
+      "update": "Edits theta grid; retained visibility preserves styles when hidden; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4707,7 +4851,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial grid; retained visibility preserves styles when hidden",
+      "update": "Edits radial grid; retained visibility preserves styles when hidden; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4879,6 +5023,24 @@
       "contract": {
         "file": "agent_docs/contract/current/COMPOSITION.md",
         "anchor": "editfacetsource"
+      }
+    },
+    {
+      "name": "removeFacet",
+      "layer": "user-facing",
+      "domain": "composition",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Returns a facet, grid or repeat to the one chart it draws, keeping every edit appended after it.",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/COMPOSITION.md",
+        "anchor": "removefacet"
       }
     },
     {
@@ -5293,6 +5455,60 @@
       "contract": {
         "file": "agent_docs/contract/current/COMPLETE_CHARTS.md",
         "anchor": "editraincloudplot"
+      }
+    },
+    {
+      "name": "switchCategoryMark",
+      "layer": "user-facing",
+      "domain": "charts",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Switch a grouped layer between bars and points with the same summary and ordering",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/BASIC_CHARTS.md",
+        "anchor": "switchcategorymark"
+      }
+    },
+    {
+      "name": "editPlot",
+      "layer": "user-facing",
+      "domain": "charts",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Revise any plot by restating options of its create action; authored state follows the rebuilt plot",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/COMPLETE_CHARTS.md",
+        "anchor": "editplot"
+      }
+    },
+    {
+      "name": "switchMark",
+      "layer": "user-facing",
+      "domain": "charts",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Redraw a plot as another kind with the same fields; authored state follows the rebuilt plot",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/COMPLETE_CHARTS.md",
+        "anchor": "switchmark"
       }
     },
     {
@@ -6286,6 +6502,24 @@
       }
     },
     {
+      "name": "applyGraphEdgeRoutesUpdate",
+      "layer": "user-facing",
+      "domain": "core",
+      "status": "implemented",
+      "lifecycle": "Immutable create-only",
+      "update": "Prepare another exact native layout revision",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/EDGE_ROUTES.md",
+        "anchor": "applygraphedgeroutesupdate"
+      }
+    },
+    {
       "name": "createGeometryData",
       "layer": "user-facing",
       "domain": "core",
@@ -6358,6 +6592,42 @@
       }
     },
     {
+      "name": "createGeoRouteData",
+      "layer": "user-facing",
+      "domain": "core",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editGeoRouteData`, `removeResource`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/GEOMETRY.md",
+        "anchor": "creategeoroutedata"
+      }
+    },
+    {
+      "name": "editGeoRouteData",
+      "layer": "user-facing",
+      "domain": "core",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editGeoRouteData`, `removeResource`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/GEOMETRY.md",
+        "anchor": "editgeoroutedata"
+      }
+    },
+    {
       "name": "createGeoLODData",
       "layer": "user-facing",
       "domain": "core",
@@ -6427,6 +6697,24 @@
       "contract": {
         "file": "agent_docs/contract/current/GEOMETRY.md",
         "anchor": "editprojection"
+      }
+    },
+    {
+      "name": "navigateProjection",
+      "layer": "user-facing",
+      "domain": "core",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editProjection`, `navigateProjection`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/GEOMETRY.md",
+        "anchor": "navigateprojection"
       }
     },
     {
@@ -6535,6 +6823,42 @@
       "contract": {
         "file": "agent_docs/contract/current/GEOMETRY.md",
         "anchor": "editgeolinemark"
+      }
+    },
+    {
+      "name": "createGeoAnnotation",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editGeoAnnotation`, `removeMark`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/GEOMETRY.md",
+        "anchor": "creategeoannotation"
+      }
+    },
+    {
+      "name": "editGeoAnnotation",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editGeoAnnotation`, `removeMark`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/GEOMETRY.md",
+        "anchor": "editgeoannotation"
       }
     },
     {
@@ -6680,6 +7004,78 @@
         "file": "agent_docs/contract/current/WATERFALL.md",
         "anchor": "editwaterfallplot"
       }
+    },
+    {
+      "name": "createTrailPlot",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editTrailPlot`, `removeMark`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/TRAIL.md",
+        "anchor": "createtrailplot"
+      }
+    },
+    {
+      "name": "editTrailPlot",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editTrailPlot`, `removeMark`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/TRAIL.md",
+        "anchor": "edittrailplot"
+      }
+    },
+    {
+      "name": "createTablePlot",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editTablePlot`, `removeMark`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/TABLE.md",
+        "anchor": "createtableplot"
+      }
+    },
+    {
+      "name": "editTablePlot",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "`editTablePlot`, `removeMark`",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/TABLE.md",
+        "anchor": "edittableplot"
+      }
     }
   ],
   "plannedActions": [],
@@ -6779,7 +7175,9 @@
       "materializeGeoMark",
       "materializePyramidPlot",
       "materializeOHLCPlot",
-      "materializeWaterfallPlot"
+      "materializeWaterfallPlot",
+      "materializeTrailPlot",
+      "materializeTablePlot"
     ],
     "guideComponents": [
       "createLegendBackground",
@@ -6821,7 +7219,9 @@
       "refreshScreenEdgeRoutes",
       "applyPyramidMark",
       "applyOHLCMark",
-      "applyWaterfallMark"
+      "applyWaterfallMark",
+      "applyTrailMark",
+      "applyTableMark"
     ],
     "aggregateComponents": [
       "createBoxMedian",

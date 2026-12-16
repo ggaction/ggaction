@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "generated lifecycle smoke corpus plus selection lifecycle",
-  "actionCount": 369,
+  "actionCount": 391,
   "relationships": [
     {
       "name": "createCanvas",
@@ -443,6 +443,8 @@
         "createRectMark",
         "encodeX",
         "encodeX2",
+        "encodeY",
+        "encodeY2",
         "createDerivedData"
       ]
     },
@@ -471,11 +473,28 @@
     {
       "name": "createAnnotation",
       "wraps": [
-        "createScale",
         "createTextMark",
         "encodeText",
         "encodeX",
-        "encodeY"
+        "encodeY",
+        "createMarkLabels",
+        "editSemantic",
+        "createGraphics",
+        "createScale"
+      ]
+    },
+    {
+      "name": "editAnnotation",
+      "wraps": [
+        "encodeText",
+        "encodeX",
+        "encodeY",
+        "editTextMark",
+        "layoutLabels",
+        "removeLabelLayout",
+        "editMarkLabelPlacement",
+        "editMarkLabelSelection",
+        "editSemantic"
       ]
     },
     {
@@ -529,14 +548,41 @@
       "wraps": [
         "editSemantic",
         "editGraphics",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle"
+        "editYAxisTitle",
+        "removeXAxis",
+        "removeYAxis",
+        "removeGrid",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle"
+      ]
+    },
+    {
+      "name": "removeReferenceLine",
+      "wraps": [
+        "removeMark"
+      ]
+    },
+    {
+      "name": "removeReferenceBand",
+      "wraps": [
+        "removeMark"
+      ]
+    },
+    {
+      "name": "removeStatisticalReference",
+      "wraps": [
+        "removeMark"
+      ]
+    },
+    {
+      "name": "removeAnnotation",
+      "wraps": [
+        "removeMark"
       ]
     },
     {
@@ -629,14 +675,24 @@
       "wraps": [
         "editSemantic",
         "createScale",
-        "layoutSeries"
+        "layoutSeries",
+        "removeEncoding",
+        "editGeoPointMark"
       ]
     },
     {
       "name": "encodeStrokeDash",
       "wraps": [
         "editSemantic",
-        "createScale"
+        "createScale",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
@@ -657,7 +713,9 @@
       "name": "encodeSize",
       "wraps": [
         "editSemantic",
-        "createScale"
+        "createScale",
+        "removeEncoding",
+        "editGeoPointMark"
       ]
     },
     {
@@ -780,7 +838,11 @@
     {
       "name": "orderCategories",
       "wraps": [
-        "editSemantic"
+        "editSemantic",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle"
       ]
     },
     {
@@ -863,8 +925,9 @@
       "name": "createRegression",
       "wraps": [
         "createRegressionData",
-        "createRegressionBand",
-        "createRegressionLine"
+        "createRegressionLine",
+        "editSemantic",
+        "createRegressionBand"
       ]
     },
     {
@@ -873,6 +936,13 @@
         "createRegressionData",
         "editRegressionBand",
         "editRegressionLine"
+      ]
+    },
+    {
+      "name": "removeRegression",
+      "wraps": [
+        "editSemantic",
+        "removeMark"
       ]
     },
     {
@@ -926,10 +996,9 @@
     {
       "name": "editBoxPlot",
       "wraps": [
-        "editSemantic",
-        "encodeStroke",
-        "encodeStrokeWidth",
-        "editErrorBar"
+        "removeMark",
+        "removeScale",
+        "createBoxPlot"
       ]
     },
     {
@@ -943,16 +1012,9 @@
     {
       "name": "editGradientPlot",
       "wraps": [
-        "editSemantic",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle",
-        "encodeStroke",
-        "encodeStrokeWidth",
-        "editGraphics"
+        "removeMark",
+        "removeScale",
+        "createGradientPlot"
       ]
     },
     {
@@ -967,8 +1029,11 @@
     {
       "name": "editViolinPlot",
       "wraps": [
-        "editDensity",
         "editSemantic",
+        "removeMark",
+        "removeScale",
+        "createViolinPlot",
+        "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
         "editYAxisTitle"
@@ -1019,7 +1084,11 @@
         "editSemantic",
         "createXAxisLine",
         "createXAxisTicksAndLabels",
-        "createXAxisTitle"
+        "createXAxisTitle",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle"
       ]
     },
     {
@@ -1028,7 +1097,15 @@
         "editSemantic",
         "createYAxisLine",
         "createYAxisTicksAndLabels",
-        "createYAxisTitle"
+        "createYAxisTitle",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
@@ -1078,13 +1155,15 @@
     {
       "name": "editXAxisTicks",
       "wraps": [
-        "editGraphics"
+        "editGraphics",
+        "editXAxisLabels"
       ]
     },
     {
       "name": "editYAxisTicks",
       "wraps": [
-        "editGraphics"
+        "editGraphics",
+        "editYAxisLabels"
       ]
     },
     {
@@ -1179,6 +1258,14 @@
       "name": "editAxes",
       "wraps": [
         "editXAxis",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle",
         "editYAxis"
       ]
     },
@@ -1186,16 +1273,25 @@
       "name": "editXAxis",
       "wraps": [
         "editXAxisLabels",
+        "editXAxisTitle",
         "editXAxisLine",
         "editXAxisTicks",
-        "editXAxisTitle"
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
       "name": "editYAxis",
       "wraps": [
-        "editYAxisLabels",
         "editYAxisLine",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisTicks",
+        "editYAxisLabels",
         "editYAxisTitle"
       ]
     },
@@ -1203,7 +1299,11 @@
       "name": "removeXAxis",
       "wraps": [
         "editSemantic",
-        "editGraphics"
+        "editGraphics",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
@@ -1260,13 +1360,23 @@
     },
     {
       "name": "createLegend",
-      "wraps": []
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
+      ]
     },
     {
       "name": "editLegend",
       "wraps": [
-        "createGraphics",
-        "editSemantic"
+        "editSemantic",
+        "editGraphics",
+        "createGraphics"
       ]
     },
     {
@@ -1314,6 +1424,27 @@
       ]
     },
     {
+      "name": "removeAxes",
+      "wraps": [
+        "removeXAxis",
+        "removeYAxis",
+        "removeThetaAxis",
+        "removeRadialAxis",
+        "removeParallelAxes"
+      ]
+    },
+    {
+      "name": "removeGuides",
+      "wraps": [
+        "removeGrid",
+        "removeXAxis",
+        "removeYAxis",
+        "removeThetaAxis",
+        "removeRadialAxis",
+        "removeLegend"
+      ]
+    },
+    {
       "name": "removeLegend",
       "wraps": [
         "editSemantic",
@@ -1323,7 +1454,8 @@
     {
       "name": "createTitle",
       "wraps": [
-        "editSemantic"
+        "editSemantic",
+        "editFacetSource"
       ]
     },
     {
@@ -1767,6 +1899,7 @@
     {
       "name": "facet",
       "wraps": [
+        "editCanvas",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -1775,7 +1908,9 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle"
+        "editYAxisTitle",
+        "editFacetSource",
+        "editGraphics"
       ]
     },
     {
@@ -1789,21 +1924,34 @@
     {
       "name": "repeatCharts",
       "wraps": [
-        "removeTitle",
+        "editCanvas",
+        "editFacetSource",
         "encodeX"
       ]
     },
     {
       "name": "editFacetSource",
       "wraps": [
+        "editCanvas",
+        "facet",
+        "createTitle",
         "facetGrid",
         "removeTitle",
-        "createTitle"
+        "repeatCharts"
+      ]
+    },
+    {
+      "name": "removeFacet",
+      "wraps": [
+        "createTitle",
+        "editCanvas"
       ]
     },
     {
       "name": "editFacetHeaders",
-      "wraps": []
+      "wraps": [
+        "editFacetSource"
+      ]
     },
     {
       "name": "editFacetScales",
@@ -1812,6 +1960,8 @@
     {
       "name": "editFacetGuides",
       "wraps": [
+        "editFacetSource",
+        "removeTitle",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -1820,8 +1970,7 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle",
-        "removeTitle"
+        "editYAxisTitle"
       ]
     },
     {
@@ -1856,7 +2005,8 @@
         "createSummaryData",
         "createPointMark",
         "encodeX",
-        "encodeY"
+        "encodeY",
+        "encodePointRadius"
       ]
     },
     {
@@ -1867,7 +2017,9 @@
         "encodeX",
         "encodeY",
         "encodeX2",
-        "createPointMark"
+        "createPointMark",
+        "encodeY2",
+        "createGuides"
       ]
     },
     {
@@ -1885,6 +2037,7 @@
       "name": "editEndpointPlot",
       "wraps": [
         "removeMark",
+        "removeScale",
         "createDumbbellPlot"
       ]
     },
@@ -1901,7 +2054,9 @@
     {
       "name": "editECDFPlot",
       "wraps": [
+        "removeEncoding",
         "removeMark",
+        "removeScale",
         "createECDFPlot"
       ]
     },
@@ -1962,8 +2117,9 @@
     {
       "name": "editRadarPlot",
       "wraps": [
-        "createFoldData",
-        "editThetaScale"
+        "removeMark",
+        "removeScale",
+        "createRadarPlot"
       ]
     },
     {
@@ -1997,28 +2153,57 @@
       "wraps": [
         "createViolinPlot",
         "createBoxPlot",
-        "createBeeswarmPlot"
+        "createBeeswarmPlot",
+        "createIntervalPlot",
+        "createStripPlot"
       ]
     },
     {
       "name": "editRaincloudPlot",
       "wraps": [
         "removeMark",
+        "removeScale",
+        "createRaincloudPlot"
+      ]
+    },
+    {
+      "name": "switchCategoryMark",
+      "wraps": [
+        "removeMark",
         "editScale",
-        "createViolinPlot",
-        "createIntervalPlot",
-        "createStripPlot"
+        "createBarPlot",
+        "createDotPlot",
+        "createScatterPlot",
+        "orderCategories"
+      ]
+    },
+    {
+      "name": "editPlot",
+      "wraps": [
+        "removeMark",
+        "removeScale",
+        "createDotPlot",
+        "createBarPlot"
+      ]
+    },
+    {
+      "name": "switchMark",
+      "wraps": [
+        "removeMark",
+        "removeScale",
+        "createBarPlot",
+        "createLollipopPlot"
       ]
     },
     {
       "name": "createBarPlot",
       "wraps": [
         "createBarMark",
-        "encodeY",
         "encodeX",
+        "encodeY",
+        "createGuides",
         "encodeColor",
         "encodeBarWidth",
-        "createGuides",
         "encodeYRange",
         "encodeXRange"
       ]
@@ -2051,9 +2236,9 @@
         "createCoordinate",
         "createLineMark",
         "encodeParallelCoordinates",
+        "createGuides",
         "encodeColor",
-        "encodeStrokeDash",
-        "createGuides"
+        "encodeStrokeDash"
       ]
     },
     {
@@ -2066,7 +2251,16 @@
     },
     {
       "name": "editRectMark",
-      "wraps": []
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
+      ]
     },
     {
       "name": "createPiePlot",
@@ -2120,6 +2314,7 @@
       "wraps": [
         "createAreaMark",
         "encodeGroup",
+        "editSemantic",
         "encodeX",
         "encodeYRange",
         "layoutSeries",
@@ -2279,8 +2474,8 @@
     {
       "name": "createPartitionPlot",
       "wraps": [
-        "editSemantic",
-        "createCoordinate"
+        "createCoordinate",
+        "editSemantic"
       ]
     },
     {
@@ -2400,6 +2595,12 @@
       ]
     },
     {
+      "name": "applyGraphEdgeRoutesUpdate",
+      "wraps": [
+        "editLayout"
+      ]
+    },
+    {
       "name": "createGeometryData",
       "wraps": [
         "editSemantic"
@@ -2419,6 +2620,18 @@
     },
     {
       "name": "editGeoJoinData",
+      "wraps": [
+        "editSemantic"
+      ]
+    },
+    {
+      "name": "createGeoRouteData",
+      "wraps": [
+        "editSemantic"
+      ]
+    },
+    {
+      "name": "editGeoRouteData",
       "wraps": [
         "editSemantic"
       ]
@@ -2445,6 +2658,13 @@
       "name": "editProjection",
       "wraps": [
         "editSemantic"
+      ]
+    },
+    {
+      "name": "navigateProjection",
+      "wraps": [
+        "editProjection",
+        "editCanvas"
       ]
     },
     {
@@ -2479,6 +2699,18 @@
     },
     {
       "name": "editGeoLineMark",
+      "wraps": [
+        "editSemantic"
+      ]
+    },
+    {
+      "name": "createGeoAnnotation",
+      "wraps": [
+        "editSemantic"
+      ]
+    },
+    {
+      "name": "editGeoAnnotation",
       "wraps": [
         "editSemantic"
       ]
@@ -2530,6 +2762,29 @@
       "wraps": [
         "createScale"
       ]
+    },
+    {
+      "name": "createTrailPlot",
+      "wraps": [
+        "createCoordinate",
+        "createScale"
+      ]
+    },
+    {
+      "name": "editTrailPlot",
+      "wraps": [
+        "createScale"
+      ]
+    },
+    {
+      "name": "createTablePlot",
+      "wraps": [
+        "createCoordinate"
+      ]
+    },
+    {
+      "name": "editTablePlot",
+      "wraps": []
     }
   ]
 }

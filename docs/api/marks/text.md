@@ -3,21 +3,22 @@ layout: default
 title: Text Marks
 ---
 
-# Text marks
+# Text Marks
 
 {% include chart-example.html id="annotation" lead=true %}
 
 Text marks turn data values into visible labels. Add one after a compatible point,
 line, bar, rect, rule, or arc layer and ggaction persists that layer as the annotation
-source.
+source. Full geographic feature and graticule marks also supply their own source
+items without requiring a dataset; see [attached labels](./labels.md#geographic-sources).
 
 ## `createAnnotation(options)`
 
-Create constant text at a final mark, data coordinate, or plot fraction:
+Create constant text at a final mark, data coordinate, plot fraction, or local Canvas position:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `points`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `points` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -49,13 +50,15 @@ Optional `data`, `coordinate`, text styling, and pixel offsets remain available.
 
 For a mark anchor, omit x, y, and space. `source` selects an existing compatible
 mark, or the current/unique mark is inferred. The constant text appears once per
-final source item, including aggregate bars and arc sectors.
+final source item, including aggregate bars and arc sectors. Add inline `select` (including explicit item keys) or a same-source named `selection` to label a subset. Coordinate anchors reject membership options.
 
 For a data anchor, provide both x and y and optionally `source`. The selected
 complete Cartesian layer supplies its dataset, coordinate, x/y scales, field types,
 and temporal units. Values participate in automatic domains. This binding is chosen
 at creation and remains an independent Text layer, so later `encodeX` and `encodeY`
 can move it.
+
+For a screen anchor, set `space: "screen"` with finite x/y logical pixels from the Canvas top-left. x increases right and y increases down. This works with no data, scales or coordinates and does not create them. Resize and margin changes preserve the local position; nested charts apply their child transform. It rejects source/data/coordinate and item membership. `clip:true` uses the Canvas extent. Use `editAnnotation({x,y})` to move it, and ordinary Text styles or offsets for its appearance.
 
 For a plot anchor, set `space: "plot"` and pass x/y fractions in `[0,1]`. x=0 is
 the plot's left edge and y=0 its bottom edge. Supply or make inferable an existing
@@ -68,6 +71,26 @@ source chart's polar/parallel coordinate so the note uses its Cartesian plot fra
 Omitting `layout`, or passing `false`, preserves the exact anchor. A layout object
 enables collision placement and accepts `layoutLabels` options except `target`.
 After creation, use the lower Text, position, scale, layout, and mark-removal actions.
+
+## `editAnnotation(options)`
+
+Use this Full action to change an existing annotation's content, offset, style or constant data/plot/screen anchor together.
+It also accepts ordinary Text and attached label layers. The target is explicit, current Text, or the only Text layer.
+An invalid change leaves the old program intact. [Full signature and rules](../../reference/actions/marks.md#editannotation).
+
+For data and plot anchors, `x` or `y` preserves the stored scale and field type, so a category remains a category and a date remains temporal. Screen anchors retain logical pixel coordinates.
+Field-driven positions and source-owned label positions cannot be replaced here. Change source-owned offsets with
+`dx`/`dy`, or use `placement` for semantic inside/outside positioning. Existing encoded offsets require their encoding action.
+For attached labels, `select`, `selection`, or `all:true` replaces item membership through the native label selector. Choose one mode; an empty selector shows no labels. Named selections stay linked to the same source and follow its revisions.
+
+`layout:false` removes collision layout; `placement:"auto"` restores ordinary source placement.
+
+`text` replaces the constant content; `format` alone reformats existing constant content, while
+field-driven content needs new `text`. For example,
+`program.editAnnotation({ target: "note", x: 80, text: "Moved", fontWeight: 600 })` moves and
+rewrites one annotation.
+
+For host controls, the [`annotate` interaction command](../interaction.md#edit-existing-annotations) calls the same editor.
 
 ## `createMarkLabels(options?)`
 
@@ -89,7 +112,7 @@ See [Attached Mark Labels](./labels.md#removemarklabelsoptions) for this contrac
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `points` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -124,7 +147,7 @@ Use `source` to select a particular mark when a chart has several layers:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `source: "bars"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `layeredChart` from that setup. It refers to `source: "bars"`.
 
 <!-- snippet-context:end -->
 
@@ -161,7 +184,10 @@ The `text` option is constant-content shorthand.
 an explicit unit object: `{ value: 90, unit: "degrees" }` and
 `{ value: Math.PI / 2, unit: "radians" }` are equivalent. Structured values
 must contain exactly `value` and `unit`; the unit is either `"degrees"` or
-`"radians"`. The public boundary normalizes both forms to radians, so later
+`"radians"` (`"deg"` and `"rad"` are short spellings). A bare number may not
+exceed one full turn: `rotation: 45` is rejected (`reason: "rotation-unit"`)
+with `{ value: 45, unit: "degrees" }` to write instead, so degrees are never
+drawn as radians. The public boundary normalizes both forms to radians, so later
 Canvas, scale, source, and layout replay preserve one concrete meaning.
 `editTextMark`, `createMarkLabels`, and `createAnnotation` use the same rule.
 
@@ -197,16 +223,16 @@ accepted and mean the same as `".1f"`.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `bars`, `events` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-bars
+const labeledBars = bars
   .createTextMark({ dy: -4, align: "center" })
   .encodeText({ field: "value", format: ".1f" });
 
-events
+const labeledEvents = events
   .createTextMark()
   .encodeText({ field: "date", format: "%b %Y" });
 ```
@@ -215,7 +241,7 @@ Use semantic content when the label should describe the source's final items:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `pie`, `stackedBars` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -265,7 +291,7 @@ used for arc text must resolve to one value at the final sector grain.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `donut` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -282,7 +308,7 @@ changing the semantic anchor:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `annotated`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `annotated` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -313,7 +339,7 @@ scaling; they do not create a scale or change axis domains.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 

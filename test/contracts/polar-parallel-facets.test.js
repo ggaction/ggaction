@@ -11,6 +11,7 @@ import { renderToSVG } from "../../src/renderers/svg.js";
 import { resolveArcItems } from
   "../../src/materialization/selection/items/arc.js";
 import { createMockCanvasContext } from "../support/canvas.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 
 const rows = Object.freeze(["A", "B"].flatMap((panel, panelIndex) =>
   ["X", "Y"].flatMap(column => ["a", "b", "c"].map((angle, index) =>
@@ -169,8 +170,10 @@ test("replays non-Cartesian source, scale, headers, theme, selection, and style 
     assert.equal(child.materializationConfigs.selections.markSelection !== undefined, true);
     assert.equal(child.markConfigs.mark.stroke, "#123456");
     assert.equal(child.markConfigs.mark.strokeWidth, 2);
-    assert.equal(child.graphicSpec.objects.canvas.properties.width, 320);
   }
+  // The revised program's Canvas is the whole figure: the cells share it.
+  assert.equal(replayed.graphicSpec.objects.canvas.properties.width, 320);
+  assert.equal(new Set(Object.values(replayed.children).map(child => child.graphicSpec.objects.canvas.properties.width)).size, 1);
   assert.equal(originalUnit.graphicSpec.objects.canvas.properties.width, 280);
 });
 
@@ -189,7 +192,7 @@ test("rejects unsupported non-Cartesian policies without changing caller state",
   ]) {
     const before = JSON.stringify(program);
     assert.throws(operation, pattern);
-    assert.equal(JSON.stringify(program), before);
+    assertStateUnchanged(program, before);
   }
 });
 
@@ -272,9 +275,10 @@ test("replays selected Polar labels, placement, leaders, theme, and revised Canv
     child.graphicSpec.objects.labels.items.map(item => item.properties.text)), [
     ["4"], ["40"]
   ]);
-  assert.equal(Object.values(replayed.children).every(child =>
-    child.graphicSpec.objects.canvas.properties.width === 380 &&
-    child.graphicSpec.objects.canvas.properties.height === 360), true);
+  // The revised program's Canvas is the whole figure: the cells share it.
+  assert.deepEqual(replayed.materializationConfigs.canvas.requestedSize, { width: 380, height: 360 });
+  assert.equal(new Set(Object.values(replayed.children).map(child =>
+    `${child.graphicSpec.objects.canvas.properties.width}x${child.graphicSpec.objects.canvas.properties.height}`)).size, 1);
   assert.equal(base.graphicSpec, before);
 });
 

@@ -70,13 +70,20 @@ test("every registered transform emits unique row keys and exact resolvable line
           if (identity.lineage.kind === "resource") {
             const resource = resolveGraphicLineage(program, identity);
             const expected = layer.mark.type === "graph" && item.role === "edge" && layer.graphBinding.routes
-              ? layer.graphBinding.routes : layer.mark.type === "contour" ? layer.contourBinding.geometry : layer.mark.type === "geo"
+              ? layer.graphBinding.routes : layer.mark.type === "contour" ? layer.contourBinding.geometry
+              : layer.mark.type === "image" ? layer.image : layer.mark.type === "geo"
                 ? layer.geoBinding.geometry ?? program.semanticSpec.coordinates.find(coordinate => coordinate.id === layer.coordinate).projection : undefined;
             assert.equal(resource.kind, expected?.kind ?? "layout");
             if (expected) assert.deepEqual(identity.lineage.resource, expected);
             assert.equal(resource.id, identity.lineage.resource.id);
             assert.equal(resource.revision, identity.lineage.resource.revision);
             assert.ok(item.rows.every(ref => data(program, ref.data).rowKeys.includes(ref.rowKey)));
+          } else if (identity.lineage.kind === "screen") {
+            assert.deepEqual(identity.lineage, { kind: "screen" });
+            assert.deepEqual(item.rows, []);
+            assert.equal(layer.data, undefined);
+            assert.equal(layer.mark.type, "text");
+            assert.equal(layer.annotationAnchor.space, "screen");
           } else assert.deepEqual(identity.lineage.rowKeys, rowKeys);
         }
       }

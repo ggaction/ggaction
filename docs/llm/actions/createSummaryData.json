@@ -98,12 +98,12 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "empty",
       "required": false,
-      "type": "\"identity\" | \"null\" | undefined"
+      "type": "\"identity\" | \"null\" | \"omit\" | undefined"
     },
     {
       "name": "target",
@@ -115,6 +115,15 @@
     "createSummaryData({ id, aggregates, source?, target?, groupBy?, members?, weight?, missing? })"
   ],
   "snippet": "program.createSummaryData({ id: \"summary-data-1\", aggregates: [] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Summary dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createSummaryData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, groupBy, aggregates, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createsummarydata"
 }

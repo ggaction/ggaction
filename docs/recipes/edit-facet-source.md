@@ -13,8 +13,7 @@ Replace a facet's retained source program, rename its headers, and arrange outer
 
 Use the [Getting Started browser module setup](../getting-started.md), install the full
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
-includes its data and imports. These APIs require ggaction 0.0.15 or later;
-check the [documentation version](../version.md) for release compatibility.
+includes its data and imports.
 
 Decision sequence: faceting → source replay → header and guide policies.
 
@@ -23,13 +22,12 @@ Decision sequence: faceting → source replay → header and guide policies.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart } from "ggaction";
-import { render } from "ggaction";
+import { chart, render } from "ggaction";
 
 export function createFacetSourceWorkflow() {
   function source(values) {
     return chart()
-      .createCanvas({ width: 320, height: 300, margin: { top: 55, right: 25, bottom: 95, left: 65 } })
+      .createCanvas({ width: 640, height: 300 })
       .createData({ id: "rows", values })
       .createScatterPlot({ id: "points", x: "x", y: "y", color: "kind",
         guides: { legend: false } });
@@ -68,3 +66,5 @@ Facet children derive from the source recipe and cannot be replaced with concat 
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

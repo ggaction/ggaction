@@ -5,10 +5,11 @@ import { chart } from "../../../../src/index.js";
 import { chart as basic } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveGuideCollisionBlocks } from "../../../../src/materialization/guides/resources.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const data = [{x:0,y:1,g:"A",v:0},{x:1,y:2,g:"B",v:25},{x:2,y:1,g:"C",v:100}];
 function source(factory=chart) {
-  return factory().createCanvas({width:900,height:700,margin:200}).createData({values:data})
+  return factory().createCanvas({ layout: "strict",width:900,height:700,margin:200}).createData({values:data})
     .createScatterPlot({id:"points",x:"x",y:"y",color:"g",guides:false});
 }
 const legend = position => ({position,labels:{fontSize:10},titleStyle:{fontSize:11}});
@@ -18,7 +19,7 @@ function gap(p,position) {
   return position==="bottom" ? l.top-Math.max(500,...axes.map(a=>a.bounds.bottom))
     : Math.min(200,...axes.map(a=>a.bounds.top))-l.bottom;
 }
-const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const near = within(1e-8);
 function axis(p,position) {
   return p.createXAxis({position,line:{},ticksAndLabels:{values:[0,1,2],ticks:{length:5},labels:{fontSize:10,offset:7}},title:{text:"X axis",fontSize:11,offset:35}});
 }
@@ -104,7 +105,7 @@ test("old snapshots remain fixed and malformed private offset intent is rejected
 });
 
 test("compact bottom margins fit a native gap after ten-pixel labels without an axis title",()=>{
-  const p=chart().createCanvas({width:520,height:443,margin:{left:26,top:76,right:94,bottom:67}})
+  const p=chart().createCanvas({ layout: "strict",width:520,height:443,margin:{left:26,top:76,right:94,bottom:67}})
     .createData({values:data}).createScatterPlot({x:"x",y:"y",color:"g",guides:false})
     .createGuides({axes:{x:{ticksAndLabels:{labels:{fontSize:10,offset:7}},title:false},y:false},grid:false,
       legend:{position:"bottom",direction:"horizontal",labels:{fontSize:10},titleStyle:{fontSize:11,fontWeight:700}}});

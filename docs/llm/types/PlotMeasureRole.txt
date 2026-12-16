@@ -1,0 +1,2 @@
+export type PlotMeasureRole = string | { field: string };
+/** A measured field, or `{ field, aggregate }`: the summary drawn per category. */

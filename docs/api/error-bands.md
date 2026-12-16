@@ -26,7 +26,7 @@ row objects loaded by the application.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `target: "errorBand"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "errorBand"`.
 
 <!-- snippet-context:end -->
 
@@ -124,12 +124,12 @@ from an existing Cars scatterplot can be authored as:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `scatterplot`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `scatterplot` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-scatterplot.createErrorBand({
+const updated = scatterplot.createErrorBand({
   x: { field: "Displacement", center: "mean", extent: "ci" },
   y: { field: "Acceleration" },
   groupBy: "Origin",
@@ -169,12 +169,12 @@ the band curve unless `boundaries.curve` explicitly overrides it:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createErrorBand({
+const updated = program.createErrorBand({
   x: { field: "year", fieldType: "temporal" },
   y: { field: "life_expect" },
   groupBy: "cluster",
@@ -199,12 +199,12 @@ layer IDs. The create action intentionally accepts one shared boundary recipe.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "errorBand"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "errorBand"`.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.removeEncoding({ target: "errorBand", channel: "color" }).editErrorBand({
+const updated = program.removeEncoding({ target: "errorBand", channel: "color" }).editErrorBand({
   x: { field: "year", fieldType: "temporal" },
   y: { field: "life_expect", center: "mean", extent: "ci" },
   groupBy: "cluster",
@@ -215,8 +215,9 @@ program.removeEncoding({ target: "errorBand", channel: "color" }).editErrorBand(
 });
 ```
 
-A constant fill conflicts with active color. Remove the color encoding first,
-as above, to clear its legend consistently. Conversely, a band created or edited
+A constant fill said while a color encoding is active replaces it: the band
+takes the fill and the color encoding and its legend are removed, so the
+`removeEncoding` call above is optional. Conversely, a band created or edited
 with explicit fill rejects `encodeColor` until `editErrorBand({ fill: false })`
 clears that override. This edit-only reset restores encoded color or the theme
 default; it does not make the band transparent. Creation still requires a string
@@ -240,12 +241,12 @@ creates or edits both owned lines:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.editErrorBand({
+const updated = program.editErrorBand({
   boundaries: { stroke: "#334155", strokeWidth: 1.5 }
 });
 ```
@@ -254,12 +255,12 @@ program.editErrorBand({
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.editErrorBandBoundary({
+const updated = program.editErrorBandBoundary({
   boundary: "both",
   stroke: "#0369a1",
   strokeWidth: 2,

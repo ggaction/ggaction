@@ -112,6 +112,11 @@
     "editImageMark({ target?, image?, viewport?, fit?, align?, opacity?, alt?, clip? })"
   ],
   "snippet": "program.editImageMark({ target: \"image\", fit: \"cover\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editImageMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, image, alt, viewport, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editimagemark"
 }

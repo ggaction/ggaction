@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", value: 1 }),
@@ -143,9 +144,9 @@ test("stores the CI method and handles grouped sample boundaries", () => {
     }
   });
   assert.deepEqual(student.values.map(row => row.group), ["A", "B"]);
-  assert.ok(Math.abs(student.values[0].__student_upper - 4.48413771175) < 1e-12);
+  assertClose(student.values[0].__student_upper, 4.48413771175, { tolerance: 1e-12 });
   assert.equal(student.values[1].__student_upper, 5);
-  assert.ok(Math.abs(normal.values[0].__normal_upper - 3.131606527612) < 1e-12);
+  assertClose(normal.values[0].__normal_upper, 3.131606527612, { tolerance: 1e-12 });
   assert.equal(normal.transform[0].method, "normal");
 });
 

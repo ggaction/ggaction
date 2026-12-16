@@ -36,7 +36,8 @@
     "editRegressionLine"
   ],
   "editableVia": [
-    "editRegression"
+    "editRegression",
+    "removeRegression"
   ],
   "supports": {
     "entryPoints": [
@@ -91,7 +92,7 @@
     {
       "name": "groupBy",
       "required": false,
-      "type": "string | false | undefined"
+      "type": "string | boolean | undefined"
     },
     {
       "name": "method",
@@ -136,7 +137,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "predict",
@@ -156,13 +157,23 @@
     {
       "name": "sourceBinding",
       "required": false,
-      "type": "\"fixed\" | \"follow\" | undefined"
+      "type": "\"fixed\" | \"follow\" | undefined",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "editRegression({ target?, data?, placement?, x?, y?, groupBy?, method?, degree? })"
   ],
   "snippet": "program.editRegression({ placement: \"plot-last\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": No regression owner is available:",
+      "fix": "Call details.use (createRegressionPlot)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRegression option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, x, y, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editregression"
 }

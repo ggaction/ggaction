@@ -108,7 +108,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
@@ -125,6 +125,15 @@
     "createIntervalData({ id, field, source?, target?, groupBy?, center?, extent?, method? })"
   ],
   "snippet": "program.createIntervalData({ id: \"interval-data-1\", field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Interval dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createIntervalData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, field, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createintervaldata"
 }

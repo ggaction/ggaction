@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import test from "node:test";
 
 import { render } from "../../../src/index.js";
@@ -11,10 +10,9 @@ import { createMockCanvasContext } from "../../support/canvas.js";
 import { createAirlinePassengerMovingWindowPrimitives } from
   "./primitive.program.js";
 import { createAirlinePassengerMovingWindows } from "./public.program.js";
+import { testOutputPath } from "../../support/test-output.js";
 
-const artifactRoot = resolve(
-  ".artifacts/test/renderers/charts/data/airline-passenger-moving-windows"
-);
+const artifactRoot = testOutputPath("renderers/charts/data/airline-passenger-moving-windows");
 
 test("matches primitive and public output in Canvas, SVG, PNG, and PDF", async () => {
   const primitive = createAirlinePassengerMovingWindowPrimitives();

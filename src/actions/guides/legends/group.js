@@ -1,3 +1,4 @@
+import { fixedPlacementError } from "./placement.js";
 import { conditionalLegendLayer } from "../../../materialization/legendEncodings.js";
 import { legendResourcePolicy } from "../../../materialization/guides/resources.js";
 import { LEGEND_POSITIONS, LEGEND_BLOCK_LAYOUTS } from "../../../core/vocabulary.js";
@@ -5,6 +6,7 @@ import { validateLegendGroupState } from "../../../grammar/legendGroups.js";
 import { validateOptionObject, validateNonNegativeFinite } from "../../../core/validation.js";
 import { PLOT_LEGEND_POSITIONS } from "../../../layout/legend.js";
 import { legendGroup } from "../../../materialization/legendGroups.js";
+import { annotateError } from "../../../core/diagnostics.js";
 
 const EDGES = LEGEND_POSITIONS;
 
@@ -59,23 +61,31 @@ export function prepareLegendGroup(program, args, target, { creation = false, co
           ...(args.offset === undefined ? {} : { offset: args.offset }) }
       : previous.placement;
     if (previous.placement.at !== undefined && (args.align !== undefined || args.offset !== undefined)) {
-      throw new Error("Free legend placement requires position before align or offset.");
+      throw annotateError(new Error("Free legend placement requires position before align or offset."), { code: "invalid-option", reason: "role-missing", optionPath: "position" });
     }
   } else {
     const anchors = configs.map(config => ({ position: config.position,
       align: config.align, offset: config.offset }));
-    if (anchors.length > 1 && !anchors.every(anchor => sameAnchor(anchor, anchors[0]))) {
-      throw new Error("Legend blockLayout requires an explicit anchor when existing blocks disagree.");
+    const edge = anchor => anchor.position === anchors[0].position && anchor.align === anchors[0].align;
+    if (anchors.length > 1 && !anchors.every(edge)) {
+      throw annotateError(new Error(
+        "Legend blockLayout requires an explicit anchor when existing blocks disagree. " +
+        `The legend blocks of "${target}" sit at ${[...new Set(anchors.map(anchor => anchor.position))].join(" and ")}: pass position to say where the group goes.`
+      ), { code: "invalid-option", optionPath: "position", candidates: [...new Set(anchors.map(anchor => anchor.position))] });
     }
-    placement = anchors[0] ?? { position: "right", align: "center", offset: nativeDefaultOffset };
+    // Blocks on one edge differ only in how far out their kind sits by
+    // default: the group stands where a stated position would put it.
+    placement = anchors.length === 0 ? { position: "right", align: "center", offset: nativeDefaultOffset }
+      : anchors.every(anchor => sameAnchor(anchor, anchors[0])) ? anchors[0]
+        : { position: anchors[0].position, align: anchors[0].align, offset: nativeDefaultOffset };
   }
-  if (placement.at !== undefined && args.alongOffset !== undefined) throw new Error("Free legend placement requires position before alongOffset.");
+  if (placement.at !== undefined && args.alongOffset !== undefined) throw annotateError(new Error("Free legend placement requires position before alongOffset."), { code: "invalid-option", reason: "role-missing", optionPath: "position" });
   if (placement.position !== undefined) {
     const alongOffset = args.alongOffset ?? previous?.placement.alongOffset;
     if (alongOffset !== undefined) placement = { ...placement, alongOffset };
     if (!["left", "center", "right"].includes(placement.align)) throw new Error("Unsupported legend group alignment.");
     if ((PLOT_LEGEND_POSITIONS.includes(placement.position) || ["left", "right"].includes(placement.position)) && placement.align !== "center") {
-      throw new Error("Side and in-plot legend groups require center alignment.");
+      throw fixedPlacementError("Side and in-plot legend groups require center alignment.", "align", placement.align);
     }
     validateNonNegativeFinite(placement.offset, "Legend group offset");
   }
@@ -140,4 +150,15 @@ export function recordLegendOffsetIntent(before, after, args, { creation = false
     next = next._withMaterializationConfig(["guides", "legendGroups", target], { ...group, inferredOffset });
   }
   return next;
+}
+
+// Where the author placed the mark's legends: a group's `at`, or their shared edge.
+export function sharedLegendPlacement(program, target) {
+  const at = program.guideConfigs.legendGroups?.[target]?.placement?.at;
+  if (at !== undefined) return { at };
+  const blocks = Object.values(program.guideConfigs.legend ?? {}).filter(config => config?.target === target);
+  const position = [...new Set(blocks.map(config => config.position ?? "right"))];
+  if (position.length !== 1 || position[0] === "right") return {};
+  const align = [...new Set(blocks.map(config => config.align ?? "center"))];
+  return { position: position[0], ...(align.length === 1 && align[0] !== "center" ? { align: align[0] } : {}) };
 }

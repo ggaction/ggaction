@@ -5,7 +5,7 @@ title: Remove resources in dependency order
 
 # Remove resources in dependency order
 
-Use the ownership error to identify a live consumer, then delete the consumer and its temporary dataset in order.
+Use the error that names what still uses the dataset to identify a live consumer, then delete the consumer and its temporary dataset in order.
 
 {% include chart-example.html id="remove-dependent-resources" lead=true %}
 
@@ -13,8 +13,7 @@ Use the ownership error to identify a live consumer, then delete the consumer an
 
 Use the [Getting Started browser module setup](../getting-started.md), install the full
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
-includes its data and imports. These APIs require ggaction 0.0.15 or later;
-check the [documentation version](../version.md) for release compatibility.
+includes its data and imports.
 
 Decision sequence: Complete chart → independent mark removal → explicit data lifecycle.
 
@@ -23,12 +22,11 @@ Decision sequence: Complete chart → independent mark removal → explicit data
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createResourceRemovalWorkflow() {
   const before = chart()
-    .createCanvas({ width: 360, height: 280, margin: 60 })
+    .createCanvas({ width: 360, height: 280 })
     .createData({ id: "rows", values: [{ x: 1, y: 2 }, { x: 3, y: 4 }] })
     .createScatterPlot({ id: "main", data: "rows", x: "x", y: "y" })
     .createData({ id: "temporary", values: [{ x: 2, y: 3 }] })
@@ -59,9 +57,11 @@ The first panel has a red preview point backed by `temporary`. Its attempted dat
 
 ## Boundaries and failure behavior
 
-`removeData` requires an explicit ID and does not cascade. A current-dataset pointer and historical trace alone do not keep a resource alive. Derived data and retained facet recipes do keep their sources alive. Use the named ownership paths in the error to remove or rebind consumers first; there is no force-delete option.
+`removeData` requires an explicit ID and does not cascade. A current-dataset pointer and historical trace alone do not keep a resource alive. Derived data and retained facet recipes do keep their sources alive. Use the paths the error names to remove or rebind consumers first; there is no force-delete option.
 
 ## Related
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

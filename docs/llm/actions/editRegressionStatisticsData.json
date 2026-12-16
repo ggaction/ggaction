@@ -28,7 +28,7 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "createDerivedData"
@@ -77,6 +77,15 @@
     "editRegressionStatisticsData({ target?, source? })"
   ],
   "snippet": "program.editRegressionStatisticsData({ target: \"fitStatistics\", source: \"anotherFit\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": No standalone regression statistics dataset is available.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRegressionStatisticsData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, source)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editregressionstatisticsdata"
 }

@@ -5,7 +5,7 @@ export function createFittedLongLabelsPrimitive(rows) {
     .createCanvas({
       width: 680,
       height: 420,
-      margin: { top: 60, right: 4, bottom: 79.75, left: 43 }
+      margin: { top: 65, right: 4, bottom: 94.25, left: 55.25 }
     })
     .createData({ values: rows })
     .createScatterPlot({

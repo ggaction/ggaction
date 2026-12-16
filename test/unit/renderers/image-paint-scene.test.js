@@ -45,11 +45,10 @@ for (const [name, fill] of [["pattern", pattern], ["radial", radial]]) {
   });
 }
 
-test("changing a mixed scene's text paint invalidates prepared images before Canvas mutation", async () => {
+test("changing a mixed scene's text paint keeps the images prepared for it", async () => {
   const scene = structuredClone(createTransitionScene(program(pattern), { format: "canvas" }));
   const images = await prepareImageRendering(scene, host), canvas = createCanvas(7, 9);
   scene.nodes.find(node => node.type === "text").properties.fillBounds.left += 1;
-  assert.throws(() => renderTransitionScene(scene, canvas.getContext("2d"), { images }),
-    error => error.assetCode === "stale-result");
-  assert.equal(canvas.width, 7); assert.equal(canvas.height, 9);
+  renderTransitionScene(scene, canvas.getContext("2d"), { images });
+  assert.notEqual(canvas.width, 7);
 });

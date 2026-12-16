@@ -5,6 +5,8 @@ title: Continuous Legends
 
 # Continuous Legends
 
+Show a continuous color or other quantitative channel as a gradient bar with ticks, or as sampled values.
+
 {% include chart-example.html id="multi-legend-layout" lead=true %}
 
 ## Match the channel and sample recipe
@@ -25,8 +27,14 @@ type as the plotted consumer: an opacity legend uses point samples even for a Li
 
 The [canonical compatibility tables](../legends.md) list exact consumers; the
 [legend editor](./editing.md) owns combining and selecting blocks. Equal visible
-labels do not make independent channels a valid categorical composite. For all
-families, requested margins must contain labels, symbols, titles, and borders.
+labels do not make independent channels a valid categorical composite.
+
+No family needs margin prepared for it. On the default layout the margins are
+minimums: the plot gives up the room that labels, symbols, titles, and borders
+need, and the Canvas grows when the plot cannot give enough. Only
+`createCanvas({ layout: "strict" })` requires the authored margins to contain
+the legend and rejects it otherwise with `reason: "canvas-overflow"`, or
+`"guide-collision"` when it overlaps another guide on the same edge.
 
 Corner gradients and sampled-opacity blocks use vertical content. A corner
 anchors the complete occupied group inside the plot, including borders and
@@ -42,12 +50,12 @@ tick lines, and text to `graphicSpec`; renderers do not interpolate colors.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["color"],
   count: 5,
   gradient: { length: 120, thickness: 12, opacity: 0.7 }
@@ -79,12 +87,12 @@ The same recipe works with `editLegend`, `editLegendSymbols`, and
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({ channels: ["opacity"], position: "left" });
+const updated = program.createLegend({ channels: ["opacity"], position: "left" });
 ~~~
 
 A quantitative or temporal `stroke` encoding creates a separate stroke gradient
@@ -95,12 +103,12 @@ explicit mark `strokeWidth: 0` remains zero.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-program
+const updated = program
   .encodeStroke({ field: "risk", fieldType: "quantitative" })
   .createLegend({ channels: ["stroke"] });
 ~~~
@@ -120,8 +128,9 @@ least 12 pixels before the first item.
 Top/bottom legends with a top title use equal center spacing of at least 56
 pixels and twice `itemGap`, enlarged when needed to keep `itemGap` between
 neighbouring sample or label bounds. Inline legends keep `itemGap` between
-complete sample-label pairs. Large fonts and strokes require sufficient Canvas
-space; overflow is an error.
+complete sample-label pairs. Large fonts and strokes take the room they need:
+the plot shrinks first and the Canvas grows after that. Overflow is an error
+only with `layout: "strict"`.
 
 Sampled and interval families also accept opt-in `rowPadding` for per-row
 occupied edge gaps, independently of `titlePadding` for the title-to-body gap.
@@ -132,12 +141,12 @@ transition. See [content spacing](../legends.md#space-rows-by-content).
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["opacity"],
   position: "top",
   titlePosition: "left",
@@ -150,8 +159,10 @@ Side-positioned opacity legends require `titlePosition: "top"`.
 For a single top or bottom legend, `align` uses the complete visible outer
 bounds, including endpoint labels, symbol strokes and any border. `offset` is
 the gap between the plot and the nearest outer legend edge. This rule also
-applies to interval, size and stroke-width legends. Both forms require enough
-requested Canvas margin and never resize the Canvas.
+applies to interval, size and stroke-width legends. Neither form needs margin
+reserved for it: a large `offset` or a long ramp takes room from the plot and
+then grows the Canvas, except with `layout: "strict"`, where both must fit the
+authored margin.
 Side gradient and opacity legends accept only `align: "center"`. When moving
 a non-centered horizontal legend to a side, set `align: "center"` in the same
 edit. Title styles accept color and typography; `offset` belongs to `labels`.
@@ -168,7 +179,8 @@ including `editLegendLayout`; `"left"` is unsupported. A bottom title clears the
 complete strip, tick and label bounds by 12 pixels. Its default anchor is the
 strip center for a horizontal ramp and the strip left for a vertical ramp;
 `titleStyle.align` still applies. Explicit line breaks and blank lines are retained.
-Hidden titles occupy no space. All visible content must fit the requested Canvas.
+Hidden titles occupy no space. Visible content that needs more room than the
+requested Canvas has grows the Canvas; with `layout: "strict"` it must fit.
 
 Gradient orientation intent remains inactive while color uses `representation:
 "symbols"`; symbol direction is separate. Returning to a gradient restores its
@@ -185,12 +197,12 @@ contextual fragment labels only 40, 60, and 80:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({ values: [40, 60, 80], gradient: { length: 125 } });
+const updated = program.createLegend({ values: [40, 60, 80], gradient: { length: 125 } });
 ~~~
 
 The values occupy their numeric positions along the ramp, including for log,
@@ -228,7 +240,7 @@ new scale type or change a continuous scale into categories.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -298,12 +310,12 @@ positive values. `count` and `values` cannot appear in the same call.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["opacity"],
   values: [0, 0.25, 0.5, 1]
 });
@@ -336,16 +348,17 @@ are editable through `editLegend` and `editLegendLayout`. Symbol size, label
 style, spacing and borders remain editable. Swatch layout includes its full
 stroke width in both dimensions. The default `labels.offset: 8` is the gap
 after the painted swatch edge. Large samples and text expand rows and keep
-12 pixels below a visible top title; insufficient Canvas space is an error.
+12 pixels below a visible top title; the Canvas grows when the rows need more
+room, and insufficient space is an error only with `layout: "strict"`.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["color"],
   position: "right",
   direction: "vertical",
@@ -354,13 +367,15 @@ program.createLegend({
 ~~~
 
 Use `createLegend({ title: false })` to hide an inferred title from creation,
-including in nested `guides.legend` options. The title is excluded before layout
-validation, so a long unused field name does not require extra margin.
+including in nested `guides.legend` options. The title is excluded before
+layout, so a long unused field name takes no room.
 
 Hidden titles do not contribute to occupied bounds or borders. For horizontal
 inline opacity legends, hiding the title also removes its width and gap.
-The stored title remains available for later restoration; restoring a title
-that does not fit the Canvas fails without changing the earlier program.
+The stored title remains available for later restoration with
+`editLegend({ title: "auto" })`. A restored title that needs more room than the
+Canvas has grows the Canvas; with `layout: "strict"` the restoration is
+rejected without changing the earlier program.
 
 ## Related
 

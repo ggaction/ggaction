@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { render } from "../../../../src/renderers/canvas/index.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { x: 0, y: 1, group: "A", alpha: 2 }, { x: 1, y: 3, group: "A", alpha: 2 },
@@ -26,7 +27,7 @@ test("Area opacity follows public capability inspection and existing constant st
     assert.deepEqual(alphas(next), [value, value]);
     assert.equal(next.trace.children.at(-1).op, "encodeOpacity");
   }
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("Area field opacity uses one value per existing series and supports replacement", () => {
@@ -34,13 +35,16 @@ test("Area field opacity uses one value per existing series and supports replace
   assert.deepEqual(alphas(next), [.3, .8]);
   assert.equal(next.markConfigs.area.opacity, undefined);
   assert.deepEqual(next.semanticSpec.layers[0].encoding.group, p.semanticSpec.layers[0].encoding.group);
-  assert.throws(() => next.editAreaMark({ opacity: .5 }), /conflicts with a field encoding/);
+  // A constant said after the field replaces it, whichever action says it.
+  const edited = next.editAreaMark({ opacity: .5 });
+  assert.equal(edited.semanticSpec.layers[0].encoding.opacity, undefined);
+  assert.deepEqual(alphas(edited), [.5, .5]);
   const constant = next.encodeOpacity({ value: .5 });
   assert.equal(constant.semanticSpec.layers[0].encoding.opacity, undefined);
   assert.deepEqual(alphas(constant), [.5, .5]);
   assert.deepEqual(alphas(field(constant)), [.3, .8]);
   assert.deepEqual(alphas(next.removeEncoding({ channel: "opacity" })), [.2, .2]);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("Area opacity rejects heterogeneous, missing and unsupported field values atomically", () => {
@@ -48,12 +52,12 @@ test("Area opacity rejects heterogeneous, missing and unsupported field values a
   for (const args of [{ field: "x" }, { field: "absent" }, { field: "group", fieldType: "nominal" },
     { field: "alpha", scale: { unknown: .4 } }, { value: 1.1 }, { value: .5, field: "alpha" }]) {
     assert.throws(() => p.encodeOpacity(args));
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
-  const next = field(p), encoded = JSON.stringify(next);
+  const next = field(p), encoded = stateSnapshot(next);
   assert.throws(() => next.removeEncoding({ channel: "group" }), /one value within each series/);
   assert.throws(() => next.editOpacityScale({ unknown: .5 }));
-  assert.equal(JSON.stringify(next), encoded);
+  assertStateUnchanged(next, encoded);
 });
 
 test("Area opacity can precede positions and survives scale, Canvas, legend and persistence replay", () => {
@@ -78,7 +82,7 @@ test("one opacity action edits a faceted Area and Line overlay beside an ordinar
     .facet({ field: "group", data: "data", columns: 2 })
     .createAdjacentPlot({ id: "neighbor", source: "area", position: "right",
       plot: { action: "createLinePlot", options: { data: "data", x: "x", y: "y", color: "group", guides: false } } });
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   const next = p.encodeOpacity({ target: [
     { childPath: ["area"], id: "area", facetSource: true },
     { childPath: ["area"], id: "overlay", facetSource: true },
@@ -92,5 +96,5 @@ test("one opacity action edits a faceted Area and Line overlay beside an ordinar
   assert.equal(next.trace.children.length, p.trace.children.length + 1);
   assert.equal(next.trace.children.at(-1).op, "encodeOpacity");
   assert.deepEqual(deserializeProgram(serializeProgram(next)).graphicSpec, next.graphicSpec);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });

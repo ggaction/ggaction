@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { validateRowSelection } from "./rows.js";
 import { normalizeSelectionSelector } from "../../grammar/selectionExpression.js";
 import { selectProgramItemKeys } from "./expression.js";
@@ -18,9 +19,14 @@ export function resolveItemSelection(program, items, selector) {
         : "graphic property";
     const key = normalized.field ?? normalized.channel ?? normalized.property;
     if (!items.some(item => Object.hasOwn(item[source], key))) {
-      throw new Error(
-        `Selection ${kind} "${key}" is not uniquely defined at the target ${normalized.grain} grain.`
-      );
+      // Say what the marks can be told apart by, so the next call needs no guess.
+      const known = [...new Set(items.flatMap(item => Object.keys(item[source] ?? {})))];
+      const hint = kind !== "field" ? ""
+        : ` Each selected mark stands for several rows, so it has no single "${key}".${known.length === 0 ? ""
+          : ` These marks can be selected by ${known.map(value => `"${value}"`).join(", ")}.`} To keep only some rows before they are summarized, use filterMarks on that field or filter the data instead.`;
+      throw annotateError(new Error(
+        `Selection ${kind} "${key}" is not uniquely defined at the target ${normalized.grain} grain.${hint}`
+      ), { code: "invalid-value", reason: "selection-grain", optionPath: "select", [kind === "field" ? "field" : "key"]: key, candidates: known });
     }
   }
   return Object.freeze({

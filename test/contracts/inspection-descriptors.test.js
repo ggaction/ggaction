@@ -27,6 +27,12 @@ test("covers every registered built-in action without descriptor evasion", () =>
   assert.ok(actions.size > 300);
   for (const action of actions) {
     const description = describeAction(program, { action });
+    // A step the library's own actions take is described as that, by name:
+    // it is no call for an author, and says so.
+    if (description.layer === "internal") {
+      assert.deepEqual(description.findings.map(finding => finding.reason), ["internal-action"], action);
+      continue;
+    }
     assert.notEqual(description.applicability, "unverified", action);
     assert.notEqual(description.applicability, "unsupported", action);
   }

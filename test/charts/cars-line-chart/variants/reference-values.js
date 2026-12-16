@@ -139,7 +139,7 @@ function mapValue(value, domain, range) {
 
 function niceStep(span, count = 5) {
   const rough = span / Math.max(1, count);
-  const power = 10 ** Math.floor(Math.log10(rough));
+  const power = Number(`1e${Math.floor(Math.log10(rough))}`);
   const fraction = rough / power;
   const factor = fraction <= 1 ? 1 : fraction <= 2 ? 2
     : fraction <= 3 ? 3 : fraction <= 5 ? 5 : 10;

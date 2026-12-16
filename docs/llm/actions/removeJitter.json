@@ -59,6 +59,11 @@
     "removeJitter({ target? })"
   ],
   "snippet": "program.removeJitter({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeJitter option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/marks/#removejitter"
 }

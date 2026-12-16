@@ -1,3 +1,5 @@
+import { currentDataId } from "../../selectors/datasets.js";
+import { hasAction } from "../../core/programActions.js";
 import { materializeFillItems } from "../../materialization/fillPaint.js";
 import { materializeMarkOutput } from "../../materialization/markOutput.js";
 import { materializeFollowingOverlays } from "./lifecycle.js";
@@ -7,7 +9,7 @@ import {
   validateUserId
 } from "../../core/identifiers.js";
 import { findDataset, requireMaterializedDataset } from "../../selectors/datasets.js";
-import { findLayer, hasLayer } from "../../selectors/layers.js";
+import { findLayer, hasLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { resolveMarkPositionPolicy } from "../../materialization/positionPolicy.js";
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
@@ -17,6 +19,9 @@ import {
   POSITION_CHANNELS
 } from "../../core/vocabulary.js";
 import { validateOptionObject } from "../../core/validation.js";
+import { annotateError, duplicateIdError, duplicateIdSentence, getErrorDetails, withGuidance } from "../../core/diagnostics.js";
+import { registerRequestRefusal } from "../../core/action.js";
+import { chartOwnedDatasets, defaultIdHolder, markEditAction, ownership } from "../../selectors/markOwners.js";
 
 export function validateMarkOptions(args, supported, operation) {
   validateOptionObject(args, supported, operation);
@@ -25,7 +30,7 @@ export function validateMarkOptions(args, supported, operation) {
 export function resolveMarkData(program, requested) {
   const data = Object.hasOwn(requested, "data")
     ? validateUserId(requested.data, "Dataset id")
-    : program.context.currentData;
+    : currentDataId(program);
 
   if (data === undefined) {
     throw new Error("Mark creation requires data or a current dataset.");
@@ -42,21 +47,80 @@ export function resolveMarkId(program, requested, {
   operation,
   predicate = layer => layer.mark?.type === markType
 }) {
-  const sameRoleExists = program.semanticSpec.layers.some(predicate);
+  const sameRole = program.semanticSpec.layers.filter(predicate);
   const defaultUnavailable = hasLayer(program, defaultId) ||
     program.graphicSpec.objects[defaultId] !== undefined;
   return resolveOptionalUserId(requested, {
     defaultId,
     label,
     operation,
-    ambiguous: sameRoleExists || defaultUnavailable
+    ambiguous: sameRole.length > 0 || defaultUnavailable,
+    ...defaultIdHolder(program, defaultId, sameRole)
   });
 }
 
+/** The rejection for a mark id that is taken, naming the action that changes that mark. */
+export function duplicateMark(program, id) {
+  const use = markEditAction(program, id);
+  return duplicateIdError(`Mark "${id}" already exists.`, id, use, use && `${use}({ target: "${id}", ... })`);
+}
+
+// A plot names the parts it makes after its own id ("<id>Stem", "<id>Bin2DData").
+// When one of those names is already the author's, the step that makes the
+// part fails over a name the author never gave: changing the author's resource
+// (the step's own advice) is not what was asked. The request is refused for
+// its own id instead. A name held by a part a plot made keeps its refusal.
+function generatedIdTaken(source, args, error, operation) {
+  const details = getErrorDetails(error);
+  const id = details?.resourceId;
+  if (details?.code !== "duplicate-id" || details.operation === undefined || details.operation === operation ||
+    typeof id !== "string" || args === null || typeof args !== "object" || mentions(args, id)) return undefined;
+  const authored = hasLayer(source, id) ? !ownership(source).has(id)
+    : findDataset(source, id) !== undefined && !chartOwnedDatasets(source).has(id);
+  if (!authored) return undefined;
+  // A create action names its parts after the id it is given; any other
+  // request after the plot it changes.
+  const creates = /^create[A-Z]/.test(operation);
+  const after = typeof args.id === "string" ? `its id "${args.id}"` : creates ? "its id" : "the plot";
+  return annotateError(new Error(
+    `${duplicateIdSentence(error) ?? `"${id}" already exists.`} ${operation} makes "${id}" for its own marks and names it after ${after}; ` +
+    `the "${id}" the chart has was not made that way, so it is left alone.${creates ? " Give the new plot another id." : ""}`
+  ), { code: "duplicate-id", reason: "duplicate-id", resourceId: id, operation: details.operation, ...(creates ? { optionPath: "id" } : {}) });
+}
+registerRequestRefusal(generatedIdTaken);
+
+// A name written anywhere in the request is the author's, also inside an edit
+// the request carries (a prepared update).
+function mentions(value, id, seen = new Set()) {
+  if (value === id) return true;
+  if (value === null || typeof value !== "object" || seen.has(value)) return false;
+  seen.add(value);
+  return Object.values(value).some(entry => mentions(entry, id, seen));
+}
+
+// An untargeted request edits the mark made last. When that mark cannot take
+// it, the refusal names the marks that can, so the next call names one: the
+// request never moves to another mark by itself.
+function marksThatTakeIt(source, args, error, operation) {
+  const details = getErrorDetails(error);
+  const refused = details?.target ?? details?.resourceId;
+  if (details?.candidates !== undefined || details?.code === "duplicate-id" || typeof refused !== "string" ||
+    args === null || typeof args !== "object" || Object.hasOwn(args, "target") || !hasAction(source, operation)) return undefined;
+  const owners = ownership(source);
+  const marks = source.semanticSpec.layers.filter(layer => !owners.has(layer.id));
+  if (!marks.some(layer => layer.id === refused) || marks.length < 2) return undefined;
+  const candidates = marks.filter(layer => layer.id !== refused).map(layer => layer.id).filter(id => {
+    try { source[operation]({ ...args, target: id }); return true; } catch { return false; }
+  });
+  if (candidates.length === 0) return undefined;
+  const named = candidates.map(id => `"${id}"`).join(" or ");
+  return withGuidance(error, `The request went to "${refused}", the mark made last; ` +
+    `${candidates.length === 1 ? `${named} takes it` : `${named} take it`}: name it with target.`, { candidates });
+}
+registerRequestRefusal(marksThatTakeIt);
+
 export function assertMarkAvailable(program, id) {
-  if (hasLayer(program, id)) {
-    throw new Error(`Mark "${id}" already exists.`);
-  }
+  if (hasLayer(program, id)) throw duplicateMark(program, id);
 
   if (Object.hasOwn(program.graphicSpec.objects, id)) {
     throw new Error(`Graphic "${id}" already exists.`);
@@ -172,16 +236,11 @@ function eligibleLayeredSource(program, layer, requestedData, markType) {
 
 export function resolveLayeredMarkInheritance(program, requested = {}, markType) {
   if (Object.hasOwn(requested, "data")) return undefined;
-  const requestedData = program.context.currentData;
+  const requestedData = currentDataId(program);
   const eligible = program.semanticSpec.layers.filter(layer =>
     eligibleLayeredSource(program, layer, requestedData, markType)
   );
-  const current = findLayer(program, program.context.currentMark);
-  const source = eligibleLayeredSource(program, current, requestedData, markType)
-    ? current
-    : eligible.length === 1
-      ? eligible[0]
-      : undefined;
+  const source = selectImplicitLayer(program, eligible);
 
   if (source === undefined && eligible.length > 1) {
     throw new Error(

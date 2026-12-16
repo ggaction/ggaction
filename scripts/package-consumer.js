@@ -8,6 +8,7 @@ import {
   BROWSER_BUNDLE_GZIP_LIMITS,
   measureMinimalBrowserBundle
 } from "./browser-bundle-size.js";
+import { recordMeasuredSizes } from "./size-ceilings.js";
 import { createPackageArtifact } from "./package-artifact.js";
 import { testTutorialConsumers } from "./tutorial-consumer.js";
 
@@ -64,8 +65,11 @@ export async function testPackageConsumer(options) {
   const consumer = await preparePackageConsumer(options);
   try {
     await testOptionalDependencies(consumer);
+    const measured = {};
     const bundle = async specifier => {
       const result = await measureMinimalBrowserBundle(consumer.directory, { specifier });
+      measured[specifier] = result.gzipBytes;
+      recordMeasuredSizes("browser-bundles", measured);
       const limit = BROWSER_BUNDLE_GZIP_LIMITS[specifier];
       if (result.gzipBytes > limit) throw new Error(`${specifier} gzip bundle ${result.gzipBytes} exceeds ${limit}.`);
       return result;
@@ -79,7 +83,9 @@ export async function testPackageConsumer(options) {
       { id: "bundle-basic", run: () => bundle("ggaction/basic") },
       { id: "bundle-svg", run: () => bundle("ggaction/svg") },
       { id: "bundle-interaction", run: () => bundle("ggaction/interaction") },
-      { id: "bundle-graph", run: () => bundle("ggaction/graph") }
+      { id: "bundle-graph", run: () => bundle("ggaction/graph") },
+      { id: "bundle-animation", run: () => bundle("ggaction/animation") },
+      { id: "bundle-live", run: () => bundle("ggaction/live") }
     ], path.join(root, ".artifacts/consumers/qualification.json"));
     const mcp = results.mcp;
     const fullBundle = results["bundle-full"];
@@ -88,7 +94,7 @@ export async function testPackageConsumer(options) {
     return {
       ...consumer,
       mcp,
-      browserBundles: { full: fullBundle, basic: basicBundle, svg: svgBundle, interaction: results["bundle-interaction"], graph: results["bundle-graph"] }
+      browserBundles: { full: fullBundle, basic: basicBundle, svg: svgBundle, interaction: results["bundle-interaction"], graph: results["bundle-graph"], animation: results["bundle-animation"], live: results["bundle-live"] }
     };
   } finally {
     await consumer.cleanup();

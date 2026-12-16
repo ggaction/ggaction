@@ -162,7 +162,8 @@ const guidesCallChain = `chart()
         ticksAndLabels: { labels: { offset: 12, format: ".1f" } },
         title: { text: "Miles per Gallon", offset: 70 }
       }
-    }
+    },
+    legend: false
   })
   .editXAxis({
     position: "top",

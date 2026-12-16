@@ -6,6 +6,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveLegendItemLayout } from "../../../../src/layout/legendItems.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const corners=["top-left","top-right","bottom-left","bottom-right"];
 function source(factory=chart, small=false) {
@@ -25,7 +26,7 @@ test("compact corner title packing uses painted title and item bounds with a twe
     const p=source(factory,true).createLegend({position,itemGap:11,
       ...(grouped?{blockLayout:"column"}:{}),title:"Energy",
       titleStyle:{fontSize:11},labels:{fontSize:7},symbol:{lineWidth:1.5,length:10}});
-    assert.ok(Math.abs(firstItemTop(p)-bounds(p,"seriesLegendTitle").bottom-12)<1e-8);
+    assertClose(firstItemTop(p)-bounds(p,"seriesLegendTitle").bottom, 12, { tolerance: 1e-8 });
     assert.equal(p.guideConfigs.legend.series.itemGap,11);
     const all=[bounds(p,"seriesLegendTitle"),...p.graphicSpec.objects.seriesLegendLabels.items.map(i=>bounds(p,i.id))];
     const top=Math.min(...all.map(b=>b.top)),bottom=Math.max(...all.map(b=>b.bottom));
@@ -48,13 +49,21 @@ test("large symbols, multiline titles and fonts reserve actual corner extents",(
   }
 });
 
-test("native corner pitch and inset remain unchanged and overflow fails immutably",()=>{
+test("native corner pitch and inset remain unchanged; overflow grows the Canvas, and fails immutably only on a strict one",()=>{
   const base=source(),before=serializeProgram(base);
   for(const position of corners) {
     const p=base.createLegend({position,title:"Energy"});
     assert.equal(p.guideConfigs.legend.series.itemGap,18);
     assert.equal(p.guideConfigs.legend.series.offset,8);
-    assert.throws(()=>p.editCanvas({width:200,height:200,margin:50}),/fit|space|outside|exceed/i);
+    assert.throws(()=>p.editCanvas({width:200,height:200,margin:50,layout:"strict"}),/fit|space|outside|exceed/i);
+    const grown=p.editCanvas({width:200,height:200,margin:50});
+    assert.deepEqual(grown.materializationConfigs.canvas.requestedSize,{width:200,height:200});
+    assert.equal(grown.guideConfigs.legend.series.position,position);
+    // The ten entries wrap into columns down the plot, so the Canvas grows
+    // near its stated square shape instead of into one tall column.
+    const canvas=grown.graphicSpec.objects.canvas.properties;
+    assert.ok(canvas.width>=200&&canvas.height>=200&&canvas.width*canvas.height>200*200,`${canvas.width}x${canvas.height}`);
+    assert.ok(canvas.width/canvas.height<1.25&&canvas.height/canvas.width<1.25,`${canvas.width}x${canvas.height}`);
     assert.deepEqual(p.editLegend({titleStyle:{fontSize:18}}).graphicSpec,
       base.createLegend({position,title:"Energy",titleStyle:{fontSize:18}}).graphicSpec);
   }

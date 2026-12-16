@@ -13,6 +13,7 @@ import {
 } from "./canvas/index.js";
 import { preflightCanvasGraphicSpec } from "./canvas/native.js";
 import { validateRendererOptions } from "./options.js";
+import { annotateError } from "../core/diagnostics.js";
 
 const PDF_OPTIONS = new Set(["output", "metadata"]);
 const BUFFER_OPTIONS = new Set(["metadata"]);
@@ -59,14 +60,19 @@ function requireMetadata(metadata) {
   return resolved;
 }
 
-function requirePDFPageDimensions(target) {
-  if (![target.width, target.height].every(value =>
-    Number.isSafeInteger(value) && value > 0 && value <= MAX_PDF_DIMENSION
-  )) {
-    throw new RangeError(
-      `PDF page dimensions must be positive integers no larger than ${MAX_PDF_DIMENSION}.`
-    );
+// A page is whole points. A Canvas of a fractional size is drawn on the
+// smallest whole page that holds it, as the raster renderers draw it on whole
+// pixels; nothing of it is cut and nothing in it moves.
+function resolvePDFPage(target) {
+  const page = { width: Math.ceil(target.width), height: Math.ceil(target.height) };
+  if (![target.width, target.height].every(value => Number.isFinite(value) && value > 0) ||
+      ![page.width, page.height].every(value => Number.isSafeInteger(value) && value <= MAX_PDF_DIMENSION)) {
+    throw annotateError(new RangeError(
+      `PDF page dimensions must be positive and no larger than ${MAX_PDF_DIMENSION}; the Canvas is ${target.width}×${target.height}. ` +
+      "Use editCanvas({ width, height }) for a size a page can hold."
+    ), { code: "invalid-value", reason: "page-size", use: "editCanvas", limit: MAX_PDF_DIMENSION });
   }
+  return page;
 }
 
 export async function renderToPDFBuffer(program, options = {}) {
@@ -74,7 +80,7 @@ export async function renderToPDFBuffer(program, options = {}) {
   const metadata = requireMetadata(options.metadata);
   const graphicSpec = requireProgramGraphicSpec(program);
   const target = resolveGraphicRenderTarget(graphicSpec);
-  requirePDFPageDimensions(target);
+  const page = resolvePDFPage(target);
   preflightCanvasGraphicSpec(target);
   const { PDFDocument, createCanvas, GlobalFonts, loadImage } = await loadNativeBackend();
   const images = readPreparedImages(graphicSpec, await prepareNativeImages(program, loadImage));
@@ -83,13 +89,13 @@ export async function renderToPDFBuffer(program, options = {}) {
   let buffer, shadows;
   try {
     shadows = await prepareNativeShadows(program, { createCanvas, loadImage, fonts });
-    const context = document.beginPage(target.width, target.height);
+    const context = document.beginPage(page.width, page.height);
     drawResolvedGraphicSpec(target, context, {createCanvas, images, shadows: readPreparedShadows(graphicSpec, shadows, 1), fontAliases: readPreparedFonts(graphicSpec, fonts), resolveFontFamily: nativeFontResolver(GlobalFonts)});
     document.endPage();
     buffer = document.close();
   } finally { shadows?.dispose(); fonts.dispose(); }
   return Object.freeze({
-    buffer, width: target.width, height: target.height, pages: 1, bytes: buffer.length
+    buffer, width: page.width, height: page.height, pages: 1, bytes: buffer.length
   });
 }
 

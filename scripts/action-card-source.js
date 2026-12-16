@@ -1,4 +1,5 @@
 import { IMPUTE_REQUIRED_OPTIONS } from "../src/core/optionRequirements.js";
+import { OPTION_VOCABULARY } from "../src/core/optionAliases.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,9 +10,11 @@ import {
   SymbolFlags
 } from "typescript/unstable/sync";
 import {
+  ADVANCED_OPTIONS,
   authoringRoles,
   completionRequirements,
   editableVia,
+  recoveryErrors,
   optionInference,
   optionUnits,
   supportedEntryPoints
@@ -80,6 +83,8 @@ function unique(values) {
 }
 
 function operationAndSubject(name) {
+  if (name === "switchCategoryMark") return { operation: "edit", subject: "CategoryMark" };
+  if (name === "switchMark") return { operation: "edit", subject: "Mark" };
   if (name === "setMarkVisibility") return { operation: "edit", subject: "MarkVisibility" };
   if (name === "bundleGraphEdges") return { operation: "layout", subject: "GraphEdges" };
   if (name === "facet") return { operation: "compose", subject: "facet" };
@@ -91,6 +96,7 @@ function operationAndSubject(name) {
   if (name === "reorderCompositionChildren") {
     return { operation: "edit", subject: "CompositionChildren" };
   }
+  if (name === "navigateProjection") return { operation: "edit", subject: "Projection" };
   if (name === "fitCanvas") return { operation: "layout", subject: "Canvas" };
   const operation = operationPrefixes.find(prefix => name.startsWith(prefix));
   if (!operation) throw new Error(`Compact card operation is missing for ${name}.`);
@@ -188,9 +194,17 @@ function buildIntents(action, intentSource) {
 }
 
 function actionResources(action, optionNames, intentSource) {
+  if (["createGeoAnnotation", "editGeoAnnotation"].includes(action.name)) return {
+    prerequisites: ["Canvas", "Geo coordinate", "explicit position or keyed geographic feature"], owns: ["geographic annotation"],
+    idOptions: [action.name.startsWith("create") ? "id" : "target", "coordinate"]
+  };
   if (["createGeoLODData", "editGeoLODData"].includes(action.name)) return {
     prerequisites: ["explicit keyed geometry levels and parent mappings"], owns: ["geographic detail resource"],
     idOptions: [action.name.startsWith("create") ? "id" : "target"]
+  };
+  if (["createGeoRouteData", "editGeoRouteData"].includes(action.name)) return {
+    prerequisites: ["explicit retained edge-route resource", "explicit coordinate interpretation"], owns: ["route-derived geometry resource"],
+    idOptions: [action.name.startsWith("create") ? "id" : "target", "routes"]
   };
   if (["createGeoJoinData", "editGeoJoinData"].includes(action.name)) return {
     prerequisites: ["geographic geometry resource", "materialized table"], owns: ["joined geometry resource"],
@@ -200,14 +214,17 @@ function actionResources(action, optionNames, intentSource) {
     prerequisites: ["Canvas", "Geo coordinate", ...(action.name.endsWith("Graticule") ? [] : ["compatible geometry source"])], owns: ["geographic mark"],
     idOptions: [action.name.startsWith("create") ? "id" : "target", "coordinate", ...(action.name.endsWith("Graticule") ? [] : ["geometry"])]
   };
-  if (["createProjection", "editProjection"].includes(action.name)) return {
-    prerequisites: action.name === "editProjection" ? ["existing named projection"] : ["explicit native projection type"],
+  if (["createProjection", "editProjection", "navigateProjection"].includes(action.name)) return {
+    prerequisites: action.name !== "createProjection" ? ["existing named projection"] : ["explicit native projection type"],
     owns: ["projection resource"], idOptions: [action.name === "createProjection" ? "id" : "target"]
   };
+  if (action.name === "applyGraphEdgeRoutesUpdate") return { prerequisites: ["authentic prepared native route update", "exact original Full unit receiver"], owns: ["native layout revision and affected consumers"], idOptions: [] };
   if (["bundleGraphEdges", "editEdgeRoute"].includes(action.name)) return {
     prerequisites: ["existing graph and compatible node layout"], owns: ["edge-route resource"],
     idOptions: [action.name === "bundleGraphEdges" ? "id" : "target", "graph", "layout"]
   };
+  if (["createTablePlot", "editTablePlot"].includes(action.name)) return { prerequisites: ["materialized dataset", "Canvas"], owns: ["Table keyed cells and inline charts"], idOptions: [action.name.startsWith("create") ? "id" : "target", "data", "coordinate"] };
+  if (["createTrailPlot", "editTrailPlot"].includes(action.name)) return { prerequisites: ["materialized dataset", "Canvas"], owns: ["Trail variable-width series mark"], idOptions: [action.name.startsWith("create") ? "id" : "target", "data", "coordinate"] };
   if (["createWaterfallPlot", "editWaterfallPlot"].includes(action.name)) return { prerequisites: ["materialized dataset", "Canvas"], owns: ["Waterfall contribution mark"], idOptions: [action.name.startsWith("create") ? "id" : "target", "data", "coordinate"] };
   if (["createOHLCPlot", "editOHLCPlot"].includes(action.name)) return { prerequisites: ["materialized dataset", "Canvas"], owns: ["OHLC price mark"], idOptions: [action.name.startsWith("create") ? "id" : "target", "data", "coordinate"] };
   if (["createPyramidPlot", "editPyramidPlot"].includes(action.name)) return { prerequisites: ["materialized dataset", "Canvas"], owns: ["Pyramid stage mark"], idOptions: [action.name.startsWith("create") ? "id" : "target", "data", "coordinate"] };
@@ -314,9 +331,9 @@ function exactSignatureFromSource(source, name) {
   const start = declarationPosition(source, name);
   const finish = source.indexOf("): ChartProgram;", start);
   if (finish === -1) throw new Error(`Declaration end was not found for ${name}.`);
-  return source.slice(start, finish + "): ChartProgram;".length)
+  return spellOutNeighbourWords(source.slice(start, finish + "): ChartProgram;".length)
     .trim()
-    .replace(/\s+/g, " ");
+    .replace(/\s+/g, " "), neighbourWordAliases(source));
 }
 
 function topLevelPropertySymbols(checker, type, project, declaration) {
@@ -335,7 +352,113 @@ function topLevelPropertySymbols(checker, type, project, declaration) {
   return [...properties.values()].filter(property => !prohibited(property));
 }
 
-export async function declaredActionMetadata(actions) {
+// A key that is optional on the whole option type can still be required by one
+// of its union forms; documentation names that instead of "optional".
+function requiredInSomeForm(checker, type, name, project, declaration) {
+  const visit = current => {
+    const constituents = current.getTypes?.() ?? [];
+    if (constituents.length) return constituents.some(visit);
+    const property = checker.getPropertiesOfType(current).find(candidate => candidate.name === name);
+    return property !== undefined && (property.flags & SymbolFlags.Optional) === 0 &&
+      checker.typeToString(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(
+        property, property.valueDeclaration?.resolve(project) ?? declaration))) !== "never";
+  };
+  return visit(type);
+}
+
+// A role word is declared `unknown` because each plot kind reads it in its own
+// options; the card states the forms editPlot reads it from.
+const plotRoleOptionTypes = Object.freeze({
+  editPlot: Object.freeze({
+    category: "string | { field: string } | undefined",
+    value: "string | { field: string; aggregate?: string } | undefined"
+  })
+});
+
+// `Create<Kind>Options` is a union of the kind's own options and the same
+// request in the shared role words (`WithRoleWords<Own, ...>`); the own type,
+// the first argument, is read. An alias of another such type is followed.
+function ownOptionsType(checker, source, signature) {
+  let name = signature.match(/^\w+\(options\??: (?:TargetedOptions<)?(Create\w+Options)>?\)/u)?.[1];
+  for (let depth = 0; name !== undefined && depth < 4; depth += 1) {
+    const definition = new RegExp(`^export type ${name} = (\\w+)(<\\s*(\\w+))?`, "mu").exec(source);
+    if (definition === null) return undefined;
+    if (definition[1] !== "WithRoleWords") { name = definition[2] === undefined ? definition[1] : undefined; continue; }
+    const own = definition[3];
+    for (const keyword of ["export interface ", "export type "]) {
+      const at = source.search(new RegExp(`^${keyword}${own}\\b`, "mu"));
+      if (at !== -1) return checker.getTypeAtPosition(declarationFile, at + keyword.length);
+    }
+    return undefined;
+  }
+  return undefined;
+}
+
+// TypeScript's own type printing (no truncation, aliases kept); the default
+// cuts a long union to "... 3 more ...".
+const UNTRUNCATED_TYPE_FORMAT = 1 | 16384;
+
+// A declaration lists an action's own `missing` and `align` words inline and
+// then the aliases of the neighbour words it reads as them (MissingDropWord,
+// AlignStartWord, ...): an alias all of whose words lie in one value group of
+// the shared vocabulary. TypeScript prints the alias names; a card, the
+// reference and the action contract list every word the option takes instead.
+export function neighbourWordAliases(source) {
+  const groups = Object.values(OPTION_VOCABULARY.values).flat();
+  return new Map([...source.matchAll(/^export type (\w+) = ("[^"]*"(?: \| "[^"]*")*);$/gmu)]
+    .map(([, name, text]) => [name, [...text.matchAll(/"([^"]*)"/gu)].map(match => match[1])])
+    .filter(([, words]) => groups.some(group => words.every(word => group.includes(word)))));
+}
+
+/**
+ * A declaration's text with each union that names a neighbour-word alias
+ * written out: the alias's value group is listed whole, in the vocabulary's
+ * order, where the union first names one of its words (an own word or the
+ * alias), so `"error" | "skip" | MissingDropWord` reads
+ * `"error" | "skip" | "drop" | "drop-row" | "omit" | "break"`.
+ */
+export function spellOutNeighbourWords(text, aliases) {
+  if (aliases.size === 0) return text;
+  const groups = Object.values(OPTION_VOCABULARY.values).flat();
+  const member = `(?:"[^"]*"|\\b[A-Za-z_]\\w*\\b)`;
+  const run = new RegExp(`${member}(?:\\s*\\|\\s*${member})+`, "gu");
+  return text.replace(run, union => {
+    const members = union.split("|").map(part => part.trim());
+    const named = members.filter(part => aliases.has(part));
+    if (named.length === 0) return union;
+    const whole = groups.filter(group => named.some(name => aliases.get(name).every(word => group.includes(word))));
+    const groupOf = part => {
+      const word = aliases.has(part) ? aliases.get(part)[0] : /^"([^"]*)"$/u.exec(part)?.[1];
+      return word === undefined ? undefined : whole.find(group => group.includes(word));
+    };
+    const written = [];
+    for (const part of members) {
+      const group = groupOf(part);
+      for (const next of group === undefined ? [part] : group.map(word => JSON.stringify(word))) {
+        if (!written.includes(next)) written.push(next);
+      }
+    }
+    return written.join(" | ");
+  });
+}
+
+function spelledOut(checker, type, printed, aliases) {
+  if (![...aliases.keys()].some(name => new RegExp(`\\b${name}\\b`, "u").test(printed))) return printed;
+  const constituents = type.getTypes?.() ?? [];
+  const words = constituents.every(constituent => constituent.isStringLiteralType?.() ||
+    /^(?:undefined|null)$/u.test(checker.typeToString(constituent)));
+  if (constituents.length === 0 || !words) {
+    throw new Error(`A neighbour-word alias is printed in a type that is not a union of words: ${printed}.`);
+  }
+  // As TypeScript prints a union: the words, then null and undefined.
+  const printedConstituents = constituents.map(constituent => checker.typeToString(constituent));
+  const empty = printedConstituents.filter(text => /^(?:undefined|null)$/u.test(text));
+  return [...printedConstituents.filter(text => !empty.includes(text)), ...["null", "undefined"].filter(text => empty.includes(text))].join(" | ");
+}
+
+// `untruncated` prints every option type in full, as the public reference
+// shows it; action cards keep the compact form.
+export async function declaredActionMetadata(actions, { untruncated = false } = {}) {
   const source = await readFile(declarationFile, "utf8");
   const api = new API({ cwd: root });
   try {
@@ -343,6 +466,7 @@ export async function declaredActionMetadata(actions) {
     const project = snapshot.getDefaultProjectForFile(declarationFile);
     if (!project) throw new Error("TypeScript could not open types/program.d.ts.");
     const checker = project.checker;
+    const wordAliases = neighbourWordAliases(source);
     return actions.map(action => {
       const position = declarationPosition(source, action.name);
       const actionType = checker.getTypeAtPosition(declarationFile, position);
@@ -371,24 +495,49 @@ export async function declaredActionMetadata(actions) {
         // a union branch. Inspect the full property type so selector support is not lost.
         const wrappedType = checker.typeToString(parameterType).startsWith("TargetedOptions<")
           ? parameterType.getAliasTypeArguments()[0] : undefined;
-        const order = wrappedType ? topLevelPropertySymbols(checker, wrappedType, project, declaration).map(property => property.name) : [];
+        const wrappedProperties = wrappedType ? topLevelPropertySymbols(checker, wrappedType, project, declaration) : [];
+        const order = wrappedProperties.map(property => property.name);
+        const typeOf = (property, location) => {
+          const type = checker.getTypeOfSymbolAtLocation(property, location);
+          return spelledOut(checker, type, checker.typeToString(type, undefined, untruncated ? UNTRUNCATED_TYPE_FORMAT : undefined), wordAliases);
+        };
+        // An index signature on the wrapped options makes the target wrapper
+        // report each declared key as unknown; read such a key where it is declared.
+        const declaredType = (property, location) => {
+          const type = typeOf(property, location);
+          const own = type === "unknown" ? wrappedProperties.find(candidate => candidate.name === property.name) : undefined;
+          return own ? typeOf(own, own.valueDeclaration?.resolve(project) ?? declaration) : type;
+        };
+        // A complete-plot action takes its own options or the same request in
+        // the shared role words. Its card states its own options as they are
+        // declared, required ones included, and the role words after them.
+        const own = ownOptionsType(checker, source, exactSignature);
+        const ownProperties = own ? topLevelPropertySymbols(checker, own, project, declaration) : [];
+        const ownNames = ownProperties.map(property => property.name);
+        // Required where every branch of its own options requires it.
+        const ownCommon = new Map(own ? checker.getPropertiesOfType(own).map(property => [property.name, property]) : []);
         const properties = topLevelPropertySymbols(checker, parameterType, project, declaration);
-        if (wrappedType) properties.sort((a, b) =>
+        if (own) properties.unshift(...ownProperties.filter(property => !properties.some(other => other.name === property.name)));
+        if (own) properties.sort((a, b) =>
+          (ownNames.includes(a.name) ? ownNames.indexOf(a.name) : ownNames.length) - (ownNames.includes(b.name) ? ownNames.indexOf(b.name) : ownNames.length));
+        else if (wrappedType) properties.sort((a, b) =>
           (order.includes(a.name) ? order.indexOf(a.name) : order.length) - (order.includes(b.name) ? order.indexOf(b.name) : order.length));
         for (const property of properties) {
           const propertyDeclaration = property.valueDeclaration?.resolve(project) ?? declaration;
-          const commonProperty = commonProperties.get(property.name);
+          const ownProperty = ownProperties.find(candidate => candidate.name === property.name);
+          const commonProperty = ownProperty ?? commonProperties.get(property.name);
+          const required = own ? ownCommon.has(property.name) && (ownCommon.get(property.name).flags & SymbolFlags.Optional) === 0 :
+            commonProperty !== undefined && (commonProperty.flags & SymbolFlags.Optional) === 0;
           options.push({
             name: property.name,
-            required: commonProperty !== undefined &&
-              (commonProperty.flags & SymbolFlags.Optional) === 0,
+            required,
+            ...(required ? {} : { requiredInSomeForm: requiredInSomeForm(checker, own ?? parameterType, property.name, project, declaration) }),
             // Keep the exact named public payload instead of an expanded,
             // truncated Omit union for conditional branches.
             type: conditional && ["conditions", "otherwise"].includes(property.name)
               ? `${conditional}["${property.name}"]` : ["createProjection", "editProjection"].includes(action.name) && property.name === "type"
-              ? "ProjectionType" : checker.typeToString(
-              checker.getTypeOfSymbolAtLocation(commonProperty ?? property, propertyDeclaration)
-            )
+              ? "ProjectionType" : plotRoleOptionTypes[action.name]?.[property.name]
+              ?? declaredType(commonProperty ?? property, propertyDeclaration)
           });
         }
       }
@@ -605,7 +754,8 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
     const expectedOptions = declaration.options.map(({ name, required, type }) => ({
       name,
       required,
-      type
+      type,
+      ...(Object.hasOwn(ADVANCED_OPTIONS, name) ? { advanced: true } : {})
     }));
     if (JSON.stringify(card.options) !== JSON.stringify(expectedOptions)) {
       throw new Error(`Option drift in compact card ${card.name}.`);
@@ -649,7 +799,7 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
     assertSnippet(action, declaration, card.snippet);
     const bytes = Buffer.byteLength(JSON.stringify(card), "utf8");
     // Keep every public selector literal in the complete editLegend option inventory.
-    const byteLimit = compactActionCardByteLimit(card.name);
+    const byteLimit = compactActionCardByteLimit(card.name, card);
     if (bytes > byteLimit) throw new Error(`${card.name} compact card is ${bytes} bytes (limit ${byteLimit}).`);
     maxBytes = Math.max(maxBytes, bytes);
     totalBytes += bytes;
@@ -668,14 +818,47 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
   };
 }
 
-export function compactActionCardByteLimit(name) {
+export function compactActionCardByteLimit(name, card) {
   // Full action cards now include the common explicit-target selector and typed wrapper.
   // Shadow inheritance measures ReferenceBand 3807, MarkLabels 4063,
   // Annotation 4057 bytes; ceilings round up by at most 7.
   // Legend cards also retain the closed overflow summary-symbol policy and three-channel combination literal.
   // Angular pointer metadata measures editMarkSelection at 3606 bytes.
-  return 180 + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
-    createAnnotation: 3880, createRegressionPlot: 3460, createReferenceBand: 3630}[name] ?? 3360);
+  // Screen anchor and membership unions measure createAnnotation4265/editAnnotation3772 bytes.
+  // Explicit point maxItems measures createRegressionPlot3667 bytes; naming its
+  // plot editors (editPlot, switchMark) measures 3690, so only its ceiling rises to 3695.
+  // Complete-plot actions also declare the shared role words beside their own
+  // (category, value, aggregate and summary, series synonyms, orientation):
+  // every word is listed, also beside the options it can be mixed with.
+  // createDensityPlot measures 3876 bytes, so their ceilings rise by 340.
+  // A statistical reference reads its source and axis from the chart when
+  // they are left out; the optional axis measures ReferenceBand 3819 bytes.
+  // Naming its own remover (removeReferenceBand) as well measures it at 3855 bytes.
+  const roleWords = /^create(?:[A-Z]\w*Plot|Histogram|Heatmap)$/.test(name) &&
+    !["createLayerPlot", "createAdjacentPlot"].includes(name) ? 340 : 0;
+  // A card also names the remove action that takes away what it makes
+  // (`editableVia`: removeLegend, removeMark, …): at most 24 bytes more.
+  // Guide offsets take the reset word "auto": on axis labels that is two more
+  // literals and two inference rows (offset, alongOffset). createXAxisLabels
+  // measures 3624 bytes and createYAxisLabels 3620. Label `responsive` now takes
+  // true (the default policy) and "auto" on any Canvas: 3689 bytes, ceiling 3694.
+  // createDensityPlot also takes xScale/yScale, the scale words of every other
+  // plot (read as its value or density scale): 4183 bytes, ceiling 4184.
+  // A legend that takes room from the plot re-lays its axes (an axis title in
+  // its label row is a collision, so the plot gives way): createLegend wraps the
+  // eight axis editors and measures 4194 bytes, ceiling 4200.
+  // highlightMarks reads a condition in the words filterMarks and filterData
+  // read (one condition vocabulary): 4292 bytes, ceiling 4300.
+  // `align` and `missing` list every word they read (center/middle, left/start,
+  // right/end; skip/drop/drop-row/omit/break, null/empty): the label, legend
+  // and density cards that take them grow by about 40 bytes each.
+  // An advanced option carries `"advanced":true`: 16 bytes each. The
+  // refusals read from the action itself take what they measure.
+  const advanced = 16 * (card?.options.filter(option => option.advanced).length ?? 0) +
+    (card === undefined ? 0 : JSON.stringify(card.errors).length - 2);
+  return 180 + 24 + roleWords + advanced + ({editMarkSelection: 3430, editLegend: 4545, createLegend: 4040, highlightMarks: 4096, createMarkLabels: 3890,
+    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3655,
+    createXAxisLabels: 3600, createYAxisLabels: 3600, editXAxisLabels: 3400, editYAxisLabels: 3400, createDensityPlot: 3720}[name] ?? 3360);
 }
 
 export async function buildActionCards() {
@@ -753,11 +936,12 @@ export async function buildActionCards() {
       options: declaration.options.map(({ name, required, type }) => ({
         name,
         required,
-        type
+        type,
+        ...(Object.hasOwn(ADVANCED_OPTIONS, name) ? { advanced: true } : {})
       })),
       callPatterns: callPatterns(action, declaration.options, intentSource),
       snippet,
-      errors: intentSource.errorOverrides[action.name] ?? [],
+      errors: intentSource.errorOverrides[action.name] ?? recoveryErrors(action),
       route: routes[action.name]
     };
   });
@@ -767,7 +951,7 @@ export async function buildActionCards() {
       schemaVersion: 3,
       packageVersion,
       typeSource: "types/program.d.ts",
-      errorPolicy: "An empty errors array means the compact card has no curated error override; consult the canonical route for validation, inference, and recovery behavior.",
+      errorPolicy: "errors lists refusals the action itself gave to probe calls (or curated ones). For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
       count: cards.length,
       cards
     },

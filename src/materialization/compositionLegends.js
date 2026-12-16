@@ -52,6 +52,18 @@ function collect(child) {
     }
   } else {
     const intrinsic = restoreLegendItemsOffset(child);
+    // Blocks of a group placed with `at` keep their place in its stack.
+    const groupOrigins = new Map();
+    for (const [target, group] of Object.entries(child.guideConfigs.legendGroups ?? {})) {
+      if (group.placement?.at === undefined) continue;
+      const roots = Object.entries(child.guideConfigs.legend ?? {})
+        .filter(([, config]) => config.target === target && localLegendPlacement(config) === undefined)
+        .flatMap(([kind]) => allLegendGraphicIds([kind]).filter(id => child.graphicSpec.objects[id]));
+      const bounds = unionConcreteGraphicBounds(intrinsic.graphicSpec, roots, child.materializationConfigs.textMetrics);
+      if (bounds) groupOrigins.set(target, bounds);
+    }
+    const groupPlacement = (group, origin, anchor) => !origin || !anchor ? group.placement : { ...group.placement,
+      at: { x: group.placement.at.x + anchor.left - origin.left, y: group.placement.at.y + anchor.top - origin.top } };
     for (const [kind, config] of Object.entries(child.guideConfigs.legend ?? {})) {
       const channels = legendBlockChannels(kind, config);
       const roots = allLegendGraphicIds([kind]).filter(id => child.graphicSpec.objects[id]);
@@ -59,11 +71,12 @@ function collect(child) {
       if (!bounds) continue;
       const local = localLegendPlacement(config);
       const group = child.guideConfigs.legendGroups?.[config.target];
+      const anchorBounds = unionConcreteGraphicBounds(intrinsic.graphicSpec, roots, child.materializationConfigs.textMetrics);
       candidates.push({ source: child, mappingSource: child, roots, bounds,
-        anchorBounds: unionConcreteGraphicBounds(intrinsic.graphicSpec, roots, child.materializationConfigs.textMetrics), channels, config,
+        anchorBounds, channels, config,
         targets: [{ childPath: [], ...(child.compositionSpec?.facet ? {} : { id: config.target }) }],
         block: describeLegendBlock(child, kind, config),
-        placement: { ...(local ?? group?.placement ??
+        placement: { ...(local ?? (group && groupPlacement(group, groupOrigins.get(config.target), anchorBounds)) ??
           { position: config.position, align: config.align, offset: config.offset }),
           inferredOffset: local?.inferredOffset ?? group?.inferredOffset ?? config.inferredOffset }, remove: roots });
     }
@@ -105,7 +118,7 @@ export function compositionLegends(program, children = program.children) {
 export function adjacentLegendPresentation(source, target, child) {
   const from = collect(source).find(candidate => candidate.config.target === target && candidate.channels.includes("color"));
   const to = collect(child).find(candidate => candidate.channels.includes("color"));
-  if (!from || !to) return undefined;
+  if (!from || !to) return [];
   const config = from.config, options = { ...from.placement };
   if (from.placement.inferredOffset ?? config.inferredOffset) delete options.offset;
   delete options.inferredOffset;
@@ -116,5 +129,11 @@ export function adjacentLegendPresentation(source, target, child) {
     for (const key of presentation) if (config[key] !== undefined) options[key] = config[key];
     if (config.symbol && config.inferredSymbol === false) options.symbol = config.symbol;
   }
-  return { target: to.config.target, channel: "color", ...options };
+  const owner = to.config.target;
+  // A block's own placement stays the color block's.
+  if (localLegendPlacement(config) !== undefined) return [{ target: owner, channel: "color", ...options }];
+  const part = placed => Object.fromEntries(Object.entries(options)
+    .filter(([key]) => ["position", "align", "offset", "alongOffset", "at"].includes(key) === placed));
+  return [{ target: owner, ...part(true) }, { target: owner, channel: "color", ...part(false) }]
+    .filter(call => Object.keys(call).length > (call.channel ? 2 : 1));
 }

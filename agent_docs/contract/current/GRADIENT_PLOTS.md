@@ -21,7 +21,9 @@ stroke values and defaults are owned by
 
 The body fill is a backend-neutral `LinearGradientPaint`. With no color encoding, `gradient.palette` supplies the density
 palette. A later categorical `encodeColor` owns category hue and density modulates that hue's lightness and opacity. The
-neutral density legend remains independent from the categorical hue scale.
+neutral density legend remains independent from the categorical hue scale. A categorical hue field, given at
+creation or appended with `encodeColor`, also brings its own categorical color legend whenever guides are on, as on
+every other mark; `guides: { legend: false }` omits both legends.
 
 고정 `encodeColor.value`와 `editRectMark.fill`도 strip의 기준 hue를 바꾸고 밀도에 따른
 lightness/opacity를 유지한다. Field color는 실제 profile row의 해당 값을 소비하며 category만
@@ -102,11 +104,13 @@ createGradientPlot({
 
 ### Formal values — `createGradientPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createGradientPlot({ id?: UserId; target?: UserId; data?: UserId; x?: GradientPlotPositionChannel; y?: GradientPlotPositionChannel; coordinate?: UserId; color?: BasicColorChannel | { value: string }; density?: GradientPlotDensityOptions; width?: { band?: UnitIntervalExclusive }; gradient?: { palette?: Palette; opacity?: readonly [UnitInterval, UnitInterval] }; center?: false | GradientPlotCenterOptions; guides?: false | CreateGuidesOptions } = {})`.
 - Proposed (NOT IMPLEMENTED): subgroup offsets, multiple profile overlays, and independent per-category intensity domains.
 
 ### Value coverage — `createGradientPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: explicit, inferred, deferred, ambiguous-source, categorical-color, guide, Canvas, PNG, immutable profile,
   selection/highlight, text, filtered-source, horizontal, and facet cases.
 - No proposal is required for the approved first implementation. Evidence:
@@ -123,7 +127,11 @@ editGradientPlot({
 })
 ```
 
-- Omission preserves current state. Empty edits are rejected.
+- `editGradientPlot`은 gradient plot 이름의 `editPlot`이다(`plotKindEditor`). `createGradientPlot`의 옵션(`id` 제외)을
+  받고 `editPlot`과 같은 plot record revision을 거쳐 같은 차트를 그린다. Profile revision ID는 할당된 identity다.
+- Omission preserves current state. Empty edits are rejected (`nothing-stated`).
+- 꺼진 part(`center: false`)의 paint는 plot의 dormant decision으로 남고, 다시 켜면(`center: {}`) 그 paint로
+  돌아온다(`src/actions/marks/dormantDecisions.js`). 상수 colour(`gradient.color`)는 재생성 후에도 유지된다.
 - `data`, `x`, `y`는 create-time position vocabulary의 partial edit다. Supplied channel은 complete replacement이고
   resulting pair는 exactly one categorical plus one quantitative role이어야 한다. Omitted source/role은 current owner
   provenance를 보존한다.
@@ -143,7 +151,7 @@ editGradientPlot({
 
 ### Formal values — `editGradientPlot`
 
-- Implemented: `editGradientPlot({ target?: UserId; data?: UserId; x?: GradientPlotPositionChannel; y?: GradientPlotPositionChannel; density?: GradientPlotDensityOptions; width?: { band?: UnitIntervalExclusive }; gradient?: GradientPlotAppearanceOptions; center?: false | GradientPlotCenterOptions })`.
+- Implemented: `editGradientPlot({ target?: UserId; data?: UserId; x?: GradientPlotPositionChannel; y?: GradientPlotPositionChannel; density?: GradientPlotDensityOptions; width?: { band?: UnitIntervalExclusive }; gradient?: GradientPlotAppearanceOptions; center?: false | GradientPlotCenterOptions })`와 `createGradientPlot`의 나머지 옵션(`id` 제외).
 - Proposed (NOT IMPLEMENTED): arbitrary guide replacement through this resource edit.
 
 ### Value coverage — `editGradientPlot`

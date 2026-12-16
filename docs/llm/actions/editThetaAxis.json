@@ -35,7 +35,8 @@
     "editThetaAxisTitle"
   ],
   "editableVia": [
-    "editThetaAxis"
+    "editThetaAxis",
+    "removeThetaAxis"
   ],
   "supports": {
     "entryPoints": [
@@ -86,7 +87,7 @@
     {
       "name": "title",
       "required": false,
-      "type": "false | VisibleGuide<PolarTitleOptions> | undefined"
+      "type": "string | false | VisibleGuide<PolarTitleOptions> | undefined"
     },
     {
       "name": "target",
@@ -98,6 +99,11 @@
     "editThetaAxis({ target?, labels?, ticksAndLabels?, visible?, line?, ticks?, title? })"
   ],
   "snippet": "program.editThetaAxis({ line: { color: \"#222222\" } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editThetaAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (line, ticks, labels, ticksAndLabels, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editthetaaxis"
 }

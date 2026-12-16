@@ -33,7 +33,15 @@
   ],
   "wraps": [
     "editSemantic",
-    "createScale"
+    "createScale",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle",
+    "editYAxisLine",
+    "editYAxisTicks",
+    "editYAxisLabels",
+    "editYAxisTitle"
   ],
   "editableVia": [
     "removeEncoding"
@@ -105,6 +113,15 @@
     "encodeStrokeDash({ target?, conditions: [{ when, value }], otherwise })"
   ],
   "snippet": "program.encodeStrokeDash({ value: \"dashed\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeStrokeDash requires exactly one of field or value.",
+      "fix": "Pass one of details.candidates (field, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeStrokeDash option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (field, value, target, fieldType, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodestrokedash"
 }

@@ -10,6 +10,7 @@ import {
   CARS_HORIZONTAL_FIELDS,
   createCarsHorizontalErrorBandReferenceValues
 } from "./reference-values.js";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 function flattenActions(node) {
   return [node, ...(node.children ?? []).flatMap(flattenActions)];
@@ -34,15 +35,15 @@ test("locks independent year-wise Acceleration confidence intervals", () => {
 
   const year1970 = values.intervals.find(row => row.Year === "1970-01-01");
   assert.equal(year1970.count, 35);
-  assert.ok(Math.abs(year1970.mean - 12.714285714285714) < 1e-12);
-  assert.ok(Math.abs(year1970.lower - 11.581641170092634) < 1e-12);
-  assert.ok(Math.abs(year1970.upper - 13.846930258478793) < 1e-12);
+  assertClose(year1970.mean, 12.714285714285714, { tolerance: 1e-12 });
+  assertClose(year1970.lower, 11.581641170092634, { tolerance: 1e-12 });
+  assertClose(year1970.upper, 13.846930258478793, { tolerance: 1e-12 });
 
   const year1982 = values.intervals.find(row => row.Year === "1982-01-01");
   assert.equal(year1982.count, 61);
-  assert.ok(Math.abs(year1982.mean - 16.460655737704922) < 1e-12);
-  assert.ok(Math.abs(year1982.lower - 15.86676915406075) < 1e-12);
-  assert.ok(Math.abs(year1982.upper - 17.054542321349096) < 1e-12);
+  assertClose(year1982.mean, 16.460655737704922, { tolerance: 1e-12 });
+  assertClose(year1982.lower, 15.86676915406075, { tolerance: 1e-12 });
+  assertClose(year1982.upper, 17.054542321349096, { tolerance: 1e-12 });
 
   assert.deepEqual(
     values.ordered.map(row => row.time),

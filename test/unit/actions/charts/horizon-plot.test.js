@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { rows } from "../../../../examples/horizon-plot/data.js";
 import { resolveStoredSelection } from "../../../../src/materialization/selection/state.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const base = (values = rows.signed) => chart().createCanvas({ width: 1000, height: 700, margin: 150 })
   .createData({ id: "source", values });
@@ -44,7 +45,7 @@ test("completes the shortest Horizon with x-only guides and opaque signed bands"
   assert.equal(p.semanticSpec.guides.legend, undefined);
   assert.equal(p.markConfigs.horizonPlot.opacity, 1);
   assert.deepEqual({ semantic: source.semanticSpec, graphic: source.graphicSpec, trace: source.trace }, before);
-  assert.equal(typeof basicChart().createHorizonPlot, "undefined");
+  assert.equal(hasAction(basicChart(), "createHorizonPlot"), false);
 });
 
 const invalid = [
@@ -55,7 +56,8 @@ const invalid = [
   { x: { field: "time", target: "foreign" }, y: "value" },
   { x: "time", y: { field: "value", scale: { domain: [0, 2] } } },
   { x: "time", y: { field: "value", scale: { type: "log" } } },
-  { x: "time", y: "value", color: false }, { x: "time", y: "value", source: "source" },
+  // `color: false` is not here: it asks for no series (series-false.test.js).
+  { x: "time", y: "value", data: "source", source: "source" },
   { x: "time", y: "value", groupBy: [] }, { x: "time", y: "value", bands: 0 },
   { x: "time", y: "value", bands: null }, { x: "time", y: "value", baseline: Infinity },
   { x: "time", y: "value", extent: -1 }, { x: "time", y: "value", resolve: "invalid" },

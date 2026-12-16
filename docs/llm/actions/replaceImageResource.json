@@ -49,18 +49,29 @@
     {
       "name": "prepared",
       "required": true,
-      "type": "PreparedImageResource<\"replace\">"
+      "type": "PreparedImageResource<\"replace\">",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": true,
-      "type": "string"
+      "type": "string",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "replaceImageResource({ prepared, requestToken })"
   ],
   "snippet": "program.replaceImageResource({ prepared: preparedImageReplace, requestToken: \"current\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"prepared\": Expected an authentic prepared image resource.",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown replaceImageResource option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#replaceimageresource"
 }

@@ -1,0 +1,17 @@
+export type PlotKind =
+  | "bar" | "line" | "area" | "point" | "dot" | "lollipop" | "pie" | "rose" | "radialBar"
+  | "histogram" | "density" | "ecdf" | "box" | "violin" | "gradient" | "strip" | "beeswarm"
+  | "raincloud" | "regression" | "heatmap"
+  | "scatter" | "points" | "bars" | "lines";
+/**
+ * Any option of the create action that made the plot, restated. An object
+ * option keeps the keys the change does not name; `undefined` withdraws an
+ * option. `orientation` turns any plot that has two.
+ *
+ * `category`, `value` and `aggregate` (or `summary`) name the plot's roles on
+ * every kind, whatever its own create action calls them: on a bar plot they
+ * are written as its `x` and `y`. A statistic is an operation, a parameter
+ * object such as `{ op: "quantile", probability: 0.9 }`, or `false` for none
+ * where the kind draws its values unsummarized; one the kind cannot draw is
+ * refused with `reason: "statistic-unsupported"`.
+ */

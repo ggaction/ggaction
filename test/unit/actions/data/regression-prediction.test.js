@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [
   { group: "A", x: 1, y: 2 },
@@ -27,7 +29,7 @@ test("interval:false preserves polynomial predictions and rejects invalid degree
   const source = chart().createData({ id: "source", values: [
     { x: 0, y: 1 }, { x: 1, y: 4 }, { x: 2, y: 9 }, { x: 3, y: 16 }
   ] });
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   for (const degree of [undefined, 2]) {
     const fit = source.createRegressionData({
       id: "fit", x: "x", y: "y", method: "polynomial", interval: false,
@@ -35,7 +37,7 @@ test("interval:false preserves polynomial predictions and rejects invalid degree
     }).semanticSpec.datasets.at(-1);
     assert.deepEqual(fit.values.map(row => row.x), [0, 0.5, 2, 3]);
     fit.values.forEach((row, index) => {
-      assert.ok(Math.abs(row.y - [1, 2.25, 9, 16][index]) < 1e-10);
+      assertClose(row.y, [1, 2.25, 9, 16][index], { tolerance: 1e-10 });
       assert.deepEqual(Object.keys(row), ["x", "y"]);
     });
   }
@@ -43,7 +45,7 @@ test("interval:false preserves polynomial predictions and rejects invalid degree
     assert.throws(() => source.createRegressionData({
       id: "invalid", x: "x", y: "y", method: "polynomial", degree, interval: false
     }), /degree/);
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
 });
 

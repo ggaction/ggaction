@@ -1,3 +1,5 @@
+import { annotateError } from "../../core/diagnostics.js";
+import { plotMissing } from './missing.js';
 import { normalizeBin2DTransform } from "../../grammar/bin2d.js";
 import { assertFacadePositionFrame, assertFacadeBindingFrame } from "./frame.js";
 import { findSemanticScale } from "../../selectors/scales.js";
@@ -17,13 +19,14 @@ import {
   positionArgs,
   resolveFacadeData,
   resolveFacadeId,
+  summarizeMeasure,
   targetArgs,
   validateFacadeOptions
 } from "./shared.js";
 
 const OPERATION = "createHeatmap";
 const OPTIONS = [
-  "id", "data", "coordinate", "x", "y", "bin", "color", "rect", "guides"
+  "id", "data", "coordinate", "x", "y", "bin", "color", "rect", "guides", "missing"
 ];
 const RECT_OPTIONS = [
   "clip",   "opacity", "stroke", "strokeWidth", ...RECT_STYLE_PROPERTIES
@@ -42,10 +45,25 @@ function normalizeBin(value) {
   if (!isPlainObject(value)) {
     throw new TypeError(`${OPERATION} bin must be a plain object.`);
   }
-  validateOptionObject(value, BIN_OPTIONS, `${OPERATION} bin`);
+  // The bin words every binning action reads: a count of bins per axis is
+  // `bins` here and `maxBins` on a histogram; a heatmap's cells are counted,
+  // so a step or boundaries is refused with the count to write instead.
+  const { maxBins, step, boundaries, ...rest } = value;
+  for (const [word, given] of [["step", step], ["boundaries", boundaries]]) {
+    if (given !== undefined) {
+      throw annotateError(new TypeError(`${OPERATION} bins its cells by count: write bin: { bins } (or maxBins), not ${word}.`),
+        { code: "invalid-option", reason: "bad-option", optionPath: `bin.${word}`, candidates: ["bins", "maxBins"], use: OPERATION });
+    }
+  }
+  if (maxBins !== undefined && rest.bins !== undefined && JSON.stringify(maxBins) !== JSON.stringify(rest.bins)) {
+    throw annotateError(new TypeError(`${OPERATION} bin.maxBins and bin.bins are one word: write one.`),
+      { code: "invalid-option", reason: "bad-option", optionPath: "bin.maxBins", candidates: ["bins"] });
+  }
+  validateOptionObject(rest, BIN_OPTIONS, `${OPERATION} bin`);
   return {
-    ...value,
-    includeEmpty: value.includeEmpty ?? true
+    ...rest,
+    ...(maxBins === undefined ? {} : { bins: maxBins }),
+    includeEmpty: rest.includeEmpty ?? true
   };
 }
 
@@ -159,10 +177,17 @@ export const createHeatmap = /* @__PURE__ */ action(
       const x = normalizePosition(args.x, "x", true);
       const y = normalizePosition(args.y, "y", true);
       const color = args.color === undefined ? undefined : normalizeFieldEncoding(args.color, `${OPERATION} color`);
-      assertFacadePositionFrame(this, { id, data, mark: { type: "rect", ...rect }, coordinate: args.coordinate,
+      // A summarized colour is drawn from the rows summarized per cell.
+      const summarized = summarizeMeasure(this, { id, data, measure: color, operation: OPERATION, groupBy: [x.field, y.field], typed: true });
+      if (summarized !== undefined) {
+        return summarized.program.createHeatmap({ ...args, id, data: summarized.data, color: summarized.measure });
+      }
+      const missing = plotMissing(this, data, args, ["x", "y", "color"]);
+      const stated = missing === undefined ? {} : { missing };
+      assertFacadePositionFrame(this, { id, data, mark: { type: "rect", ...rect, ...stated }, coordinate: args.coordinate,
         positions: [["x", x], ["y", y]], guides });
       let next = this
-        .createRectMark({ id, data, ...rect })
+        .createRectMark({ id, data, ...rect, ...stated })
         .encodeX(positionArgs(x, { target: id, coordinate: args.coordinate }))
         .encodeY(positionArgs(y, { target: id, coordinate: args.coordinate }));
       if (color !== undefined) next = next.encodeColor(targetArgs(color, id));

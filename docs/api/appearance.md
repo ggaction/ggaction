@@ -5,6 +5,8 @@ title: Appearance Encodings
 
 # Appearance Encodings
 
+Appearance actions change how marks look (color, size, shape, opacity, stroke, and fill) without moving them. Start here to find the action for the property you want to change.
+
 {% include chart-example.html id="regression" lead=true %}
 
 ## Canonical appearance compatibility
@@ -13,8 +15,8 @@ title: Appearance Encodings
 
 | Action | Marks | Field types | Scale family | Item grain and units |
 | --- | --- | --- | --- | --- |
-| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; remove explicit radius first |
-| `encodeShape` | point | nominal | ordinal | row-owned point; conflicts with explicit constant shape |
+| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; replaces a constant radius |
+| `encodeShape` | point | nominal | ordinal | row-owned point; replaces a constant shape |
 | `encodeOpacity` | point, line, area, rule, bar, rect | quantitative or constant | linear for field; none for constant | point/rule/rect item, complete Line/Area series, or final bar cell; values within one series/cell must agree |
 | `encodeStrokeWidth` | line, rule | quantitative or constant | linear, log, sqrt, pow, symlog for field; none for constant | complete line series or rule item; width in logical pixels |
 | `encodeStrokeDash` | line, rule | nominal or constant | ordinal for field; none for constant | complete line series or rule item; series values must agree |
@@ -79,9 +81,9 @@ replaces a field encoding. Area opacity supports scale edits, sampled legends,
 facets and composition target lists, including a shared edit with Line layers.
 Angle is a scale-free semantic encoding for point and Tick glyphs; circles
 accept it as a visual no-op.
-Size cannot be combined with a constant radius. Remove that assignment with
-`removePointRadius()` before encoding size. A constant `editPointMark`
-shape cannot be combined with field-driven `encodeShape`. Bar width can be
+Size and a constant radius replace each other, and so do a constant
+`editPointMark` shape and field-driven `encodeShape`: the one said later
+decides. Bar width can be
 assigned before positions. Completed aggregate or ranged bars use that width;
 group layout requires matching color and directional offset semantics.
 Histogram bins reject a saved category-slot width.

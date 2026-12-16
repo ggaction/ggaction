@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { cloneAndFreeze } from "../core/immutable.js";
 import { readLinePosition, validateLineMissingScope, orderLineGapValues,
   splitLineGapValues } from "./lineMissing.js";
@@ -8,6 +9,7 @@ import {
 } from "./scales/index.js";
 import {
   aggregateRows,
+  undefinedStatistic,
   isAggregate,
   validateAggregateFieldType,
   validateAggregateFieldValues
@@ -108,7 +110,10 @@ function freezeCartesianSeries(series, categoryOrder) {
   if (categoryOrder !== undefined) {
     const domain = new Set(categoryOrder);
     if (observedX.some(value => !domain.has(value))) {
-      throw new Error("Line categorical x domain must contain every observed vertex.");
+      throw annotateError(new Error("Line categorical x domain must contain every observed vertex."), {
+        code: "invalid-value", reason: "bad-value",
+        candidates: [...new Set(observedX.filter(value => !domain.has(value)))].map(String)
+      });
     }
   }
   return cloneAndFreeze({
@@ -292,22 +297,14 @@ function deriveCartesianLineSeries(rows, layer, options = {}) {
     });
   }
 
-  const series = [...seriesGroups.values()].flatMap(item => {
-    const values = item.values.sort(compareX);
-
-    if (values.length < (options.allowSingleton === true ? 1 : 2)) {
-      return [];
-    }
-
-    return [seriesWithSources(item.key, values, options.lineage, options.vertexLineage)];
-  });
-
+  // A series of one point keeps its identity and draws no segment, however
+  // the series were split (the line materializes it as a single M).
+  const series = [...seriesGroups.values()].map(item =>
+    seriesWithSources(item.key, item.values.sort(compareX), options.lineage, options.vertexLineage));
   if (series.length === 0) {
-    throw new Error(
-      `Line series on mark "${layer.id}" requires at least two aggregate points.`
-    );
+    throw undefinedStatistic({ subject: `Line series on mark "${layer.id}" requires at least two aggregate points.`,
+      statistic: y.aggregate, field: y.field, groups: aggregateGroups.size });
   }
-
   return freezeCartesianSeries(series, categoryOrder);
 }
 
@@ -389,14 +386,10 @@ export function derivePolarLineSeries(rows, layer, { thetaDomain, lineage = fals
       (left, right) => left.order - right.order ||
         left.sourceIndex - right.sourceIndex
     );
-    return values.length < 2 ? [] : [{ key: item.key, values, ...(lineage ? { sourceIndices: values.map(value => value.sourceIndex) } : {}),
+    return [{ key: item.key, values, ...(lineage ? { sourceIndices: values.map(value => value.sourceIndex) } : {}),
       ...(vertexLineage ? { vertexSourceIndices: values.map(value => [value.sourceIndex]) } : {}) }];
   });
-  if (series.length === 0) {
-    throw new Error(
-      `Polar line series on mark "${layer.id}" requires at least two points.`
-    );
-  }
+  if (series.length === 0) throw new Error(`Polar line series on mark "${layer.id}" requires points.`);
   return cloneAndFreeze({
     thetaFieldType: theta.fieldType,
     thetaValues: series.flatMap(item => item.values.map(value => value.theta)),
@@ -405,9 +398,12 @@ export function derivePolarLineSeries(rows, layer, { thetaDomain, lineage = fals
   });
 }
 
+// A line runs along its categories. Categories on y make it horizontal,
+// whether its measure on x is already said or still to come.
 export function isHorizontalLine(layer) {
-  return layer?.encoding?.x?.aggregate !== undefined ||
-    layer?.encoding?.x?.fieldType === 'quantitative' &&
+  const x = layer?.encoding?.x;
+  return x?.aggregate !== undefined ||
+    (x === undefined || x.fieldType === 'quantitative') &&
       ['nominal', 'ordinal'].includes(layer?.encoding?.y?.fieldType);
 }
 

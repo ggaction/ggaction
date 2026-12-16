@@ -1,18 +1,87 @@
 # ggaction
 ggaction is a JavaScript chart-authoring library built around immutable,
-hierarchical actions. Use this file as a routing index. The linked selective
-HTML routes are canonical; the generated full-text bundle is available at
-./llms-full.txt
+hierarchical actions. A model using it has two jobs: create a chart, and revise
+the chart it is given by appending one call. Use this file as a routing index.
+The linked selective HTML routes are canonical; the generated full-text bundle
+is available at ./llms-full.txt
+
+## Two jobs
+
+**One request, one appended call.** Use `editPlot` to change the plot's roles,
+statistic, or series; `switchMark` to redraw it as another kind; a `remove*`
+action to take a part away; and an `edit*` or `create*` action for a guide or a
+style. Never rebuild the chart.
+
+- Create a chart: `chart().createCanvas({ width, height }).createData({ values })`,
+  then one plot action such as `createBarPlot({ x, y })`. The plot action adds
+  its scales, axes, and grid, and a legend when a field is encoded as color.
+  First runnable chart: ./getting-started/
+- Revise a chart: append one call to the program you were given, for example
+  `program.editPlot({ orientation: "horizontal" })`. Do not rebuild the chain,
+  do not read the earlier calls first, and do not hand-tune layout.
+  Request-to-call table: ./editing-charts/
+
+## Revising a chart by appending one call
+
+Every action returns a new ChartProgram and leaves the earlier one unchanged, so
+a refused call loses nothing. Choose the call by what the request changes:
+
+- The plot itself: `editPlot({ orientation })`, `editPlot({ category })`,
+  `editPlot({ value })`, and `editPlot({ aggregate })` revise a plot with role
+  words; `editPlot` also takes the options of the action that made the plot.
+  State one change per call: one `editPlot` for the orientation, another for
+  the statistic. `switchMark({ to: "line" })` redraws the plot as another kind
+  and keeps its mark id.
+- Category order: `orderCategories({ by: { field, aggregate }, direction })`,
+  `orderCategories({ by: "category" })`, `orderCategories({ by: "count" })`, or
+  `orderCategories({ values: [...] })`.
+- Field encodings: `encodeColor({ field })`; on a scatter plot also
+  `encodeSize({ field })` and `encodeShape({ field })`.
+- Marks: `filterMarks({ field, op, value })`,
+  `highlightMarks({ select: { field, op, value } })`, `createMarkLabels()`,
+  `createReferenceLine({ y })`.
+- Guides and Canvas: `editTitle({ text })`, `editLegend({ position })`,
+  `editXAxisTitle({ text })`, `editYAxisLabels({ fontSize })`, `removeGrid()`,
+  `editCanvas({ width, height })`, `fitCanvas()`.
+- Data: `reviseData({ values })` replaces the rows and redraws the chart.
+
+What an appended call can rely on:
+
+- A title, an axis, and the grid exist at most once: `edit*` creates the part
+  when it is missing, `create*` revises it when it is present, and `remove*`
+  changes nothing when it is already absent. A legend follows the same rule once
+  a field is encoded; the Canvas must already exist.
+- A second `create*` call with the id of an existing mark or dataset is
+  refused. When the error details carry `code: "duplicate-id"`, `use` names the
+  action that revises it, such as `editPlot` or `reviseData`.
+- `target` is optional while one mark is eligible. With several plots an
+  untargeted plot call acts on the one made last; `target: "<mark id>"` names
+  another.
+- Layout fits by default. Never pass margins to make room for a title, legend,
+  or labels: the Canvas makes room and grows when it must.
+  `createCanvas({ layout: "strict" })` opts in to a refusal instead.
+- On a composition from `hconcat` or `vconcat`, an appended chart call applies
+  to every view that accepts it; `target: { childPath: ["<view id>"] }` names
+  one view. On a faceted chart it applies to every cell.
+- When a call is refused, read `getErrorDetails(error)` from
+  `ggaction/diagnostics`: `code`, `reason`, `use`, and `candidates`. Call the
+  action named in `use`, or retry with a value from `candidates`.
+  Diagnostic fields and recovery order: ./errors-and-recovery/
+- Preflight a call without committing it:
+  `describeAction(program, { action, options, execute: true })` from
+  `ggaction/inspection`. `applicability: "supported"` means the call is
+  accepted; a refusal puts its `reason`, `use`, and `candidates` in `findings`.
+  Result fields: ./inspection/#preflight-an-action
 
 ## Start
 
 - Development/release status and exact source identity: ./version/
 
 - Documentation overview: ./
-- npm installation and first runnable chart: ./getting-started/
 - Local one-tool MCP for compact chart-authoring knowledge: ./mcp/
 - Bounded complete-program bootstrap and canonical capability IDs: ./llm-authoring/
 - Chart recipes: ./recipes/
+- Interactive chart in a web page (ggaction/live), complete HTML and module: ./tutorials/interactive-chart/#complete-program
 - Complete public action reference: ./reference/actions/
 - Supported features and limitations: ./supported-features/
 - Inference and layout troubleshooting: ./troubleshooting/
@@ -31,6 +100,11 @@ HTML routes are canonical; the generated full-text bundle is available at
 - Vertical and horizontal statistical and explicit error bands: ./api/error-bands/
 - Vertical/horizontal Tukey and min–max box plots: ./api/box-plots/
 - Vertical/horizontal categorical gradient plots: ./api/gradient-plots/
+- Raincloud, beeswarm and strip plots: ./api/distribution-plots/#raincloud-plot
+- Live charts, interaction sessions and animation: ./api/live/ | ./api/interaction/ | ./api/animation/
+- Hierarchies, graphs, edge routes, flows and maps: ./api/hierarchy/ | ./api/partition/ | ./api/graphs/ | ./api/edge-routes/ | ./api/flows/ | ./api/geometry/
+- Specialized plots: ./api/pyramid/ | ./api/ohlc/ | ./api/waterfall/ | ./api/trail/ | ./api/table/ | ./api/calendar/ | ./api/contours/
+- Performance and known limits: ./performance/
 
 Only methods declared on the public ChartProgram TypeScript type are supported
 direct-call actions. Additional wrapped names may appear in action traces but
@@ -48,6 +122,10 @@ are internal operations.
 - Density area: ./recipes/density-area/ | ./tutorials/density-area/
 - Error bar: ./recipes/error-bar/ | ./tutorials/error-bar/
 - Mark selection and highlighting: ./tutorials/mark-selection/ | ./api/appearance/selection-and-highlighting/
+- Animate a data change in a browser (keyField and reviseData source rules): ./api/animation/#animate-a-data-change-in-a-browser
+- Choose live charts or interaction sessions: ./api/live/#live-charts-or-interaction-sessions
+- World map walkthrough: ./api/geometry/#draw-a-world-map
+- Map capacity, fit and winding pitfalls: ./api/geometry/#common-map-pitfalls
 
 ## Core concepts
 
@@ -57,7 +135,7 @@ are internal operations.
 
 ## Essential invariants
 
-- Actions accept zero arguments or one option object according to their exact signature and returns a new ChartProgram.
+- Each action takes no argument or one option object, as its exact signature shows, and returns a new ChartProgram.
 - Existing programs and caller-owned inputs are never mutated.
 - semanticSpec records chart meaning.
 - graphicSpec stores fully materialized backend-neutral graphics.
@@ -75,7 +153,8 @@ are internal operations.
 - Exact program and renderer signatures: ./reference/runtime/
 - Exact ChartProgram action type: ./reference/types/
 - Browser Canvas, browser-safe SVG, Node PNG, and vector PDF share one
-  backend-neutral graphicSpec contract.
+  backend-neutral graphicSpec contract; `ggaction/animation` frames and
+  `ggaction/live` redraw consume the same graphics.
 - The package is ESM-only. Node entry points require Node.js 20 or later.
 
 
@@ -111,14 +190,36 @@ requirements after resolving each part.
 - Bounded MCP resource catalog: ./mcp-resources.json
 - Bounded MCP resource-catalog schema: ./schemas/mcp-resources.schema.json
 - Exact public ChartProgram declaration: ./types/program.d.ts
+- Revise a Chart by Appending Calls: ./revise-by-appending/
 - Tutorials: ./tutorials/
-- Polar Line and Radar Tutorial: ./tutorials/polar-lines/
+- Choose the Right Authoring Level: ./tutorials/hierarchical-authoring/
+- Horizon Chart Tutorial: ./tutorials/horizon/
+- Error Band Chart Tutorial: ./tutorials/error-band/
+- Empirical Cumulative Distribution Plots: ./tutorials/ecdf/
+- Dot, Lollipop, and Dumbbell Plots: ./tutorials/endpoint-plots/
+- Polar Lines and Radar Tutorial: ./tutorials/polar-lines/
 - Polar Arc Tutorial: ./tutorials/polar-arcs/
 - Area and Series Layout: ./tutorials/area-layout/
-- Horizon Chart Tutorial: ./tutorials/horizon/
-- Error Band Tutorial: ./tutorials/error-band/
-- Dot, Lollipop, and Dumbbell Plots: ./tutorials/endpoint-plots/
-- Empirical Cumulative Distribution Plots: ./tutorials/ecdf/
+- Draw Geometry on a Map: ./tutorials/geographic-marks/
+- Hierarchy Tutorial: ./tutorials/hierarchy/
+- Partition Tutorial: ./tutorials/partition/
+- Graph Tutorial: ./tutorials/graphs/
+- Bundle Existing Graph Edges: ./tutorials/edge-routes/
+- Draw Conserved Flows: ./tutorials/flows/
+- Draw Levels, Bands and Density: ./tutorials/contours/
+- Place Observations on a Calendar: ./tutorials/calendar/
+- Show open, high, low and close: ./tutorials/ohlc/
+- Show contributions and totals: ./tutorials/waterfall/
+- Show Width Along a Series: ./tutorials/trail/
+- Combine Values and Small Charts in a Table: ./tutorials/table/
+- Compare Ordered Stages: ./tutorials/pyramid/
+- Image Assets Tutorial: ./tutorials/image-assets/
+- Prepared Fonts Tutorial: ./tutorials/font-assets/
+- Fit Labels Inside a Fixed Canvas: ./tutorials/responsive-guides/
+- Arrange Nested Panels with Shared Guides: ./tutorials/nested-responsive/
+- Marginal Distribution Recipe: ./recipes/marginal/
+- Bullet Comparison Recipe: ./recipes/bullet/
+- Combo Chart Recipe: ./recipes/combo/
 - Horizon Chart Recipe: ./recipes/horizon/
 - Error Band Recipe: ./recipes/error-band/
 - Box Plot Recipe: ./recipes/box-plot/
@@ -136,7 +237,7 @@ requirements after resolving each part.
 - Parallel Coordinates: ./api/parallel-coordinates/
 - Canvas: ./api/canvas/
 - Source and Derived Data: ./api/data/source-and-derived/
-- Data Filtering: ./api/data/filtering/
+- Data and Mark Filtering: ./api/data/filtering/
 - Statistical Data Transforms: ./api/data/statistical-transforms/
 - Time-Unit Data Transforms: ./api/data/time-units/
 - Window Data Transforms: ./api/data/window/
@@ -154,12 +255,11 @@ requirements after resolving each part.
 - Violin Plots: ./api/violin-plots/
 - Guides: ./api/guides/
 - Titles: ./api/titles/
-- Inspect Chart Items: ./api/interaction/
-- Inspect Overlapping Chart Items: ./recipes/inspect-chart/
+- Inspect overlapping chart items: ./recipes/inspect-chart/
 - Program Composition: ./api/composition/
 - Quantitative Positions: ./api/position/quantitative/
 - Temporal Line Positions: ./api/position/temporal/
-- Ordinal Bar Positions: ./api/position/ordinal-bars/
+- Bar Positions: ./api/position/ordinal-bars/
 - Category Ordering: ./api/position/category-ordering/
 - Histogram Positions: ./api/position/histogram/
 - Ordinal Offsets: ./api/position/offsets/
@@ -168,10 +268,10 @@ requirements after resolving each part.
 - Point Appearance: ./api/appearance/point/
 - Mark Style: ./api/appearance/mark-style/
 - Position Scales: ./api/scales/position/
-- Ordinal and Dash Scales: ./api/scales/ordinal-and-dash/
+- Ordinal and Stroke Dash Scales: ./api/scales/ordinal-and-dash/
 - Continuous Color Scales: ./api/scales/continuous-color/
 - Discretized Color Scales: ./api/scales/discretized-color/
-- Missing Scale Values: ./api/scales/missing-values/
+- Scale Missing Values: ./api/scales/missing-values/
 - Coordinates: ./api/coordinates/
 - Axes: ./api/axes/
 - Grids: ./api/grids/
@@ -182,10 +282,7 @@ requirements after resolving each part.
 - Accessibility: ./accessibility/
 - Runtime and Browser Compatibility: ./compatibility/
 - Responsive Charts: ./responsive-charts/
-- Performance and Large Charts: ./performance/
 - Data Updates and Live Refresh: ./data-updates/
-- Program Inspection: ./inspection/
-- Errors and Recovery: ./errors-and-recovery/
 - Versioning and Documentation Provenance: ./versioning/
 - Fonts and Text Rendering: ./fonts/
 - TypeScript: ./typescript/
@@ -205,40 +302,14 @@ requirements after resolving each part.
 - Label Collision Layout: ./api/marks/label-layout/
 - Repair missing observations: ./recipes/repair-missing-observations/
 - Compare weighted distributions: ./recipes/compare-weighted-distributions/
-- Switch encoding modes atomically: ./recipes/switch-encoding-modes/
+- Switch encoding modes in one call: ./recipes/switch-encoding-modes/
 - Edit scales and refresh guides: ./recipes/edit-scales-and-guides/
 - Select and place final-item labels: ./recipes/edit-selected-labels/
 - Apply, override, and remove a theme: ./recipes/apply-custom-theme/
 - Revise facet source and shared guides: ./recipes/edit-facet-source/
 - Remove resources in dependency order: ./recipes/remove-dependent-resources/
-- Choose the Right Authoring Level: ./tutorials/hierarchical-authoring/
 - Authoring Conventions: ./concepts/authoring-conventions/
 - Data Grain and Statistical Policies: ./api/data/policies/
 - Choose a Chart: ./api/chart-picker/
+- Migrating to 0.0.30: ./migrating-to-0.0.30/
 - Complete Axes and Labels: ./api/axes/complete/
-- Image Assets Tutorial: ./tutorials/image-assets/
-- Prepared Fonts Tutorial: ./tutorials/font-assets/
-- Hierarchy Resources and Plots: ./api/hierarchy/
-- Hierarchy Tutorial: ./tutorials/hierarchy/
-- Graph Plots: ./api/graphs/
-- Graph Tutorial: ./tutorials/graphs/
-- Edge Routes: ./api/edge-routes/
-- Edge Route Tutorial: ./tutorials/edge-routes/
-- Partition Plots: ./api/partition/
-- Partition Tutorial: ./tutorials/partition/
-- Flow Data and Sankey Layouts: ./api/flows/
-- Draw Conserved Flows: ./tutorials/flows/
-- Geometry and Projections: ./api/geometry/
-- Contours and Two-Dimensional Density: ./api/contours/
-- Draw Levels, Bands and Density: ./tutorials/contours/
-- Fit Labels Inside a Fixed Canvas: ./tutorials/responsive-guides/
-- Calendar Plots: ./api/calendar/
-- Place Observations on a Calendar: ./tutorials/calendar/
-- Arrange Nested Panels with Shared Guides: ./tutorials/nested-responsive/
-- Draw Geometry on a Map: ./tutorials/geographic-marks/
-- Pyramid Plots: ./api/pyramid/
-- Compare Ordered Stages: ./tutorials/pyramid/
-- OHLC Plots: ./api/ohlc/
-- Show open, high, low and close: ./tutorials/ohlc/
-- Waterfall Plots: ./api/waterfall/
-- Show Contributions and Totals: ./tutorials/waterfall/

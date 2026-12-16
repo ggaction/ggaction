@@ -76,6 +76,10 @@
       "strategy": "documented-auto"
     },
     {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "omitted optional options",
       "strategy": "documented-default"
     }
@@ -146,13 +150,22 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     }
   ],
   "callPatterns": [
     "createYAxisTicks({ target?, scale?, position?, count?, rounding?, values?, color?, lineWidth? })"
   ],
   "snippet": "program.createYAxisTicks({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": Axis ticks require a supported resolved scale and Canvas bounds.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createYAxisTicks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, scale, position, count, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createyaxisticks"
 }

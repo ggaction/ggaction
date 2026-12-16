@@ -1,3 +1,4 @@
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 import { compileTypeScript } from "../support/typescript.js";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -26,7 +27,7 @@ function source() {
 test("line horizontal grids reject band positioning for every supported y role atomically", () => {
   const base = source();
   const before = JSON.stringify(base);
-  const input = JSON.stringify(rows);
+  const input = stateSnapshot(rows);
   for (const bandPosition of ["center", "boundary"]) {
     for (const y of ["y", { field: "time", fieldType: "temporal" }]) {
       assert.throws(() => base.createLinePlot({
@@ -36,8 +37,8 @@ test("line horizontal grids reject band positioning for every supported y role a
           grid: { horizontal: { bandPosition }, vertical: false }
         }
       }), /Grid bandPosition requires a band scale\./u);
-      assert.equal(JSON.stringify(base), before);
-      assert.equal(JSON.stringify(rows), input);
+      assertStateUnchanged(base, before);
+      assertStateUnchanged(rows, input);
     }
   }
 });
@@ -58,7 +59,7 @@ test("line vertical grids retain both band positioning values on categorical x",
     assert.equal(program.guideConfigs.grid.vertical.bandPosition, bandPosition);
     assert.equal(program.guideConfigs.grid.vertical.scale, "x");
     assert.ok(program.graphicSpec.objects.verticalGridLines.items.length >= rows.length);
-    assert.equal(JSON.stringify(base), before);
+    assertStateUnchanged(base, before);
   }
   const scatter = base.createScatterPlot({
     x: "x",
@@ -76,7 +77,7 @@ test("an auxiliary band scale cannot replace the line facade's horizontal grid o
   const base = source()
     .createCoordinate({ id: "main", type: "cartesian" })
     .createScale({ id: "aux", type: "band", domain: ["A", "B"], range: [210, 0] });
-  const before = JSON.stringify(base);
+  const before = stateSnapshot(base);
   for (const bandPosition of ["center", "boundary"]) {
     assert.throws(() => base.createLinePlot({
       coordinate: "main", x: "x", y: "y",
@@ -88,7 +89,7 @@ test("an auxiliary band scale cannot replace the line facade's horizontal grid o
         }
       }
     }), /Facade guide conflict: horizontal grid does not belong to this facade\./u);
-    assert.equal(JSON.stringify(base), before);
+    assertStateUnchanged(base, before);
   }
 });
 

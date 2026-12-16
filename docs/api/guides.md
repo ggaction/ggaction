@@ -5,6 +5,8 @@ title: Guides
 
 # Guides
 
+Guides are the axes, grid, and legends that explain a chart. `createGuides` adds every one the chart's encodings call for in one call.
+
 {% include chart-example.html id="histogram" lead=true %}
 
 ## At a glance
@@ -28,24 +30,24 @@ by the current semantic encodings.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGuides();
+const updated = program.createGuides();
 ```
 
 Pass child options to customize each guide:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGuides({
+const updated = program.createGuides({
   axes: {
     y: { ticksAndLabels: { count: 6 } }
   },
@@ -64,16 +66,40 @@ program.createGuides({
 | `grid` | `createGrid` options or `false` | automatic horizontal grid |
 | `legend` | `createLegend` options or `false` | automatic |
 
+An omitted branch adds only what the chart does not show, the same way for
+every kind of guide: each missing axis (x, y, theta, radius), each missing grid
+direction, and each mark's missing legend (a mark whose scale another legend
+already shows shares that legend). Guides that are shown stay as they are,
+with their edits. So after `removeXAxis()`, `removeGrid()` or
+`removeLegend()`, a plain `createGuides()` brings that guide back and touches
+nothing else. A legend removed with `removeLegend({ suppress: true })` stays
+removed. When nothing is missing, the program is returned unchanged.
+
+`removeGuides({ axes?, grid?, legend? })` is the symmetric removal: with no
+option it removes every axis, the grid and every legend; a kind named `true`
+selects only the kinds named so, and a kind named `false` is kept.
+`removeAxes()` removes every axis the chart shows (x, y, theta, radius,
+parallel). Both run each kind's own removal, so the guides stay removed
+through `editPlot` and `switchMark`, and a plain `createGuides()` brings them
+back. A chart without those guides is returned unchanged.
+
+Create actions follow the same default: omitting `guides`, or passing
+`guides: {}`, draws the guides that apply to the marks, box plots included,
+and `guides: false` draws none. Every field encoding on a channel that has a
+legend (color, stroke, a point's shape, a line's dash, size, opacity, stroke
+width) gets a legend whenever guides are on, whatever the mark, and whether
+the field was given at creation or added later with an encoder.
+
 `false` explicitly skips that guide:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGuides({ legend: false });
+const updated = program.createGuides({ legend: false });
 ```
 
 ## Explicit axis directions
@@ -85,7 +111,7 @@ Skipping a guide does not remove a guide that already exists.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -123,12 +149,12 @@ axes and grid:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createScatterPlot({ x: "Displacement", y: "Acceleration" })
   .encodeColor({ field: "Origin" })
   .createRegression()
@@ -156,12 +182,12 @@ layout through the aggregate:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `densityArea`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `densityArea` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-densityArea.createGuides({
+const updated = densityArea.createGuides({
   grid: { horizontal: {}, vertical: {} },
   legend: {
     position: "top",
@@ -186,12 +212,12 @@ a quantitative y axis, a horizontal grid, and a right-side color legend:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `groupedBars`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-groupedBars.createGuides();
+const updated = groupedBars.createGuides();
 ```
 
 The same child options remain available. For example, this changes the ordinal
@@ -199,12 +225,12 @@ labels while retaining inference for every other guide:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `groupedBars`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-groupedBars.createGuides({
+const updated = groupedBars.createGuides({
   axes: {
     x: { ticksAndLabels: { labels: { fontSize: 11 } } }
   }

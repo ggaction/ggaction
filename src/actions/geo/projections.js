@@ -1,6 +1,7 @@
+import { navigateProjection } from "./camera.js";
 import { rematerializeProjectionCoordinates } from "./closure.js";
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { ownRecord } from "../../core/ownData.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { rejectUnknownProperties } from "../../core/validation.js";
@@ -8,7 +9,7 @@ import { normalizeProjectionDefinition, projectionParameters } from "../../gramm
 import { createProjectionResource } from "../../materialization/geo/projectionResource.js";
 import { resolveProjectionResource } from "../../selectors/projections.js";
 import { resolveGeometryResource } from "../../selectors/geometry.js";
-import { findStoredResource } from "../../selectors/resources.js";
+import { findStoredResource, resolveInputReference } from "../../selectors/resources.js";
 
 const PARAMETERS = ["type", "centerDeg", "rotateDeg", "parallelsDeg", "scalePx", "translatePx", "reflectX", "reflectY", "precisionPx", "clipAngleDeg", "clipExtentPx", "fit"];
 function intent(program, args, previous) {
@@ -28,7 +29,7 @@ function intent(program, args, previous) {
   }
   if (policy !== undefined) { delete math.scalePx; delete math.translatePx; }
   const options = normalizeProjectionDefinition({ ...math, ...(policy === undefined ? {} : { fit: policy }) });
-  return { options, ...(policy === undefined ? {} : { geometry: resolveGeometryResource(program, geometryId) }) };
+  return { options, input: ref => resolveInputReference(program, ref), ...(policy === undefined ? {} : { geometry: resolveGeometryResource(program, geometryId) }) };
 }
 
 export const createProjection = /* @__PURE__ */ closedAction(
@@ -42,12 +43,12 @@ export const createProjection = /* @__PURE__ */ closedAction(
 export const editProjection = /* @__PURE__ */ closedAction(
   { op: "editProjection", description: "Revise a named projection and its explicit fit policy." }, ["target", ...PARAMETERS], function (args = {}) {
     const previous = resolveProjectionResource(this, args.target);
-    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw new TypeError("Projection edits require a nonempty patch without undefined values.");
+    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw nothingStated(new TypeError("Projection edits require a nonempty patch without undefined values."));
     const resource = createProjectionResource({ id: previous.id, revision: previous.revision + 1, ...intent(this, args, previous) });
     const next = this.editSemantic({ property: `resource[projection:${resource.id}]`, value: resource });
     return rematerializeProjectionCoordinates(next, [resource.id]);
   });
 
 export function registerProjectionActions(ProgramClass) {
-  Object.assign(ProgramClass.prototype, { createProjection, editProjection });
+  Object.assign(ProgramClass.prototype, { createProjection, editProjection, navigateProjection });
 }

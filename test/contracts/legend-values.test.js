@@ -13,6 +13,7 @@ import { renderToSVG } from "../../src/renderers/svg.js";
 import { createMockCanvasContext, findCanvasCalls } from "../support/canvas.js";
 import { assertChartProgramsEquivalent } from "../support/chart-equivalence.js";
 import { assertRenderedPNG } from "../support/png.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -123,7 +124,7 @@ test("stores exact size samples without changing the scale or mark mapping", asy
     item => item.properties.radius
   );
   [Math.sqrt(10), Math.sqrt(50), 10].forEach((expected, index) => {
-    assert.ok(Math.abs(radii[index] - expected) < 1e-10);
+    assertClose(radii[index], expected, { tolerance: 1e-10 });
   });
   assert.deepEqual(
     program.semanticSpec.scales.find(scale => scale.id === "size"),

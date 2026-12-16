@@ -189,6 +189,15 @@
     "selectMarks({ id?, target?, items: logicalKeys, empty?: none | all })"
   ],
   "snippet": "program.selectMarks({ field: \"category\", op: \"eq\", value: \"A\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": mark selection requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\": Mark selector requires exactly one of field, channel, or property.",
+      "fix": "Pass one of details.candidates (field, channel, property)."
+    }
+  ],
   "route": "/reference/actions/advanced/#selectmarks"
 }

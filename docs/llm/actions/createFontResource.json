@@ -48,18 +48,29 @@
     {
       "name": "prepared",
       "required": true,
-      "type": "PreparedFontResource<\"create\">"
+      "type": "PreparedFontResource<\"create\">",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": true,
-      "type": "string"
+      "type": "string",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "createFontResource({ prepared, requestToken })"
   ],
   "snippet": "program.createFontResource({ prepared: preparedFontCreate, requestToken: \"current\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"prepared\": Expected an authentic prepared font resource.",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createFontResource option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createfontresource"
 }

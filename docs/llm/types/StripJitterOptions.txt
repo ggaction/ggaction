@@ -1,1 +1,2 @@
 export type StripJitterOptions = StripPixelJitterOptions | StripBandJitterOptions;
+/** `createStripPlot` options, in its own words or in the shared role words. */

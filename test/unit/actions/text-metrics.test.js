@@ -7,6 +7,7 @@ import { normalizeTextMetricProfile } from "../../../src/core/textMetricProfile.
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { buildActionRelationshipPrograms } from "../../../scripts/action-relationship-source.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const empty = { schemaVersion: 1, id: "host", measurements: [] };
 const measurement = (text, width, overrides = {}) => ({ text, width,
@@ -57,7 +58,7 @@ test("profiles applied before authoring persist through title edits and Canvas r
   const q=p.editCanvas({width:520}).editTitle({text:"Alpha"});
   assert.equal((q.graphicSpec.objects.chartTitle.items?.length ?? 1),1);
   assert.equal(q.materializationConfigs.textMetrics.id,"host");
-  assert.equal(basicChart().applyTextMetrics,undefined);
+  assert.equal(hasAction(basicChart(), "applyTextMetrics"), false);
 });
 
 test("composition metrics propagate to nested children and newly replaced children", () => {
@@ -83,8 +84,8 @@ test("invalid profiles and incompatible measured layout fail atomically", () => 
     {...empty,measurements:[measurement("x",1,{fontSize:0})]},
     {...empty,measurements:[measurement("x",1,{unknown:2})]}];
   for(const profile of invalid) assert.throws(()=>p.applyTextMetrics({profile}));
-  assert.throws(()=>p.removeTextMetrics(),/active profile/);
-  const unwrapped=chart().createCanvas({width:500,height:350,margin:80}).createTitle({text:"Alpha Beta",titleStyle:{fontSize:20,fontWeight:400}});
+  assert.deepEqual(p.removeTextMetrics().graphicSpec,p.graphicSpec,"removing a profile that is not there changes nothing");
+  const unwrapped=chart().createCanvas({ layout: "strict",width:500,height:350,margin:80}).createTitle({text:"Alpha Beta",titleStyle:{fontSize:20,fontWeight:400}});
   assert.throws(()=>unwrapped.applyTextMetrics({profile:{...empty,measurements:[measurement("Alpha Beta",10000)]}}));
   assert.equal(serializeProgram(p),before);
 });
@@ -135,7 +136,7 @@ test("Full compositions adopt Basic children for measured layout without changin
   const parent=hconcat({programs:[{id:"basic",program:basic},{id:"full",program:chart().createCanvas({width:300,height:200})}]});
   const next=parent.applyTextMetrics({profile});
   assert.equal(typeof next.children.basic.removeTextMetrics,"function");
-  assert.equal(basic.applyTextMetrics,undefined);
+  assert.equal(hasAction(basic, "applyTextMetrics"), false);
   assert.equal(svg(next.children.basic),svg(basic));
   assert.equal(svg(next.removeTextMetrics()),svg(parent));
   assert.equal(next.insertCompositionChild({id:"inserted",program:basic}).children.inserted.materializationConfigs.textMetrics.id,"host");

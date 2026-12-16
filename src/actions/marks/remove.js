@@ -1,13 +1,14 @@
 import { markGraphicOwner } from "../../materialization/marks/policies.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
-import { ownedChildren, ownership } from "../../selectors/markOwners.js";
+import { markOwnedDatasets, ownedClosure, ownership, plotOwner } from "../../selectors/markOwners.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { closedAction } from "../../core/action.js";
+import { annotateError, nothingThere } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import { findSemanticScale } from "../../selectors/scales.js";
 import { findDataset } from "../../selectors/datasets.js";
-import { findLayer } from "../../selectors/layers.js";
+import { findLayer, isChartNoteLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { applyDetachedScaleRematerialization } from "../../materialization/dependencies.js";
 import { markLabelPlacementLeaderId } from "../../layout/labels.js";
 import {
@@ -35,29 +36,42 @@ function resolveOwner(program, requested) {
   if (requested !== undefined) {
     const id = validateUserId(requested, "Mark owner id");
     const layer = findLayer(program, id);
-    if (layer === undefined) throw new Error(`Unknown mark target "${id}".`);
+    if (layer === undefined) {
+      throw annotateError(new Error(`Unknown mark target "${id}".`),
+        { code: "missing-resource", resourceId: id, optionPath: "target", candidates: stable.map(candidate => candidate.id) });
+    }
     if (ownerByChild.has(id)) {
-      throw new Error(
-        `Mark "${id}" is owned by "${ownerByChild.get(id)}"; remove its stable owner.`
-      );
+      const owner = ownerByChild.get(id);
+      const regression = program.markConfigs[owner]?.regression;
+      // A regression is taken off its points by its own removal; the points stay.
+      if (regression !== undefined && [regression.bandId, regression.lineId].includes(id)) {
+        throw annotateError(new Error(
+          `Mark "${id}" is owned by "${owner}" as part of its regression. Remove the regression and keep ` +
+          `"${owner}" with removeRegression({ target: "${owner}" }).`
+        ), { code: "incompatible-resource", reason: "owned-mark", use: "removeRegression", target: owner, resourceId: id });
+      }
+      // Labels come off their mark by their own removal; any other part
+      // goes with the plot that made it.
+      const labels = isSourceOwnedText(layer);
+      const root = plotOwner(program, id);
+      throw annotateError(new Error(
+        `Mark "${id}" is owned by "${owner}"; remove its stable owner.` + (labels
+          ? ` Remove the labels and keep "${owner}" with removeMarkLabels({ target: "${id}" }).`
+          : ` Use removeMark({ target: "${root}" }) to remove the plot with its parts.`)
+      ), { code: "incompatible-resource", reason: "owned-mark", resourceId: id,
+        use: labels ? "removeMarkLabels" : "removeMark", target: labels ? id : root });
     }
     return layer;
   }
-  const current = findLayer(program, program.context.currentMark);
-  if (current !== undefined && stable.includes(current)) return current;
-  if (stable.length === 1) return stable[0];
-  if (stable.length === 0) throw new Error("removeMark requires an existing mark.");
-  throw new Error("removeMark target is ambiguous; provide target.");
-}
-
-function collectClosure(program, root) {
-  const result = [];
-  const visit = id => {
-    for (const child of ownedChildren(program, id)) visit(child);
-    if (!result.includes(id)) result.push(id);
-  };
-  visit(root);
-  return result;
+  if (stable.length === 0) throw nothingThere("removeMark requires an existing mark.");
+  // A removal is never decided by which mark was made last: without a name it
+  // takes the one mark the chart has, with what explains it, or names them.
+  const only = selectImplicitLayer(program, stable, null);
+  if (only !== undefined) return only;
+  const candidates = stable.filter(layer => !isChartNoteLayer(program, layer)).map(layer => layer.id);
+  throw annotateError(new Error(
+    `removeMark target is ambiguous; provide target (${candidates.map(id => `"${id}"`).join(" or ")}).`
+  ), { code: "ambiguous-resource", optionPath: "target", candidates });
 }
 
 function externalMarkReferences(program, ids) {
@@ -91,38 +105,10 @@ function externalMarkReferences(program, ids) {
     .map(([, reference]) => reference);
 }
 
-function ownedDerivedData(program, ids) {
-  const candidates = new Set();
-  for (const id of ids) {
-    const layer = findLayer(program, id);
-    const config = program.markConfigs[id] ?? {};
-    for (const candidate of [
-      config.errorBar?.data,
-      config.errorBand?.data,
-      config.regression?.dataId,
-      config.boxPlot?.summaryId,
-      config.boxPlot?.outlierDataId,
-      config.gradientPlot?.profileId,
-      config.violinPlot?.materialized === true ? layer?.data : undefined,
-      config.ecdfPlot?.data,
-      config.endpointPlot?.data,
-      config.statisticalReference?.dataId
-    ]) {
-      if (candidate !== undefined) candidates.add(candidate);
-    }
-    const dataset = findDataset(program, layer?.data);
-    if (dataset?.transform?.[0]?.type === "markFilter") {
-      candidates.add(dataset.id);
-    }
-  }
+export function ownedDerivedData(program, ids) {
+  const groups = ids.map(id => markOwnedDatasets(program, id));
   // Release leaf transforms before their complete-case input chain.
-  for (const id of ids) {
-    const config = program.markConfigs[id] ?? {};
-    for (const data of config.alignedPositionData ?? []) candidates.add(data);
-    for (const data of config.raincloudPlot?.ownedData ?? config.endpointPlot?.ownedData ?? []) candidates.add(data);
-    for (const data of [...(config.radarPlot?.ownedData ?? [])].reverse()) candidates.add(data);
-  }
-  return candidates;
+  return new Set([...groups.flatMap(group => group.derived), ...groups.flatMap(group => group.leaves)]);
 }
 
 function usedPositionScales(program, ids) {
@@ -220,7 +206,7 @@ function cleanupPositionGuides(program, scales) {
 // Frame-only proposal for native facade replacement. Share ownership and
 // orphan-axis rules with removeMark; no state, graphics, or children are made.
 export function previewMarkRemovalFrame(program, root) {
-  const ids = collectClosure(program, root);
+  const ids = ownedClosure(program, root);
   const scales = usedPositionScales(program, ids);
   const axis = { ...program.semanticSpec.guides.axis };
   const configs = { ...program.guideConfigs.axis };
@@ -241,7 +227,7 @@ export const removeMark = /* @__PURE__ */ closedAction(
   { op: "removeMark", description: "Remove one stable mark owner and owned state." }, OPTIONS,
   function (args = {}) {
     const owner = resolveOwner(this, args.target);
-    const ids = collectClosure(this, owner.id);
+    const ids = ownedClosure(this, owner.id);
     const external = externalMarkReferences(this, ids);
     if (external.length > 0) {
       throw new Error(
@@ -303,9 +289,18 @@ export const removeMark = /* @__PURE__ */ closedAction(
       next = next._withoutMaterializationConfig(["marks", id]);
       next = next._withoutMaterializationConfig(["jitters", id]);
       next = next._withoutMaterializationConfig(["pointPacking", id]);
+      next = next._withoutMaterializationConfig(["measureOrders", id]);
       next = next._withoutMaterializationConfig(["labelLayouts", id]);
+      next = next._withoutMaterializationConfig(["plots", id]);
     }
 
+    // What a recorded plot drew on the Canvas for itself goes with it, unless
+    // a guide owner above already took it.
+    for (const id of ids) {
+      for (const graphic of this.materializationConfigs.plots?.[id]?.graphics ?? []) {
+        if (next.graphicSpec.objects[graphic] !== undefined) next = next.editGraphics({ target: graphic, remove: true });
+      }
+    }
     next = cleanupPositionGuides(next, positionScales);
     for (const id of derived) {
       if (findDataset(next, id)?.source !== undefined) {

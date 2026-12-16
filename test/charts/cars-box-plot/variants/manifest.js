@@ -49,7 +49,8 @@ const horizontalMinmaxCallChain = `chart()
   .createBoxPlot({
     x: { field: "Horsepower" },
     y: { field: "Origin", fieldType: "nominal" },
-    whisker: { type: "minmax" }
+    whisker: { type: "minmax" },
+    guides: false
   })
   .encodeColor({
     target: "boxPlot",

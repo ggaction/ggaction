@@ -5,6 +5,8 @@ title: Coordinates
 
 # Coordinates
 
+Coordinates decide how positions are laid out: Cartesian x and y, polar angle and radius, or parallel dimensions. Position encoders create the coordinate a chart needs, so most charts never name one.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## At a glance
@@ -51,12 +53,12 @@ or attached explicitly.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createCoordinate({
+const updated = program.createCoordinate({
   id: "detail",
   type: "cartesian",
   layers: ["points"]
@@ -89,7 +91,7 @@ without changing the Canvas or its allocated plot rectangle.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "main"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "main"`.
 
 <!-- snippet-context:end -->
 
@@ -116,7 +118,7 @@ share one quantitative linear x/y scale pair:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "main"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "main"`.
 
 <!-- snippet-context:end -->
 
@@ -136,7 +138,7 @@ Use `aspect: "auto"` to remove the constraint:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `equalUnits`. Resource selectors used here: `target: "main"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `equalUnits` from that setup. It refers to `target: "main"`.
 
 <!-- snippet-context:end -->
 
@@ -154,7 +156,7 @@ extent relative to the aspect-adjusted effective bounds:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `polarProgram`. Resource selectors used here: `target: "polar"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `polarProgram` from that setup. It refers to `target: "polar"`.
 
 <!-- snippet-context:end -->
 
@@ -193,7 +195,7 @@ Full programs can remove an unattached named coordinate with an explicit ID:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -215,9 +217,10 @@ A layer cannot be silently moved from one coordinate to another, and Cartesian
 x/y cannot be mixed with Polar theta/radius. Polar point, open-line, closed
 radar, donut, rose, and radial-bar charts support theta/radius axes and grids.
 Parallel coordinates support dimension axes but do not create a Cartesian or
-Polar grid.
+Polar grid. Geo coordinates bind a projection (Full only); Cartesian, Polar and
+Parallel encodings and guides cannot attach to a Geo coordinate.
 
 ## Related
 
 [Position encodings](./position-encodings.md) · [Axes](./axes.md) ·
-[Grids](./grids.md)
+[Grids](./grids.md) · [Geometry and projections](./geometry.md)

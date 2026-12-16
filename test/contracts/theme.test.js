@@ -9,6 +9,7 @@ import { PUBLIC_CHARTS } from "../../examples/registry.js";
 import { chart, hconcat } from "../../src/index.js";
 import { chart as basicChart } from "../../src/basic.js";
 import { loadDataset } from "../support/data.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -47,7 +48,8 @@ test("publishes program theme lifecycle in runtime, types, and the Current catal
   assert.match(program, /^export type ThemeDefinition =$/m);
   assert.match(program, /^export interface ApplyThemeOptions \{$/m);
   assert.match(program, /^  applyTheme\(options: TargetedOptions<ApplyThemeOptions>\): ChartProgram;$/m);
-  assert.match(program, /^  removeTheme\(\): ChartProgram;$/m);
+  // It takes no options of its own; a scoped `target` names the views it applies to.
+  assert.match(program, /^  removeTheme\(options\?: ScopedTargetOptions\): ChartProgram;$/m);
   for (const source of [basic, rootTypes]) {
     assert.match(source, /^  ThemeName,?$/m);
     assert.match(source, /^  ThemeDefinition,?$/m);
@@ -96,13 +98,13 @@ test("publishes custom tokens and composition theme scope as current behavior", 
     frame => frame.owner
   ), ["composition:pair"]);
   assert.equal(removed.materializationConfigs.theme, undefined);
-  assert.equal(JSON.stringify(options), snapshot);
+  assertStateUnchanged(options, snapshot);
   assertEquivalentMeaning(left, unit());
 });
 
 test("rejects malformed custom theme definitions before changing state", () => {
   const source = unit();
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   for (const request of [
     { theme: { base: "light" } },
     { theme: { base: "light", tokens: {}, extra: true } },
@@ -112,7 +114,7 @@ test("rejects malformed custom theme definitions before changing state", () => {
     { theme: "light", scope: "tree" }
   ]) {
     assert.throws(() => source.applyTheme(request));
-    assert.equal(JSON.stringify(source), snapshot);
+    assertStateUnchanged(source, snapshot);
   }
 });
 

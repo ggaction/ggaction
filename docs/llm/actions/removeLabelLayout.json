@@ -61,6 +61,11 @@
     "removeLabelLayout({ target? })"
   ],
   "snippet": "program.removeLabelLayout({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeLabelLayout option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/marks/#removelabellayout"
 }

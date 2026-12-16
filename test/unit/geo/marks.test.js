@@ -10,6 +10,8 @@ import { createTransitionScene } from "../../../src/scene.js";
 import { exportAccessibleData } from "../../../src/accessibility.js";
 import { pathFillContains } from "../../../src/grammar/pathGeometry.js";
 import { geoSelectionPolicy } from "../../../src/materialization/selection/policies/geo.js";
+import { hasAction } from "../../../src/core/programActions.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const point = coordinates => ({ type: "Point", coordinates });
 const line = coordinates => ({ type: "LineString", coordinates });
@@ -51,7 +53,7 @@ test("date-line splitting and clipped hidden points retain source identities thr
   const p = base(collection(feature("seam", line([[179, 0], [-179, 0]]))), true, { scalePx: 50, translatePx: [200, 150] }).createGeoLineMark();
   assert.equal(getMarkItems(p, { target: "geo-line" }).length, 1);
   assert.equal(children(p, "geo-line").length, 2);
-  for (const part of children(p, "geo-line")) assert.ok(Math.abs(part.properties.commands[1].x - part.properties.commands[0].x) < 1);
+  for (const part of children(p, "geo-line")) assertClose(part.properties.commands[1].x, part.properties.commands[0].x, { tolerance: 1 });
   const hidden = base(collection(feature("front", point([0, 0])), feature("back", point([180, 0]))), true, { type: "orthographic", scalePx: 100, translatePx: [200, 150] }).createGeoPointMark();
   assert.deepEqual(getMarkItems(hidden, { target: "geo-point" }).map(item => item.fields.code), ["front"]);
   const sourceKeys = geoSelectionPolicy.resolveSourceItems(hidden, hidden.semanticSpec.layers[0]).map(item => item.key);
@@ -68,7 +70,7 @@ test("pixel radii remain constant while geographic radii project a spherical dis
   assert.equal(children(disk, "geo-point")[0].type, "path");
   assert.equal(pathFillContains(properties.commands, { x: 200, y: 150 }, { fillRule: properties.fillRule }), true);
   assert.equal(pathFillContains(properties.commands, { x: 250, y: 150 }, { fillRule: properties.fillRule }), false);
-  for (const command of properties.commands.filter(command => command.op !== "Z")) assert.ok(Math.abs(Math.hypot(command.x - 200, command.y - 150) - 100 * Math.sin(Math.PI / 18)) < 1e-7);
+  for (const command of properties.commands.filter(command => command.op !== "Z")) assertClose(Math.hypot(command.x - 200, command.y - 150), 100 * Math.sin(Math.PI / 18), { tolerance: 1e-7 });
   assert.equal(children(disk.editGeoPointMark({ radiusPx: 5 }), "geo-point")[0].properties.radius, 5);
   assert.throws(() => base(collection(feature("p", point([0, 0])))).createGeoPointMark({ radiusDeg: 10 }), /geographic/);
 });
@@ -140,8 +142,8 @@ test("stored geographic marks reject missing intent, incompatible geometry and m
   const saved = JSON.parse(serializeProgram(graticule)), state = decodeValue(saved.payload); delete state.semanticSpec.layers[0].geoBinding.graticule.stepDeg;
   assert.throws(() => deserializeProgram(JSON.stringify({ ...saved, payload: encodeValue(state) })), /resolved/);
   for (const args of [{ radiusPx: -1 }, { clip: "yes" }, { radiusDeg: 180 }, { radiusPx: 1, radiusDeg: 2 }, { opacity: 2 }, { coordinate: "absent" }, { geometry: "absent" }, { blend: "invalid" }, { fill: undefined }]) assert.throws(() => p.editGeoPointMark(args));
-  assert.throws(() => p.editGeoPointMark({}), /nonempty/);
-  assert.equal(typeof basic().createGeoPointMark, "undefined");
+  assert.deepEqual(p.editGeoPointMark({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  assert.equal(hasAction(basic(), "createGeoPointMark"), false);
 });
 
 test("geographic composition preserves child namespaces and rejects implicit data partitioning", () => {

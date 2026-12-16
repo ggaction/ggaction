@@ -303,7 +303,7 @@ test("validates color encoding inputs", () => {
   assert.throws(() => program.encodeColor(), /exactly one of value or field/i);
   assert.throws(
     () => program.encodeColor({ field: "missing" }),
-    /nominal value/
+    /is not a column of the data/
   );
   assert.throws(
     () => program.encodeColor({ field: "origin", fieldType: "quantitative" }),

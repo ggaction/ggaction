@@ -1,3 +1,5 @@
+import { assertConstantsUnencoded } from "../encodings/encodedProperty.js";
+import { nothingStated } from "../../core/diagnostics.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 import { validateFillPaint } from "../../grammar/paint.js";
 import { currentIntervalRoleArgs, resolveIntervalRoleScales, applyIntervalStatistics } from "../intervals/revision.js";
@@ -321,7 +323,7 @@ export const editErrorBand = /* @__PURE__ */ closedAction(
     if (!["data", "x", "y", "groupBy", "fill", "opacity", "curve",
       "statistics", "boundaries", ...STROKE_STYLE_PROPERTIES]
       .some(key => Object.hasOwn(args, key))) {
-      throw new Error("editErrorBand requires at least one change.");
+      throw nothingStated(new Error("editErrorBand requires at least one change."));
     }
     const owner = resolveOwner(this, args.target);
     const config = { ...this.markConfigs[owner.id] };
@@ -332,9 +334,7 @@ export const editErrorBand = /* @__PURE__ */ closedAction(
         delete errorBand.fill;
         config.fill = DEFAULT_COLORS.mark;
       } else {
-        if (owner.encoding?.color !== undefined) {
-          throw new Error("editErrorBand fill conflicts with a color encoding; remove the color encoding first.");
-        }
+        assertConstantsUnencoded("editErrorBand", owner, args, { fill: ["color"] });
         errorBand.fill = validateFillPaint(args.fill, "Error-band fill");
         config.fill = errorBand.fill;
       }
@@ -481,7 +481,7 @@ export const editErrorBandBoundary = /* @__PURE__ */ closedAction(
   }, BOUNDARY_EDIT_OPTIONS,
   function (args = {}) {
     if (!ERROR_BAND_BOUNDARY_OPTIONS.some(key => Object.hasOwn(args, key))) {
-      throw new Error("editErrorBandBoundary requires an appearance change.");
+      throw nothingStated(new Error("editErrorBandBoundary requires an appearance change."));
     }
     const boundary = args.boundary ?? "both";
     if (!["both", "lower", "upper"].includes(boundary)) {

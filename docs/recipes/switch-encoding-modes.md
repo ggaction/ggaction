@@ -1,9 +1,9 @@
 ---
 layout: default
-title: Switch encoding modes atomically
+title: Switch encoding modes in one call
 ---
 
-# Switch encoding modes atomically
+# Switch encoding modes in one call
 
 Switch two supported channels between field encodings and constants as one validated chart revision.
 
@@ -13,8 +13,7 @@ Switch two supported channels between field encodings and constants as one valid
 
 Use the [Getting Started browser module setup](../getting-started.md), install the full
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
-includes its data and imports. These APIs require ggaction 0.0.15 or later;
-check the [documentation version](../version.md) for release compatibility.
+includes its data and imports.
 
 Decision sequence: `createScatterPlot` creates the initial chart; the Advanced
 `encodeChannels` action batches subsequent channel changes.
@@ -24,12 +23,11 @@ Decision sequence: `createScatterPlot` creates the initial chart; the Advanced
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createEncodingModesWorkflow() {
   const before = chart()
-    .createCanvas({ width: 360, height: 280, margin: 60 })
+    .createCanvas({ width: 360, height: 280 })
     .createData({ values: [
       { x: 1, y: 4, category: "A", mass: 2 },
       { x: 3, y: 2, category: "B", mass: 8 }
@@ -63,9 +61,11 @@ The first and third panels encode outline by category and opacity by mass. The m
 
 ## Boundaries and failure behavior
 
-This uses `stroke` and `opacity`, which both accept field and constant forms. `encodeColor` accepts a field; `{ value }` is not a color-channel payload. Each channel keeps the contract of its focused action. Atomic assignment validates the final shared-scale state, rejects the entire operation on an invalid channel, and requires an explicit mark target. It is available from the full entry only.
+This uses `stroke` and `opacity`; `color` takes the same two forms, `{ field }` and `{ value }`, in `encodeChannels` and in `encodeColor`. Each channel keeps the contract of its focused action. One assignment validates the final shared-scale state, and rejects the entire operation on an invalid channel. Without `target` it encodes the mark the other encoders would; name `target` when the chart has several marks. It is available from the full entry only.
 
 ## Related
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

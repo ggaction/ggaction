@@ -97,7 +97,7 @@ test("keeps same-sign extreme histogram bin centers finite", () => {
   assert.equal(derived.xValues.every(Number.isFinite), true);
 });
 
-test("rejects incomplete encodings, invalid values, and one-point series", () => {
+test("rejects incomplete encodings and invalid values, and keeps one-point series", () => {
   assert.throws(
     () => deriveLineSeries(rows, {
       id: "trends",
@@ -110,10 +110,7 @@ test("rejects incomplete encodings, invalid values, and one-point series", () =>
     () => deriveLineSeries([{ year: "bad", value: 1 }], lineLayer()),
     /temporal string or finite timestamp/
   );
-  assert.throws(
-    () => deriveLineSeries([{ year: "2020-01-01", value: 1 }], lineLayer()),
-    /at least two aggregate points/
-  );
+  assert.equal(deriveLineSeries([{ year: "2020-01-01", value: 1 }], lineLayer()).series.length, 1);
 });
 
 test("aggregates exact numeric positions per series without implicit bins in either orientation", () => {

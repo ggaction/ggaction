@@ -41,8 +41,10 @@ For a build without browser verification, run `npm run docs:build` followed by
 
 ## Verification evidence and recovery
 
-`docs:generate` refreshes provenance, canonical program snippets, action/type and
-capability references, images with source hashes, discovery metadata, and LLM files.
+`docs:generate` (`scripts/generate-docs.js`) refreshes provenance, canonical program
+snippets, action/type and capability references, images with source hashes, discovery
+metadata, and LLM files in one process; `docs:check` reports every stale artifact in
+one pass without writing.
 `test:docs` checks sources and executes every registered tutorial/recipe. `docs:build`
 writes fresh HTML into `_site`; `test:docs:built` checks rendered links, assets, and
 metadata; `test:docs:browser` checks exact search, failure recovery, keyboard state,
@@ -55,9 +57,10 @@ Do not treat screenshots from a previous build as current evidence. If preflight
 reports only an exact-version recommendation, compatible Ruby is allowed; a missing
 runtime, unresolved bundle, or missing browser is a required dependency failure.
 
-Provenance generation reads Git history to distinguish the published baseline,
-runtime source, and example source. Use a full checkout (`git fetch --unshallow`
-for a shallow clone); the documentation CI job sets `fetch-depth: 0`. Chromium
+Provenance generation reads only checked-in files: the release contract, the
+runtime fingerprint, and the changelog's release sections. It needs no Git
+history, and generated pages link examples by release tag or `main`, never by
+commit. Chromium
 is required before the source tests because search regressions execute in a
 real browser, as well as in the later built-site checks.
 

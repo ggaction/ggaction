@@ -7,7 +7,7 @@ import { loadCars } from "../../../support/data.js";
 
 function densityArea({ densityChannel = "y", top = 130 } = {}) {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 720,
       height: 500,
       margin: { top, right: 40, bottom: 70, left: 80 }

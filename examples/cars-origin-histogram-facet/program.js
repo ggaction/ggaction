@@ -50,6 +50,9 @@ export function createCarsOriginHistogramFacet(rows) {
       padding: 14,
       guides: { legend: "shared" }
     })
+    // Each panel is 280 by 240: a size said to the facet source is the size
+    // of each cell, and the figure grows with its cells.
+    .editCanvas({ width: 280, height: 240, target: { childPath: [], facetSource: true } })
     .createTitle({
       text: "Displacement Distribution",
       subtitle: "Faceted by Origin",

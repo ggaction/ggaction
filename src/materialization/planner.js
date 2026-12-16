@@ -1,4 +1,6 @@
 import { cloneAndFreeze } from "../core/immutable.js";
+import { invokeActionStages } from "../core/action.js";
+import { drainStages } from "../core/stages.js";
 
 const STAGES = Object.freeze([
   "scales",
@@ -116,7 +118,25 @@ export function buildMaterializationPlan(stages = {}) {
   ));
 }
 
+// A plan that lays the whole chart out again for a Canvas: its scales, marks
+// and guides. How often one is applied measures what a layout costs (fitting,
+// settling, facets), independent of machine speed.
+const canvasRebuildPlans = new WeakSet();
+let canvasRebuilds = 0;
+export function markCanvasRebuildPlan(plan) {
+  canvasRebuildPlans.add(plan);
+  return plan;
+}
+export function canvasRebuildCount() {
+  return canvasRebuilds;
+}
+
 export function applyMaterializationPlan(program, plan) {
+  return drainStages(applyMaterializationPlanStages(program, plan));
+}
+
+export function* applyMaterializationPlanStages(program, plan) {
+  if (canvasRebuildPlans.has(plan)) canvasRebuilds += 1;
   const steps = deduplicateSteps(normalizeSteps(plan));
   const ownedSteps = typeof program?._withContext === "function" ? cloneAndFreeze(steps) : steps;
   let next = program;
@@ -133,7 +153,9 @@ export function applyMaterializationPlan(program, plan) {
     const current = scoped ? previous._withContext({ pendingMaterializationPlan: {
       steps: ownedSteps, next: index + 1
     } }) : previous;
-    next = step.args === undefined ? current[step.op]() : current[step.op](step.args);
+    next = yield* invokeActionStages(current, current[step.op], step.args);
+    // Each plan step is a separate stage boundary.
+    yield;
     if (scoped) {
       const { pendingMaterializationPlan: _pending, ...context } = next.context;
       if (Object.hasOwn(previous.context, "pendingMaterializationPlan")) {

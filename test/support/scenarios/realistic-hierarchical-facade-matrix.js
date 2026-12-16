@@ -327,6 +327,17 @@ function gradientPaint(index = 0) {
   };
 }
 
+function paintWitness(index) {
+  const styles = ["solid", "diagonal", "antidiagonal", "horizontal", "vertical", "cross", "dots"];
+  if (index < styles.length) return { type: "pattern", style: styles[index],
+    pitch: 64, strokeWidth: 8, phase: [4, 12], foreground: "#2563eb", background: "#dbeafe",
+    coordinateSpace: index % 2 ? "object" : "plot" };
+  if (index === styles.length) return { type: "radial-gradient", center: { x: 0.5, y: 0.5 },
+    focal: { x: 0.4, y: 0.5 }, radius: 0.7,
+    stops: [{ offset: 0, color: "#93c5fd" }, { offset: 1, color: "#2563eb" }] };
+  return gradientPaint(index);
+}
+
 function labelStyle(index) {
   return {
     offset: 10,
@@ -1062,7 +1073,9 @@ function appendRadar(program, index) {
     data: source,
     coordinate: `${suffix}-coordinate`,
     groupBy: index % 2 === 0 ? "group" : ["group"],
-    order: long ? [1, 2, 3] : ["positiveX", "positiveY", "size"],
+    // The axes listed, or sorted by a direction word.
+    order: !long ? ["positiveX", "positiveY", "size"]
+      : index % 6 === 1 ? "ascending" : index % 6 === 5 ? "descending" : [1, 2, 3],
     ...(hasColor ? { color: colorChannel(`${suffix}-color`, index, { categorical: true }) } : {}),
     strokeDash: index % 5 === 4
       ? { field: "group", fieldType: "nominal", scale: { id: `${suffix}-dash`, type: "ordinal", domain: "auto", range: "auto" } }
@@ -1172,16 +1185,20 @@ function appendRug(program, index) {
       Object.assign(guide.ticksAndLabels.labels, {
         overlap: "error", wrap: "character", maxWidth: 160, lineHeight: 16
       });
-      guide.title.rotation.unit = "radians";
     }
     if (!horizontal && index === 21 && guide.ticksAndLabels !== false) {
       Object.assign(guide.ticksAndLabels.labels, {
         overlap: "allow", wrap: "word", maxWidth: 160, lineHeight: 16
       });
-      guide.title.rotation.unit = "degrees";
     }
   }
-  return removeWitness(program.createRugPlot(currentFacadeOptionWitnesses(options,{action:"createRugPlot",index,program:program})), suffix);
+  const stated = currentFacadeOptionWitnesses(options,{action:"createRugPlot",index,program:program});
+  // A rug's title unit follows its side; these profiles state the other unit
+  // of each side, long and short, after the shared profile has spoken.
+  const unit = { 18: "radians", 26: "rad", 21: "degrees", 29: "deg" }[index];
+  const title = stated.guides?.axes?.[horizontal ? "x" : "y"]?.title;
+  if (unit !== undefined && title && typeof title === "object") title.rotation = { ...title.rotation, unit };
+  return removeWitness(program.createRugPlot(stated), suffix);
 }
 
 function appendStrip(program, index) {
@@ -1444,8 +1461,8 @@ function appendBeeswarm(program, index) {
   return removeWitness(program.createBeeswarmPlot(currentFacadeOptionWitnesses(options,{action:"createBeeswarmPlot",index,program:program})), suffix);
 }
 
-function appendRaincloud(program, index) {
-  const suffix = `matrix-raincloud-${index}`;
+function appendRaincloud(program, index, paintIndex) {
+  const suffix = `matrix-raincloud-${index}${paintIndex === undefined ? "" : `-paint-${paintIndex}`}`;
   const orientation = index % 2 === 0 ? "vertical" : "horizontal";
   const categoryScaleId = `${suffix}-category`;
   const valueScaleId = `${suffix}-value`;
@@ -1484,7 +1501,7 @@ function appendRaincloud(program, index) {
         },
         area: {
           ...strokeDetails(index),
-          ...(hasColor ? {} : { fill: gradientPaint(index) }),
+          ...(hasColor ? {} : { fill: paintIndex === undefined ? gradientPaint(index) : paintWitness(paintIndex) }),
           opacity: 0.45 + index / 100,
           stroke: "#1d4ed8",
           strokeWidth: 0.8 + index % 3 * 0.2,
@@ -1664,10 +1681,10 @@ function appendRaincloud(program, index) {
   return removeWitness(created, owner);
 }
 
-function appendArea(program, index) {
-  const suffix = `matrix-area-${index}`;
+function appendArea(program, index, paintIndex) {
+  const suffix = `matrix-area-${index}${paintIndex === undefined ? "" : `-paint-${paintIndex}`}`;
   const branch = index % 6;
-  const layout = index >= 29 && index <= 32
+  const layout = index === 42 ? "wiggle" : index >= 29 && index <= 32
     ? "overlay"
     : [0, 1, 4].includes(branch)
     ? "overlay"
@@ -1697,7 +1714,12 @@ function appendArea(program, index) {
   const xScale = `${suffix}-x`;
   const yScale = `${suffix}-y`;
   let positions;
-  if (index === 29 || index === 30) {
+  if (index === 42) {
+    positions = {
+      x: { field: "positiveX", fieldType: "quantitative", scale: numericScale(xScale, 0) },
+      y: { field: "positiveY", scale: numericScale(yScale, 0) }, baseline: 0
+    };
+  } else if (index === 29 || index === 30) {
     positions = {
       valueChannel: "y",
       x: {
@@ -1764,11 +1786,12 @@ function appendArea(program, index) {
     ...positions,
     groupBy: index % 2 === 0 ? "group" : ["group"],
     layout,
-    missing: index % 2 === 0 ? "break" : "error",
+    // Every word of a path policy: "skip" and "drop" leave the row out as "break" does.
+    missing: index % 2 === 0 ? ["break", "skip", "drop"][Math.floor(index / 2) % 3] : "error",
     color: colorChannel(`${suffix}-color`, index, { categorical: true }),
     area: {
       ...strokeDetails(index),
-      fill: index % 11 === 0 ? gradientPaint(index) : undefined,
+      fill: paintIndex === undefined ? index % 11 === 0 ? gradientPaint(index) : undefined : paintWitness(paintIndex),
       opacity: 0.2 + index / 100,
       stroke: "#2563eb",
       strokeWidth: 1,
@@ -1804,8 +1827,138 @@ function appendArea(program, index) {
   return next;
 }
 
-function appendDensity(program, index) {
-  const suffix = `matrix-density-${index}`;
+// One statistic of the authentic measure per bucket, summarized by the plot
+// itself. Two plain statistics, a quantile, both ordered picks and both
+// confidence bounds state every way a statistic is written.
+const SUMMARY_STATISTICS = Object.freeze([
+  "mean",
+  "median",
+  { op: "quantile", probability: 0.9 },
+  { op: "first", orderBy: "rowOrdinal", order: "ascending" },
+  { op: "last", orderBy: "timeTimestamp", order: "descending" },
+  { op: "ciLower", method: "normal", level: 0.9 },
+  { op: "ciUpper", method: "student-t", level: 0.95 }
+]);
+
+// Every bucket holds several observations, so each statistic is defined at
+// each position. The value runs along y for the first seven and along x after.
+function appendAreaSummary(program, ordinal) {
+  const suffix = `matrix-area-summary-${ordinal}`;
+  const index = ordinal + 2;
+  const valueChannel = ordinal < SUMMARY_STATISTICS.length ? "y" : "x";
+  const positionChannel = valueChannel === "y" ? "x" : "y";
+  const scales = { x: `${suffix}-x`, y: `${suffix}-y` };
+  const band = ordinal % 2 === 0;
+  const options = {
+    id: suffix,
+    data: "analysisRows",
+    coordinate: `${suffix}-coordinate`,
+    valueChannel,
+    [positionChannel]: {
+      field: "bucket", fieldType: band ? "nominal" : "ordinal",
+      scale: categoryScale(scales[positionChannel], ordinal, band ? "band" : "point")
+    },
+    [valueChannel]: {
+      field: "positiveY",
+      aggregate: SUMMARY_STATISTICS[ordinal % SUMMARY_STATISTICS.length],
+      scale: numericScale(scales[valueChannel], 15)
+    },
+    baseline: 0,
+    layout: "overlay",
+    missing: "error",
+    area: { fill: "#bfdbfe", opacity: 0.6, stroke: "#2563eb", strokeWidth: 1, curve: "linear" }
+  };
+  options.guides = cartesianGuides({
+    id: suffix, coordinate: `${suffix}-coordinate`, xScale: scales.x, yScale: scales.y, index,
+    hasColor: false,
+    xBand: positionChannel === "x" && band,
+    yBand: positionChannel === "y" && band,
+    xDiscrete: positionChannel === "x",
+    yDiscrete: positionChannel === "y"
+  });
+  return removeWitness(program.createAreaPlot(currentFacadeOptionWitnesses(options,{action:"createAreaPlot",index,program})), suffix);
+}
+
+function appendRadarSummary(program, ordinal) {
+  const suffix = `matrix-radar-summary-${ordinal}`;
+  const index = ordinal + 2;
+  const options = {
+    id: suffix,
+    data: "analysisRows",
+    coordinate: `${suffix}-coordinate`,
+    order: [1, 2, 3],
+    category: {
+      field: "bucket", fieldType: index % 2 === 0 ? "nominal" : "ordinal",
+      scale: categoryScale(`${suffix}-theta`, index)
+    },
+    value: {
+      field: "positiveY",
+      aggregate: SUMMARY_STATISTICS[ordinal],
+      scale: numericScale(`${suffix}-radius`, 15)
+    },
+    line: { strokeWidth: 1.5, curve: "linear", stroke: "#475569", opacity: 0.58, closed: true }
+  };
+  options.guides = polarGuides({
+    id: suffix, coordinate: `${suffix}-coordinate`,
+    thetaScale: `${suffix}-theta`, radiusScale: `${suffix}-radius`, index,
+    hasColor: false, discreteTheta: true, legendKind: "path",
+    // The radius starts at zero whatever the statistic.
+    radiusValues: [0]
+  });
+  return removeWitness(program.createRadarPlot(currentFacadeOptionWitnesses(options,{action:"createRadarPlot",index,program})), suffix);
+}
+
+// The same statistic per bucket and group cell, as a heatmap's colour. A cell
+// of one observation has no confidence bound and stays undrawn.
+function appendHeatmapSummary(program, ordinal) {
+  const suffix = `matrix-heatmap-summary-${ordinal}`;
+  return removeWitness(program.createHeatmap({
+    id: suffix,
+    data: "analysisRows",
+    coordinate: `${suffix}-coordinate`,
+    x: {
+      field: "bucket", fieldType: "ordinal",
+      scale: categoryScale(`${suffix}-x`, ordinal, "band")
+    },
+    y: {
+      field: "group", fieldType: "nominal",
+      scale: categoryScale(`${suffix}-y`, ordinal + 1, "band")
+    },
+    color: {
+      field: "positiveY", fieldType: "quantitative",
+      aggregate: SUMMARY_STATISTICS[ordinal],
+      scale: { id: `${suffix}-color`, type: "sequential", domain: "auto" }
+    },
+    rect: { stroke: "#ffffff", strokeWidth: 0.6 },
+    guides: false
+  }), suffix);
+}
+
+function appendSummaryStatisticCoverage(program) {
+  let next = program;
+  for (let ordinal = 0; ordinal < SUMMARY_STATISTICS.length * 2; ordinal += 1) {
+    try { next = appendAreaSummary(next, ordinal); } catch (error) {
+      error.message = `Summarized area ${ordinal}: ${error.message}`;
+      throw error;
+    }
+  }
+  for (let ordinal = 0; ordinal < SUMMARY_STATISTICS.length; ordinal += 1) {
+    try { next = appendRadarSummary(next, ordinal); } catch (error) {
+      error.message = `Summarized radar ${ordinal}: ${error.message}`;
+      throw error;
+    }
+  }
+  for (let ordinal = 0; ordinal < SUMMARY_STATISTICS.length; ordinal += 1) {
+    try { next = appendHeatmapSummary(next, ordinal); } catch (error) {
+      error.message = `Summarized heatmap ${ordinal}: ${error.message}`;
+      throw error;
+    }
+  }
+  return next;
+}
+
+function appendDensity(program, index, paintIndex) {
+  const suffix = `matrix-density-${index}${paintIndex === undefined ? "" : `-paint-${paintIndex}`}`;
   const grouped = index !== 0;
   const automaticBandwidth = index % 2 === 0 && (!grouped ||
     everyGroupVaries(program, "analysisRows", "group", "positiveY"));
@@ -1825,7 +1978,10 @@ function appendDensity(program, index) {
     weight: index % 2 === 0
       ? { field: "rowOrdinal", kind: "frequency" }
       : { field: "size", kind: "reliability" },
-    as: ["densityValue", "densityEstimate"],
+    // Output fields as a list, or by role in every fourth profile.
+    as: index % 4 === 1
+      ? { value: "densityValue", density: "densityEstimate" }
+      : ["densityValue", "densityEstimate"],
     densityChannel: index % 2 === 0 ? "x" : "y",
     valueScale: numericScale(`${suffix}-value`, index),
     densityScale: index === 13
@@ -1834,7 +1990,7 @@ function appendDensity(program, index) {
     ...(grouped ? { color: colorChannel(`${suffix}-color`, index, { categorical: true, layout: true }) } : {}),
     area: {
       ...strokeDetails(index),
-      fill: grouped ? undefined : gradientPaint(index),
+      fill: paintIndex === undefined ? grouped ? undefined : gradientPaint(index) : paintWitness(paintIndex),
       opacity: 0.28,
       stroke: "#2563eb",
       strokeWidth: 1,
@@ -1856,7 +2012,22 @@ function appendDensity(program, index) {
     xFormat: index === 4 ? ".1f" : "auto",
     yFormat: index === 3 ? ".1f" : "auto"
   });
-  return removeWitness(program.createDensityPlot(currentFacadeOptionWitnesses(options,{action:"createDensityPlot",index,program:program})), suffix);
+  const stated = currentFacadeOptionWitnesses(options,{action:"createDensityPlot",index,program:program});
+  // Every other triple of profiles states the same two scales in every plot's
+  // words: x and y, the density scale on the density channel. The channel
+  // follows the profile's parity, so the later ones also turn the scales'
+  // boolean policies, and each axis word meets both values of each.
+  if (Math.floor(index / 3) % 2 === 1) {
+    const { valueScale: value, densityScale: stated2, ...rest } = stated;
+    const turned = scale => index < 16 ? scale : { ...scale, clamp: !scale.clamp, reverse: !scale.reverse,
+      ...(typeof scale.nice === "boolean" ? { nice: !scale.nice } : {}) };
+    const valueScale = turned(value), density = turned(stated2);
+    const densityAlongX = stated.densityChannel === "x";
+    return removeWitness(program.createDensityPlot({ ...rest,
+      xScale: densityAlongX ? density : valueScale,
+      yScale: densityAlongX ? valueScale : density }), suffix);
+  }
+  return removeWitness(program.createDensityPlot(stated), suffix);
 }
 
 function appendHorizon(program, index, horizonGroup = "group") {
@@ -1913,8 +2084,8 @@ function appendHorizon(program, index, horizonGroup = "group") {
   return removeWitness(program.createHorizonPlot(currentFacadeOptionWitnesses(options,{action:"createHorizonPlot",index,program:program})), suffix);
 }
 
-function radialOptions(program, action, index) {
-  const suffix = `matrix-${action.replace("create", "").replace("Plot", "").toLowerCase()}-${index}`;
+function radialOptions(program, action, index, paintIndex, roleWords = false) {
+  const suffix = `matrix-${action.replace("create", "").replace("Plot", "").toLowerCase()}-${index}${paintIndex === undefined ? "" : `-paint-${paintIndex}`}${roleWords ? "-roles" : ""}`;
   const weighted = index % 2 === 0;
   const hasColor = index % 11 !== 0;
   const measured = action !== "createPiePlot";
@@ -1926,7 +2097,11 @@ function radialOptions(program, action, index) {
       field: "bucket", fieldType: index % 2 === 0 ? "nominal" : "ordinal",
       scale: pieCategoryScale(`${suffix}-theta`, index)
     },
-    ...(weighted ? { value: "positiveY", aggregate: "sum" } : { aggregate: "count" }),
+    // A measure also reads as `{ field, aggregate }`, the way a position channel states it;
+    // every other profile keeps the action's own spelling.
+    ...(weighted
+      ? index % 4 === 0 ? { value: { field: "positiveY", aggregate: "sum" } } : { value: "positiveY", aggregate: "sum" }
+      : index % 4 === 1 ? { value: { aggregate: "count" } } : { aggregate: "count" }),
     color: hasColor
       ? {
           ...colorChannel(`${suffix}-color`, index, { categorical: true }),
@@ -1955,7 +2130,7 @@ function radialOptions(program, action, index) {
         ? 0
         : index === 23 ? { value: 24, unit: "px" } : index % 3 * 0.15,
       padAngle: measured ? 0 : index % 3,
-      ...(hasColor ? {} : { fill: "#60a5fa" }),
+      ...(hasColor ? {} : { fill: paintIndex === undefined ? "#60a5fa" : paintWitness(paintIndex) }),
       opacity: 0.55 + index / 100,
       stroke: "#ffffff",
       strokeWidth: 0.8
@@ -1971,11 +2146,23 @@ function radialOptions(program, action, index) {
         radiusValues: [radialAggregateValue(program, weighted)]
       })
     : pieGuides(suffix, index, hasColor);
+  if (roleWords) {
+    // The same chart in the shared role words: the category is the angle, the
+    // measure is the radius and the statistic is the summary.
+    const statistic = options.aggregate ?? options.value.aggregate;
+    const field = typeof options.value === "string" ? options.value : options.value?.field;
+    options.theta = options.category;
+    if (field !== undefined) {
+      options.radius = index % 4 === 0 ? { field, aggregate: statistic } : field;
+    }
+    if (options.radius?.aggregate === undefined) options.summary = statistic;
+    for (const own of ["category", "value", "aggregate"]) delete options[own];
+  }
   return { suffix, options };
 }
 
-function appendRadial(program, action, index) {
-  const { suffix, options } = radialOptions(program, action, index);
+function appendRadial(program, action, index, paintIndex, roleWords) {
+  const { suffix, options } = radialOptions(program, action, index, paintIndex, roleWords);
   return removeWitness(program[action](currentFacadeOptionWitnesses(options,{action,index,program})), suffix);
 }
 
@@ -1994,8 +2181,23 @@ export function appendHierarchicalFacadeCoverage(program, { horizonGroup = "grou
       }
     }
   }
+  next = appendArea(next, 42);
+  // Add current structured-fill branches without replacing any established profile.
+  for (let paintIndex = 0; paintIndex < 9; paintIndex += 1) {
+    next = appendArea(next, 0, paintIndex);
+    next = appendDensity(next, 0, paintIndex);
+    next = appendRaincloud(next, 1, paintIndex);
+    for (const action of ["createPiePlot", "createRadialBarPlot", "createRosePlot"]) {
+      next = appendRadial(next, action, 0, paintIndex);
+    }
+  }
   for(const index of [36,37,38,39,41,43])next=appendRug(next,index);
   next = appendPaletteRangeProfiles(next, [34, 35]);
+  next = appendSummaryStatisticCoverage(next);
+  // A radial bar plot is declared through the rose plot's options, so its role
+  // words are witnessed where its own words are: a summed radius, a counted
+  // summary and a summed summary beside a plain radius.
+  for (const index of [4, 5, 6]) next = appendRadial(next, "createRadialBarPlot", index, undefined, true);
   for (const action of ["createPolarScatterPlot", "createStripPlot", "createBeeswarmPlot", "createRaincloudPlot"]) {
     next = appendFacadeLegendCombinations(next, {action,xField:"positiveX",yField:"positiveY",categoryField:"group",numberField:"rowOrdinal",
       modes: action === "createPolarScatterPlot" || action === "createRaincloudPlot" ? ["size-shape"] : ["size-shape","color-size","color-size-shape"]});

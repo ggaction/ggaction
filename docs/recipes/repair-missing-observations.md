@@ -13,8 +13,7 @@ Restore an omitted time key, impute its measure, and recompute a trailing window
 
 Use the [Getting Started browser module setup](../getting-started.md), install the full
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
-includes its data and imports. These APIs require ggaction 0.0.15 or later;
-check the [documentation version](../version.md) for release compatibility.
+includes its data and imports.
 
 Decision sequence: line chart → data transform actions → mark rebind.
 
@@ -23,8 +22,7 @@ Decision sequence: line chart → data transform actions → mark rebind.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createMissingObservationsWorkflow() {
   const rows = [{ t: 1, value: 2 }, { t: 3, value: 6 }];
@@ -39,13 +37,12 @@ export function createMissingObservationsWorkflow() {
         ] });
   }
   const before = derive(chart()
-    .createCanvas({ width: 420, height: 300, margin: 65 })
+    .createCanvas({ width: 420, height: 300 })
     .createData({ id: "raw", values: rows }), "raw", "Before")
     .createLinePlot({ id: "trend", data: "windowBefore", x: "t", y: "mean" });
-  const after = derive(before.createData({ id: "replacement", values: [
-    { t: 1, value: 4 }, { t: 3, value: 8 }
-  ] }), "replacement", "After")
-    .bindMarkData({ target: "trend", data: "windowAfter" });
+  // New rows are one appended call: completion, imputation, and the window
+  // are computed again, and the line follows them.
+  const after = before.reviseData({ values: [{ t: 1, value: 4 }, { t: 3, value: 8 }] });
   return hconcat({ programs: [
     before.createTitle({ text: "Before: moving means 2, 3, 5" }),
     after.createTitle({ text: "After: moving means 4, 5, 7" })
@@ -64,11 +61,13 @@ The source has two rows: `(t=1,value=2)` and `(t=3,value=6)`. Complete produces 
 
 ## Boundaries and failure behavior
 
-Completion adds keys; imputation fills cells and does not add rows. Each observed group/key must be unique. Linear imputation uses position distance, not index distance. Source rows are immutable. Use `reviseData` for compatible new rows and automatic dependent recomputation. The explicit replacement, derivation, and mark binding shown here is useful when restructuring dependencies. To change a transform decision on the same source, use its focused editor with `dependents: "recompute"`.
+Completion adds keys; imputation fills cells and does not add rows. Each observed group/key must be unique. Linear imputation uses position distance, not index distance. Source rows are immutable. To replace them, append one call, as the program does: `before.reviseData({ values })` computes completion, imputation, and the window again, and the line shows the moving means 4, 5, 7 without a second derivation or a mark rebind. To change a transform decision on the same source, use its focused editor with `dependents: "recompute"`.
 
-For a compatible source refresh, use `reviseData` to replay this pipeline automatically. The manual replacement steps above are useful when explicitly restructuring dependencies. See [Data updates](../data-updates.md).
+`reviseData` needs the new rows to keep the fields the pipeline reads (`t` and `value` here); rows without them are rejected and the earlier program stays valid. See [Data updates](../data-updates.md).
 
 ## Related
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

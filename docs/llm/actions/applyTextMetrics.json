@@ -57,12 +57,14 @@
     {
       "name": "prepared",
       "required": false,
-      "type": "PreparedTextMetrics | undefined"
+      "type": "PreparedTextMetrics | undefined",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": false,
-      "type": "string | undefined"
+      "type": "string | undefined",
+      "advanced": true
     },
     {
       "name": "target",
@@ -74,6 +76,15 @@
     "applyTextMetrics({ target?, profile?, prepared?, requestToken? })"
   ],
   "snippet": "program.applyTextMetrics({ profile: { schemaVersion: 1, id: \"host\", measurements: [] } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Expected authentic prepared text metrics.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown applyTextMetrics option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (profile, prepared, requestToken)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#applytextmetrics"
 }

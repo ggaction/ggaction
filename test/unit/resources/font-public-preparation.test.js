@@ -7,6 +7,7 @@ import { chart, hconcat, prepareFontResource, prepareTextMetrics } from "../../.
 import { chart as basic } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { collectResourceReferences } from "../../../src/core/resourceReferences.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const bytes = new Uint8Array(readFileSync(new URL("../../fixtures/fonts/metric-fixture.ttf", import.meta.url)));
 const expectedHash = createHash("sha256").update(bytes).digest("hex");
@@ -51,7 +52,7 @@ test("prepares exact native font widths, wraps once applied and restores without
   assert.deepEqual(restored.materializationConfigs.textMetrics, profile);
   assert.deepEqual(restored.editCanvas({ width: 520 }).graphicSpec.objects.chartTitle.items.map(item => item.properties.text), ["AB", "AB"]);
   assert.ok(collectResourceReferences(measured, { kind: "font", id: "font" }).some(ref => ref.path[0] === "textMetrics"));
-  assert.equal(basic().createFontResource, undefined);
+  assert.equal(hasAction(basic(), "createFontResource"), false);
 });
 
 test("new labels require preparation and leave exact profiles and traces unchanged", async () => {

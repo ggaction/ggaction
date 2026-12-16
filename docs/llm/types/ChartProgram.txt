@@ -1,1 +1,6 @@
-export interface ChartProgram extends RegisteredExtensionActions {}
+export interface ChartProgram extends RegisteredExtensionActions {
+  /** `hconcat({ programs: [this, ...others], ...options })`: this program first, then the others, left to right. */
+  hconcat(...entries: readonly [...CompositionProgramEntry[], Omit<CompositionOptions, "programs">] | readonly CompositionProgramEntry[]): ChartProgram;
+  /** `vconcat({ programs: [this, ...others], ...options })`: this program first, then the others, top to bottom. */
+  vconcat(...entries: readonly [...CompositionProgramEntry[], Omit<CompositionOptions, "programs">] | readonly CompositionProgramEntry[]): ChartProgram;
+}

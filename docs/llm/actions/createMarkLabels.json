@@ -157,7 +157,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "fill",
@@ -192,7 +192,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "baseline",
@@ -269,6 +269,15 @@
     "createMarkLabels({ source?, content? })"
   ],
   "snippet": "program.createMarkLabels({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"source\": createMarkLabels requires an eligible source mark; provide source explicitly.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createMarkLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, field, value, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createmarklabels"
 }

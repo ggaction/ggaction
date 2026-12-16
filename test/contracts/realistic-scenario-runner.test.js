@@ -40,6 +40,7 @@ import {
 import { releaseTidyTuesdaySourceCache } from
   "../support/datasets/tidytuesday.js";
 import { buildScenario } from "../support/scenarios/engine.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 let boundedGeneration;
 
@@ -544,14 +545,11 @@ test("isolates realistic descriptor generation in a disposable worker", async ()
   assert.equal(resources.wallTimeMs.merge > 0, true);
   assert.equal(resources.wallTimeMs.datasetGeneration > 0, true);
   assert.equal(resources.wallTimeMs.finalize > 0, true);
-  assert.equal(
-    Math.abs(resources.wallTimeMs.children - (
+  assertClose(resources.wallTimeMs.children, (
       resources.wallTimeMs.plan + resources.wallTimeMs.factorRequirements +
       resources.wallTimeMs.merge + resources.wallTimeMs.datasetGeneration +
       resources.wallTimeMs.finalize
-    )) < 1e-6,
-    true
-  );
+    ), { tolerance: 1e-6 });
 });
 
 test("isolates serial dataset execution in a bounded child process", async () => {
@@ -1572,7 +1570,7 @@ test("preserves compact generator diagnostics in a failed audit report", async t
     dataset: "tt-penguins",
     datasetIndex: 0,
     tier: "simple",
-    quota: 6,
+    quota: 5,
     produced: 1,
     schedulingIterations: 3,
     eligibleRecipeCount: 1
@@ -1699,7 +1697,7 @@ test("accepts deterministic readable PNG and compressed PDF artifact regressions
       profile: Object.freeze({ id: "decimal-object" })
     }),
     semanticFingerprint:
-      "83a502002ca7de810ef136a34c76f7d5d997a1bba473103640d15eed00983ddf"
+      "3ed05ce1dbaac5555a4cdd1ed0d23341483f8d350dcd28fb24cba49944b28171"
   });
   const outerSpace = Object.freeze({
     id: "realistic-ranked-dots-1c891ae5f0d9",

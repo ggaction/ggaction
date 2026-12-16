@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chart } from "../../../src/index.js";
 import { getErrorDetails } from "../../../src/diagnostics.js";
 import { validateConditionalDependencies, orderConditionalMarkIds } from "../../../src/materialization/conditionalState.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 // Isolate graph safety from graphics allocation. Each selection has a valid,
 // exact resource reference and reads the next mark's concrete opacity.
@@ -25,11 +26,11 @@ function chain(length) {
         : { selection }, value: { value: 0 } }], otherwise: { value: 1 }, parameterInputs: [], selectionInputs: last ? [] : [input] } } });
   }
   return { semanticSpec: { ...source.semanticSpec, layers, resources },
-    materializationConfigs: { selections }, markConfigs: {}, trace: source.trace };
+    materializationConfigs: { marks: {}, selections }, markConfigs: {}, trace: source.trace };
 }
 
 test("conditional dependency chains are bounded before recursive materialization", () => {
-  const valid = chain(64), excessive = chain(65), before = JSON.stringify(excessive);
+  const valid = chain(64), excessive = chain(65), before = stateSnapshot(excessive);
   assert.doesNotThrow(() => validateConditionalDependencies(valid));
   assert.deepEqual(orderConditionalMarkIds(valid, valid.semanticSpec.layers.map(layer => layer.id)),
     valid.semanticSpec.layers.map(layer => layer.id).reverse());
@@ -37,7 +38,7 @@ test("conditional dependency chains are bounded before recursive materialization
     const detail = getErrorDetails(error);
     return detail?.code === "resource-limit" && detail.optionPath === "conditionalDepth";
   });
-  assert.equal(JSON.stringify(excessive), before);
+  assertStateUnchanged(excessive, before);
 });
 
 test("stale conditional selection references fail even when their branch cannot execute", () => {

@@ -1,3 +1,4 @@
+import { testOutputURL } from "../../support/test-output.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
@@ -17,16 +18,19 @@ import { startStaticServer } from "../../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence } from "../../support/browser.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const directory = new URL("../../../.artifacts/test/png/charts/mark-shadows/resource-consumers/", import.meta.url);
+const directory = testOutputURL("charts/mark-shadows/resource-consumers");
 const decode = async ({ bytes }) => { const image = await loadImage(bytes); return { image, width: image.width, height: image.height, originClean: true }; };
 async function pixels(buffer) {
   const image = await loadImage(buffer), canvas = createCanvas(image.width, image.height), context = canvas.getContext("2d");
   context.drawImage(image, 0, 0); return context.getImageData(0, 0, image.width, image.height).data;
 }
 test("resource role effects match explicit concrete appearance across Canvas, SVG, PNG and PDF", async () => {
-  const server = await startStaticServer(root), browser = await chromium.launch({ headless: true });
-  const evidence = [];
+  // The server is closed even when the browser does not start: a server left
+  // listening keeps this file's process alive after its test has failed.
+  const server = await startStaticServer(root), evidence = [];
+  let browser;
   try {
+    browser = await chromium.launch({ headless: true });
     const opened = await openBrowserPage(browser, `${server.baseUrl}examples/mark-shadows/`);
     for (const name of effectConsumers) {
       console.log(`Resource effect consumer: ${name}`);

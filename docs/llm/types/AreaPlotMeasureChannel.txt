@@ -1,5 +1,6 @@
-export type AreaPlotMeasureChannel = string | { field: string; scale?: NonPointQuantitativePositionScaleOptions }
+export type AreaPlotMeasureChannel = string | { field: string; aggregate?: AggregateOperation; scale?: NonPointQuantitativePositionScaleOptions }
   | ({ scale?: NonPointQuantitativePositionScaleOptions } & (
     | { lower: string; upper: string | { datum: number } }
     | { lower: { datum: number }; upper: string }
   ));
+/** `createAreaPlot` options, in its own words or in the shared role words. */

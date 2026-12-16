@@ -173,9 +173,7 @@
       "plan": [
         {
           "id": "action.filterData",
-          "options": [
-            "id"
-          ]
+          "options": []
         },
         {
           "id": "action.createScatterPlot",
@@ -376,9 +374,7 @@
         },
         {
           "id": "action.orderCategories",
-          "options": [
-            "channel"
-          ]
+          "options": []
         }
       ],
       "unresolved": []

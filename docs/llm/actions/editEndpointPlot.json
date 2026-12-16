@@ -33,6 +33,7 @@
   ],
   "wraps": [
     "removeMark",
+    "removeScale",
     "createDumbbellPlot"
   ],
   "editableVia": [
@@ -75,7 +76,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "data",
@@ -103,6 +104,11 @@
       "type": "EndpointPlotSummary | undefined"
     },
     {
+      "name": "guides",
+      "required": false,
+      "type": "false | CartesianSeparateGuideOptions | undefined"
+    },
+    {
       "name": "start",
       "required": false,
       "type": "EndpointValueChannel | undefined"
@@ -118,6 +124,11 @@
       "type": "EndpointValueChannel | undefined"
     },
     {
+      "name": "color",
+      "required": false,
+      "type": "false | EndpointSeriesChannel | undefined"
+    },
+    {
       "name": "baseline",
       "required": false,
       "type": "number | undefined"
@@ -128,6 +139,11 @@
     "editEndpointPlot({ target?, data?, category?, value?, start?, end?, orientation?, summary?, baseline? })"
   ],
   "snippet": "program.editEndpointPlot({ value: \"updatedValue\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editEndpointPlot requires an endpoint plot.",
+      "fix": "Call details.use (createDotPlot)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editendpointplot"
 }

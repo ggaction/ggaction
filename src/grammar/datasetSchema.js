@@ -1,9 +1,10 @@
 import { inspectExpressionV2 } from "./expressionAst.js";
-import { requireStringValue as requireName } from "../core/validation.js";
+import { requireStringValue as requireName, unknownOption } from "../core/validation.js";
 import { annotateError } from "../core/diagnostics.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { requireRegressionStatisticsSource, REGRESSION_STATISTIC_FIELDS } from "./regression/statistics.js";
 import { scalarKey } from "./transformKeys.js";
+import { validateValueFormat } from "./valueFormat.js";
 
 const STORAGE_TYPES = new Set([
   "number", "string", "boolean", "array", "object", "unknown", "mixed"
@@ -11,16 +12,18 @@ const STORAGE_TYPES = new Set([
 const DECLARED_STORAGE_TYPES = new Set([
   "number", "string", "boolean", "array", "object"
 ]);
+// `title` and `format` declare how a field is shown, once, with the data:
+// axis and legend titles and value labels read them wherever they show it.
 const FIELD_KEYS = Object.freeze([
-  "name", "storageType", "nullable", "optional", "lineage"
+  "name", "storageType", "nullable", "optional", "title", "format", "lineage"
 ]);
 const SOURCE_FIELD_KEYS = Object.freeze([
-  "name", "storageType", "nullable", "optional"
+  "name", "storageType", "nullable", "optional", "title", "format"
 ]);
 
 function rejectUnknownKeys(value, keys, label) {
   const unknown = Object.keys(value).find(key => !keys.includes(key));
-  if (unknown !== undefined) throw new Error(`Unknown ${label} property "${unknown}".`);
+  if (unknown !== undefined) throw unknownOption(new Error(`Unknown ${label} property "${unknown}".`), unknown);
 }
 
 
@@ -70,11 +73,18 @@ function normalizeField(value, index, { declared = false } = {}) {
       throw new TypeError(`Dataset schema field ${index} ${key} must be a boolean.`);
     }
   }
+  if (value.title !== undefined && (typeof value.title !== "string" || value.title.trim() === "")) {
+    throw annotateError(new TypeError(`Dataset schema field ${index} title must be a non-empty string.`),
+      { code: "invalid-value", reason: "bad-value", optionPath: `schema.fields.${index}.title` });
+  }
+  if (value.format !== undefined) validateValueFormat(value.format, `Dataset schema field ${index} format`);
   return {
     name,
     storageType: value.storageType,
     nullable: value.nullable ?? false,
     optional: value.optional ?? false,
+    ...(value.title === undefined ? {} : { title: value.title }),
+    ...(value.format === undefined ? {} : { format: value.format }),
     ...(value.lineage === undefined
       ? {}
       : { lineage: normalizeLineage(value.lineage, `Dataset schema field ${index} lineage`) })
@@ -188,13 +198,19 @@ export function assertFieldsAvailable(schema, fields, { data, operation } = {}) 
   const unique = [...new Set(fields.filter(field => typeof field === "string" && field.length > 0))];
   for (const field of unique) {
     if (normalized.completeness !== "known" || schemaField(normalized, field) === undefined) {
+      // A field the rows lack is a value of the request, answered with the columns they have.
+      const columns = normalized.fields.map(entry => entry.name).filter(name => !name.startsWith("__"));
       throw annotateError(new Error(
-        `Dataset "${data ?? "unknown"}" does not contain field "${field}".`
+        `Dataset "${data ?? "unknown"}" does not contain field "${field}".` +
+        (columns.length === 0 ? "" : ` Its columns are ${columns.map(name => `"${name}"`).join(", ")}.`)
       ), {
-        code: "missing-resource",
+        code: "invalid-value",
+        reason: "field-unavailable",
         operation,
         optionPath: "field",
-        resourceId: data
+        resourceId: data,
+        field,
+        candidates: columns
       });
     }
   }
@@ -235,6 +251,7 @@ export function transformInputFields(transform) {
   else add(transform.keys);
   add(transform.weight?.field ?? transform.weight);
   add(transform.placement?.categoryField);
+  add(transform.placement?.series?.field);
   add(transform.placement?.split?.field);
   add(transform.sortBy?.map(item => item.field));
   if (transform.type === "window") {
@@ -303,7 +320,11 @@ export function deriveTransformSchema(inputSchema, transform, values, { sourceId
   }
   const definition = { ...transform, __sourceId: sourceId, __ownerId: ownerId };
   const retain = ["filter", "markFilter", "graphSubset", "sort", "computed", "timeUnit", "window", "normalize", "stack", "impute", "complete"];
-  let fields = retain.includes(transform.type) ? input.fields.map(field => ({ ...field })) : [];
+  // Computed box outliers are source observations: an empty result still has
+  // the source columns, so a dependent filter on them stays valid.
+  const sourceRows = retain.includes(transform.type) ||
+    transform.type === "boxOutlier" && transform.method !== "precomputed";
+  let fields = sourceRows ? input.fields.map(field => ({ ...field })) : [];
   const push = field => {
     if (field === undefined) return;
     fields = fields.filter(item => item.name !== field.name);
@@ -348,7 +369,8 @@ export function deriveTransformSchema(inputSchema, transform, values, { sourceId
       ...REGRESSION_STATISTIC_FIELDS.map(name => generatedField(name, "number", definition, name))
     ].filter(Boolean);
   } else if (transform.type === "regression") {
-    fields = [inheritedField(input, transform.x), inheritedField(input, transform.y)].filter(Boolean);
+    // A field fitted against itself is one column: its fit is the field.
+    fields = [...new Set([transform.x, transform.y])].map(name => inheritedField(input, name)).filter(Boolean);
     if (transform.groupBy !== undefined) fields.unshift(inheritedField(input, transform.groupBy));
     if (transform.interval !== false && transform.method !== "loess") {
       push(generatedField("__regression_ci_lower", "number", definition, "lower", [transform.x, transform.y]));
@@ -357,6 +379,7 @@ export function deriveTransformSchema(inputSchema, transform, values, { sourceId
   } else if (transform.type === "density") {
     fields = [
       ...(transform.groupBy === undefined ? [] : [inheritedField(input, transform.groupBy)]),
+      ...(transform.placement?.series === undefined ? [] : [inheritedField(input, transform.placement.series.field)]),
       ...(transform.placement?.split === undefined ? [] : [inheritedField(input, transform.placement.split.field)]),
       generatedField(transform.as[0], "number", definition, "value", [transform.field]),
       generatedField(transform.as[1], "number", definition, "density", [transform.field])

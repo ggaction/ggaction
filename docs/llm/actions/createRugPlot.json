@@ -39,7 +39,10 @@
     "editSemantic",
     "encodeAngle"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"
@@ -113,6 +116,16 @@
       "type": "\"bottom\" | \"left\" | \"right\" | \"top\""
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "RugMeasureChannel | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -123,6 +136,15 @@
     "createRugPlot({ y, edge: \"left\" | \"right\", tick?, guides? })"
   ],
   "snippet": "program.createRugPlot({ x: \"value\", edge: \"bottom\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\": createRugPlot requires exactly one of x or y.",
+      "fix": "Pass one of details.candidates (x, y)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRugPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createrugplot"
 }

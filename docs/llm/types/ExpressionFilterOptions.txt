@@ -7,3 +7,8 @@ export type ExpressionFilterOptions = {
   predicate?: never;
   range?: never;
 };
+/**
+ * A condition on a field written in the words of a selector of drawn items
+ * (filterMarks, highlightMarks). Every action that takes a condition reads
+ * these and the row-filter words (`oneOf`, `noneOf`, `range`, `predicate`) alike.
+ */

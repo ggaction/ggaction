@@ -17,6 +17,7 @@ import {
   createCarsViolinValues,
   prepareViolinCars
 } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const cars = loadCars();
 
@@ -59,7 +60,7 @@ test("builds symmetric full violins inside their category bands", () => {
     const right = [...path.points.slice(80)].reverse();
     assert.equal(left.length, right.length);
     for (let index = 0; index < left.length; index += 1) {
-      assert.ok(Math.abs((center - left[index].x) - (right[index].x - center)) < 1e-9);
+      assertClose((center - left[index].x), (right[index].x - center), { tolerance: 1e-9 });
       assert.equal(left[index].y, right[index].y);
     }
     assert.equal(path.points.every(point =>

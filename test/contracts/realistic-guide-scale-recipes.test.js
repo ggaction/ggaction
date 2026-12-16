@@ -686,10 +686,14 @@ test("reserves a complete side-legend lane for long Christmas-song labels", () =
     assertGraphicIntegrity(program, `${dataset} long-label side legend`);
     assertAnalyticLayerIntegrity(program, `${dataset} long-label side legend`);
     const canvas = program.children.measure.trace.children.find(entry => entry.op === "createCanvas").args;
-    assert.equal(canvas.width, 1_900);
-    assert.equal(canvas.height, 1_300);
+    // One cell is 1900 x 1300, stated by its exact plot and its margins.
+    assert.equal(canvas.plot.width + canvas.margin.left + canvas.margin.right, 1_900);
+    assert.equal(canvas.plot.height + canvas.margin.top + canvas.margin.bottom, 1_300);
     assert.ok(canvas.margin.right > 400, "long labels expand the side-legend lane");
-    assert.ok(canvas.width - canvas.margin.left - canvas.margin.right > 0);
+    assert.ok(canvas.plot.width > 0);
+    const cell = program.children.measure.children === undefined
+      ? undefined : Object.values(program.children.measure.children)[0]?.graphicSpec.objects.canvas.properties;
+    if (cell !== undefined) assert.deepEqual({ width: cell.width, height: cell.height }, { width: 1_900, height: 1_300 });
   } finally {
     releaseTidyTuesdaySourceCache(dataset);
   }

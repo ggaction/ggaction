@@ -31,7 +31,8 @@
     "H0"
   ],
   "wraps": [
-    "removeTitle",
+    "editCanvas",
+    "editFacetSource",
     "encodeX"
   ],
   "editableVia": [
@@ -39,7 +40,8 @@
     "editFacetHeaders",
     "editFacetScales",
     "editFacetGuides",
-    "editCompositionLayout"
+    "editCompositionLayout",
+    "removeFacet"
   ],
   "supports": {
     "entryPoints": [
@@ -144,6 +146,15 @@
     "repeatCharts({ channel, fields, id?, target?, columns?, gap?, align?, padding? })"
   ],
   "snippet": "program.repeatCharts({ channel: \"x\", fields: [\"sales\", \"profit\"] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"channel\": repeatCharts channel must be \"x\", \"y\", \"theta\", \"r\", or one parallelDimension.",
+      "fix": "Pass one of details.candidates (channel, fields)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown repeatCharts option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, channel, fields, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#repeatcharts"
 }

@@ -1,8 +1,11 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { assertFacadeBindingFrame } from "../charts/frame.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 
 import { findDataset } from "../../selectors/datasets.js";
 import { findSemanticScale } from "../../selectors/scales.js";
+import { typedPosition } from "../distributions/fieldTypes.js";
 import { normalizeEncoding } from "../charts/shared.js";
 import {
   GRADIENT_PLOT_OPTIONS,
@@ -28,24 +31,25 @@ export const createGradientPlot = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const id = resolveGradientPlotId(this, args.id);
     const source = resolveGradientSourceLayer(this, args.target);
-    const data = args.data ?? source?.data ?? this.context.currentData ??
+    const data = args.data ?? source?.data ?? currentDataId(this) ??
       (this.semanticSpec.datasets.length === 1
         ? this.semanticSpec.datasets[0].id
         : undefined);
     if (findDataset(this, data) === undefined) {
       throw new Error("createGradientPlot requires data or one inferable dataset.");
     }
+    const rows = findDataset(this, data);
     const positions = normalizeGradientPositionTypes(
-      resolveGradientPosition(args.x, "x") ?? source?.encoding?.x,
-      resolveGradientPosition(args.y, "y") ?? source?.encoding?.y
+      typedPosition(rows, resolveGradientPosition(args.x, "x") ?? source?.encoding?.x, "createGradientPlot x"),
+      typedPosition(rows, resolveGradientPosition(args.y, "y") ?? source?.encoding?.y, "createGradientPlot y")
     );
     if (
       positions.x !== undefined && positions.y !== undefined &&
       positions.orientation === undefined
     ) {
-      throw new Error(
+      throw annotateError(new Error(
         "createGradientPlot requires one categorical axis and one quantitative axis."
-      );
+      ), { code: "invalid-value", candidates: ["x", "y"] });
     }
     const density = resolveGradientDensity(args.density);
     const width = resolveGradientWidth(args.width);

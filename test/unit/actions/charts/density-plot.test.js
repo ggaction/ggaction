@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveStoredSelection } from "../../../../src/materialization/selection/state.js";
 import { rows } from "../../../../examples/density-plot/data.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const base = (values = rows) => chart().createCanvas({ width: 1000, height: 700, margin: 150 })
   .createData({ id: "source", values });
@@ -21,19 +22,21 @@ test("completes the shortest density with one ungrouped baseline profile and no 
   assert.equal(p.semanticSpec.guides.legend, undefined);
   assert.deepEqual(Object.keys(p.semanticSpec.guides.grid), ["horizontal"]);
   assert.deepEqual({ semantic: source.semanticSpec, graphic: source.graphicSpec, trace: source.trace }, before);
-  assert.equal(typeof basicChart().createDensityPlot, "undefined");
+  assert.equal(hasAction(basicChart(), "createDensityPlot"), false);
 });
 
 const invalid = [
-  {}, { field: "" }, { field: "missing" }, { field: "value", source: "source" },
-  { field: "value", placement: { type: "baseline" } }, { field: "value", x: "value" },
+  {}, { field: "" }, { field: "missing" }, { field: "value", data: "source", source: "source" },
+  { field: "value", placement: { type: "baseline" } }, { field: "value", x: "group" },
   { field: "value", groupBy: [] }, { field: "value", groupBy: "missing" },
-  { field: "value", color: false }, { field: "value", color: "group" },
+  // A colour field with no grouping is not here: it names the series (mark-label-defaults.test.js).
+  // Nor is `color: false`: it asks for no series (series-false.test.js).
   { field: "value", groupBy: "group", color: "value" },
   { field: "value", groupBy: "group", color: { field: "group", fieldType: "quantitative" } },
   { field: "value", groupBy: "group", color: { field: "group", layout: "stack" } },
   { field: "value", groupBy: "group", color: "group", area: { fill: "red" } },
-  { field: "value", bandwidth: 0 }, { field: "value", bandwidth: null },
+  // `bandwidth: null` is not here: null resets to "auto" (option-neighbouring-words.test.js).
+  { field: "value", bandwidth: 0 },
   { field: "value", steps: 1 }, { field: "value", extent: [6, 0] },
   { field: "value", kernel: "invalid" }, { field: "value", normalization: "invalid" },
   { field: "value", densityChannel: "z" }, { field: "value", as: ["same", "same"] },

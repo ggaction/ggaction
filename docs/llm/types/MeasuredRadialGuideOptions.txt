@@ -3,3 +3,4 @@ export type MeasuredRadialGuideOptions = {
   grid?: false | CategoricalPolarGridOptions;
   legend?: false | PieLegendOptions;
 };
+/** `createRosePlot` options, in its own words or in the shared role words. */

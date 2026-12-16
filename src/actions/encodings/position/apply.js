@@ -94,7 +94,8 @@ function applyPositionWeight(
   aggregate,
   weight
 ) {
-  const histogram = channel === "x" && bin !== undefined;
+  // A binned position (x or y) carries the weight of the rows it bins.
+  const histogram = bin !== undefined;
   const arcSum = channel === "theta" && aggregate === "sum";
   if (!histogram && !arcSum) {
     return previous?.weight === undefined

@@ -38,7 +38,11 @@
     "encodeY",
     "encodePointRadius"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"
@@ -74,7 +78,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "id",
@@ -109,7 +113,7 @@
     {
       "name": "point",
       "required": false,
-      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
+      "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
     },
     {
       "name": "guides",
@@ -132,6 +136,31 @@
       "type": "false | StripBandJitterOptions | StripPixelJitterOptions | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -142,6 +171,15 @@
     "createStripPlot({ x, y, color?, size?, shape?, point?, jitter?, guides? })"
   ],
   "snippet": "program.createStripPlot({ x: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"x\": createStripPlot requires x.",
+      "fix": "Pass one of details.candidates (x)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createStripPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createstripplot"
 }

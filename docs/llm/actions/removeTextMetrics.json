@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "core",
   "summary": "Remove the active profile and rematerialize with deterministic width estimates.",
-  "signature": "removeTextMetrics(): ChartProgram;",
+  "signature": "removeTextMetrics(options?: ScopedTargetOptions): ChartProgram;",
   "intents": [
     "remove text metrics",
     "remove",
@@ -20,7 +20,9 @@
       "existing measured text widths"
     ],
     "owns": [],
-    "idOptions": []
+    "idOptions": [
+      "target"
+    ]
   },
   "authoringRoles": [
     "H3"
@@ -33,7 +35,12 @@
     ]
   },
   "units": [],
-  "inference": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
   "completionRequirements": {
     "state": "contextual",
     "requires": [
@@ -41,11 +48,22 @@
     ],
     "allowsEmpty": false
   },
-  "options": [],
-  "callPatterns": [
-    "removeTextMetrics()"
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "ActionTargetList | ScopedActionTarget | undefined"
+    }
   ],
-  "snippet": "program.removeTextMetrics()",
-  "errors": [],
+  "callPatterns": [
+    "removeTextMetrics({ target? })"
+  ],
+  "snippet": "program.removeTextMetrics({})",
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\": removeTextMetrics does not accept options.",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removetextmetrics"
 }

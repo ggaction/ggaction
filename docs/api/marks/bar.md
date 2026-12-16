@@ -24,7 +24,7 @@ This heading shows common options. For the full callable contract and all branch
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
+> **Runnable complete example.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
 
 <!-- snippet-context:end -->
 
@@ -41,8 +41,8 @@ width determine the final rectangle count and geometry.
 
 Creation-time `fill`, `opacity`, `stroke`, `strokeWidth`, `cornerRadius`, `lineCap`,
 `lineJoin`, and `miterLimit` use the same
-validation and persistent materialization config as `editBarMark`. Constant
-fill conflicts with a later field-driven color encoding.
+validation and persistent materialization config as `editBarMark`. A later
+field-driven color encoding replaces the constant fill.
 
 A positive `cornerRadius` rounds all four corners of every final bar and is
 clamped independently to half that bar's smaller side. Stacked and grouped
@@ -56,12 +56,12 @@ width; call `encodeBarWidth` only to override it:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeX({ field: "year", fieldType: "ordinal" })
   .encodeY({ field: "perc", aggregate: "mean" })
   .encodeBarWidth({ band: 0.72 });
@@ -83,12 +83,12 @@ This heading shows common options. For the full callable contract and all branch
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.editBarMark({
+const updated = program.editBarMark({
   opacity: 0.8,
   stroke: "#111827",
   strokeWidth: 1.5
@@ -102,8 +102,10 @@ Endpoints use normalized item-local coordinates; ordered stops must have offsets
 from zero to one. This works in creation, `bar.fill` facade options, and edits,
 including rounded bars and later resizing.
 
-The current or only bar is inferred when `target` is omitted. Constant fill
-conflicts with field-driven color, while opacity and outline remain editable.
+The current or only bar is inferred when `target` is omitted. A constant fill
+said after a field-driven color replaces it: every bar takes the fill and the
+color encoding and its legend are removed. Opacity and outline are edited
+independently of color.
 Geometry and semantic aggregation are unchanged and appearance is reapplied
 after Canvas or scale rematerialization.
 

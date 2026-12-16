@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { encodeValue, decodeValue } from "../../../src/persistence/codec.js";
 import { resolveLayoutResource } from "../../../src/selectors/layouts.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const nodes = [{ key: "a", parent: null, value: 1 }, { key: "b", parent: "a", value: 2 }];
 const source = () => chart().createData({ id: "nodes", values: nodes, keyField: "key" })
@@ -27,7 +28,7 @@ test("public graph layouts store resolved intent and restore exact results for a
     assert.deepEqual(deserializeProgram(serializeProgram(after)).semanticSpec, after.semanticSpec);
   }
   assert.equal(serializeProgram(before), snapshot);
-  assert.equal(typeof basicChart().layoutGraph, "undefined");
+  assert.equal(hasAction(basicChart(), "layoutGraph"), false);
 });
 
 test("layout edits retain method and merge options while graph revisions refresh each dependent layout once", () => {
@@ -70,7 +71,6 @@ test("invalid graph layouts and stale dependent coordinates fail without state o
     () => before.layoutGraph({ id: "fixed", method: "circular" }),
     () => before.layoutGraph({ id: "invalid", method: "fixed", options: { positions: positions.slice(0, 1) } }),
     () => before.layoutGraph({ id: "invalid", method: "force", options: undefined }),
-    () => before.editLayout({}),
     () => before.editLayout({ options: {} }),
     () => before.editLayout({ options: undefined }),
     () => before.editLayout({ options: { positions: undefined } }),

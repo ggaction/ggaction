@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { linearPathCommands } from "../../../support/path.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { year: "2021-01-01", value: 10 },
@@ -213,20 +214,21 @@ test("validates aggregate line y requirements", () => {
     "mean"
   );
   assert.deepEqual(aggregateYPartial.graphicSpec.objects.trends.items, []);
-  const beforeInvalidType = JSON.stringify(aggregateYPartial);
+  const beforeInvalidType = stateSnapshot(aggregateYPartial);
+  // A type the values do not have names the row that does not fit.
   assert.throws(
-    () => aggregateYPartial.encodeX({ field: "year" }),
+    () => aggregateYPartial.encodeX({ field: "year", fieldType: "quantitative" }),
     /Field "year" must contain a finite number at row 0/
   );
-  assert.equal(JSON.stringify(aggregateYPartial), beforeInvalidType);
+  assertStateUnchanged(aggregateYPartial, beforeInvalidType);
   const temporal = aggregateYPartial.encodeX({ field: "year", fieldType: "temporal" });
   assert.equal(temporal.semanticSpec.layers[0].encoding.x.fieldType, "temporal");
   assert.equal(temporal.graphicSpec.objects.trends.items[0].properties.commands.length, 2);
-  assert.throws(
-    () => createXEncodedLine([{ year: "2020-01-01", value: 1 }]).encodeY({
-      field: "value",
-      aggregate: "mean"
-    }),
-    /at least two aggregate points/
-  );
+  // A field named without a type takes the type of its values: dates lie on a time axis.
+  const inferred = aggregateYPartial.encodeX({ field: "year" });
+  assert.equal(inferred.semanticSpec.layers[0].encoding.x.fieldType, "temporal");
+  assertEquivalentMeaning(inferred.graphicSpec, temporal.graphicSpec);
+  // One aggregate point is a series of one point: a path with a single M command.
+  const single = createXEncodedLine([{ year: "2020-01-01", value: 1 }]).encodeY({ field: "value", aggregate: "mean" });
+  assert.deepEqual(single.graphicSpec.objects.trends.items.map(item => item.properties.commands.length), [1]);
 });

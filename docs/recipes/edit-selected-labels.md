@@ -13,22 +13,20 @@ Label only the largest final aggregates, place labels outside bar ends, and appl
 
 Use the [Getting Started browser module setup](../getting-started.md), install the full
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
-includes its data and imports. These APIs require ggaction 0.0.15 or later;
-check the [documentation version](../version.md) for release compatibility.
+includes its data and imports.
 
-Decision sequence: bar facade → final-item selection and placement → collision policy.
+Decision sequence: bar plot → final-item selection and placement → collision policy.
 
 ## Complete program
 
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createSelectedLabelsWorkflow() {
   const before = chart()
-    .createCanvas({ width: 420, height: 320, margin: 70 })
+    .createCanvas({ width: 420, height: 320 })
     .createData({ values: [
       { category: "A", value: 2 }, { category: "A", value: 3 },
       { category: "B", value: 9 }, { category: "C", value: 7 }
@@ -66,3 +64,5 @@ Selectors operate on final items after aggregation and filtering. Placement foll
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

@@ -20,10 +20,72 @@ export function validateMarkLabelNormalization(normalizeBy) {
   return normalizeBy;
 }
 
+// What a label shows when its author names no content: a bar or sector its
+// value, a path (line, area, trail) the series it draws, any other mark the
+// quantity it is placed by (y when both positions are quantities), and a cell
+// placed by two categories the quantity it is shaded by. A path with no series
+// shows the quantity at its end, summarized or not. A summarized position of
+// any other mark has no single row to read, so it keeps the explicit-field
+// requirement.
+const PATH_MARKS = Object.freeze(["line", "trail", "area"]);
+const SERIES_CHANNELS = Object.freeze(["color", "stroke", "fill", "group", "detail"]);
+
+export function defaultMarkLabelContent(source) {
+  const type = source?.mark?.type;
+  if (type === "bar" || type === "arc") return { content: "value" };
+  const fieldOf = channel => {
+    const encoding = source?.encoding?.[channel];
+    return typeof encoding?.field === "string" ? encoding : undefined;
+  };
+  if (PATH_MARKS.includes(type)) {
+    // One label per series: a position along the path is not what it stands for.
+    const series = SERIES_CHANNELS.map(fieldOf).find(encoding => encoding !== undefined);
+    if (series !== undefined) return { field: series.field };
+  }
+  // A path reads a summarized position where it ends; a row mark has no row to read it from.
+  const quantity = encoding => encoding?.fieldType === "quantitative" &&
+    (encoding.aggregate === undefined || PATH_MARKS.includes(type));
+  const measures = ["y", "x"].map(fieldOf).filter(quantity);
+  if (measures.length > 0) return { field: measures[0].field };
+  const shade = ["color", "fill", "size"].map(fieldOf).find(quantity);
+  return shade === undefined ? { content: "value" } : { field: shade.field };
+}
+
+// The axis an area's band is thick along: the one it has both ends of, else
+// the category it is centred on (a violin), else y (a density curve).
+export function areaBandAxis(source) {
+  const encoding = source?.encoding ?? {};
+  if (encoding.x2 !== undefined) return "x";
+  if (encoding.y2 !== undefined) return "y";
+  return ["nominal", "ordinal"].includes(encoding.x?.fieldType) && encoding.y?.fieldType === "quantitative" ? "x" : "y";
+}
+
+// Where an inferred label sits so that it does not cover its mark: above a
+// point, after the end of a path. Bars and sectors keep the centered default.
+export function defaultMarkLabelOffset(source) {
+  const type = source?.mark?.type;
+  if (type === "line" || type === "trail") return { align: "left", dx: 6 };
+  // An area ends where its independent axis does: to the right of a band
+  // drawn along x, above one drawn along y.
+  if (type === "area") {
+    return areaBandAxis(source) === "y" ? { align: "left", dx: 6 } : { align: "center", baseline: "bottom", dy: -6 };
+  }
+  if (type === "point") return { baseline: "bottom", dy: -6 };
+  // A rule is a thin line at its quantity; its label is anchored at the end
+  // of the line and continues it: after a level line, under an upright one.
+  if (type === "rule") {
+    return source.encoding?.y?.fieldType === "quantitative"
+      ? { align: "left", baseline: "middle", dx: 4 }
+      : { align: "center", baseline: "top", dy: 3 };
+  }
+  return {};
+}
+
 export function normalizeMarkLabelContent(source, { content, normalizeBy }) {
   validateMarkLabelContent(content);
   if (!["bar", "arc"].includes(source?.mark?.type)) {
-    throw new Error("Semantic text content requires a Bar or Arc source; use field or value for other marks.");
+    throw new Error("Semantic text content requires a Bar or Arc source; use field or value for other marks." +
+      (source?.mark?.type === undefined ? "" : ` This ${source.mark.type} mark has no single quantity to show.`));
   }
   if (content !== "share" && normalizeBy !== undefined) {
     throw new Error("Text normalizeBy is only supported with share content.");
@@ -48,9 +110,10 @@ export function normalizeMarkLabelContent(source, { content, normalizeBy }) {
 function itemValue(source, item) {
   if (source.mark.type === "bar") {
     if (resolveBarGrain(source) === BAR_GRAINS.histogram) {
-      const measure = source.encoding.y;
+      const { category: binned, measure: measured } = resolveBarChannels(source);
+      const measure = source.encoding[measured];
       if (measure.aggregate !== "count") return aggregateRows(item.members, measure.field, measure.aggregate);
-      const weight = source.encoding.x.weight;
+      const weight = source.encoding[binned].weight;
       if (weight === undefined || item.members.length === 0) return item.members.length;
       const weighted = readStatisticalWeights(item.members, weight, "Histogram label");
       return statisticalWeightTotal(
@@ -80,14 +143,16 @@ function categoryValue(source, item) {
     // Describe the semantic bin, independently of stacking/reversal and its
     // concrete pixel width. Suppress binary floating-point boundary artifacts.
     const boundary = value => String(Number(value.toPrecision(12)));
-    return `${boundary(item.channels.x)}–${boundary(item.channels.x2)}`;
+    const binned = resolveBarChannels(source).category;
+    return `${boundary(item.channels[binned])}–${boundary(item.channels[`${binned}2`])}`;
   }
   return item.channels[source.mark.type === "arc" ? "theta" : resolveBarChannels(source).category];
 }
 
 function categoryKey(source, item) {
+  const binned = resolveBarChannels(source)?.category;
   return JSON.stringify(resolveBarGrain(source) === BAR_GRAINS.histogram
-    ? [item.channels.x, item.channels.x2]
+    ? [item.channels[binned], item.channels[`${binned}2`]]
     : [categoryValue(source, item)]);
 }
 

@@ -47,7 +47,7 @@ test('gradient, opacity, and fused blocks record actual removed ownership',()=>{
     .createLegend({channels:['color','opacity']});
   const q=p.removeLegend({channels:['color'],suppress:true});
   assert.deepEqual(channels(auto(q)),['opacity']);
-  const combined=base().encodeShape({target:'plot',field:'g'}).encodeSize({target:'plot',field:'g',fieldType:'nominal'})
+  const combined=base().removeLegend().encodeShape({target:'plot',field:'g'}).encodeSize({target:'plot',field:'g',fieldType:'nominal'})
     .createLegend({channels:['size','shape'],combine:'size-shape'});
   const removed=combined.removeLegend({channels:['shape'],suppress:true});
   assert.deepEqual([...removed.guideConfigs.suppressedLegends.plot.channels].sort(),['shape','size']);
@@ -84,7 +84,9 @@ test('explicit child targets isolate deletion and survive composition rematerial
 
 test('invalid requests reject atomically and mark removal clears suppression',()=>{
   const p=auto(base()), snapshot=serializeProgram(p);
-  for(const args of [{suppress:'yes'},{suppress:true,channels:[]},{suppress:true,channels:['size']},{suppress:true,target:'missing'}]) assert.throws(()=>p.removeLegend(args));
+  for(const args of [{suppress:'yes'},{suppress:true,channels:[]},{suppress:true,target:'missing'}]) assert.throws(()=>p.removeLegend(args));
+  // A channel that has no legend has nothing to remove.
+  assert.deepEqual(p.removeLegend({suppress:true,channels:['size']}).guideConfigs,p.guideConfigs);
   assert.deepEqual(serializeProgram(p),snapshot);
   const q=p.removeLegend({suppress:true});
   assert.equal(q.removeMark({target:'plot'}).guideConfigs.suppressedLegends?.plot,undefined);

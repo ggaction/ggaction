@@ -6,6 +6,7 @@ import {renderToSVG} from '../../src/renderers/svg.js';
 import {renderToPNGBuffer} from '../../src/renderers/png.js';
 import {renderToPDFBuffer} from '../../src/renderers/pdf.js';
 import {serializeProgram,deserializeProgram} from '../../src/persistence.js';
+import { assertClose } from "../support/numeric-assertions.js";
 
 const recipes = {
   wedge: {area: Math.sqrt(3)/4, vertices: [[0,-2/Math.sqrt(3)],[-.25,1/Math.sqrt(3)],[.25,1/Math.sqrt(3)]]},
@@ -40,12 +41,12 @@ for(const shape of ['wedge','arrow']) {
    assert.equal(actual.length,expected.length);
    actual.forEach((c,i)=>{
     assert.equal(c.op,expected[i].op);
-    if(c.op!=='Z') for(const key of ['x','y']) assert.ok(Math.abs(c[key]-expected[i][key])<1e-11);
+    if(c.op!=='Z') for(const key of ['x','y']) assertClose(c[key], expected[i][key], { tolerance: 1e-11 });
    });
-   assert.ok(Math.abs(polygonArea(actual)-area)<1e-9);
+   assertClose(polygonArea(actual), area, { tolerance: 1e-9 });
    if(shape==='arrow' && area>0 && angle===0) {
     const ys=actual.filter(c=>c.op!=='Z').map(c=>c.y);
-    assert.ok(Math.abs((Math.max(...ys)+Math.min(...ys))/2-100)<1e-12);
+    assertClose((Math.max(...ys)+Math.min(...ys))/2, 100, { tolerance: 1e-12 });
    }
   }
  });

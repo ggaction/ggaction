@@ -153,6 +153,15 @@
     "createHorizontalGrid({ scale?, coordinate?, target?, strokeDashMap?, alongOffset?, zIndex?, bandPosition?, count? })"
   ],
   "snippet": "program.createHorizontalGrid({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": horizontal grid requires a y encoding or bound Cartesian axis.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createHorizontalGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createhorizontalgrid"
 }

@@ -28,10 +28,14 @@ function validateMarginValue(value, key) {
   validateNonNegativeFinite(value, `Canvas margin.${key}`);
 }
 
+// `"auto"` is the margin the default layout starts from and grows to hold the
+// guides, for the whole Canvas or for one side.
 export function normalizeMargin(margin, base = DEFAULT_MARGIN) {
+  if (margin === "auto") return DEFAULT_MARGIN;
   if (Number.isFinite(margin)) {
     if (margin < 0) {
-      throw new RangeError("Canvas margin must not be negative.");
+      throw annotateError(new RangeError("Canvas margin must not be negative."),
+        { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
     }
 
     return cloneAndFreeze({
@@ -43,26 +47,29 @@ export function normalizeMargin(margin, base = DEFAULT_MARGIN) {
   }
 
   if (!isPlainObject(margin)) {
-    throw new TypeError("Canvas margin must be a number or a plain object.");
+    throw annotateError(new TypeError('Canvas margin must be a number, "auto" or a plain object.'),
+      { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
 
   const keys = Object.keys(margin);
 
   if (keys.length === 0) {
-    throw new TypeError("Canvas margin object must contain at least one side.");
+    throw annotateError(new TypeError("Canvas margin object must contain at least one side."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "margin", candidates: [...MARGIN_KEYS] });
   }
 
   for (const key of keys) {
     if (!MARGIN_KEYS.includes(key)) {
-      throw new Error(`Unknown canvas margin option "${key}".`);
+      throw annotateError(new Error(`Unknown canvas margin option "${key}". It takes ${MARGIN_KEYS.join(", ")}.`),
+        { code: "invalid-option", reason: "unknown-option", optionPath: `margin.${key}`, candidates: [...MARGIN_KEYS] });
     }
 
-    validateMarginValue(margin[key], key);
+    if (margin[key] !== "auto") validateMarginValue(margin[key], key);
   }
 
   return cloneAndFreeze({
     ...base,
-    ...margin
+    ...Object.fromEntries(Object.entries(margin).map(([key, value]) => [key, value === "auto" ? DEFAULT_MARGIN[key] : value]))
   });
 }
 
@@ -89,11 +96,13 @@ export function validateCanvasState({ width, height, background, margin, plotBor
   }
 
   if (margin.left + margin.right >= width) {
-    throw new RangeError("Canvas horizontal margins must be smaller than width.");
+    throw annotateError(new RangeError(`Canvas horizontal margins must be smaller than width. ${margin.left} + ${margin.right} ` +
+      `leave no plot in ${width}.`), { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
 
   if (margin.top + margin.bottom >= height) {
-    throw new RangeError("Canvas vertical margins must be smaller than height.");
+    throw annotateError(new RangeError(`Canvas vertical margins must be smaller than height. ${margin.top} + ${margin.bottom} ` +
+      `leave no plot in ${height}.`), { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
   if (plotBorder !== false && plotBorder.lineWidth >= Math.min(
     width - margin.left - margin.right, height - margin.top - margin.bottom
@@ -154,12 +163,39 @@ export function resolveCanvasOverflow(bounds, canvas) {
     ? cloneAndFreeze(overflow) : undefined;
 }
 
+// Room is only short when there is a Canvas and the guide has a place: no
+// Canvas, or bounds that are not numbers, is no layout's to make room for, and
+// is said as what it is rather than as a guide that does not fit.
 export function canvasOverflowError(message, bounds, canvas) {
+  if (!canvas || ![canvas.width, canvas.height].every(value => Number.isFinite(value) && value > 0)) {
+    return annotateError(new Error(`${message} The chart has no Canvas with a positive finite width and height to place it in.`),
+      { code: "missing-resource", reason: "missing-resource", resourceId: "canvas" });
+  }
+  if (!Array.isArray(bounds) || bounds.some(item => !item ||
+    ![item.left, item.right, item.top, item.bottom].every(Number.isFinite) || item.left > item.right || item.top > item.bottom)) {
+    return annotateError(new Error(`${message} Its extent did not resolve to finite bounds, so it cannot be placed.`),
+      { code: "invalid-value", reason: "bad-value" });
+  }
   const error = new Error(message);
   const overflow = resolveCanvasOverflow(bounds, canvas);
-  return overflow === undefined ? error : annotateError(error, {
+  // Inside the Canvas but short of margin: still a guide-space failure.
+  return overflow === undefined ? annotateError(error, { reason: "guide-space" }) : annotateError(error, {
     reason: "canvas-overflow", canvasOverflow: overflow
   });
+}
+
+// A layout that lacks room says so in one shape, so a Canvas that may adopt
+// measured layout makes the room or grows instead of refusing. `plotShortfall`
+// is how much wider and taller the plot has to be, when the layout measured it.
+export function layoutSpaceError(error, plotShortfall) {
+  return annotateError(error, { reason: "guide-space", ...(plotShortfall === undefined ? {} : { plotShortfall: {
+    width: Math.max(0, plotShortfall.width ?? 0), height: Math.max(0, plotShortfall.height ?? 0)
+  } }) });
+}
+
+// Two guides drawn over each other: the layout lacks the room to part them.
+export function guideCollisionError(error) {
+  return annotateError(error, { reason: "guide-collision" });
 }
 
 // Exact inner dimensions opt in to domain-owned automatic guide margins.
@@ -170,7 +206,27 @@ export function resolveCanvasPlot(args, previous) {
   validatePositiveFinite(plot.width, "Canvas plot width");
   validatePositiveFinite(plot.height, "Canvas plot height");
   if (Object.hasOwn(args, "width") || Object.hasOwn(args, "height")) {
-    throw new Error("Canvas plot dimensions cannot be combined with fixed outer dimensions.");
+    throw annotateError(new Error("Canvas plot dimensions cannot be combined with fixed outer dimensions: give the plot " +
+      "size (plot: { width, height }) or the Canvas size (width, height), not both."),
+    { code: "invalid-option", reason: "bad-option", optionPath: "plot", candidates: ["plot", "width", "height"] });
   }
   return cloneAndFreeze(plot);
+}
+
+// A Canvas the layout sizes has whole pixels a side, never fewer than it needs:
+// page and raster output cannot draw a fraction of one.
+export function wholePixels(extent) {
+  return Math.abs(extent - Math.round(extent)) < 1e-9 ? Math.round(extent) : Math.ceil(extent);
+}
+
+// The Canvas around an exact plot is the plot and its margins, rounded up to
+// whole pixels so every renderer can draw it. What rounding adds joins the
+// right and bottom margins: the plot stays exactly the size its author gave.
+export function exactPlotCanvas(plot, margin) {
+  const width = wholePixels(plot.width + margin.left + margin.right), height = wholePixels(plot.height + margin.top + margin.bottom);
+  return { width, height, margin: {
+    ...margin,
+    right: margin.right + (width - plot.width - margin.left - margin.right),
+    bottom: margin.bottom + (height - plot.height - margin.top - margin.bottom)
+  } };
 }

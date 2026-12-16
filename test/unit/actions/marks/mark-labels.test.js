@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [{ category: "A", value: 2 }, { category: "B", value: 6 }];
 function base() { return chart().createCanvas({ width: 480, height: 360, margin: 50 }).createData({ values: rows }); }
@@ -39,7 +40,9 @@ test("semantic, raw and constant content use the existing text encoding owner", 
     [{ value: "label" }, ["label", "label"]]
   ]) assert.deepEqual(texts(bars().createMarkLabels(options)), expected);
   const point = base().createPointMark().encodeX({ field: "value" }).encodeY({ field: "value" });
-  assert.throws(() => point.createMarkLabels(), /Bar or Arc/);
+  // With no content named, a point shows the quantity it is placed by.
+  assert.deepEqual(texts(point.createMarkLabels(), "point-labels"), ["2", "6"]);
+  assert.throws(() => point.createMarkLabels({ content: "value" }), /Bar or Arc/);
   assert.deepEqual(texts(point.createMarkLabels({ field: "category" }), "point-labels"), ["A", "B"]);
 });
 
@@ -73,11 +76,11 @@ test("label layout is opt-in, lower edits replay it and removal releases its own
   const source = bars();
   assert.deepEqual(source.createMarkLabels({ layout: false }).graphicSpec, source.createMarkLabels().graphicSpec);
   const args = { content: "share", format: ".0%", layout: { axis: "y", leader: { strokeWidth: 2 } }, fontSize: 16 };
-  const original = JSON.stringify(args);
+  const original = stateSnapshot(args);
   const p = source.createMarkLabels(args);
-  assert.equal(JSON.stringify(args), original);
+  assertStateUnchanged(args, original);
   assert.deepEqual(p.trace.children.at(-1).children.map(child => child.op), ["createTextMark", "encodeText", "layoutLabels"]);
-  const resized = p.editCanvas({ width: 600 }).editTextMark({ target: "barPlot-labels", rotation: 10 })
+  const resized = p.editCanvas({ width: 600 }).editTextMark({ target: "barPlot-labels", rotation: { value: 10, unit: "degrees" } })
     .encodeText({ target: "barPlot-labels", content: "value", format: ".0f" });
   assert.deepEqual(texts(resized), ["2", "6"]);
   assert.equal(resized.materializationConfigs.labelLayouts["barPlot-labels"].axis, "y");
@@ -91,9 +94,9 @@ test("label layout is opt-in, lower edits replay it and removal releases its own
 
 test("invalid facade options, content, styles and nested layout fail without state or trace changes", () => {
   const source = bars();
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   for (const options of [
-    { data: "data" }, { text: "alias" }, { target: "barPlot" }, { source: "missing" }, { id: null },
+    { data: "data" }, { text: "alias" }, { source: "missing" }, { id: null },
     { field: "value", content: "value" }, { value: "", layout: {} }, { content: "unknown" },
     { normalizeBy: "category" }, { content: "share", normalizeBy: "rows" }, { format: ".13f" },
     { field: "missing" }, { fontSize: -1 }, { opacity: 2 }, { layout: true }, { layout: null },
@@ -101,7 +104,7 @@ test("invalid facade options, content, styles and nested layout fail without sta
     { layout: { leader: { strokeWidth: -1 } } }, { layout: { unknown: 1 } }
   ]) {
     assert.throws(() => source.createMarkLabels(options), undefined, JSON.stringify(options));
-    assert.equal(JSON.stringify(source), snapshot);
+    assertStateUnchanged(source, snapshot);
   }
   assert.throws(() => base().createMarkLabels(), /eligible source/);
   const two = source.createBarPlot({ id: "other", x: "category", y: "value", guides: false })

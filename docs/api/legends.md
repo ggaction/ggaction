@@ -5,6 +5,10 @@ title: Legends
 
 # Legends
 
+A legend explains what color, size, shape, stroke width, or opacity means in the
+chart. Plots add one when a channel shows a field; `createLegend` adds one,
+`editLegend` moves or restyles it, and `removeLegend` takes it away.
+
 {% include chart-example.html id="density" lead=true %}
 
 <div class="docs-concept-flow" role="img" aria-label="Legend creation reads resolved encodings and scales, chooses a symbol recipe, and writes concrete guide graphics">
@@ -25,9 +29,8 @@ title: Legends
 | Focused edits | `editLegendLabels({ fontSize: 11 })` | Same target inference as `editLegend` | One legend component rematerialized |
 | `removeLegend` | `removeLegend({ channels: ["size"] })` | Existing legend owner; omitted channels remove all | Selected complete blocks removed |
 
-Legends are inferred from final mark encodings and materialized as concrete
-graphics. Start with the family that matches the encoded channel and use the
-editing page when changing an existing guide.
+A legend follows the channels its marks encode. Start with the family that matches
+the encoded channel and use the editing page when changing an existing guide.
 
 Right and left legends start at the top of the actual plot, excluding the chart title.
 The complete legend includes its visible title, symbols, labels, and optional border.
@@ -47,18 +50,55 @@ Use the optional singular `channel` on `editLegend` or a focused editor to selec
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```js
 // Fragment: program already owns color and opacity legends for one point mark.
-program.editLegendLabels({ channel: "opacity", fontSize: 10 });
+const updated = program.editLegendLabels({ channel: "opacity", fontSize: 10 });
 ```
 
 This changes only the selected block. It preserves sibling typography and sample values. Specify `target`
 when more than one mark owns legends. Singular `channel` cannot accompany plural `channels`, which replaces
-whole-target content, or whole-group `blockLayout`/`at` controls.
+whole-target content, or whole-group `blockLayout`/`at` controls: these are refused with
+`code: "invalid-option"`, `reason: "group-placement"` and `use: "editLegend"`. Leave out `channel` to
+place the whole legend, or give the block an edge or corner of its own with `position`.
+
+A layout request without `channel` or `channels` (`position`, `layout`, `align`, `direction`, `columns`,
+`offset`, `titlePosition`, `itemGap`, `rowPadding`, `titlePadding`) lays out every block of the target, so
+`editLegend({ position: "top" })` moves a colour legend and a separate shape legend together. A size block
+that follows its categorical sibling records that placement too, so it stays there when the sibling is
+removed. Any other
+change on a target with several categorical blocks names its block: it is refused with
+`code: "invalid-option"`, `optionPath: "channels"`, the block channels as `candidates` and
+`use: "editLegendBlock"`.
+
+## Removing a block
+
+`removeLegend({ channels })`, `removeEncoding` and `editPlot({ color: false })` take a block away, and
+the blocks that remain are laid out as if it had never been there: a size block where it would stand
+alone, a gradient plot's density legend back beside the plot rather than beyond the removed hue legend.
+
+A whole-plot `removeLegend()` is remembered as the plot's decision: a later
+field encoding, `editPlot` or `switchMark` (between polar and Cartesian kinds
+too) draws no legend until `createLegend` makes one again. Removing some
+blocks with `channels`, or a block that goes with its encoding, decides
+nothing about the plot's other legends. A legend that a new field encoding
+brings joins the mark's legends on the edge they share, or in a group placed
+with `at`, and stands beside the plot as usual when that place cannot hold it.
+
+## Combining existing blocks
+
+`createLegend({ combine })` on a mark whose legend already explains some of the combined channels
+changes that legend the way `editLegend({ combine })` does, on the edge the blocks share: `"size-shape"` moves shape out of a
+color/shape block and size out of its own block into one fused block, `"color-size"` joins an existing
+color legend with size, and `"separate"` splits a combined block. A create never leaves an earlier block
+beside a new one that explains the same channel; a block a combined block already explains is revised,
+not drawn twice. With `"size-shape"`, `channels` must include `shape` and `size`; other listed channels
+keep blocks of their own. Options a block does not have (`gradient` or `count` on a categorical block,
+`representation` without continuous color, `values` on a target with several blocks) are refused with
+`code: "invalid-option"`, `reason: "block-option"` and the option in `optionPath`.
 
 ## Fine positioning
 
@@ -66,7 +106,7 @@ Keep an edge anchor while adjusting its position with `editLegend` or `editLegen
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Import chart from ggaction. This complete example includes two observations, an explicit color legend and sufficient margins. Keep the returned shifted program to render the revised position.
+> **Runnable complete example.** Import chart from ggaction. This complete example includes two observations, an explicit color legend and sufficient margins. Keep the returned shifted program to render the revised position.
 
 <!-- snippet-context:end -->
 
@@ -133,7 +173,7 @@ compositions and saved programs preserve it, and fitting uses the shifted concre
 
 Continuous color legends support point, aggregate-bar, and rect marks. Continuous
 stroke legends support every stroke-capable mark at its documented item/series grain. Field
-Opacity legends support Point and Line; discretized color legends support Point, aggregate Bar, and Rect. Interactive legends are unsupported.
+Opacity legends support Point and Line; discretized color legends support Point, aggregate Bar, and Rect. Static rendering adds no legend behavior; to select or hide categories by clicking a legend, use a `legend` binding in [`ggaction/interaction`](interaction.md#hide-and-restore-categories-from-a-legend) or `addLegendToggle` in [live charts](live.md).
 Combined point-series and size legends support every edge. Continuous size
 blocks sample the domain; discrete size blocks show every interval.
 Side positions stack the blocks; horizontal positions place them in rows. A left block must
@@ -147,7 +187,7 @@ gradient, and order are unsupported; edit quantitative mapping through `editScal
 Continuous size, opacity, stroke-width, color-symbol and color/stroke-gradient legends accept `values` for exact
 ascending samples. Exact values must fit the effective domain and cannot be
 combined with `count`; use `editLegend({ values: "auto" })` to return to the
-remembered automatic sample count. Automatic samples retain exact domain endpoints, so rounding cannot extrapolate opacity beyond its range. For a gradient tick selection, use
+remembered automatic sample count. Automatic samples retain exact domain endpoints, so rounding cannot extrapolate opacity beyond its range. The tick labels a gradient picks for itself never run together: on a short or crowded gradient the ones that would collide are left out with their ticks, the two ends first to stay, and evenly on a linear scale. Labels you list with `values` are always drawn. For a gradient tick selection, use
 `editLegend({ channel: "color", values: [40, 60, 80] })` on an existing matching
 scale. Use `editLegendBlock()` for sampled blocks, order, title, labels, spacing,
 and supported symbol appearance when a target has multiple blocks.
@@ -169,12 +209,12 @@ an existing item-based legend:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.editLegendLayout({ rowPadding: 7, titlePadding: 20 });
+const updated = program.editLegendLayout({ rowPadding: 7, titlePadding: 20 });
 ```
 
 {% include chart-example.html id="legend-content-spacing" %}
@@ -248,7 +288,7 @@ For one Cartesian point layer, `combine: "color-size-shape"` combines interval c
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Standalone ES module with ggaction installed.
+> **Runnable complete example.** Standalone ES module with ggaction installed.
 
 <!-- snippet-context:end -->
 

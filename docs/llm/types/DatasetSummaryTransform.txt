@@ -4,6 +4,6 @@ export interface DatasetSummaryTransform {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
-  empty?: "null" | "identity";
+  missing?: "error" | "drop" | MissingDropWord;
+  empty?: "null" | "identity" | "omit";
 }

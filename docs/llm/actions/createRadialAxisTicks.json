@@ -137,6 +137,15 @@
     "createRadialAxisTicks({ scale?, coordinate?, target?, color?, lineWidth?, length?, count?, values? })"
   ],
   "snippet": "program.createRadialAxisTicks({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createRadialAxisTicks requires a stored radius encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadialAxisTicks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, angle, count, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createradialaxisticks"
 }

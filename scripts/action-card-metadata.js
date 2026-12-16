@@ -1,8 +1,22 @@
+import { chart } from "../src/index.js";
+import { getErrorDetails } from "../src/diagnostics.js";
+import { PLOT_KINDS } from "../src/actions/charts/plotKinds.js";
+import { isPlotCreator } from "../src/actions/charts/plotRecord.js";
 import { SCALE_OPTION_UNITS } from "../src/grammar/scales/types.js";
 
 const ROLE_ORDER = Object.freeze(["H0", "H1", "H2", "H3", "H4"]);
+// One meaning per tag; the reference prints it beside every tag it assigns.
+export const AUTHORING_ROLE_MEANINGS = Object.freeze({
+  H0: "complete chart or composed structure",
+  H1: "statistical or composite task",
+  H2: "new data, mark, encoding, scale, or coordinate part",
+  H3: "Canvas, presentation, guide, or change to an existing part",
+  H4: "extension primitive"
+});
 
 const analysisChartNames = new Set([
+  "createTablePlot",
+  "createTrailPlot",
   "createWaterfallPlot",
   "createOHLCPlot",
   "createPyramidPlot",
@@ -23,6 +37,8 @@ const analysisChartNames = new Set([
   "createTreemapPlot"
 ]);
 const analysisChartEditorNames = new Set([
+  "editTablePlot",
+  "editTrailPlot",
   "editPyramidPlot",
   "editCalendarPlot",
   "editEndpointPlot",
@@ -40,8 +56,9 @@ const coreH3Names = new Set([
   "editGeoJoinData",
   "editGeoLODData",
   "editProjection",
+  "navigateProjection",
   "editGeometryData",
-  "editEdgeRoute",
+  "editEdgeRoute", "applyGraphEdgeRoutesUpdate",
   "editContourData", "editInferredGraphData", "editFlowData", "editGraphData", "applyDataUpdate", "createImageResource", "replaceImageResource", "createFontResource", "replaceFontResource", "removeResource",
   "applyTextMetrics",
   "removeTextMetrics",
@@ -73,9 +90,9 @@ const explicitFacadeEditors = Object.freeze({
   createECDFPlot: ["editECDFPlot"],
   createRaincloudPlot: ["editRaincloudPlot"],
   createRadarPlot: ["editRadarPlot"],
-  facet: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout"],
-  facetGrid: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout"],
-  repeatCharts: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout"]
+  facet: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout", "removeFacet"],
+  facetGrid: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout", "removeFacet"],
+  repeatCharts: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout", "removeFacet"]
 });
 
 const explicitLifecycleEditors = Object.freeze({
@@ -85,19 +102,27 @@ const explicitLifecycleEditors = Object.freeze({
   editGeoPointMark: ["editGeoPointMark", "removeMark"],
   createGeoLineMark: ["editGeoLineMark", "removeMark"],
   editGeoLineMark: ["editGeoLineMark", "removeMark"],
+  createGeoAnnotation: ["editGeoAnnotation", "removeMark"],
+  editGeoAnnotation: ["editGeoAnnotation", "removeMark"],
   createGraticule: ["editGraticule", "removeMark"],
   editGraticule: ["editGraticule", "removeMark"],
   createProjection: ["editProjection", "removeResource"],
   editProjection: ["editProjection", "removeResource"],
+  navigateProjection: ["editProjection", "navigateProjection"],
   createGeometryData: ["editGeometryData", "removeResource"],
   editGeometryData: ["editGeometryData", "removeResource"],
   createGeoLODData: ["editGeoLODData", "removeResource"],
   editGeoLODData: ["editGeoLODData", "removeResource"],
+  createGeoRouteData: ["editGeoRouteData", "removeResource"],
+  editGeoRouteData: ["editGeoRouteData", "removeResource"],
   createGeoJoinData: ["editGeoJoinData", "removeResource"],
   editGeoJoinData: ["editGeoJoinData", "removeResource"],
   bundleGraphEdges: ["editEdgeRoute", "removeResource"],
   editEdgeRoute: ["editEdgeRoute", "removeResource"],
+  applyGraphEdgeRoutesUpdate: ["applyGraphEdgeRoutesUpdate", "editEdgeRoute", "removeResource"],
   createCalendarLayout: ["editLayout", "removeResource"],
+  createTablePlot: ["editTablePlot", "removeMark"],
+  createTrailPlot: ["editTrailPlot", "removeMark"],
   createWaterfallPlot: ["editWaterfallPlot", "removeMark"],
   createOHLCPlot: ["editOHLCPlot", "removeMark"],
   createPyramidPlot: ["editPyramidPlot", "removeMark"],
@@ -156,7 +181,12 @@ const explicitLifecycleEditors = Object.freeze({
   highlightMarks: ["removeMarkHighlight"],
   encodePointRadius: ["removePointRadius"],
   encodePathOrder: ["removePathOrder"],
+  switchCategoryMark: ["switchCategoryMark", "removeMark"],
+  editPlot: ["editPlot", "switchMark", "removeMark"],
+  switchMark: ["switchMark", "editPlot", "removeMark"],
   orderCategories: ["removeCategoryOrder"],
+  createRegression: ["editRegression", "removeRegression"],
+  editRegression: ["editRegression", "removeRegression"],
   editEndpointPlot: ["editEndpointPlot"],
   editECDFPlot: ["editECDFPlot"],
   editRadarPlot: ["editRadarPlot"],
@@ -205,10 +235,12 @@ const logicalPixelNames = new Set([
 
 const countNames = new Set(["count", "columns", "bands", "steps", "maxBins", "precision"]);
 const emptyResultActions = new Set([
+  "createGeoAnnotation", "editGeoAnnotation",
   "createGeoLODData", "editGeoLODData",
   "createGeoJoinData", "editGeoJoinData",
+  "createGeoRouteData", "editGeoRouteData",
   "createGeometryData", "editGeometryData",
-  "bundleGraphEdges", "editEdgeRoute",
+  "bundleGraphEdges", "editEdgeRoute", "applyGraphEdgeRoutesUpdate",
   "createCalendarLayout", "createCalendarPlot", "editCalendarPlot",
   "createContourData", "createDensityContourData", "editContourData", "createContourMark", "editContourMark",
   "createFlowData", "editFlowData", "layoutFlow", "createFlowNodes", "editFlowNodes", "createFlowLinks", "editFlowLinks",
@@ -245,13 +277,25 @@ function operation(name) {
     : name.match(/^[a-z]+/)?.[0] ?? "";
 }
 
+// Options an ordinary request never states: each is a value another call hands
+// over, or a policy whose default is what a chart author wants. Cards mark
+// them `advanced`; describeAction lists them only when the call states one.
+export const ADVANCED_OPTIONS = Object.freeze({
+  prepared: "the result of the matching prepare* function",
+  requestToken: "the token the matching prepare* call was given",
+  dependents: "what happens to data and marks derived from the edited dataset (default: recompute)",
+  sourceBinding: "whether the regression refits when its points change (default from the stated options)",
+  population: "which rows a statistic reads (default: the bound data)",
+  scaleDomain: "which rows a hidden category keeps in the scale domain"
+});
+
 export function authoringRoles(action) {
   if (action.layer === "primitive") return ["H4"];
   const roles = [];
   if (action.domain === "charts") {
     if (action.name.startsWith("create")) roles.push("H0");
     if (analysisChartNames.has(action.name) || analysisChartEditorNames.has(action.name)) roles.push("H1");
-    if (action.name.startsWith("edit")) roles.push("H3");
+    if (action.name.startsWith("edit") || ["switchCategoryMark", "switchMark"].includes(action.name)) roles.push("H3");
   } else if (action.domain === "composition") {
     roles.push(h0CompositionNames.has(action.name) ? "H0" : "H3");
   } else if (action.domain === "statistics") {
@@ -265,7 +309,8 @@ export function authoringRoles(action) {
     roles.push("H2");
     if (action.name.startsWith("edit") || action.name.startsWith("remove")) roles.push("H3");
   } else if (action.domain === "core") {
-    roles.push(coreH3Names.has(action.name) ? "H3" : "H2");
+    // A change to an existing part is H3 in every domain; creating a part is H2.
+    roles.push(coreH3Names.has(action.name) || /^(?:edit|remove|revise|apply|replace|navigate|fit)[A-Z]/.test(action.name) ? "H3" : "H2");
   } else if (["axes", "grid", "legend_and_title", "mark-selection"].includes(action.domain)) {
     roles.push("H3");
   } else {
@@ -280,9 +325,90 @@ function referencedUpdateActions(action, actionNames) {
     .filter(name => actionNames.has(name));
 }
 
+const redrawablePlotCreators = new Set(Object.values(PLOT_KINDS).map(kind => kind.action));
+
+// The library's own rules, not a list kept here: every plot creator leaves a
+// record that editPlot revises, and a plot whose kind is in the kind registry
+// can be redrawn as another kind by switchMark.
+function plotEditors(name) {
+  if (!isPlotCreator(name)) return [];
+  // removeMark({ target }) removes a plot with every part and dataset it made.
+  return redrawablePlotCreators.has(name) ? ["editPlot", "switchMark", "removeMark"] : ["editPlot", "removeMark"];
+}
+
 export function editableVia(action, actionNames) {
-  if (explicitFacadeEditors[action.name]) return explicitFacadeEditors[action.name];
+  // A plot with a lifecycle of its own keeps the editors that lifecycle names.
   if (explicitLifecycleEditors[action.name]) return explicitLifecycleEditors[action.name];
+  return unique([...plotEditors(action.name), ...kindEditors(action, actionNames)]);
+}
+
+// Refusals of the two actions that revise any plot, each with the recovery its
+// structured details name. Read them with getErrorDetails(error).
+const revisionErrors = Object.freeze({
+  editPlot: [
+    {
+      error: 'code "incompatible-resource", reason "no-such-role" or "single-orientation": the plot kind does not take the option at details.optionPath.',
+      fix: "Drop that option, or use an option of the action that created the plot."
+    },
+    {
+      error: 'code "missing-resource": the chart has no plot, or target names none.',
+      fix: "Call the action in details.use to create a plot, or pass a target from details.candidates."
+    }
+  ],
+  switchMark: [
+    {
+      error: 'code "invalid-option" at details.optionPath "to": the kind is not one switchMark draws.',
+      fix: "Use a kind from details.candidates."
+    },
+    {
+      error: 'reason "not-a-total": the new kind shows parts of a whole and the current statistic does not add up.',
+      fix: 'Repeat the call with aggregate from details.candidates, for example switchMark({ to: "pie", aggregate: "sum" }).'
+    }
+  ]
+});
+
+// The refusals an action gives when it is called the way a first attempt is
+// written: on a chart with only Canvas and data, on a bar chart, and with an
+// option it does not take. Each is read from the action itself, with the
+// structured way on its details carry. Two at most, those with a way on first.
+const probeRows = Object.freeze([{ c: "a", g: "x", v: 1, u: 2 }, { c: "b", g: "y", v: 3, u: 4 }]);
+let probeCharts;
+function observedRefusals(name) {
+  probeCharts ??= (() => {
+    const empty = chart().createCanvas().createData({ id: "d", values: probeRows });
+    return [empty, empty.createBarPlot({ id: "bars", x: "c", y: "v" })];
+  })();
+  const seen = new Map();
+  for (const [program, options] of [[probeCharts[0], {}], [probeCharts[1], {}], [probeCharts[1], { unknownOption: 1 }]]) {
+    if (typeof program[name] !== "function") return [];
+    let details;
+    try { program[name](options); continue; } catch (error) {
+      details = { ...getErrorDetails(error), message: String(error?.message ?? "").split(/(?<=[.:])\s/u)[0].slice(0, 110) };
+    }
+    if (details?.reason === undefined || details.code === "action-failed" || details.code === "unsupported-request") continue;
+    const key = `${details.code}/${details.reason}`;
+    if (seen.has(key)) continue;
+    seen.set(key, details);
+  }
+  const ranked = [...seen.values()].sort((left, right) =>
+    Number(right.use !== undefined) - Number(left.use !== undefined) ||
+    Number(left.reason === "unknown-option") - Number(right.reason === "unknown-option"));
+  return ranked.slice(0, 2).map(details => ({
+    error: `code "${details.code}", reason "${details.reason}"${details.optionPath === undefined ? "" : ` at "${details.optionPath}"`}${
+      details.operation !== undefined && details.operation !== name ? ` (from ${details.operation})` : ""}: ${details.message}`.slice(0, 220),
+    fix: (details.use !== undefined ? `Call details.use (${details.use})${details.candidates?.length ? " on one of details.candidates" : ""}.`
+      : details.candidates?.length ? `Pass one of details.candidates (${details.candidates.slice(0, 4).join(", ")}${details.candidates.length > 4 ? ", ..." : ""}).`
+        : details.expected !== undefined ? `Pass ${typeof details.expected === "string" ? details.expected : "a value in details.expected"}.`
+          : "State the option details.optionPath names, or the resource the action needs first.").slice(0, 220)
+  }));
+}
+
+export function recoveryErrors(action) {
+  return revisionErrors[action.name] ?? observedRefusals(action.name);
+}
+
+function kindEditors(action, actionNames) {
+  if (explicitFacadeEditors[action.name]) return explicitFacadeEditors[action.name];
   if (action.domain === "charts") return [];
   const candidates = [];
   if (action.name.startsWith("edit")) candidates.push(action.name);
@@ -290,6 +416,10 @@ export function editableVia(action, actionNames) {
     const conventional = `edit${action.name.slice("create".length)}`;
     if (actionNames.has(conventional)) candidates.push(conventional);
   }
+  // What a create or edit action makes is taken away by the remove action of
+  // the same name (createLegend, editLegend, removeLegend).
+  const made = /^(?:create|edit)([A-Z][A-Za-z0-9]*)$/.exec(action.name)?.[1];
+  if (made !== undefined && actionNames.has(`remove${made}`)) candidates.push(`remove${made}`);
   candidates.push(...referencedUpdateActions(action, actionNames));
   if (action.domain === "encodings" && action.name.startsWith("encode") && actionNames.has("removeEncoding")) {
     candidates.push("removeEncoding");

@@ -4,6 +4,7 @@ import { chart, hconcat, vconcat } from '../../../../src/index.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
 import { createTransitionScene } from '../../../../src/scene.js';
 import { getPlotComposition, describeAction } from '../../../../src/inspection.js';
+import { getErrorDetails } from '../../../../src/diagnostics.js';
 const rows=Array.from({length:36},(_,i)=>({group:['A','B','C'][i%3],value:3+i%11,other:i+1,series:i%2?'I':'II'}));
 const base=()=>chart().createCanvas({plot:{width:360,height:300},margin:90}).createData({id:'data',values:rows});
 const swarm=()=>base().createBeeswarmPlot({id:'points',x:'group',y:'value',point:{radius:2},color:{field:'group',fieldType:'nominal'}});
@@ -57,9 +58,13 @@ test('auto concat inference uses source provenance and does not share different 
   assert.deepEqual(q.compositionSpec.share,{});
 });
 
-test('a single position reassignment cannot silently change another plot shared scale meaning',()=>{
+// One scale, one meaning: a position reassigned on a shared scale takes the
+// plot layered on it along, by encodeY as by editPlot (door-differs).
+test('a single position reassignment on a shared scale takes the layered plot along, by every route',()=>{
   const p=swarm().createLayerPlot(layer), before=serializeProgram(p);
-  assert.throws(()=>p.encodeY({target:'points',field:'other'}),/shared with plot/);
+  for(const q of [p.encodeY({target:'points',field:'other'}),p.editPlot({target:'points',y:'other'})]) {
+    assert.equal(q.materializationConfigs.plots.box.options.y.field,'other');
+  }
   assert.equal(serializeProgram(p),before);
   const q=p.removeYAxis(), saved=serializeProgram(q);
   assert.throws(()=>q.encodeY({target:'points',field:'other',scale:{id:'otherValue'}}),/requires one Y scale/);
@@ -147,4 +152,44 @@ test('precomputed intervals share the center axis before offset-aware compound c
  assert.equal(layer('comparisonInterval').encoding.y.scale,layer('basis').encoding.y.scale);
  assert.equal(layer('comparison').encoding.y.field,'center');
  assert.equal(p.semanticSpec.layers.some(value=>value.id==='comparison'),false);
+});
+
+test('redrawing a plot that shares its frame with a layer is refused as a shared scale, with the call that makes room',()=>{
+  const makers={
+    lollipop:p=>p.createLollipopPlot({id:'main',category:'group',value:'value',summary:'mean',orientation:'horizontal'}),
+    dot:p=>p.createDotPlot({id:'main',category:'group',value:'value',summary:'mean',orientation:'horizontal'}),
+    bar:p=>p.createBarPlot({id:'main',y:'group',x:{field:'value',aggregate:'mean'}})
+  };
+  for(const [kind,make] of Object.entries(makers)) {
+    const layered=make(base()).createLayerPlot({id:'second',source:'main',plot:{action:'createDotPlot'}}),before=serializeProgram(layered);
+    const request={target:'main',orientation:'vertical'};
+    let refusal;
+    try { layered.editPlot(request); } catch(error) { refusal=error; }
+    assert.ok(refusal,`${kind}: the turn is refused while the layer reads the frame`);
+    const details=getErrorDetails(refusal);
+    assert.equal(details.reason,'shared-scale',kind);assert.equal(details.use,'removeMark',kind);assert.equal(details.target,'second',kind);
+    assert.equal(serializeProgram(layered),before);
+    const turned=layered.removeMark({target:details.target}).editPlot(request);
+    assert.deepEqual(turned.semanticSpec.layers.map(l=>l.id).filter(id=>id==='second'),[],kind);
+  }
+  // A request that names the second scale itself asked for it: the frame's own refusal stands.
+  const scatter=base().createScatterPlot({id:'main',x:'other',y:'value'}).createLayerPlot({id:'second',source:'main',plot:{action:'createLinePlot'}});
+  assert.throws(()=>scatter.encodeY({target:'second',field:'value',scale:{id:'apart'}}),/requires one Y scale/);
+});
+
+test('a layer the source filter keeps from sharing its frame is refused with the call that releases the filter',()=>{
+  const filtered=base().createHistogram({id:'main',field:'other'}).filterMarks({field:'group',op:'oneOf',values:['A','B']}),before=serializeProgram(filtered);
+  const request={id:'second',source:'main',plot:{action:'createLinePlot'}};
+  let refusal;
+  try { filtered.createLayerPlot(request); } catch(error) { refusal=error; }
+  assert.ok(refusal,'the layer reads rows the histogram does not bin');
+  const details=getErrorDetails(refusal);
+  assert.equal(details.use,'removeMarkFilter');assert.equal(details.target,'main');assert.equal(details.reason,'unsupported-request');
+  assert.equal(serializeProgram(filtered),before);
+  const drawn=filtered.removeMarkFilter({target:details.target}).createLayerPlot(request);
+  assert.ok(drawn.semanticSpec.layers.some(l=>l.id==='second'));
+  // A refusal the filter has no part in keeps its own words.
+  let other;
+  try { filtered.createLayerPlot({id:'second',source:'main',plot:{action:'createPolarScatterPlot'}}); } catch(error) { other=error; }
+  assert.ok(other);assert.notEqual(getErrorDetails(other)?.use,'removeMarkFilter');
 });

@@ -16,7 +16,7 @@ This heading shows common options. For the full callable contract and all branch
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -78,7 +78,7 @@ x scale for the band and y scale for the line:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `source: "referenceLine"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "referenceLine"`.
 
 <!-- snippet-context:end -->
 
@@ -106,7 +106,7 @@ Statistical references keep the same Rule and Rect editing surface while derivin
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `source: "observations"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "observations"`.
 
 <!-- snippet-context:end -->
 
@@ -160,7 +160,7 @@ Use `createStatisticalReference` to choose a line or data interval through one a
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `source: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "points"`.
 
 <!-- snippet-context:end -->
 
@@ -181,7 +181,7 @@ const middle95 = source.createStatisticalReference({
 ```
 
 The first branch creates a dark (`#222222`), 2.5-pixel solid mean line. Set `statistic` to mean, median, min, max,
-or a quantile using the existing `{ op, p? }` vocabulary. Supply an exact `statistics` pair instead for a gray
+or a quantile, `{ op: "quantile", probability }`; `p` is read as the same probability, as in the example above. Supply an exact `statistics` pair instead for a gray
 (`#6b7280`) band with opacity `0.18`. Central 50% uses quantiles 0.25 and 0.75; central 95% uses 0.025 and 0.975.
 These describe the data distribution, not a confidence interval. Never supply both statistic keys.
 

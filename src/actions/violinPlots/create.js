@@ -1,10 +1,13 @@
 import { assertFacadeBindingFrame } from "../charts/frame.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { inferPositionFieldType } from "../distributions/fieldTypes.js";
 import { resolveDensityCreation } from "../encodings/density.js";
 import { action } from "../../core/action.js";
 import { validateOptionObject } from "../../core/validation.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
+import { distributionSeriesField, placeSeriesPart } from "../distributions/series.js";
 import {
   applyFacadeGuides,
   normalizeAppearance,
@@ -34,26 +37,12 @@ const AREA_OPTIONS = Object.freeze([
 const CATEGORICAL_TYPES = Object.freeze(["nominal", "ordinal"]);
 const OPERATION = "createViolinPlot";
 
-function inferFieldType(dataset, encoding, label) {
-  if (encoding.fieldType !== undefined) return encoding.fieldType;
-  if (typeof encoding.field !== "string" || encoding.field.length === 0) {
-    throw new TypeError(`${label} field must be a non-empty string.`);
-  }
-  const values = dataset.values
-    .map(row => row?.[encoding.field])
-    .filter(value => value !== undefined && value !== null && value !== "");
-  if (values.length === 0) {
-    throw new Error(`${label} field "${encoding.field}" has no values.`);
-  }
-  return values.every(Number.isFinite) ? "quantitative" : "nominal";
-}
-
 export function normalizeViolinPosition(dataset, value, label) {
   const encoding = normalizeFieldEncoding(value, label);
   validateOptionObject(encoding, POSITION_OPTIONS, label);
   return {
     ...encoding,
-    fieldType: inferFieldType(dataset, encoding, label)
+    fieldType: inferPositionFieldType(dataset, encoding, label)
   };
 }
 
@@ -66,11 +55,11 @@ export function resolveViolinRoles(dataset, xValue, yValue, operation) {
   if (xCategorical === yCategorical || (
     x.fieldType !== "quantitative" && y.fieldType !== "quantitative"
   )) {
-    throw new Error(roleError);
+    throw annotateError(new Error(roleError), { code: "invalid-value", candidates: ["x", "y"] });
   }
   const category = xCategorical ? x : y;
   const value = xCategorical ? y : x;
-  if (value.fieldType !== "quantitative") throw new Error(roleError);
+  if (value.fieldType !== "quantitative") throw annotateError(new Error(roleError), { code: "invalid-value", candidates: ["x", "y"] });
   return {
     x,
     y,
@@ -116,7 +105,9 @@ function axisGuideOptions(value, field) {
   };
 }
 
-function guideOptions(guides, x, y, category, color) {
+// A colour field has its legend here as on every other mark, even one that
+// repeats the category axis.
+function guideOptions(guides, x, y) {
   if (guides === false) return false;
   const axes = guides.axes === false
     ? false
@@ -125,13 +116,7 @@ function guideOptions(guides, x, y, category, color) {
         x: axisGuideOptions(guides.axes?.x, x.field),
         y: axisGuideOptions(guides.axes?.y, y.field)
       };
-  const redundantLegend = color?.field === category.field &&
-    !Object.hasOwn(guides, "legend");
-  return {
-    ...guides,
-    axes,
-    ...(redundantLegend ? { legend: false } : {})
-  };
+  return { ...guides, axes };
 }
 
 export const createViolinPlot = /* @__PURE__ */ action(
@@ -151,14 +136,9 @@ export const createViolinPlot = /* @__PURE__ */ action(
     const { x, y, category, value } = roles;
     const split = resolveViolinSplit(args.split, category, OPERATION);
     const color = normalizeEncoding(args.color, `${OPERATION} color`);
-    if (
-      color !== undefined &&
-      ![category.field, split?.field].includes(color.field)
-    ) {
-      throw new Error(
-        `${OPERATION} color must encode its category or split field.`
-      );
-    }
+    // A colour on any other field is the plot's series: one violin per
+    // category and series, side by side in the band.
+    const series = distributionSeriesField(color, [category.field, split?.field].filter(Boolean));
     const density = resolveViolinDensity(args.density);
     const { width: densityWidth, side: densitySide, ...densityOptions } = density;
     const area = normalizeAppearance(
@@ -169,13 +149,7 @@ export const createViolinPlot = /* @__PURE__ */ action(
     if (color !== undefined && Object.hasOwn(area, "fill")) {
       throw new Error(`${OPERATION} area.fill cannot be combined with color.`);
     }
-    const guides = guideOptions(
-      normalizeGuides(args.guides, OPERATION),
-      x,
-      y,
-      category,
-      color
-    );
+    const guides = guideOptions(normalizeGuides(args.guides, OPERATION), x, y);
     const { strokeWidth, ...areaCreate } = area;
     const hasFillStroke = strokeWidth !== undefined && area.stroke === undefined;
     const densityArgs = {
@@ -191,6 +165,7 @@ export const createViolinPlot = /* @__PURE__ */ action(
         type: "category",
         ...(densitySide === undefined ? {} : { side: densitySide }),
         ...(densityWidth === undefined ? {} : { width: densityWidth }),
+        ...(series === undefined ? {} : { series: { field: series } }),
         ...(split === undefined ? {} : { split }),
         ...(category.scale === undefined ? {} : { scale: category.scale })
       }
@@ -209,7 +184,8 @@ export const createViolinPlot = /* @__PURE__ */ action(
     if (hasFillStroke) {
       next = next.configureAreaStrokeFromFill({ id, strokeWidth });
     }
-    next = next.encodeDensity(densityArgs);
+    next = placeSeriesPart(next.encodeDensity(densityArgs), id,
+      { ownerId: id, series, color, orientation: roles.orientation });
     if (color !== undefined) next = next.encodeColor(targetArgs(color, id));
     next = applyFacadeGuides(next, guides, id, args.guides ?? {});
     const transform = findDataset(next, findLayer(next, id).data).transform[0];
@@ -223,6 +199,7 @@ export const createViolinPlot = /* @__PURE__ */ action(
         categoryType: category.fieldType,
         value: value.field,
         split: transform.placement.split,
+        ...(series === undefined ? {} : { series }),
         density: {
           bandwidth: transform.bandwidth,
           extent: transform.extent,
@@ -233,11 +210,11 @@ export const createViolinPlot = /* @__PURE__ */ action(
           width: transform.placement.width,
           side: transform.placement.side
         },
-        colorRole: color === undefined
+        colorRole: color?.field === undefined
           ? undefined
           : color.field === category.field
             ? "category"
-            : color.field === split?.field ? "split" : undefined
+            : color.field === split?.field ? "split" : "series"
       }
     });
   }

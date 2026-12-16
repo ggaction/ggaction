@@ -1,4 +1,5 @@
 import { validateUserId } from "../core/identifiers.js";
+import { annotateError, offerAlternatives } from "../core/diagnostics.js";
 import {
   LEGEND_CHANNELS,
   LEGEND_CONFIG_KINDS
@@ -16,15 +17,18 @@ export function resolveLegendTarget(program, requested, operation) {
   if (requested !== undefined) {
     const target = validateUserId(requested, "Legend target id");
     if (!targets.includes(target)) {
-      throw new Error(`Unknown legend target "${target}".`);
+      throw annotateError(new Error(`Unknown legend target "${target}".`),
+        { code: "missing-resource", optionPath: "target", resourceId: target, candidates: targets });
     }
     return target;
   }
-  if (operation === "removeLegend" && targets.length === 0) {
-    throw new Error("removeLegend requires an existing legend.");
+  if (targets.length === 0) {
+    throw offerAlternatives(annotateError(new Error(`${operation} requires an existing legend: this chart has none.`),
+      { code: "missing-resource", reason: "missing-resource" }), ["createLegend"]);
   }
   if (targets.length !== 1) {
-    throw new Error(`${operation} requires target when the legend is ambiguous.`);
+    throw annotateError(new Error(`${operation} requires target when the legend is ambiguous.`),
+      { code: "ambiguous-resource", optionPath: "target", candidates: targets });
   }
   return targets[0];
 }
@@ -52,19 +56,18 @@ export function legendBlockDescriptors(program, target) {
 export function resolveLegendBlock(program, { target, channel }, operation = "editLegendBlock") {
   const requested = resolveLegendTarget(program, target, operation);
   if (!LEGEND_CHANNELS.includes(channel)) {
-    throw new Error(`${operation} has unsupported legend channel "${channel}".`);
+    throw annotateError(new Error(`${operation} has unsupported legend channel "${channel}".`),
+      { code: "invalid-value", reason: "bad-value", optionPath: "channel", candidates: [...LEGEND_CHANNELS] });
   }
-  const matches = legendBlockDescriptors(program, requested)
-    .filter(descriptor => descriptor.channels.includes(channel));
-  if (matches.length === 0) {
-    throw new Error(
-      `${operation} target "${requested}" has no legend block for channel "${channel}".`
-    );
-  }
+  const blocks = legendBlockDescriptors(program, requested);
+  const matches = blocks.filter(descriptor => descriptor.channels.includes(channel));
   if (matches.length !== 1) {
-    throw new Error(
-      `${operation} target "${requested}" has ambiguous channel "${channel}".`
-    );
+    const channels = [...new Set(blocks.flatMap(descriptor => descriptor.channels))];
+    throw annotateError(new Error(matches.length === 0
+      ? `${operation} target "${requested}" has no legend block for channel "${channel}". Its blocks are for ${channels.join(", ")}.`
+      : `${operation} target "${requested}" has ambiguous channel "${channel}".`), matches.length === 0
+      ? { code: "missing-resource", reason: "missing-resource", optionPath: "channel", candidates: channels }
+      : { code: "ambiguous-resource", reason: "ambiguous-target", optionPath: "channel", candidates: matches.map(match => match.key) });
   }
   return matches[0];
 }

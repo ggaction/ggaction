@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 // One constructor capability registry for layering, adjacent inference and
 // inspection. Native constructors remain responsible for statistical work.
 const xy = ['createScatterPlot','createLinePlot','createBarPlot','createAreaPlot','createStripPlot','createBeeswarmPlot','createRegressionPlot','createTextPlot'];
@@ -35,7 +36,8 @@ export function inferCompositionOptions(source, action, supplied = {}, inherit =
   if (!inherit || typeof inherit !== 'object' || Array.isArray(inherit) ||
       Object.keys(inherit).some(key => key !== 'color') ||
       inherit.color !== undefined && typeof inherit.color !== 'boolean') {
-    throw new TypeError('Plot inheritance accepts color: true or false.');
+    throw annotateError(new TypeError('Plot inheritance accepts color: true or false: plot.inherit is { color: false } to leave out the source color.'),
+      { code: 'invalid-option', optionPath: 'plot.inherit', candidates: ['color'] });
   }
   const kind = PLOT_COMPOSITION_ROLES[action];
   if (!kind) throw new Error(`Unknown plot constructor "${action}".`);
@@ -65,10 +67,14 @@ export function inferCompositionOptions(source, action, supplied = {}, inherit =
     if (action === 'createDumbbellPlot') { defaults.end=plain(measure); } else defaults.value=plain(measure);
     if (kind === 'endpoint') defaults.summary=['mean','median','sum','min','max'].includes(measure?.measurement.operations.at(-1))?measure.measurement.operations.at(-1):'mean';
   } else if (['histogram','density','ecdf'].includes(kind)) {
-    defaults.field = supplied.field ?? measure?.field;
+    // A binned source is measured along its binned position, x or y.
+    const binned = c.x?.bin ? 'x' : c.y?.bin ? 'y' : undefined;
+    defaults.field = supplied.field ?? (binned === undefined ? measure : c[binned])?.field;
     if (kind === 'density' && c.x?.measurement.unit === 'density') defaults.densityChannel='x';
-    if (kind === 'histogram' && x?.bin) {
-      defaults.maxBins=x.bin.maxBins; defaults.binStep=x.bin.step; defaults.binBoundaries=x.bin.boundaries;
+    if (kind === 'histogram' && binned !== undefined) {
+      const { bin } = c[binned];
+      defaults.maxBins=bin.maxBins; defaults.binStep=bin.step; defaults.binBoundaries=bin.boundaries;
+      if (binned === 'y') defaults.orientation='horizontal';
     }
     if (inherit.color !== false && kind === 'density' && c.color?.field && categorical(c.color)) defaults.groupBy=c.color.field;
   } else if (kind === 'rug') {
@@ -134,7 +140,8 @@ export function constructorChannels(action, options, source) {
     add(axis,options.category,'category.scale');
     add(measureAxis,options.value??options.end,options.value?'value.scale':'end.scale',kind==='endpoint'?options.summary:undefined);
   } else if(kind==='histogram') {
-    add('x',options.field,'xScale'); add('y',options.weight??options.field,'yScale',options.weight?'sum':'count');
+    const binned=options.orientation==='horizontal'?'y':'x', measured=binned==='x'?'y':'x';
+    add(binned,options.field,`${binned}Scale`); add(measured,options.weight??options.field,`${measured}Scale`,options.weight?'sum':'count');
   } else if(kind==='density') {
     const density=options.densityChannel??'y', value=density==='y'?'x':'y';
     add(value,options.field,'valueScale'); add(density,options.field,'densityScale','density');

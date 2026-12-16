@@ -13,10 +13,9 @@ import {
   RUG_LAYOUT,
   createHorsepowerRugReference
 } from "./reference-values.js";
+import { within } from "../../support/numeric-assertions.js";
 
-function close(actual, expected, tolerance = 1e-10) {
-  assert.equal(Math.abs(actual - expected) <= tolerance, true, `${actual} != ${expected}`);
-}
+const close = within(1e-10);
 
 function segmentLength(segment) {
   return Math.hypot(segment.x2 - segment.x1, segment.y2 - segment.y1);

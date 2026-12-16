@@ -1,4 +1,5 @@
-import { requireStringValue as nonEmptyString } from "../core/validation.js";
+import { annotateError } from "../core/diagnostics.js";
+import { requireStringValue as nonEmptyString, unknownOption } from "../core/validation.js";
 import { isGroupValue as isNominal } from "./transformKeys.js";
 import { isPlainObject } from "../core/immutable.js";
 import {
@@ -40,38 +41,54 @@ export function isAggregate(value) {
   return isScalarAggregate(value) || isParameterizedAggregate(value);
 }
 
+// An aggregate outside the vocabulary names the operations there are.
+const unsupported = error => annotateError(error, { code: "invalid-value", candidates: [...SCALAR_AGGREGATE_OPERATIONS] });
+
+/**
+ * A quantile's probability under its documented name, `probability`; `p`
+ * (the name a statistical reference also takes) is read as the same option.
+ */
+export function quantileProbability(value, label = "Quantile") {
+  if (Object.hasOwn(value, "p") && Object.hasOwn(value, "probability") && value.p !== value.probability) {
+    throw annotateError(new Error(`${label} states its probability twice: probability ${value.probability} and p ${value.p}. State it once.`),
+      { code: "invalid-option", reason: "role-conflict", optionPath: "probability" });
+  }
+  return Object.hasOwn(value, "probability") ? value.probability : value.p;
+}
+
 export function validateAggregate(value, { allowBootstrap = false } = {}) {
   if (typeof value === "string") {
     if (!SCALAR_OPERATIONS.has(value)) {
-      throw new Error(`Unsupported aggregate "${value}".`);
+      throw unsupported(new Error(`Unsupported aggregate "${value}".`));
     }
     return value;
   }
   if (!isPlainObject(value)) {
-    throw new TypeError("Aggregate must be a supported operation or parameter object.");
+    throw unsupported(new TypeError("Aggregate must be a supported operation or parameter object."));
   }
   if (value.op === "quantile") {
     const unknown = Object.keys(value).find(
-      key => !["op", "probability"].includes(key)
+      key => !["op", "probability", "p"].includes(key)
     );
     if (unknown !== undefined) {
-      throw new Error(`Unknown quantile aggregate property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown quantile aggregate property "${unknown}".`), unknown);
     }
+    const probability = quantileProbability(value);
     if (
-      !Number.isFinite(value.probability) ||
-      value.probability < 0 ||
-      value.probability > 1
+      !Number.isFinite(probability) ||
+      probability < 0 ||
+      probability > 1
     ) {
       throw new RangeError("Quantile probability must be between 0 and 1.");
     }
-    return { op: "quantile", probability: value.probability };
+    return { op: "quantile", probability };
   }
   if (value.op === "first" || value.op === "last") {
     const unknown = Object.keys(value).find(
       key => !["op", "orderBy", "order"].includes(key)
     );
     if (unknown !== undefined) {
-      throw new Error(`Unknown ordered aggregate property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown ordered aggregate property "${unknown}".`), unknown);
     }
     nonEmptyString(value.orderBy, "Ordered aggregate orderBy");
     if (
@@ -91,7 +108,7 @@ export function validateAggregate(value, { allowBootstrap = false } = {}) {
       key => !["op", "method", "level"].includes(key)
     );
     if (unknown !== undefined) {
-      throw new Error(`Unknown confidence aggregate property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown confidence aggregate property "${unknown}".`), unknown);
     }
     return {
       op: value.op,
@@ -102,7 +119,7 @@ export function validateAggregate(value, { allowBootstrap = false } = {}) {
       })
     };
   }
-  throw new Error(`Unsupported aggregate "${value.op}".`);
+  throw unsupported(new Error(`Unsupported aggregate "${value.op}".`));
 }
 
 export function validateAggregateFieldType(operation, fieldType) {
@@ -293,6 +310,29 @@ export function aggregateRows(rows, field, operation) {
     return aggregateScalarValues(rows.map(row => row[field]), aggregate);
   }
   return aggregateOrderedRows(rows, field, aggregate);
+}
+
+// Statistics of the spread of a sample: one value does not define them.
+const SAMPLE_STATISTICS = Object.freeze(["variance", "stdev", "stderr", "ciLower", "ciUpper"]);
+/** Statistics one finite value defines, so every group that has a value has them. */
+export const SINGLE_VALUE_STATISTICS = Object.freeze(["mean", "median", "sum", "min", "max"]);
+
+/**
+ * The refusal of a statistic no group defines: a summary whose every group is
+ * undefined has nothing to draw. `subject` keeps the consumer's own sentence;
+ * the reason says what the statistic needs, in terms of the author's groups.
+ */
+export function undefinedStatistic({ statistic, field, groups, subject, sample, candidates = SINGLE_VALUE_STATISTICS }) {
+  const name = typeof statistic === "string" ? statistic : statistic?.op;
+  const title = field === undefined ? name : `${name}(${field})`;
+  const needs = (sample ?? SAMPLE_STATISTICS.includes(name))
+    ? `it needs at least two finite values${field === undefined ? "" : ` of "${field}"`} in a group, and no group has two`
+    : `no group has a ${name === "first" || name === "last" ? "finite value with an order key" : `finite value${field === undefined ? "" : ` of "${field}"`}`}`;
+  const count = Number.isInteger(groups) ? ` of the ${groups} group${groups === 1 ? "" : "s"}` : "";
+  return annotateError(new Error(
+    `${subject === undefined ? "" : `${subject} `}The statistic ${title} is undefined for every one${count}: ${needs}.`
+  ), { code: "invalid-value", reason: "statistic-undefined", statistic, ...(field === undefined ? {} : { field }),
+    candidates });
 }
 
 export function formatAggregateTitle(operation, field) {

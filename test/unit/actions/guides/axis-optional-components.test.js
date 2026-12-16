@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const parts = ["Line", "Ticks", "Labels", "Title"];
 function childOperations(node) {
@@ -24,7 +24,7 @@ for (const [axis, channel, graphic, polar] of [
   const id = part => `${graphic}Axis${part}`;
   test(`${axis} creates every nonempty optional component combination`, () => {
     const p = base(polar);
-    const snapshot = JSON.stringify(p);
+    const snapshot = stateSnapshot(p);
     for (let mask = 0; mask < 7; mask += 1) {
       const options = Object.fromEntries(["line", "ticksAndLabels", "title"]
         .map((key, index) => [key, mask & 1 << index ? false : {}]));
@@ -44,7 +44,7 @@ for (const [axis, channel, graphic, polar] of [
       assert.deepEqual(q.semanticSpec.layers, p.semanticSpec.layers);
       assert.deepEqual(q.resolvedScales, p.resolvedScales);
     }
-    assert.equal(JSON.stringify(p), snapshot);
+    assertStateUnchanged(p, snapshot);
     assertAtomicFailures(p, [{ operation: () => p[`create${axis}Axis`]({
       line: false, ticksAndLabels: false, title: false
     }), error: /at least one enabled/ }]);
@@ -52,7 +52,7 @@ for (const [axis, channel, graphic, polar] of [
 
   test(`${axis} removes and restores each component without reviving omitted state`, () => {
     const p = base(polar)[`create${axis}Axis`]();
-    const before = JSON.stringify(p);
+    const before = stateSnapshot(p);
     for (const part of parts) {
       const key = part.toLowerCase();
       const q = p[`edit${axis}Axis`]({ [key]: false });
@@ -68,12 +68,13 @@ for (const [axis, channel, graphic, polar] of [
       const restored = replayed[`create${axis}Axis${part}`]()
         [`edit${axis}Axis${part}`]({ color: "#b91c1c" });
       assert.ok(restored.graphicSpec.objects[id(part)]);
-      assertAtomicFailures(q, [
-        { operation: () => q[`edit${axis}Axis`]({ [key]: false }) },
-        { operation: () => q[`edit${axis}Axis`]({ [key]: { color: "red" } }) }
-      ]);
+      // Removing the missing component changes nothing; editing it makes it.
+      assert.deepEqual(q[`edit${axis}Axis`]({ [key]: false }).graphicSpec, q.graphicSpec);
+      const made = q[`edit${axis}Axis`]({ [key]: { color: "#b91c1c" } });
+      assert.deepEqual(made.graphicSpec.objects[id(part)],
+        q[`create${axis}Axis${part}`]({ color: "#b91c1c" }).graphicSpec.objects[id(part)]);
     }
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
     const removed = p[`edit${axis}Axis`]({ line: false, ticksAndLabels: false, title: false });
     assert.equal(removed.semanticSpec.guides.axis?.[channel], undefined);
     assert.equal(removed.guideConfigs.axis?.[channel], undefined);
@@ -91,8 +92,11 @@ for (const [axis, channel, graphic, polar] of [
       { operation: () => p[`edit${axis}Axis`]({ ticksAndLabels: false, labels: false }) },
       { operation: () => p[`edit${axis}Axis`]({ ticksAndLabels: { labels: false } }) }
     ]);
+    // A group removal takes the components that are there.
     const q = p[`edit${axis}Axis`]({ ticks: false });
-    assertAtomicFailures(q, [{ operation: () => q[`edit${axis}Axis`]({ ticksAndLabels: false }) }]);
+    const r = q[`edit${axis}Axis`]({ ticksAndLabels: false });
+    assert.equal(r.graphicSpec.objects[id("Labels")], undefined);
+    assert.deepEqual(r.graphicSpec.objects[id("Line")], q.graphicSpec.objects[id("Line")]);
   });
 }
 

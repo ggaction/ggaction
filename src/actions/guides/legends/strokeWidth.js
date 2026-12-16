@@ -1,3 +1,6 @@
+import { fieldTitle, shownLabels } from "../../../selectors/datasets.js";
+import { assertLegendBoundsInsideCanvas, resolveContinuousBounds, resolveLegendBackgroundFromBounds, formatContinuousValues } from "../../../materialization/guides/legendLayout.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import {validateLegendClip} from "../../../grammar/legendClip.js";
 import { APPEARANCE_MARK_TYPES } from "../../../core/vocabulary.js";
 import { intrinsicLegendConfig } from "../../../materialization/legendGroups.js";
@@ -12,24 +15,9 @@ import { resolveLegendGraphicPlacement } from
 import { findLegendLayer as findLayer } from "../../../materialization/legendEncodings.js";
 import { DEFAULT_COLORS } from
   "../../../theme/defaults.js";
-import {
-  ITEM_LEGEND_LABELS as STROKE_WIDTH_LEGEND_LABELS,
-  ITEM_LEGEND_TITLE_STYLE as STROKE_WIDTH_LEGEND_TITLE_STYLE,
-  normalizeItemLegendConfig,
-  ITEM_LEGEND_OPTIONS as OPTIONS,
-  assertLegendBoundsInsideCanvas,
-  materializeItemLegend,
-  createItemLegendGraphics,
-  resolveContinuousBounds,
-  resolveLegendBackgroundFromBounds,
-  formatContinuousValues,
-  selectLegendLayer
-} from "./continuous/common.js";
-import {
-  normalizeLegendSampling,
-  resolveLegendSampleValues
-} from "./sampling.js";
-import { resolveEffectiveLegendBlockConfig } from "./blocks.js";
+import { ITEM_LEGEND_LABELS as STROKE_WIDTH_LEGEND_LABELS, ITEM_LEGEND_TITLE_STYLE as STROKE_WIDTH_LEGEND_TITLE_STYLE, normalizeItemLegendConfig, ITEM_LEGEND_OPTIONS as OPTIONS, materializeItemLegend, createItemLegendGraphics, selectLegendLayer } from "./continuous/common.js";
+import { normalizeLegendSampling, resolveLegendSampleValues } from "../../../grammar/legendSampling.js";
+import { resolveEffectiveLegendBlockConfig } from "../../../materialization/guides/legendConfig.js";
 
 
 
@@ -79,7 +67,7 @@ export function resolveStrokeWidthLegendLayout(program, config) {
     "quantitative",
     effective.labels.format
   );
-  const layout = resolveLegendItemLayout(plot, effective, labels, { width: 32, height: 0, strokeWidth: widths }, undefined, program.materializationConfigs.textMetrics);
+  const layout = resolveLegendItemLayout(plot, effective, labels, { width: 32, height: 0, strokeWidth: widths }, canvas, program.materializationConfigs.textMetrics);
   assertLegendBoundsInsideCanvas(layout.bounds, canvas, "Stroke-width legend layout", effective);
   const background = resolveLegendBackgroundFromBounds(layout.bounds, effective.border, canvas, "Stroke-width legend", effective);
   return { ...layout, widths, labels, background, config: effective };
@@ -107,8 +95,9 @@ export const rematerializeStrokeWidthLegend = /* @__PURE__ */ closedAction(
       throw new Error("Stroke-width legend target requires a strokeWidth encoding.");
     }
     const scale = requireScale(this, encoding.scale);
-    const title = config.inferredTitle === true ? encoding.field : config.title;
-    const currentConfig = { ...config, scale: encoding.scale, title };
+    const title = config.inferredTitle === true ? fieldTitle(this, layer.data, encoding.field) : config.title;
+    const currentConfig = { ...config, scale: encoding.scale, title,
+      labels: shownLabels(this, layer.data, encoding.field, config.labels) };
     const layout = resolveStrokeWidthLegendLayout(this, currentConfig);
     return materializeItemLegend(this, "strokeWidth", { ...currentConfig, domain: scale.domain }, layout, {
       symbols: {
@@ -154,6 +143,10 @@ export const createStrokeWidthLegend = /* @__PURE__ */ action(
   },
   function (args = {}) {
     const config = resolveStrokeWidthLegendConfig(this, args);
+    if (this.guideConfigs.legend?.strokeWidth?.target === config.target) {
+      throw duplicateGuide("createStrokeWidthLegend requires a missing stroke-width legend.", "editLegend",
+        guideBinding(this, "legend", "strokeWidth"));
+    }
     return createStrokeWidthLegendFromConfig(this, config);
   }
 );

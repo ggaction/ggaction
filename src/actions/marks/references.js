@@ -1,13 +1,15 @@
 import { requireStatisticalSource, statisticalRows, resolveBoundPopulation } from "../../materialization/statisticalPopulation.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { action, closedAction } from "../../core/action.js";
+import { annotateError, exactlyOneOf } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import { findCoordinate } from "../../selectors/coordinates.js";
+import { findSemanticScale } from "../../selectors/scales.js";
 import {
   findDataset,
   hasDataset,
-  hasDatasetOwner
+  hasDatasetOwner, unfilteredMarkDataset
 } from "../../selectors/datasets.js";
 import { findLayer, resolveEligibleLayer } from "../../selectors/layers.js";
 import { requireDerivedDataset } from "../data/shared.js";
@@ -80,7 +82,10 @@ function resolveLiteralBinding(program, args, axis, operation, band) {
   });
   const encoding = source.encoding[axis];
   return {
-    data: source.data,
+    // A reference belongs to the mark, not to the items a final-item filter
+    // currently leaves visible: it reads the same rows whether the filter was
+    // added before or after it, and never pins the filter's derived dataset.
+    data: unfilteredMarkDataset(program, source).id,
     coordinate: source.coordinate,
     scale: encoding.scale,
     fieldType: encoding.fieldType,
@@ -96,7 +101,7 @@ function createLiteralReference(program, args, band) {
   validateFacadeOptions(args, [...COMMON_OPTIONS, ...styleOptions], operation);
   const axes = ["x", "y"].filter(axis => Object.hasOwn(args, axis));
   if (axes.length !== 1) {
-    throw new Error(`${operation} requires exactly one of x or y.`);
+    throw exactlyOneOf(`${operation} requires exactly one of x or y.`, ["x", "y"]);
   }
   const axis = axes[0];
   const values = band ? args[axis] : [args[axis]];
@@ -119,6 +124,33 @@ function createLiteralReference(program, args, band) {
     );
   }
   const scale = binding.plot ? `${id}-${axis}` : binding.scale;
+  const categories = binding.plot || !["nominal", "ordinal"].includes(binding.fieldType)
+    ? undefined
+    : program.resolvedScales[scale]?.domain;
+  const stray = categories === undefined ? undefined : values.find(value => !categories.includes(value));
+  if (stray !== undefined) {
+    // A literal reference marks a place on the source's axis; it never adds a category to it.
+    const listed = categories.slice(0, 8).map(value => JSON.stringify(value)).join(", ");
+    throw new Error(
+      `${operation} ${axis} value ${JSON.stringify(stray)} is not a category of scale "${scale}" ` +
+      `(${listed}${categories.length > 8 ? ", …" : ""}). Use one of its categories, or ` +
+      `space: "plot" with a position in [0, 1] to place the reference independently of the categories.`
+    );
+  }
+  // A domain fixed by the author or by the statistic (a cumulative probability)
+  // is not widened by a reference; a value beyond it would be drawn off the plot.
+  const fixed = binding.plot || categories !== undefined ? undefined
+    : findSemanticScale(program, scale)?.domain;
+  if (Array.isArray(fixed) && fixed.length === 2 && fixed.every(Number.isFinite)) {
+    const outside = values.find(value =>
+      typeof value === "number" && (value < Math.min(...fixed) || value > Math.max(...fixed)));
+    if (outside !== undefined) {
+      throw annotateError(new Error(
+        `${operation} ${axis} value ${outside} is outside the fixed domain [${fixed.join(", ")}] of scale "${scale}". ` +
+        `Use a value inside it, or widen the domain first with editScale({ id: "${scale}", domain }).`
+      ), { code: "invalid-option", reason: "outside-domain", use: "editScale" });
+    }
+  }
   const style = Object.fromEntries(
     styleOptions
       .filter(key => args[key] !== undefined)
@@ -164,8 +196,6 @@ function createLiteralReference(program, args, band) {
       referenceAuthoring: { kind: "literal" }
     });
   };
-  // Validate the complete lower-action chain on a discarded immutable branch.
-  apply(program);
   return apply(program);
 }
 
@@ -306,12 +336,22 @@ function normalizeDynamicReference(program, args, band) {
     [...DYNAMIC_OPTIONS, ...styleOptions],
     operation
   );
-  if (typeof args.source !== "string") {
-    throw new TypeError(`${operation} statistical source must be a mark id.`);
+  // The mark a statistic is read from is the one the chart's calls go to, and
+  // its axis the one that mark measures along, as every other call reads them.
+  const implied = args.source === undefined ? program.context.currentMark : args.source;
+  if (typeof implied !== "string") {
+    throw annotateError(new TypeError(`${operation} statistical source must be a mark id, and this chart has no mark to read.`),
+      { code: "missing-resource", reason: "missing-resource", optionPath: "source",
+        candidates: program.semanticSpec.layers.map(layer => layer.id) });
   }
-  const sourceId = validateUserId(args.source, `${operation} source`);
-  if (!["x", "y"].includes(args.axis)) {
-    throw new Error(`${operation} statistical axis must be x or y.`);
+  const sourceId = validateUserId(implied, `${operation} source`);
+  const encoding = findLayer(program, sourceId)?.encoding ?? {};
+  const measured = ["x", "y"].filter(channel => encoding[channel]?.fieldType === "quantitative");
+  const axis = args.axis ?? (measured.length === 1 ? measured[0] : undefined);
+  if (!["x", "y"].includes(axis)) {
+    throw annotateError(new Error(`${operation} statistical axis must be x or y` +
+      (args.axis === undefined ? `: "${sourceId}" measures along ${measured.length === 0 ? "neither" : "both"}, so name it.` : ".")),
+    { code: "invalid-option", reason: args.axis === undefined ? "role-missing" : "bad-value", optionPath: "axis", candidates: ["x", "y"] });
   }
   if (band && Object.hasOwn(args, "statistic")) {
     throw new Error(`${operation} uses statistics, not statistic.`);
@@ -330,7 +370,7 @@ function normalizeDynamicReference(program, args, band) {
   });
   const config = {
     source: sourceId,
-    axis: args.axis,
+    axis,
     population: normalizeReferencePopulation(args.population, `${operation} population`),
     field: normalizeReferenceField(args.field, `${operation} field`),
     ...(args.groupBy === undefined ? {} : { groupBy: normalizeReferenceGroupBy(args.groupBy) }),
@@ -400,8 +440,6 @@ function createDynamicReference(program, args, band) {
       .rematerializeStatisticalReference({ id })
       ._withContext({ ...originalContext, currentMark: id });
   };
-  // Validate every owned data, semantic, scale, and renderer step atomically.
-  apply(program);
   return apply(program);
 }
 

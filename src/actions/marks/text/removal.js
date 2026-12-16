@@ -1,9 +1,10 @@
 import { action } from "../../../core/action.js";
+import { annotateError, nothingThere, exactlyOneOf } from "../../../core/diagnostics.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { validateOptionObject } from "../../../core/validation.js";
-import { isSourceOwnedText } from "../../../grammar/text.js";
+import { unknownAttachedLabel, isSourceOwnedText } from "../../../grammar/text.js";
 import { isTextSource } from "../../../materialization/marks/index.js";
-import { findLayer } from "../../../selectors/layers.js";
+import { findLayer, selectImplicitLayer } from "../../../selectors/layers.js";
 import { markLabelPlacementLeaderId } from "../../../layout/labels.js";
 
 const REMOVE_MARK_LABELS_OPTIONS = Object.freeze(["target", "source"]);
@@ -18,17 +19,38 @@ function attachedLabels(program, source) {
     .sort((left, right) => compareIds(left.id, right.id));
 }
 
+// With neither named, the request is about the labels the chart has: those of
+// its one labelled mark. With several labelled marks it names them.
+function labelledSource(program) {
+  const labels = program.semanticSpec.layers
+    .filter(layer => isSourceOwnedText(layer) && isTextSource(findLayer(program, layer.source)));
+  if (labels.length === 0) throw nothingThere("removeMarkLabels requires existing mark labels.");
+  const sources = [...new Set(labels.map(layer => layer.source))].map(id => findLayer(program, id));
+  // A removal is never decided by which mark was made last.
+  const source = selectImplicitLayer(program, sources, null);
+  if (source !== undefined) return source.id;
+  const candidates = sources.map(layer => layer.id);
+  throw annotateError(new Error(
+    `removeMarkLabels source is ambiguous; provide source (${candidates.map(id => `"${id}"`).join(" or ")}) or the target label.`
+  ), { code: "ambiguous-resource", optionPath: "source", candidates });
+}
+
 function resolveAttachedLabelTargets(program, args) {
   const hasTarget = Object.hasOwn(args, "target");
   const hasSource = Object.hasOwn(args, "source");
-  if (hasTarget === hasSource) {
-    throw new Error("removeMarkLabels requires exactly one of target or source.");
+  if (hasTarget && hasSource) {
+    throw exactlyOneOf("removeMarkLabels requires exactly one of target or source.", ["target", "source"]);
   }
+  if (!hasTarget && !hasSource) return attachedLabels(program, labelledSource(program));
   if (hasTarget) {
     const target = validateUserId(args.target, "Attached label id");
     const layer = findLayer(program, target);
+    // A target that names the labelled mark (a plot) names its labels.
+    if (!isSourceOwnedText(layer) && isTextSource(layer) && attachedLabels(program, target).length > 0) {
+      return attachedLabels(program, target);
+    }
     if (!isSourceOwnedText(layer) || !isTextSource(findLayer(program, layer.source))) {
-      throw new Error(`Unknown attached label target "${target}".`);
+      throw unknownAttachedLabel(program, target);
     }
     return [layer];
   }
@@ -146,16 +168,7 @@ export const removeMarkLabels = /* @__PURE__ */ action(
     description: "Remove attached label layers while preserving their source mark."
   },
   function (args = {}) {
-    validateOptionObject(
-      args,
-      REMOVE_MARK_LABELS_OPTIONS,
-      "removeMarkLabels",
-      {
-        allowEmpty: false,
-        emptyError: Error,
-        emptyMessage: "removeMarkLabels requires exactly one of target or source."
-      }
-    );
+    validateOptionObject(args, REMOVE_MARK_LABELS_OPTIONS, "removeMarkLabels");
     const labels = resolveAttachedLabelTargets(this, args);
     const plan = collectAttachedLabelRemoval(this, labels);
     const external = externalAttachedLabelReferences(this, plan);

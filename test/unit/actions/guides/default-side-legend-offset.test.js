@@ -5,10 +5,13 @@ import { chart } from "../../../../src/index.js";
 import { chart as basic } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveGuideCollisionBlocks } from "../../../../src/materialization/guides/resources.js";
+import { within } from "../../../support/numeric-assertions.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
+import { getErrorDetails } from "../../../../src/diagnostics.js";
 
 const data = [{x:0,y:0,g:"A",v:0},{x:1,y:2,g:"B",v:25},{x:2,y:1,g:"C",v:100}];
 function source(factory=chart) {
-  return factory().createCanvas({width:1000,height:800,margin:{left:250,right:250,top:200,bottom:200}})
+  return factory().createCanvas({ layout: "strict",width:1000,height:800,margin:{left:250,right:250,top:200,bottom:200}})
     .createData({values:data}).createScatterPlot({id:"points",x:"x",y:"y",color:"g",guides:false});
 }
 const legend = position => ({position,labels:{fontSize:10},titleStyle:{fontSize:11}});
@@ -19,7 +22,7 @@ function occupiedGap(p,position) {
   return position==="right" ? l.left-Math.max(750,...axes.map(a=>a.bounds.right))
     : Math.min(250,...axes.map(a=>a.bounds.left))-l.right;
 }
-const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const near = within(1e-8);
 function axis(p,position) {
   return p.createYAxis({id:"sideAxis",scale:"y",position,line:{},
     ticksAndLabels:{values:[0,1,2],ticks:{length:5},labels:{fontSize:10,offset:7}},
@@ -107,8 +110,25 @@ for(const position of ["left","right"]) {
     const p=axis(source(),position).createLegend({...legend(position),blockLayout:"column"});
     const q=axis(source().createLegend({...legend(position),blockLayout:"column"}),position);
     assertEquivalentMeaning(p.graphicSpec,q.graphicSpec);
-    const labels=p.editYAxisLabels({target:"sideAxis",labelMap:[{value:2,label:"Wider upper tick label"}]});
+    const wider={target:"sideAxis",labelMap:[{value:2,label:"Wider upper tick label"}]};
+    // The wider label widens the label column past the title written at offset
+    // 35: they print in one row, which the strict Canvas refuses, untouched,
+    // naming editCanvas; that way runs and the legend keeps its clearance.
+    assertRefusedUntouched(p,program=>program.editYAxisLabels(wider),error=>{
+      const details=getErrorDetails(error);
+      assert.equal(details.reason,"guide-collision");
+      assert.equal(details.use,"editCanvas");
+      return /print in one row/.test(error.message);
+    });
+    near(occupiedGap(p.editCanvas({layout:"auto"}).editYAxisLabels(wider),position),8);
+    // With the title written clear of the wider column, the strict Canvas
+    // takes the label edit and the legend follows it.
+    const roomy=p.editYAxisTitle({target:"sideAxis",offset:150});
+    const labels=roomy.editYAxisLabels(wider);
     near(occupiedGap(labels,position),8);
+    assertEquivalentMeaning(labels.graphicSpec,
+      axis(source(),position).editYAxisTitle({target:"sideAxis",offset:150}).editYAxisLabels(wider)
+        .createLegend({...legend(position),blockLayout:"column"}).graphicSpec);
     const hidden=labels.editYAxis({target:"sideAxis",labels:false,title:false});
     near(occupiedGap(hidden,position),8);
     assertEquivalentMeaning(hidden.removeYAxis({target:"sideAxis"}).graphicSpec,

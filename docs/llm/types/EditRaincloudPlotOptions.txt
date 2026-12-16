@@ -1,7 +1,8 @@
 export interface EditRaincloudPlotOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   target?: string;
   data?: string;
+  coordinate?: string;
   category?: RaincloudCategoryChannel;
   value?: RaincloudValueChannel;
   orientation?: "vertical" | "horizontal";
@@ -10,4 +11,5 @@ export interface EditRaincloudPlotOptions {
   summary?: false | RaincloudSummaryOptions;
   points?: false | RaincloudPointsOptions;
   color?: false | RaincloudColorChannel;
+  guides?: false | CartesianCategoricalPointGuideOptions;
 }

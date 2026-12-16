@@ -1,12 +1,13 @@
 import { programTraceOwners, directProgramTrace } from "../program-traces.js";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { assertEquivalentMeaning, withoutAllocatedIdentity } from "../identity-equivalence.js";
+import { assertSameChart, withoutAllocatedIdentity } from "../identity-equivalence.js";
 
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { assertAnalyticLayerIntegrity } from "../../oracles/analytic-layer-integrity.js";
 import { assertGraphicIntegrity } from "../../oracles/graphic-integrity.js";
 import { assertSvgIntegrity } from "../../oracles/svg-integrity.js";
+import { drawnLayoutIssues } from "../layoutBounds.js";
 import { datasetDefinition } from "../datasets/catalog.js";
 import { releaseTidyTuesdaySourceCache } from "../datasets/tidytuesday.js";
 import { scenarioDatasetAvailable } from "./data-views.js";
@@ -19,10 +20,10 @@ import {
 
 export const REALISTIC_DATASET_QUOTAS = Object.freeze({
   // Preserve 72 charts/source while reserving the smallest whole-source slots
-  // for current 1338 intermediate and 1577 advanced factor-selection targets.
-  simple: 6,
+  // for current 1348 intermediate and 1617 advanced factor-selection targets.
+  simple: 5,
   intermediate: 27,
-  advanced: 32,
+  advanced: 33,
   composite: 7
 });
 const REALISTIC_COMPLEXITIES = Object.freeze(Object.keys(REALISTIC_DATASET_QUOTAS));
@@ -2779,8 +2780,7 @@ export function runScenario(descriptor, {
     }
     if (deterministic) {
       const replay = buildScenario(descriptor);
-      assertEquivalentMeaning(replay.semanticSpec, program.semanticSpec, `${descriptor.id} semantic replay`);
-      assertEquivalentMeaning(replay.graphicSpec, program.graphicSpec, `${descriptor.id} graphic replay`);
+      assertSameChart(replay, program, `${descriptor.id} replay`);
       assert.equal(renderToSVG(replay, {
         resourceNamespace: "scenario",
         title: metadata?.title ?? descriptor.id,
@@ -2803,6 +2803,9 @@ export function runScenario(descriptor, {
       renderers: Object.freeze(["svg"]),
       actionCount: operations.length,
       graphic,
+      // The shared layout check of the append-only harnesses: every graphic
+      // inside the Canvas, no guide block over another (../layoutBounds.js).
+      layoutIssues: Object.freeze(drawnLayoutIssues(program).map(issue => `${issue.property}: ${issue.message}`)),
       layerCount: program.semanticSpec.layers.length,
       datasetCount: program.semanticSpec.datasets.length,
       svgBytes: Buffer.byteLength(svg),
@@ -2832,6 +2835,8 @@ export function summarizeScenarioResults(results, descriptors) {
     graphicObjects: results.reduce((sum, result) => sum + result.graphic.objectCount, 0),
     graphicItems: results.reduce((sum, result) => sum + result.graphic.itemCount, 0),
     svgBytes: results.reduce((sum, result) => sum + result.svgBytes, 0),
+    layoutIssues: Object.freeze(results.filter(result => result.layoutIssues?.length)
+      .map(result => Object.freeze({ id: result.id, issues: result.layoutIssues }))),
     descriptorCount: descriptors.length,
     generationDiagnostics: scenarioGenerationDiagnostics(descriptors)
   });

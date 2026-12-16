@@ -10,6 +10,7 @@ import {
 import { createCarsDensityAreaValues } from
   "../../../charts/cars-density-area/reference-values.js";
 import { loadCars } from "../../../support/data.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 test("derives grouped Gaussian KDE on one shared sample grid", () => {
   const expected = createCarsDensityAreaValues(loadCars());
@@ -456,8 +457,8 @@ test("computes weighted KDE values, count mass, and positive-weight extent", () 
   });
   const expected = (1 + 3 * Math.exp(-2)) / (4 * Math.sqrt(2 * Math.PI));
 
-  assert.ok(Math.abs(unit.values[0].density - expected) < 1e-15);
-  assert.ok(Math.abs(count.values[0].density - expected * 4) < 1e-15);
+  assertClose(unit.values[0].density, expected, { tolerance: 1e-15 });
+  assertClose(count.values[0].density, expected * 4, { tolerance: 1e-15 });
   assert.deepEqual(unit.extent, [1, 3]);
 
   const automatic = deriveKernelDensity(values, {
@@ -488,9 +489,7 @@ test("keeps reliability KDE shape invariant under weight scaling", () => {
   const scaledCount = derive(10, "count");
   assert.equal(originalCount.bandwidth, scaledCount.bandwidth);
   originalCount.values.forEach((row, index) => {
-    assert.ok(Math.abs(
-      scaledCount.values[index].value_density - row.value_density * 10
-    ) < 1e-12);
+    assertClose(scaledCount.values[index].value_density, row.value_density * 10, { tolerance: 1e-12 });
   });
 });
 
@@ -513,9 +512,7 @@ test("resolves weighted automatic bandwidth independently for each profile", () 
   assert.equal(result.bandwidths.length, 2);
   assert.equal(result.bandwidths[0].group, "narrow");
   assert.equal(result.bandwidths[1].group, "wide");
-  assert.ok(Math.abs(
-    result.bandwidths[1].bandwidth / result.bandwidths[0].bandwidth - 10
-  ) < 1e-12);
+  assertClose(result.bandwidths[1].bandwidth / result.bandwidths[0].bandwidth, 10, { tolerance: 1e-12 });
 
   const program = chart()
     .createData({ id: "source", values })

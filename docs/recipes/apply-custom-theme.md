@@ -13,8 +13,7 @@ Apply reusable defaults, preserve an intentional local override, and remove the 
 
 Use the [Getting Started browser module setup](../getting-started.md), install the full
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
-includes its data and imports. These APIs require ggaction 0.0.15 or later;
-check the [documentation version](../version.md) for release compatibility.
+includes its data and imports.
 
 Decision sequence: scatterplot → theme and mark-style editing.
 
@@ -23,12 +22,11 @@ Decision sequence: scatterplot → theme and mark-style editing.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createCustomThemeWorkflow() {
   const base = chart()
-    .createCanvas({ width: 360, height: 280, margin: 60 })
+    .createCanvas({ width: 360, height: 280 })
     .createData({ values: [{ x: 1, y: 2 }, { x: 3, y: 4 }] })
     .createScatterPlot({ id: "points", x: "x", y: "y" });
   const themed = base.applyTheme({ theme: { base: "light", tokens: {
@@ -61,7 +59,7 @@ Graph, tree, treemap, partition, and flow plots also follow theme defaults for t
 
 Axes, grids, and legends also return to their native family colors when the last theme is removed. An explicitly chosen color stays in place even when it equals a default. Nested compositions preserve each child's resolved styles; the parent does not recolor those snapshots a second time. Updating a stroke legend's sample fill keeps its field-driven stroke and existing geometry.
 
-Use `axisStrokeWidth`, `tickStrokeWidth`, `tickSize`, and `gridStrokeWidth` for guide defaults in CSS pixels. These tokens accept finite nonnegative numbers, including zero. Explicit guide options stay in place. Removing a token restores that guide family's native default. The chart keeps its declared Canvas size and margins; a guide that no longer fits causes the change to fail atomically.
+Use `axisStrokeWidth`, `tickStrokeWidth`, `tickSize`, and `gridStrokeWidth` for guide defaults in CSS pixels. These tokens accept finite nonnegative numbers, including zero. Explicit guide options stay in place. Removing a token restores that guide family's native default. The chart keeps its declared Canvas size and margins; a guide that no longer fits refuses the change and leaves the chart as it was.
 
 Optional `fontSize` and `fontWeight` tokens set text defaults across marks, labels, guides, titles, and facet headers. Axis-specific size tokens override the global size. Authored role styles and named highlights keep priority, including an explicit numeric zero where the original style option accepts it. Removing or replacing a theme restores the native role defaults for omitted tokens. If an exact font profile is active, prepare the required font and measurements before changing typography; missing preparation rejects the whole change.
 
@@ -69,9 +67,11 @@ Use `axisLabelGap` and `axisTitleGap` for the existing axis offsets. Automatic C
 
 Optional `palette: ["red", "blue"]` changes automatic categorical color and stroke ranges. Explicit ranges and continuous scales keep their settings. `patternPalette` accepts pattern paint objects and cycles them by the typed category domain for filled marks and categorical legend symbols. For example, use `[{ type: "pattern", style: "diagonal" }, { type: "pattern", style: "dots" }]`. Existing pattern origins, alpha and clipping apply; named highlights remain on top.
 
-Read [appearance provenance](../inspection.md#appearance-provenance) to see which theme, option or selection supplied a resolved value.
+Read [where an appearance comes from](../inspection.md#appearance-provenance) to see which theme, option or selection supplied a resolved value.
 
 ## Related
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

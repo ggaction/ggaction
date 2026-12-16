@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { applyThemePatternPalette, rematerializeThemePalettes } from "./palettes.js";
 import { themeTypographyValue } from "./typographyRoles.js";
 import { guideConfigDefault, guideGraphicDefaults, guideNumericProperty, themeGuideGeometrySteps } from "./guideDefaults.js";
@@ -17,7 +18,7 @@ import {
 } from "./state.js";
 import { isOwned } from "../../core/immutable.js";
 import { findLayer } from "../../selectors/layers.js";
-import { reconcileFollowingRegressions } from "../regression/follow.js";
+import { nativeRouteAuthoredNode, nativeRouteCompletionMetadata } from "./nativeRouteUpdate.js";
 
 let rematerializeThemeHighlights = program => program;
 
@@ -461,7 +462,7 @@ function recolorConfig(
     if (property === "background" && value === "transparent") {
       return { changed: false, value };
     }
-    const resource = resourcePlotThemeProperty(path, path[0] === "marks" && path[2] === "flowPlot" ? findLayer(program, path[1]) : undefined);
+    const resource = resourcePlotThemeProperty(path, path[0] === "marks" ? findLayer(program, path[1]) : undefined);
     if (resource?.explicit) return { changed: false, value };
     if (resource !== undefined) {
       const target = themeActive ? targetTokens[resource.token] ?? resource.defaultValue : resource.defaultValue;
@@ -1143,9 +1144,17 @@ function explicitOverrides(program, node) {
 
 // Inspection and reconciliation share the same reset/override policy. The map
 // is derived from immutable trace; it is not another persisted history.
+// A request written without a target is read as the one its node records it
+// resolved to, not as what an untargeted call would pick from the chart now.
+export function resolvedAuthoredNode(node) {
+  if (node.resolved === undefined || node.args.target !== undefined || node.args.id !== undefined) return node;
+  return { ...node, args: { ...node.args, target: node.resolved.target } };
+}
+
 export function collectThemeAuthoredSources(program) {
   const overrides = new Set(), sources = new Map();
-  for (const node of program.trace.children) {
+  for (const recorded of program.trace.children) {
+    const node = resolvedAuthoredNode(nativeRouteAuthoredNode(recorded));
     if (["applyTheme", "removeTheme"].includes(node.op)) continue;
     clearRecreatedOverrides(overrides, node.op, node.args);
     clearRemovedResources(overrides, node);
@@ -1171,10 +1180,10 @@ function axisTypographyChanged(before, after) {
 }
 
 export function reconcileProgramTheme(program, { source, metadata }) {
+  metadata = nativeRouteCompletionMetadata(program, { source, metadata });
   // Intrinsic facet legends replay resolved intent in a private scratch unit.
   // The parent action owns theme reconciliation, including typography reflow.
   if (program.context.facetLegendIntrinsic === true) return program;
-  program = reconcileFollowingRegressions(program);
   const storedState = program.materializationConfigs.theme;
   if (storedState === undefined) return program;
   // Data/context/trace-only transitions cannot change authored appearance.
@@ -1255,7 +1264,7 @@ export function reconcileProgramTheme(program, { source, metadata }) {
 
   const parallelChanged = configs.value.guides.axis?.parallel !==
     themed.guideConfigs.axis?.parallel;
-  if (parallelChanged && !typographyChanged && typeof next.rematerializeParallelAxes === "function") {
+  if (parallelChanged && !typographyChanged && hasAction(next, "rematerializeParallelAxes")) {
     next = next.rematerializeParallelAxes();
   }
 

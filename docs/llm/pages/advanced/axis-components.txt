@@ -6,10 +6,10 @@ bounds. x supports `bottom` and `top`; y supports `left` and `right`.
 
 ## Complete single-channel axes
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createXAxis({
+const updated = program.createXAxis({
   scale: "x",
   line: { lineWidth: 1 },
   ticksAndLabels: {
@@ -41,17 +41,17 @@ it on the semantic guide.
 
 ## Lines
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createXAxisLine({
+const withLine = program.createXAxisLine({
   scale: "x",
   position: "bottom",
   color: "#334155",
   lineWidth: 1
 });
 
-program.editXAxisLine({ color: "black", lineWidth: 2 });
+const darker = withLine.editXAxisLine({ color: "black", lineWidth: 2 });
 ```
 
 Create options are `scale`, `position`, `color`, and `lineWidth`. Edit options
@@ -60,19 +60,20 @@ bounds; concrete endpoints are not accepted.
 
 ## Ticks
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createXAxisTicks({ count: 5, length: 6 });
-program.createYAxisTicks({ values: [10, 20, 30, 40] });
-program.editXAxisTicks({ length: 8, color: "black" });
+const withTicks = program
+  .createXAxisTicks({ count: 5, length: 6 })
+  .createYAxisTicks({ values: [10, 20, 30, 40] })
+  .editXAxisTicks({ length: 8, color: "black" });
 ```
 
 | Option | Meaning |
 | --- | --- |
 | `scale` | Create-only scale ID; defaults to channel |
 | `position` | x: `bottom/top`; y: `left/right` |
-| `count` | Positive requested tick density; default `5` except inferred binned x boundaries |
+| `count` | Positive requested tick density; default `5` except inferred binned x or y boundaries |
 | `values` | Exact finite data-space values or timestamps; mutually exclusive with `count` |
 | `length` | Non-negative tick length; default `6` |
 | `color` | Stroke color; default `#64748b` |
@@ -84,11 +85,12 @@ that inference.
 
 ## Labels
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createXAxisLabels({ format: { decimals: 1 } });
-program.editYAxisLabels({ offset: 16, fontSize: 13 });
+const withLabels = program
+  .createXAxisLabels({ format: { decimals: 1 } })
+  .editYAxisLabels({ offset: 16, fontSize: 13 });
 ```
 
 Labels accept `scale` on creation plus `position`, `count`, `values`, `offset`,
@@ -117,19 +119,19 @@ tick and label configurations produce an error.
 
 ## Ticks and labels together
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createXAxisTicksAndLabels({
-  count: 5,
-  ticks: { length: 6 },
-  labels: { offset: 18, fontSize: 12 }
-});
-
-program.editYAxisTicksAndLabels({
-  values: [10, 20, 30, 40],
-  labels: { color: "black" }
-});
+const withTicksAndLabels = program
+  .createXAxisTicksAndLabels({
+    count: 5,
+    ticks: { length: 6 },
+    labels: { offset: 18, fontSize: 12 }
+  })
+  .editYAxisTicksAndLabels({
+    values: [10, 20, 30, 40],
+    labels: { color: "black" }
+  });
 ```
 
 Shared options are `scale` (create only), `position`, and either `count` or
@@ -147,11 +149,12 @@ An explicit title always takes precedence.
 ECDF guides use the original measure name and `Cumulative probability` instead
 of generated output field names; cumulative-count outputs use `Cumulative count`.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createXAxisTitle({ text: "Horsepower" });
-program.editXAxisTitle({ text: "Engine horsepower", at: "start" });
+const titled = program
+  .createXAxisTitle({ text: "Horsepower" })
+  .editXAxisTitle({ text: "Engine horsepower", at: "start" });
 ```
 
 | Option | Meaning |

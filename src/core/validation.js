@@ -4,6 +4,28 @@ import { getMarkGraphicTypes } from "./vocabulary.js";
 
 export const MAX_GENERATED_ITEMS = 10_000;
 export const MAX_WORK_ITEMS = 10_000_000;
+export const DEFAULT_POINT_ITEMS = 50_000;
+export const MAX_POINT_ITEMS = 100_000;
+
+export function validatePointItemCapacity(value = DEFAULT_POINT_ITEMS) {
+  if (!Number.isSafeInteger(value) || value < 1 || value > MAX_POINT_ITEMS) {
+    throw annotateError(new RangeError(`Point maxItems must be an integer from 1 to ${MAX_POINT_ITEMS}.`), {
+      code: "invalid-value", optionPath: "maxItems"
+    });
+  }
+  return value;
+}
+
+export const MAX_GRAPH_PLOT_ITEMS = 100_000;
+// Explicit graph plot graphic capacity; omission keeps the generated-item default.
+export function validateGraphPlotItemCapacity(value) {
+  if (!Number.isSafeInteger(value) || value < 1 || value > MAX_GRAPH_PLOT_ITEMS) {
+    throw annotateError(new RangeError(`Graph plot maxItems must be an integer from 1 to ${MAX_GRAPH_PLOT_ITEMS}.`), {
+      code: "invalid-value", optionPath: "maxItems"
+    });
+  }
+  return value;
+}
 
 export function validateDataRows(values, label = "Dataset") {
   if (!Array.isArray(values)) {
@@ -34,7 +56,8 @@ export function validateWorkLimit(value, label) {
 export function validateGraphicItemLimit(value, capacity) {
   const point = capacity.pointOwned && getMarkGraphicTypes("point").includes(capacity.graphicType);
   const label = point ? "Point mark item count" : capacity.label;
-  const maximum = point ? 50_000 : MAX_GENERATED_ITEMS;
+  const maximum = point ? validatePointItemCapacity(Object.hasOwn(capacity, "maxItems") ? capacity.maxItems : undefined)
+    : Object.hasOwn(capacity, "graphMaxItems") ? validateGraphPlotItemCapacity(capacity.graphMaxItems) : MAX_GENERATED_ITEMS;
   if (point) validateGeneratedItemLimit(capacity.rawCount, label, maximum);
   return validateGeneratedItemLimit(value, label, maximum);
 }
@@ -42,7 +65,8 @@ export function validateGraphicItemLimit(value, capacity) {
 export function validateKeys(value, supported, label) {
   for (const key of Object.keys(value)) {
     if (!supported.includes(key)) {
-      throw annotateError(new Error(`Unknown ${label} option "${key}".`), { code: "invalid-option", optionPath: key });
+      throw annotateError(new Error(`Unknown ${label} option "${key}".`),
+        { code: "invalid-option", reason: "unknown-option", optionPath: key, candidates: [...supported] });
     }
   }
 }
@@ -65,7 +89,7 @@ export function validateOptionObject(value, supported, label, {
 
 export function noOptions(args, operation) {
   if (!isPlainObject(args) || Object.keys(args).length > 0) {
-    throw annotateError(new Error(`${operation} does not accept options.`), { code: "invalid-option", operation });
+    throw annotateError(new Error(`${operation} does not accept options.`), { code: "invalid-option", reason: "unknown-option", operation, candidates: [] });
   }
 }
 
@@ -80,7 +104,7 @@ export function sameOrderedValues(left, right) {
 
 export function validateNonEmptyString(value, label) {
   if (typeof value !== "string" || value.length === 0) {
-    throw annotateError(new TypeError(`${label} must be a non-empty string.`), { code: "invalid-value", optionPath: label });
+    throw annotateError(new TypeError(`${label} must be a non-empty string.`), { code: "invalid-value", optionPath: label, expected: "non-empty string" });
   }
   return value;
 }
@@ -89,47 +113,57 @@ export function validateUnitInterval(value, label) {
   if (!Number.isFinite(value) || value < 0 || value > 1) {
     throw annotateError(new RangeError(
       `${label} must be between 0 and 1 (values from 0 to 1).`
-    ), { code: "invalid-value", optionPath: label });
+    ), { code: "invalid-value", optionPath: label, expected: "number from 0 to 1" });
   }
   return value;
 }
 
 export function validatePositiveFinite(value, label) {
   if (!Number.isFinite(value) || value <= 0) {
-    throw annotateError(new RangeError(`${label} must be a positive finite number.`), { code: "invalid-value", optionPath: label });
+    throw annotateError(new RangeError(`${label} must be a positive finite number.`), { code: "invalid-value", optionPath: label, expected: "positive finite number" });
   }
   return value;
 }
 
 export function validateNonNegativeFinite(value, label) {
   if (!Number.isFinite(value) || value < 0) {
-    throw annotateError(new RangeError(`${label} must be a non-negative finite number.`), { code: "invalid-value", optionPath: label });
+    throw annotateError(new RangeError(`${label} must be a non-negative finite number.`), { code: "invalid-value", optionPath: label, expected: "non-negative finite number" });
   }
   return value;
 }
 
 export function requireStringValue(value, label) {
   if (typeof value !== "string" || value.length === 0) {
-    throw new TypeError(`${label} must be a non-empty string.`);
+    throw annotateError(new TypeError(`${label} must be a non-empty string.`), { code: "invalid-value", optionPath: label, expected: "non-empty string" });
   }
   return value;
 }
 
 export function rejectUnknownProperties(value, supported, label) {
   const unknown = Object.keys(value).find(key => !supported.includes(key));
-  if (unknown !== undefined) throw new Error(`Unknown ${label} property "${unknown}".`);
+  if (unknown !== undefined) throw unknownOption(new Error(`Unknown ${label} property "${unknown}".`), unknown, supported);
+}
+
+// Every refusal of a word an option object does not take is the same typed
+// refusal, whatever its message calls the object: the vocabulary contract
+// reads it, and a neighbouring word is retried from it.
+export function unknownOption(error, key, supported) {
+  return annotateError(error, {
+    code: "invalid-option", reason: "unknown-option", optionPath: key,
+    ...(supported === undefined ? {} : { candidates: [...supported] })
+  });
 }
 
 export function validateFontWeight(value, label, numberType = "number") {
   if (typeof value !== "string" && !Number.isFinite(value)) {
-    throw new TypeError(`${label} must be a string or ${numberType}.`);
+    throw annotateError(new TypeError(`${label} must be a string or ${numberType}.`), { code: "invalid-value", optionPath: label, expected: `string or ${numberType}` });
   }
   return value;
 }
 
 export function validateTextAlignment(style, label) {
   if (Object.hasOwn(style, "align") && !["left", "center", "right"].includes(style.align)) {
-    throw new TypeError(`${label} align requires left, center or right.`);
+    throw annotateError(new TypeError(`${label} align requires left, center or right.`), { code: "invalid-value", optionPath: `${label} align`, candidates: ["left", "center", "right"] });
   }
 }
 
@@ -141,6 +175,8 @@ export function validateTextStyle(config, label) {
   validateFontWeight(config.fontWeight, `${label} fontWeight`);
 }
 export function validateBoolean(value, label) {
-  if (typeof value !== "boolean") throw new TypeError(`${label} must be a boolean.`);
+  if (typeof value !== "boolean") {
+    throw annotateError(new TypeError(`${label} must be a boolean.`), { code: "invalid-value", optionPath: label, expected: "boolean" });
+  }
   return value;
 }

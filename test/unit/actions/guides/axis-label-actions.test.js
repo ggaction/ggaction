@@ -4,7 +4,7 @@ import { chart } from "../../../../src/ChartProgram.js";
 
 function program() {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 250,
       height: 170,
       margin: { top: 10, right: 10, bottom: 60, left: 60 }
@@ -34,7 +34,7 @@ test("creates x/y labels from shared tick configurations", () => {
 
 test("formats decimals and records nested graphical edits", () => {
   const base = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 250,
       height: 170,
       margin: { top: 10, right: 10, bottom: 60, left: 60 }
@@ -65,7 +65,7 @@ test("rejects conflicts and rematerializes after Canvas edits", () => {
 
 test("creates mirrored labels and edits their position and format immutably", () => {
   const base = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 260,
       height: 180,
       margin: { top: 40, right: 60, bottom: 30, left: 60 }
@@ -122,7 +122,7 @@ test("switches y-label formats repeatedly and preserves font-weight boundaries",
 
 test("rejects incompatible formats and insufficient mirrored label margins", () => {
   const temporal = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 260,
       height: 140,
       margin: { top: 30, right: 40, bottom: 30, left: 40 }
@@ -171,7 +171,7 @@ test("rejects incompatible formats and insufficient mirrored label margins", () 
 
 test("sub-day temporal labels retain explicit instants through format and Canvas edits", () => {
   const values = ["2023-12-31T23:59:59.999Z", "2024-01-01T00:00:00.001Z"];
-  const p = chart().createCanvas({ width: 600, height: 250, margin: 100 })
+  const p = chart().createCanvas({ layout: "strict", width: 600, height: 250, margin: 100 })
     .createData({ values: values.map(date => ({ date })) })
     .createPointMark().encodeX({ field: "date", fieldType: "temporal" })
     .createXAxisLabels({ values: values.map(Date.parse), format: "%H:%M:%S.%L" });

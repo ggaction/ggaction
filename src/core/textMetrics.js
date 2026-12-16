@@ -39,14 +39,39 @@ function measuredWidth(profile, text, style) {
   return width;
 }
 
-function codePointWidth(codePoint) {
+function asciiWidth(codePoint) {
   if (/\s/u.test(codePoint)) return 0.28;
   if (/[iIl.,:;!'|]/u.test(codePoint)) return 0.27;
   if (/[mwMW@#%&]/u.test(codePoint)) return 0.82;
   if (/[A-Z0-9]/u.test(codePoint)) return 0.61;
   if (/[-_]/u.test(codePoint)) return 0.34;
-  if (codePoint.codePointAt(0) > 0x7f) return 1;
   return 0.47;
+}
+
+// Estimated widths, in ems, when no measured profile is applied. A Latin
+// letter with marks (é, Å, ł, ß's s) is as wide as the letter it is written
+// on; Latin-1 and general punctuation take the width of the ASCII mark they
+// stand for; other scripts (CJK, emoji) take a full em.
+const WIDE_PUNCTUATION = /[\u2014\u2026\u2030\u00c6\u00e6\u0152\u0153]/u; // em dash, ellipsis, per mille, ligatures
+const NARROW_PUNCTUATION = /[\u00a1\u00a6\u00b7\u00bf\u2018\u2019\u201a\u201b\u2032\u2039\u203a\u00b4\u00b8]/u; // quotes, inverted marks
+const MEDIUM_PUNCTUATION = /[\u00ab\u00bb\u201c\u201d\u201e\u2013\u2022\u00b0\u00a7\u00b6\u00a9\u00ae\u00b1\u00d7\u00f7\u20ac\u00a3\u00a5\u00a2]/u;
+// Latin letters whose marks do not decompose (a stroke through the letter).
+const STROKED_LETTERS = Object.freeze({ "\u0142": "l", "\u0141": "L", "\u0111": "d", "\u0110": "D", "\u00f8": "o", "\u00d8": "O",
+  "\u0131": "i", "\u0127": "h", "\u0126": "H", "\u0167": "t", "\u0166": "T", "\u00f0": "d", "\u00d0": "D" });
+function codePointWidth(codePoint) {
+  const value = codePoint.codePointAt(0);
+  if (value <= 0x7f) return asciiWidth(codePoint);
+  if (/\s/u.test(codePoint)) return 0.28;
+  if (WIDE_PUNCTUATION.test(codePoint)) return 0.82;
+  if (NARROW_PUNCTUATION.test(codePoint)) return 0.27;
+  if (MEDIUM_PUNCTUATION.test(codePoint)) return 0.5;
+  if (value <= 0x24f) {
+    const base = STROKED_LETTERS[codePoint] ?? codePoint.normalize("NFD")[0];
+    if (base.codePointAt(0) <= 0x7f) return asciiWidth(base);
+    if (value === 0xdf) return 0.55; // ß
+    return 0.61;
+  }
+  return 1;
 }
 
 export function formatVisibleText(value) {
@@ -56,6 +81,27 @@ export function formatVisibleText(value) {
 export function textBoundsIntersect(first, second) {
   return first.left < second.right && first.right > second.left &&
     first.top < second.bottom && first.bottom > second.top;
+}
+
+// The row (or column) a set of axis labels prints in: a title between two
+// labels is still printed in their row, so an axis title is checked against
+// this union and not against each label alone.
+export function textBoundsRow(bounds) {
+  const items = bounds.filter(Boolean);
+  if (items.length === 0) return undefined;
+  return items.reduce((union, item) => ({ left: Math.min(union.left, item.left), right: Math.max(union.right, item.right),
+    top: Math.min(union.top, item.top), bottom: Math.max(union.bottom, item.bottom) }));
+}
+
+/**
+ * Whether a title's text bounds meet the row its axis labels print in. A title
+ * placed against the row touches it: the arithmetic that put it there may
+ * leave the two a rounding error apart, which is not a collision.
+ */
+export function titleMeetsLabelRow(title, labelBounds) {
+  const row = textBoundsRow(labelBounds), epsilon = 1e-9;
+  return row !== undefined && title.left < row.right - epsilon && title.right > row.left + epsilon &&
+    title.top < row.bottom - epsilon && title.bottom > row.top + epsilon;
 }
 
 export function textBoundsFitCanvas(bounds, canvas) {

@@ -1,6 +1,10 @@
 import { unionBounds } from "../core/textMetrics.js";
 import { measureTextWidth, resolveTextBounds, wrapText } from "./text.js";
 
+// A title is not wrapped to less than this: where the room for it is
+// narrower, the Canvas grows instead.
+export const MINIMUM_WRAPPED_TITLE_WIDTH = 96;
+
 function lineCenters(lines, style, lineHeight, start) {
   return lines.map((_, index) => start + style.fontSize / 2 + index * lineHeight);
 }

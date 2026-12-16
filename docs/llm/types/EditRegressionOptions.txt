@@ -4,7 +4,12 @@ export interface EditRegressionOptions {
   data?: string;
   x?: string;
   y?: string;
-  groupBy?: string | false;
+  /**
+   * A field or `false` names the grouping, and it then stays as named. `true` hands it back to the
+   * points: the regression is grouped by their series now and, while it follows them, whenever
+   * their series changes.
+   */
+  groupBy?: string | boolean;
   method?: RegressionMethod;
   degree?: number;
   span?: number;
@@ -13,9 +18,10 @@ export interface EditRegressionOptions {
   level?: number;
   confidence?: number;
   interval?: RegressionInterval | false;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
+  /** Naming `data`, `x` or `y` without it makes the regression `"fixed"` to what was named. */
   sourceBinding?: "fixed" | "follow";
 }

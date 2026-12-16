@@ -44,7 +44,8 @@ export function createCarsScatterplot(cars) {
         axes: {
           x: { title: { text: "Horsepower" } },
           y: { title: { text: "Miles per Gallon" } }
-        }
+        },
+        legend: false
       }
     });
 }
@@ -63,7 +64,7 @@ export function createMirroredAxesCarsScatterplot(cars) {
     .encodeX({ field: "Horsepower" })
     .encodeY({ field: "Miles_per_Gallon" })
     .encodeColor({ field: "Origin" })
-    .encodeRadius({ value: 3 })
+    .encodePointRadius({ value: 3 })
     .createGuides({
       axes: {
         x: {
@@ -80,7 +81,8 @@ export function createMirroredAxesCarsScatterplot(cars) {
           },
           title: { text: "Miles per Gallon", offset: 70 }
         }
-      }
+      },
+      legend: false
     });
 }
 
@@ -105,7 +107,7 @@ export function createShapeVocabularyCarsScatterplot(shapeRows) {
     .createPointMark({ id: "points" })
     .encodeX({ field: "Horsepower", scale: { domain: [46, 230] } })
     .encodeY({ field: "Miles_per_Gallon", scale: { domain: [9, 46.6] } })
-    .encodeRadius({ value: 7 })
+    .encodePointRadius({ value: 7 })
     .encodeShape({
       field: "ShapeCategory",
       scale: { range: pointShapes }
@@ -147,7 +149,7 @@ export function createPaletteCarsScatterplot(cars) {
     .encodeX({ field: "Horsepower" })
     .encodeY({ field: "Miles_per_Gallon" })
     .encodeColor({ field: "Origin", scale: { palette: "set2" } })
-    .encodeRadius({ value: 3 })
+    .encodePointRadius({ value: 3 })
     .createGuides({
       axes: {
         x: { title: { text: "Horsepower" } },
@@ -171,7 +173,7 @@ export function createEncodingReassignmentCarsScatterplot(cars) {
     .encodeX({ field: "Horsepower" })
     .encodeY({ field: "Miles_per_Gallon" })
     .encodeColor({ field: "Origin" })
-    .createGuides({ axes: { x: {}, y: {} } })
+    .createGuides({ axes: { x: {}, y: {} }, legend: false })
     .encodeX({ field: "Displacement" })
     .encodeY({ field: "Acceleration" })
     .encodeColor({ field: "Cylinders", fieldType: "nominal" })
@@ -193,7 +195,7 @@ export function createContinuousColorCarsScatterplot(cars) {
     .encodeX({ field: "Horsepower" })
     .encodeY({ field: "Miles_per_Gallon" })
     .encodeColor({ field: "Acceleration", fieldType: "quantitative" })
-    .encodeRadius({ value: 3 })
+    .encodePointRadius({ value: 3 })
     .createGuides({
       axes: {
         x: { title: { text: "Horsepower" } },
@@ -216,7 +218,7 @@ export function createFieldOpacityCarsScatterplot(cars) {
     .createPointMark({ id: "points" })
     .encodeX({ field: "Horsepower" })
     .encodeY({ field: "Miles_per_Gallon" })
-    .encodeRadius({ value: 4 })
+    .encodePointRadius({ value: 4 })
     .encodeOpacity({ field: "Acceleration" })
     .createGuides({
       axes: {

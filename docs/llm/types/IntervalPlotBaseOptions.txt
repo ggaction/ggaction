@@ -10,3 +10,4 @@ type IntervalPlotBaseOptions = {
   errorBar?: IntervalPlotErrorBarOptions;
   guides?: false | CartesianSeparateGuideOptions;
 };
+/** `createIntervalPlot` options, in its own words or in the shared role words. */

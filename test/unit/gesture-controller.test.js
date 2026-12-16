@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chooseGestureBinding, idleGestureState, normalizeGestureBindings, reduceGesture } from "../../src/interaction/gestures.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const flags = extra => ({ alt: false, ctrl: false, meta: false, shift: false, ...extra });
 const one = extra => chooseGestureBinding(normalizeGestureBindings([{ id: "selection", kind: "brush", ...extra }]), flags());
@@ -131,9 +132,9 @@ test("input validation is closed, bounded and atomic without running getters", (
   let calls = 0; const getter = { id: "x", get kind() { calls++; return "select"; } };
   assert.throws(() => normalizeGestureBindings([getter])); assert.equal(calls, 0);
   assert.throws(() => reduceGesture({ phase: "idle" }, down()), /own immutable/);
-  const current = reduceGesture(idleGestureState(), down()).state, before = JSON.stringify(current);
+  const current = reduceGesture(idleGestureState(), down()).state, before = stateSnapshot(current);
   for (const event of [{ type: "unknown" }, { type: "cancel", reason: "other" }, { type: "destroy", reason: "blur" }, move(NaN, 0), move(0, Infinity), move(0, 0, { pointerId: -1 }), down(one(), { pointerType: "trackpad" }), { ...move(0, 0), extra: true }]) assert.throws(() => reduceGesture(current, event));
-  assert.equal(JSON.stringify(current), before);
+  assertStateUnchanged(current, before);
   const extreme = reduceGesture(idleGestureState(), down(one(), { point: { x: 1e308, y: 0 } })).state;
   assert.throws(() => reduceGesture(extreme, move(-1e308, 0)), /finite/);
   const value = down(); const owned = reduceGesture(idleGestureState(), value).state; value.point.x = 100;

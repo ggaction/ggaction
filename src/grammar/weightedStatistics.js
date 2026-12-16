@@ -1,4 +1,5 @@
-import { requireStringValue as requireField } from "../core/validation.js";
+import { annotateError } from "../core/diagnostics.js";
+import { requireStringValue as requireField, unknownOption } from "../core/validation.js";
 import { isPlainObject } from "../core/immutable.js";
 import {
   interpolateNumber,
@@ -17,13 +18,18 @@ export const WEIGHTED_AGGREGATE_OPERATIONS = Object.freeze([
 ]);
 
 
+// A weight names its field the way every weight option does: a field string
+// is `{ field }`, and a weight that states no kind is a reliability weight
+// (any non-negative number), the reading the string form always had.
 export function normalizeStatisticalWeight(value, label = "Statistical weight") {
+  if (typeof value === "string" && value.length > 0) value = { field: value };
   if (!isPlainObject(value)) {
-    throw new TypeError(`${label} must be a plain object.`);
+    throw annotateError(new TypeError(`${label} must be a field string or a plain object.`), { expected: "field name or object" });
   }
+  if (value.kind === undefined) value = { ...value, kind: "reliability" };
   const unknown = Object.keys(value).find(key => !WEIGHT_KEYS.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown ${label.toLowerCase()} property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown ${label.toLowerCase()} property "${unknown}".`), unknown);
   }
   const field = requireField(value.field, `${label} field`);
   if (!WEIGHT_KINDS.includes(value.kind)) {

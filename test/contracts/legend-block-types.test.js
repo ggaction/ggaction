@@ -86,10 +86,13 @@ program.editLegendBlock({ target: "points", channel: "color", labelMap: labels }
 program.editLegendBlock({ target: "points", channel: "color", labelMap: "auto" });
 // @ts-expect-error editLegendBlock is Full-only.
 basic.editLegendBlock({ target: "points", channel: "color", title: "Group" });
-// @ts-expect-error target is required.
+// The target and channel may be left out where the chart has one legend and it one block.
 program.editLegendBlock({ channel: "color", title: "Group" });
-// @ts-expect-error channel is required.
 program.editLegendBlock({ target: "points", title: "Group" });
+// @ts-expect-error the channel vocabulary is closed.
+program.editLegendBlock({ target: "points", channel: "both", title: "Group" });
+// @ts-expect-error the target is a mark id.
+program.editLegendBlock({ target: 1, channel: "color", title: "Group" });
 // @ts-expect-error display labels must be strings.
 program.editLegendBlock({ target: "points", channel: "color", labelMap: [{ value: "A", label: 1 }] });
 // @ts-expect-error symbol keys are closed.

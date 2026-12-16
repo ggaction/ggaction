@@ -1,3 +1,6 @@
+import { currentDataId } from "../../../selectors/datasets.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated, unresolvedResource } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
@@ -74,10 +77,8 @@ function resolveTick(program, requested, operation) {
   const current = findLayer(program, program.context.currentMark);
   if (current?.mark?.type === "tick") return current;
   if (candidates.length === 1) return candidates[0];
-  if (candidates.length === 0) {
-    throw new Error(`${operation} requires an existing tick mark.`);
-  }
-  throw new Error(`${operation} target is ambiguous; provide target.`);
+  throw unresolvedResource(candidates.length === 0 ? `${operation} requires an existing tick mark.` : `${operation} target is ambiguous; provide target.`,
+    candidates.map(layer => layer.id), { optionPath: "target", make: "createTickMark" });
 }
 
 function validateTickConfig(args, current = DEFAULT_TICK_CONFIG) {
@@ -121,7 +122,7 @@ export const createTickMark = /* @__PURE__ */ action(
     const inherited = resolveLayeredMarkInheritance(this, args, "tick");
     const { data } = resolveMarkData(this, {
       ...args,
-      ...(args.data === undefined && this.context.currentData === undefined &&
+      ...(args.data === undefined && currentDataId(this) === undefined &&
         inherited?.data !== undefined ? { data: inherited.data } : {})
     });
     const config = validateTickConfig(args);
@@ -168,17 +169,10 @@ export const editTickMark = /* @__PURE__ */ action(
     requestedMarkShadow(args);
     requestedStrokeDetails(args, "editTickMark");
     if (!["missing", ...APPEARANCE_OPTIONS].some(property => Object.hasOwn(args, property))) {
-      throw new Error(
-        "editTickMark requires length, stroke, strokeWidth, opacity, or missing."
-      );
+      throw nothingStated(new Error("editTickMark requires length, stroke, strokeWidth, opacity, or missing."));
     }
     const layer = resolveTick(this, args.target, "editTickMark");
-    if (Object.hasOwn(args, "stroke")) validateTickColorChannels(layer, "stroke");
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editTickMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
+    assertConstantsUnencoded("editTickMark", layer, args, { stroke: ["color", "stroke"] });
     validateMarkClipCoordinate(this, layer, args.clip ?? this.markConfigs[layer.id]?.clip);
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({

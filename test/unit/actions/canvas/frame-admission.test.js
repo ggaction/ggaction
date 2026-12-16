@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart, hconcat } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 function separatedFrames(create, responsive) {
   let p = create().createCanvas({ width: 500, height: 300, margin: 20,
@@ -10,7 +12,7 @@ function separatedFrames(create, responsive) {
   for (const [id, alignX] of [["left", "start"], ["right", "end"]]) {
     p = p.createCoordinate({ id });
     const aspect = { mode: "frame", ratio: 0.4, alignX };
-    p = typeof p.editCoordinate === "function" ? p.editCoordinate({ target: id, aspect })
+    p = hasAction(p, "editCoordinate") ? p.editCoordinate({ target: id, aspect })
       : p.editSemantic({ property: `coordinate[${id}].aspect`, value: aspect });
     p = p.createScatterPlot({ id, data: "rows", coordinate: id,
         x: { field: "x", scale: { id: `${id}X` } },
@@ -26,7 +28,7 @@ test("Canvas resizing rejects overlapping independent frames before its first ch
     let armed = false;
     class CapturingProgram extends Base {}
     for (const name of ["createGraphics", "editGraphics", "editSemantic", "replaceResource"]) {
-      if (typeof Base.prototype[name] !== "function") continue;
+      if (!hasAction(Base.prototype, name)) continue;
       CapturingProgram.prototype[name] = function (args) {
         if (armed) calls.push(name);
         return Base.prototype[name].call(this, args);
@@ -39,7 +41,7 @@ test("Canvas resizing rejects overlapping independent frames before its first ch
       ...(!responsive ? [{ plot: { width: 60, height: 260 } }] : [])]) {
       assert.throws(() => source.editCanvas(options), /overlaps an independent/);
       assert.deepEqual(calls, []);
-      assert.equal(JSON.stringify(source), before);
+      assertStateUnchanged(source, before);
     }
     armed = false;
     const valid = source.editCanvas({ width: 600 });

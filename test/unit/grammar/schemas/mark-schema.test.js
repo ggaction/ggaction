@@ -10,6 +10,7 @@ import {
   createPointShapeGraphic
 } from "../../../../src/grammar/pointShapes.js";
 import { linearCommandPoints } from "../../../support/path.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function polygonArea(points) {
   return Math.abs(points.reduce((sum, point, index) => {
@@ -75,7 +76,7 @@ test("rotates directional point paths without changing area or center", () => {
     });
     const points = linearCommandPoints(graphic.properties.commands);
     assert.equal(graphic.type, "path");
-    assert.equal(Math.abs(graphicArea(graphic) - 144) < 1e-9, true);
+    assertClose(graphicArea(graphic), 144, { tolerance: 1e-9 });
     assert.equal(Number.isFinite(points[0].x), true);
     assert.equal(Number.isFinite(points[0].y), true);
   }

@@ -1,3 +1,4 @@
+import { annotateError, stepRequired } from "../../core/diagnostics.js";
 import { isNominalValue, readNominalField } from "./fields.js";
 import { CONTINUOUS_COLOR_MARK_TYPES } from "../../core/vocabulary.js";
 import { BAR_GRAINS, resolveBarChannels, resolveBarGrain } from "../bars/policy.js";
@@ -11,7 +12,7 @@ export function validateTickColorChannels(layer, requestedChannel) {
   if (color !== undefined && stroke !== undefined ||
       requestedChannel === "color" && stroke !== undefined ||
       requestedChannel === "stroke" && color !== undefined) {
-    throw new Error("Tick color and stroke cannot coexist; remove the existing encoding before switching channels.");
+    throw stepRequired("Tick color and stroke cannot coexist; remove the existing encoding before switching channels.", { use: "removeEncoding" });
   }
   if (layer.encoding?.color !== undefined && !["quantitative", "temporal"].includes(color.fieldType)) {
     throw new Error("Tick color requires a quantitative or temporal field.");
@@ -38,7 +39,7 @@ export function validateContinuousColorConsumer(layer, encoding, scale, {
     if (encoding.aggregate !== undefined) {
       throw new Error("Continuous stroke does not support aggregate.");
     }
-    if (Object.hasOwn(scale, "unknown") && kind !== "point") {
+    if (Object.hasOwn(scale, "unknown") && !["point", "geo"].includes(kind)) {
       throw new Error("Continuous stroke scale unknown currently requires a row-owned point mark.");
     }
     return undefined;
@@ -50,7 +51,7 @@ export function validateContinuousColorConsumer(layer, encoding, scale, {
     (isDiscretizedColorScaleType(scale.type) && encoding.fieldType !== "quantitative")) {
     throw new Error(`Scale type "${scale.type}" has an incompatible color field type.`);
   }
-  if (Object.hasOwn(scale, "unknown") && kind !== "point") {
+  if (Object.hasOwn(scale, "unknown") && !["point", "geo"].includes(kind)) {
     throw new Error("Continuous color scale unknown currently requires a row-owned point mark.");
   }
   if (kind === "area" && encoding.fieldType !== "quantitative") {
@@ -70,9 +71,11 @@ export function validateContinuousColorConsumer(layer, encoding, scale, {
     throw new Error("Continuous bar color requires a complete categorical aggregate bar.");
   }
   const measure = layer.encoding?.[resolveBarChannels(layer).measure];
-  const aggregate = encoding.aggregate ?? (inferAggregate && measure?.field === encoding.field ? measure.aggregate : undefined);
+  // A colour of another field is summarized per bar as the bar's own measure is.
+  const aggregate = encoding.aggregate ?? (inferAggregate ? measure?.aggregate : undefined);
   if (aggregate === undefined) {
-    throw new Error("Continuous bar color requires aggregate when its field differs from the measure field.");
+    throw annotateError(new Error("Continuous bar color requires aggregate when its field differs from the measure field."),
+      { code: "invalid-option", reason: "required-option", optionPath: "aggregate", expected: "an aggregate such as \"mean\" or \"sum\"" });
   }
   validateAggregate(aggregate);
   validateAggregateFieldType(aggregate, encoding.fieldType);
@@ -81,7 +84,7 @@ export function validateContinuousColorConsumer(layer, encoding, scale, {
 
 export function validateCategoricalColorConsumer(layer, encoding, scale, channel = "color") {
   if (!Object.hasOwn(scale, "unknown")) return false;
-  if (layer.mark?.type === "point") return false;
+  if (["point", "geo"].includes(layer.mark?.type)) return false;
   const position = layer.encoding ?? {};
   if (channel === "strokeDash") {
     if (!["line", "rule"].includes(layer.mark?.type) ||

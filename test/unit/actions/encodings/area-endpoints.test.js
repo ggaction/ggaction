@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { assertAtomicFailures } from "../../../support/program-state.js";
 import { resolveAreaItems } from "../../../../src/materialization/selection/items/path.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [{ x: 1, value: 2 }, { x: 2, value: 4 }, { x: 3, value: 3 }];
 function base(values = rows, missing = "error") {
@@ -47,7 +48,7 @@ test("horizontal log endpoints map each boundary on the value axis", () => {
   assert.deepEqual(result.resolvedScales.x.domain, [1, 4]);
   const commands = paths(result)[0];
   assert.equal(commands[0].x, 500); assert.equal(commands[1].x, 850);
-  assert.ok(Math.abs(commands[2].x - 704.7368752524047) < 1e-10);
+  assertClose(commands[2].x, 704.7368752524047, { tolerance: 1e-10 });
   assert.deepEqual(commands.slice(3, 6).map(p => p.x), [150, 150, 150]);
 });
 
@@ -82,7 +83,7 @@ test("invalid endpoints and missing policies reject without changing any program
   assertAtomicFailures(before, [
     { operation: () => before.encodeY({ datum: 0, field: "value" }) },
     { operation: () => before.encodeY({ datum: 0, aggregate: "sum" }) },
-    { operation: () => before.editAreaMark({ missing: "skip" }) }
+    { operation: () => before.editAreaMark({ missing: "zero" }) }
   ]);
   for (const value of [NaN, Infinity, "3"]) {
     assert.throws(() => base([{ x: 0, value }, { x: 1, value: 1 }], "break").encodeX({ field: "x" }).encodeYRange({ lower: "value", upper: { datum: 0 } }));

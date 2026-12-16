@@ -5,6 +5,10 @@ title: Polar Lines and Radar Tutorial
 
 # Polar Lines and Radar Tutorial
 
+> **Polar charts in three steps:** [points and guides](polar-points.md) ·
+> [lines and radar charts](polar-lines.md) ·
+> [pie, donut, rose, and radial bar charts](polar-arcs.md).
+
 Polar line marks use the same `encodeTheta` and `encodeR` actions as Polar
 points. The line stays open by default; `closed: true` turns each grouped series
 into a radar path.
@@ -26,6 +30,12 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/{{ si
 
 ## Complete program
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
@@ -35,16 +45,11 @@ const gapminder = await response.json();
 const countries = ["India", "Japan", "South Africa"];
 const rows = gapminder.filter(row =>
   countries.includes(row.country) &&
-  row.year >= 1955 && row.year <= 2005 &&
-  Number.isFinite(row.life_expect)
+  row.year >= 1955 && row.year <= 2005
 );
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 620,
-    margin: { top: 70, right: 190, bottom: 70, left: 70 }
-  })
+  .createCanvas({ width: 760, height: 620 })
   .createData({ values: rows })
   .createLineMark({ strokeWidth: 2.5, opacity: 0.88 })
   .encodeTheta({
@@ -69,7 +74,7 @@ render(program, document.querySelector("canvas").getContext("2d"));
 ```
 
 The theta and radius actions are order-independent. With only one of them, the
-program retains the semantic assignment but does not create a path. Grouping
+program retains the assignment but does not create a path. Grouping
 creates one path per country; color, dash, legends, filtering, selection, and
 highlighting all operate on those final series.
 
@@ -79,13 +84,15 @@ highlighting all operate on those final series.
 
 The radar chart uses nominal theta categories and normalized radial values:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const radar = chart()
-  .createCanvas({
-    width: 820,
-    height: 650,
-    margin: { top: 90, right: 190, bottom: 90, left: 90 }
-  })
+  .createCanvas({ width: 820, height: 650 })
   .createData({ values: radarRows })
   .createLineMark({ closed: true, strokeWidth: 2.5, opacity: 0.9 })
   .encodeTheta({
@@ -116,3 +123,5 @@ interpolation only; Cartesian lines retain the complete curve vocabulary.
 [Line and area marks](../api/marks/line-area.md) ·
 [Position encodings](../api/position-encodings.md) ·
 [Polar guides](./polar-points.md#add-polar-guides)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

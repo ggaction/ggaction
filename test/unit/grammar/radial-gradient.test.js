@@ -3,6 +3,7 @@ import test from "node:test";
 import { normalizeRadialGradient, radialGradientCircle } from "../../../src/grammar/radialGradient.js";
 import { validateGradientStops, validateFillPaint } from "../../../src/grammar/paint.js";
 import { radialOffset, referenceCircle } from "../../oracles/radial-gradient.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const stops = [{ offset: 0, color: "#fef3c7" }, { offset: 0.5, color: "#14b8a6" },
   { offset: 0.5, color: "rgba(15,118,110,0.5)" }, { offset: 1, color: "#243447" }];
@@ -40,15 +41,15 @@ test("preserves nested-circle containment and translation/scale invariants", () 
     let previous = radialGradientCircle(value, 0);
     for (let index = 0; index <= 20; index++) {
       const t = index / 20, actual = radialGradientCircle(value, t), expected = referenceCircle(value, t);
-      for (const key of ["x", "y", "radius"]) assert.ok(Math.abs(actual[key] - expected[key]) < 1e-12);
+      for (const key of ["x", "y", "radius"]) assertClose(actual[key], expected[key], { tolerance: 1e-12 });
       assert.ok(Math.hypot(actual.x - previous.x, actual.y - previous.y) + previous.radius <= actual.radius + 1e-12);
       previous = actual;
       if (t === 0) continue;
       for (const angle of [0, 0.4, 1.8, 3, 4.7]) {
         const point = { x: actual.x + actual.radius * Math.cos(angle), y: actual.y + actual.radius * Math.sin(angle) };
-        assert.ok(Math.abs(radialOffset(value, point) - t) < 1e-10);
+        assertClose(radialOffset(value, point), t, { tolerance: 1e-10 });
         const transform = point => ({ x: point.x * 3 + 100, y: point.y * 3 - 250 });
-        assert.ok(Math.abs(radialOffset({ center: transform(value.center), focal: transform(value.focal), radius: value.radius * 3 }, transform(point)) - t) < 1e-10);
+        assertClose(radialOffset({ center: transform(value.center), focal: transform(value.focal), radius: value.radius * 3 }, transform(point)), t, { tolerance: 1e-10 });
       }
     }
   }

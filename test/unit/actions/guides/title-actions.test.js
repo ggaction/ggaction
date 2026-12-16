@@ -4,9 +4,10 @@ import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function createCanvas() {
-  return chart().createCanvas({
+  return chart().createCanvas({ layout: "strict",
     width: 400,
     height: 200,
     margin: { top: 80, right: 20, bottom: 20, left: 20 }
@@ -14,7 +15,7 @@ function createCanvas() {
 }
 
 test("wrapped titles and subtitles remain editable beside a top categorical legend", () => {
-  const base = chart().createCanvas({
+  const base = chart().createCanvas({ layout: "strict",
     width: 600, height: 900,
     margin: { top: 320, right: 40, bottom: 300, left: 50 }
   }).createData({ values: [{ x: 1, y: 2, g: "A" }, { x: 2, y: 3, g: "B" }] })
@@ -219,7 +220,7 @@ test("validates title options, layout, duplicates, and component state", () => {
     /Unsupported title position/
   );
   assert.throws(
-    () => createCanvas().createTitle({ text: "Title", align: "start" }),
+    () => createCanvas().createTitle({ text: "Title", align: "top" }),
     /Unsupported title align/
   );
   assert.throws(
@@ -234,19 +235,17 @@ test("validates title options, layout, duplicates, and component state", () => {
     /fontSize must be a positive/
   );
   assert.throws(
-    () => chart().createCanvas().createTitle({ text: "Title" }),
+    () => chart().createCanvas({ layout: "strict" }).createTitle({ text: "Title" }),
     /more top-margin space/
   );
-  assert.throws(
-    () => createCanvas().createTitle({ text: "Title" }).createTitle({ text: "Again" }),
-    /missing semantic title state/
-  );
+  const titled = createCanvas().createTitle({ text: "Title" });
+  assert.deepEqual(titled.createTitle({ text: "Again" }).graphicSpec, titled.editTitle({ text: "Again" }).graphicSpec);
   assert.throws(() => createCanvas().createTitleText(), /configuration/);
   assert.throws(() => createCanvas().rematerializeTitle(), /configuration/);
 });
 
 function createFourEdgeCanvas() {
-  return chart().createCanvas({
+  return chart().createCanvas({ layout: "strict",
     width: 520,
     height: 420,
     margin: { top: 100, right: 120, bottom: 120, left: 120 }
@@ -391,11 +390,13 @@ test("validates wrapping, editing, and edge layout atomically", () => {
     lineHeight: 10
   }), /cover every visible fontSize/);
   assert.throws(() => base.createTitle({ text: "Title", titleStyle: { fontFamily: "Invalid\nFont" } }), /newlines/);
-  assert.throws(() => base.editTitle({ text: "Missing" }), /existing chart title/);
+  // An edit of a missing title makes it; without text there is nothing to make.
+  assert.deepEqual(base.editTitle({ text: "Made" }).graphicSpec, base.createTitle({ text: "Made" }).graphicSpec);
+  assert.throws(() => base.editTitle({ align: "center" }), /no title yet: editTitle\(\{ text \}\)/);
 
   const title = base.createTitle({ text: "Stable" });
   const before = title.graphicSpec;
-  assert.throws(() => title.editTitle(), /at least one change/);
+  assertLeavesChartUnchanged(title, () => title.editTitle(), "an edit that states nothing changes nothing");
   assert.throws(() => title.editTitle({ unknown: true }), /Unknown editTitle option/);
   assert.throws(() => title.editTitle({ subtitle: 3 }), /subtitle/);
   assert.equal(title.graphicSpec, before);
@@ -408,7 +409,7 @@ test("validates wrapping, editing, and edge layout atomically", () => {
 
 test("rejects same-edge axis collisions and accepts reserved spacing", () => {
   const chartWithAxes = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 520,
       height: 420,
       margin: { top: 80, right: 60, bottom: 120, left: 80 }

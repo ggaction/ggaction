@@ -1,5 +1,10 @@
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { framePositionScaleId } from "../encodings/position/frameScale.js";
+import { ENDPOINT_STATISTICS } from "./plotKinds.js";
+import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
+import { plotKindEditor, registerPlotAdmission } from "./plots.js";
 import { prepareFacadeMissingData } from './missing.js';
 import { validateUserId } from "../../core/identifiers.js";
 import { action } from "../../core/action.js";
@@ -12,12 +17,11 @@ import {
   validateNonNegativeFinite,
   validateOptionObject
 } from "../../core/validation.js";
-import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
 import { findDataset } from "../../selectors/datasets.js";
-import { findSemanticScale } from "../../selectors/scales.js";
 import {
+  OWN_SUMMARY,
   applyFacadeGuides,
-  retainFacadeAxisPresence,
+  liftMeasure,
   normalizeAppearance,
   normalizeFieldEncoding,
   normalizeGuides,
@@ -30,7 +34,7 @@ import {
 const COMMON_OPTIONS = Object.freeze([
   "id", "data", "coordinate", "category", "orientation", "summary", "guides", "labels", "missing"
 ]);
-const DOT_OPTIONS = Object.freeze([...COMMON_OPTIONS, "value", "point"]);
+const DOT_OPTIONS = Object.freeze([...COMMON_OPTIONS, "value", "color", "point"]);
 const LOLLIPOP_OPTIONS = Object.freeze([...DOT_OPTIONS, "baseline", "stem"]);
 const DUMBBELL_OPTIONS = Object.freeze([
   ...COMMON_OPTIONS, "start", "end", "startPoint", "endPoint", "connector"
@@ -38,6 +42,7 @@ const DUMBBELL_OPTIONS = Object.freeze([
 const CATEGORY_OPTIONS = Object.freeze(["field", "fieldType", "scale"]);
 const VALUE_OPTIONS = Object.freeze(["field", "fieldType", "scale"]);
 const POINT_OPTIONS = Object.freeze([
+  "maxItems",
   "clip",   "shape", "fill", "opacity", "stroke", "strokeWidth", "radius",
   ...STROKE_STYLE_PROPERTIES
 ]);
@@ -51,11 +56,8 @@ const LABEL_OPTIONS = Object.freeze([
   "fill", "opacity", "fontSize", "fontFamily", "fontWeight", "align", "baseline",
   "rotation", "dx", "dy"
 ]);
-const SUMMARY_OPERATIONS = Object.freeze(["mean", "median", "sum", "min", "max"]);
-const EDIT_OPTIONS = Object.freeze([
-  "target", "data", "coordinate", "category", "value", "start", "end",
-  "orientation", "summary", "baseline", "missing"
-]);
+// One list with the dot and lollipop kinds: what a summary per category can be.
+const SUMMARY_OPERATIONS = ENDPOINT_STATISTICS.operations;
 
 function normalizeCategory(value, operation) {
   const category = normalizeFieldEncoding(value, `${operation} category`);
@@ -78,18 +80,51 @@ function normalizeValue(value, operation, role) {
   return { ...omitUndefinedOptions(result), fieldType: "quantitative" };
 }
 
-function normalizeOrientation(value, operation) {
-  const orientation = value ?? "horizontal";
+// The series: a second category that splits each category's point into one
+// point per value, told apart by colour. A summary is then taken per series.
+function normalizeColor(value, operation) {
+  if (value === undefined || value === false) return undefined;
+  const color = typeof value === "string" ? { field: value } : value;
+  if (!isPlainObject(color) || typeof color.field !== "string" || color.field.length === 0) {
+    throw new TypeError(`${operation} color must be a field name or an object with a field.`);
+  }
+  return { ...color };
+}
+
+// Unstated, the orientation is the one the chart's frame already gives the
+// category: a point scale and a band scale over the same field are one axis,
+// so a plot drawn over marks that place the category along x stands
+// vertical. A frame that does not place it leaves the kind's own default.
+function frameOrientation(program, category, coordinate) {
+  const field = typeof category === "string" ? category : category?.field;
+  if (program === undefined || typeof field !== "string") return undefined;
+  for (const layer of program.semanticSpec.layers) {
+    if (coordinate !== undefined && layer.coordinate !== coordinate) continue;
+    if (layer.encoding?.x?.field === field && layer.encoding?.x?.fieldType !== "quantitative") return "vertical";
+    if (layer.encoding?.y?.field === field && layer.encoding?.y?.fieldType !== "quantitative") return "horizontal";
+  }
+  return undefined;
+}
+
+function normalizeOrientation(value, operation, frame) {
+  const orientation = value ?? frame ?? "horizontal";
   if (!['horizontal', 'vertical'].includes(orientation)) {
     throw new Error(`${operation} orientation must be horizontal or vertical.`);
   }
   return orientation;
 }
 
+export function supportsEndpointSummary(value) {
+  return SUMMARY_OPERATIONS.includes(value);
+}
+
 function normalizeSummary(value, operation) {
   if (value === undefined || value === false) return false;
-  if (!SUMMARY_OPERATIONS.includes(value)) {
-    throw new Error(`${operation} summary must be false or ${SUMMARY_OPERATIONS.join(", ")}.`);
+  if (!supportsEndpointSummary(value)) {
+    throw annotateError(new Error(
+      `${operation} summary must be false or ${SUMMARY_OPERATIONS.join(", ")}, not ${JSON.stringify(value)}.`
+    ), { code: "invalid-value", reason: "statistic-unsupported", optionPath: "summary",
+      candidates: [...SUMMARY_OPERATIONS, false], use: operation });
   }
   return value;
 }
@@ -130,9 +165,10 @@ function outputField(id, role) {
   return `__${id}_${role}`;
 }
 
-function prepareData(program, { id, data, category, measures, summary, operation, missing }) {
+function prepareData(program, { id, data, category, measures, summary, operation, missing, color }) {
+  const series = color === undefined || color.field === category.field ? [] : [color.field];
   const prepared = prepareFacadeMissingData(program, { id, source: data,
-    fields: [category.field, ...measures.map(item => item.field)], missing });
+    fields: [category.field, ...series, ...measures.map(item => item.field)], missing });
   program = prepared.program; data = prepared.data;
   validateRows(program, data, category.field, measures.map(item => item.field), operation);
   if (summary === false) return { program, data, measures, ownedData: prepared.ownedData };
@@ -145,12 +181,13 @@ function prepareData(program, { id, data, category, measures, summary, operation
     program: program.createSummaryData({
       id: derived,
       source: data,
-      groupBy: category.field,
+      groupBy: series.length === 0 ? category.field : [category.field, ...series],
       aggregates: measures.map((item, index) => ({
         op: summary,
         field: item.field,
         as: outputs[index].field
-      }))
+      })),
+      ...OWN_SUMMARY
     }),
     data: derived,
     ownedData: prepared.ownedData,
@@ -158,9 +195,12 @@ function prepareData(program, { id, data, category, measures, summary, operation
   };
 }
 
-function positionBindings(id, category, value, orientation, coordinate) {
-  const categoryScale = { ...(category.scale ?? {}), id: category.scale?.id ?? `${id}Category` };
-  const valueScale = { ...(value.scale ?? {}), id: value.scale?.id ?? `${id}Value` };
+function positionBindings(program, id, category, value, orientation, coordinate) {
+  const [categoryChannel, valueChannel] = orientation === "horizontal" ? ["y", "x"] : ["x", "y"];
+  const categoryScale = { ...(category.scale ?? {}), id: framePositionScaleId(program,
+    { coordinate, channel: categoryChannel, said: category.scale?.id, own: `${id}Category`, fieldType: category.fieldType ?? "nominal" }) };
+  const valueScale = { ...(value.scale ?? {}), id: framePositionScaleId(program,
+    { coordinate, channel: valueChannel, said: value.scale?.id, own: `${id}Value`, fieldType: "quantitative" }) };
   const categoryBinding = {
     field: category.field,
     fieldType: category.fieldType,
@@ -182,8 +222,25 @@ function assertEndpointFrame(program, { id, source, category, value, summary, or
   const data = summary === false ? source : `${id}SummaryData`;
   const finalValue = summary === false ? value : { ...value, field: outputField(id, role) };
   return assertFacadeBindingFrame(program, { id, data, mark: { type: "point" }, coordinate,
-    bindings: positionBindings(id, category, finalValue, orientation, coordinate), guides });
+    bindings: positionBindings(program, id, category, finalValue, orientation, coordinate), guides });
 }
+
+// A revision of an endpoint plot is admitted against the frame its rebuild
+// will meet, in the words its create action reads (registered with revisePlot).
+function admitEndpoint(role, normalizeGuidesOf) {
+  return (frame, options, operation) => {
+    const value = normalizeValue(options[role], operation, role);
+    if (role === "end") value.scale = normalizeValue(options.start, operation, "start").scale ?? value.scale;
+    const orientation = normalizeOrientation(options.orientation, operation,
+      frameOrientation(frame, normalizeCategory(options.category, operation), options.coordinate));
+    assertEndpointFrame(frame, { id: options.id, source: options.data, category: normalizeCategory(options.category, operation),
+      value, summary: normalizeSummary(options.summary, operation), orientation, coordinate: options.coordinate,
+      guides: normalizeGuidesOf(options.guides, orientation, operation), role });
+  };
+}
+registerPlotAdmission("createDotPlot", admitEndpoint("value", (guides, _orientation, operation) => normalizeGuides(guides, operation)));
+registerPlotAdmission("createLollipopPlot", admitEndpoint("value", (guides, _orientation, operation) => normalizeGuides(guides, operation)));
+registerPlotAdmission("createDumbbellPlot", admitEndpoint("end", normalizeDumbbellGuides));
 
 function createPoint(program, { id, data, bindings, appearance }) {
   const { radius, ...style } = appearance;
@@ -282,25 +339,27 @@ export const createDotPlot = /* @__PURE__ */ action(
     const source = resolveFacadeData(this, args.data, operation);
     const category = normalizeCategory(args.category, operation);
     const value = normalizeValue(args.value, operation, "value");
-    const orientation = normalizeOrientation(args.orientation, operation);
+    const orientation = normalizeOrientation(args.orientation, operation, frameOrientation(this, args.category, args.coordinate));
     const summary = normalizeSummary(args.summary, operation);
+    const color = normalizeColor(args.color, operation);
     const point = normalizePoint(args.point, operation);
     const guides = normalizeGuides(args.guides, operation);
     const labels = normalizeLabels(args.labels, operation, false);
     assertEndpointFrame(this, { id, source, category, value, summary, orientation, coordinate: args.coordinate, guides });
     const prepared = prepareData(this, {
-      id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing
+      id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing, color
     });
     const finalValue = prepared.measures[0];
-    const bindings = positionBindings(id, category, finalValue, orientation, args.coordinate);
+    const bindings = positionBindings(this, id, category, finalValue, orientation, args.coordinate);
     let next = createPoint(prepared.program, { id, data: prepared.data, bindings, appearance: point });
+    if (color !== undefined) next = next.encodeColor({ target: id, ...color });
     next = attachLabels(next, id, labels, finalValue.field);
     next = applyFacadeGuides(next, guides, id, guides);
     return finish(next, {
       id, source, data: prepared.data, kind: "dot", roles: { category, value }, summary, orientation,
       ownedData: prepared.ownedData,
       options: { id, data: source, missing: args.missing, coordinate: args.coordinate, category, value, orientation,
-        summary, point, guides, labels }
+        summary, ...(color === undefined ? {} : { color }), point, guides, labels }
     });
   }
 );
@@ -314,8 +373,9 @@ export const createLollipopPlot = /* @__PURE__ */ action(
     const source = resolveFacadeData(this, args.data, operation);
     const category = normalizeCategory(args.category, operation);
     const value = normalizeValue(args.value, operation, "value");
-    const orientation = normalizeOrientation(args.orientation, operation);
+    const orientation = normalizeOrientation(args.orientation, operation, frameOrientation(this, args.category, args.coordinate));
     const summary = normalizeSummary(args.summary, operation);
+    const color = normalizeColor(args.color, operation);
     const baseline = args.baseline ?? 0;
     if (!Number.isFinite(baseline)) throw new TypeError(`${operation} baseline must be finite.`);
     const point = normalizePoint(args.point, operation);
@@ -324,10 +384,10 @@ export const createLollipopPlot = /* @__PURE__ */ action(
     const labels = normalizeLabels(args.labels, operation, false);
     assertEndpointFrame(this, { id, source, category, value, summary, orientation, coordinate: args.coordinate, guides });
     const prepared = prepareData(this, {
-      id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing
+      id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing, color
     });
     const finalValue = prepared.measures[0];
-    const bindings = positionBindings(id, category, finalValue, orientation, args.coordinate);
+    const bindings = positionBindings(this, id, category, finalValue, orientation, args.coordinate);
     const stemId = `${id}Stem`;
     let next = prepared.program;
     next = createConnector(next, {
@@ -338,6 +398,7 @@ export const createLollipopPlot = /* @__PURE__ */ action(
       appearance: stem
     });
     next = createPoint(next, { id, data: prepared.data, bindings, appearance: point });
+    if (color !== undefined) next = next.encodeColor({ target: id, ...color });
     next = attachLabels(next, id, labels, finalValue.field);
     next = applyFacadeGuides(next, guides, id, guides);
     return finish(next, {
@@ -345,7 +406,7 @@ export const createLollipopPlot = /* @__PURE__ */ action(
       roles: { category, value, baseline, stemId }, summary, orientation,
       ownedData: prepared.ownedData,
       options: { id, data: source, missing: args.missing, coordinate: args.coordinate, category, value, orientation,
-        summary, baseline, point, stem, guides, labels }
+        summary, baseline, ...(color === undefined ? {} : { color }), point, stem, guides, labels }
     });
   }
 );
@@ -365,7 +426,7 @@ export const createDumbbellPlot = /* @__PURE__ */ action(
       && !sameOptionValue(start.scale, end.scale)) {
       throw new Error(`${operation} start and end must use the same quantitative scale.`);
     }
-    const orientation = normalizeOrientation(args.orientation, operation);
+    const orientation = normalizeOrientation(args.orientation, operation, frameOrientation(this, args.category, args.coordinate));
     const summary = normalizeSummary(args.summary, operation);
     const startPoint = normalizePoint(args.startPoint, operation, "startPoint");
     const endPoint = normalizePoint(args.endPoint, operation, "endPoint");
@@ -384,8 +445,8 @@ export const createDumbbellPlot = /* @__PURE__ */ action(
       summary, operation, missing: args.missing
     });
     const [finalStart, finalEnd] = prepared.measures;
-    const startBindings = positionBindings(id, category, finalStart, orientation, args.coordinate);
-    const endBindings = positionBindings(id, category, finalEnd, orientation, args.coordinate);
+    const startBindings = positionBindings(this, id, category, finalStart, orientation, args.coordinate);
+    const endBindings = positionBindings(this, id, category, finalEnd, orientation, args.coordinate);
     const connectorId = `${id}Connector`;
     const startId = `${id}Start`;
     let next = createConnector(prepared.program, {
@@ -426,114 +487,14 @@ export const createDumbbellPlot = /* @__PURE__ */ action(
   }
 );
 
-
-
-const KIND_METHOD = Object.freeze({
-  dot: "createDotPlot",
-  lollipop: "createLollipopPlot",
-  dumbbell: "createDumbbellPlot"
+// editEndpointPlot is editPlot under the endpoint plots' name: the plot is
+// made again from its request with the stated options, in its create action's
+// words (a measure's summary may be written inside it), and everything
+// authored on it since comes through the same way whichever editor names the change.
+export const editEndpointPlot = /* @__PURE__ */ plotKindEditor({
+  op: "editEndpointPlot",
+  description: "Atomically revise an endpoint plot's semantic roles.",
+  owner: (program, target) => resolveConfiguredOwner(program, target,
+    { config: "endpointPlot", operation: "editEndpointPlot", kind: "endpoint", article: "an" }, validateUserId),
+  restate: (program, changes) => liftMeasure(changes, "editEndpointPlot", "summary", ["value", "start", "end"])
 });
-const KIND_ROLES = Object.freeze({
-  dot: new Set(["data", "coordinate", "category", "value", "orientation", "summary", "missing"]),
-  lollipop: new Set([
-    "data", "coordinate", "category", "value", "orientation", "summary", "baseline", "missing"
-  ]),
-  dumbbell: new Set([
-    "data", "coordinate", "category", "start", "end", "orientation", "summary", "missing"
-  ])
-});
-
-function reviseRequestedScales(program, ownerId, revised, changes) {
-  let next = program;
-  for (const role of ["category", "value", "start", "end"]) {
-    if (!changes.includes(role) || !isPlainObject(revised[role]?.scale)) continue;
-    const requested = revised[role].scale;
-    const fallback = role === "category" ? `${ownerId}Category` : `${ownerId}Value`;
-    const id = requested.id ?? fallback;
-    if (findSemanticScale(next, id) === undefined) continue;
-    const { id: _id, ...definition } = requested;
-    void _id;
-    if (Object.keys(definition).length > 0) {
-      next = next.editScale({ id, ...definition });
-    }
-  }
-  return next;
-}
-
-function reviseRoleGuideSamples(program, owner, current, revised, changes) {
-  const categoryAxis = current.orientation === "vertical" ? "x" : "y";
-  const valueAxis = categoryAxis === "x" ? "y" : "x";
-  const field = value => typeof value === "string" ? value : value?.field;
-  const axes = new Set();
-  for (const key of changes) {
-    if (["data", "orientation"].includes(key) && revised[key] !== current.options[key]) {
-      axes.add("x"); axes.add("y");
-    } else if (key === "category" &&
-      (field(revised.category) !== current.roles.category.field || revised.category?.scale)) {
-      axes.add(categoryAxis);
-    } else if (["value", "start", "end"].includes(key) &&
-      (field(revised[key]) !== current.roles[key]?.field || revised[key]?.scale) ||
-      ["summary", "baseline"].includes(key) && revised[key] !== current.options[key]) {
-      axes.add(valueAxis);
-    }
-  }
-  let next = program;
-  for (const axis of axes) {
-    const saved = revised.guides?.axes?.[axis]?.ticksAndLabels;
-    if (saved?.values) {
-      const { values, ...rest } = saved;
-      revised.guides = { ...revised.guides, axes: { ...revised.guides.axes,
-        [axis]: { ...revised.guides.axes[axis], ticksAndLabels: {
-          ...rest, ...(axis === categoryAxis ? {} : { count: Math.max(2, values.length) })
-        } }
-      } };
-    }
-    const scale = owner.encoding[axis]?.scale;
-    for (const [id, config] of Object.entries(next.guideConfigs.axis ?? {})) {
-      if (config.ticks?.scale !== scale || config.ticks.mode !== "values") continue;
-      const refresh = part => {
-        if (axis === categoryAxis) return { ...part, inferredValues: true };
-        const { values, ...rest } = part;
-        return { ...rest, mode: "count", count: Math.max(2, values?.length ?? 5), inferredValues: false };
-      };
-      next = next._withGuideConfig(id, "ticks", refresh(config.ticks));
-      if (config.labels) next = next._withGuideConfig(id, "labels", refresh(config.labels));
-    }
-  }
-  return next;
-}
-
-export const editEndpointPlot = /* @__PURE__ */ action(
-  { op: "editEndpointPlot", description: "Atomically revise an endpoint plot's semantic roles." },
-  function (args = {}) {
-    validateFacadeOptions(args, EDIT_OPTIONS, "editEndpointPlot");
-    const changes = Object.keys(args).filter(key => key !== "target");
-    if (changes.length === 0) {
-      throw new Error("editEndpointPlot requires at least one endpoint-plot option.");
-    }
-    const owner = resolveConfiguredOwner(this, args.target, { config: "endpointPlot", operation: "editEndpointPlot", kind: "endpoint", article: "an" }, validateUserId);
-    const current = this.markConfigs[owner.id].endpointPlot;
-    const allowed = KIND_ROLES[current.kind];
-    const invalid = changes.find(key => !allowed.has(key));
-    if (invalid !== undefined) {
-      throw new Error(`editEndpointPlot ${invalid} is not available for ${current.kind} plots.`);
-    }
-    const revised = { ...current.options, guides: retainFacadeAxisPresence(this, owner, current.options.guides) };
-    for (const key of changes) revised[key] = args[key];
-    const axes = { fromAxis: current.orientation === "vertical" ? "y" : "x",
-      toAxis: revised.orientation === "vertical" ? "y" : "x" };
-    const operation = "editEndpointPlot";
-    const category = normalizeCategory(revised.category, operation);
-    const value = current.kind === "dumbbell" ? normalizeValue(revised.end, operation, "end") : normalizeValue(revised.value, operation, "value");
-    if (current.kind === "dumbbell") value.scale = normalizeValue(revised.start, operation, "start").scale ?? value.scale;
-    assertEndpointFrame(previewMarkRemovalFrame(this, owner.id), { id: owner.id, source: revised.data,
-      category, value, summary: normalizeSummary(revised.summary, operation), orientation: normalizeOrientation(revised.orientation, operation),
-      coordinate: revised.coordinate, guides: revised.guides, role: current.kind === "dumbbell" ? "end" : "value" });
-    const retained = retainStatisticalDependents(this, owner.id);
-    let next = reviseRoleGuideSamples(retained.program, owner, current, revised, changes);
-    next = next.removeMark({ target: owner.id });
-    next = reviseRequestedScales(next, owner.id, revised, changes);
-    const rebuilt = next[KIND_METHOD[current.kind]](revised);
-    return restoreStatisticalDependents(rebuilt, retained.references, { ...axes, fallbackSource: owner.id });
-  }
-);

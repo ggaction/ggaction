@@ -1,3 +1,8 @@
+import { visitGraphicSources } from "../grammar/schemas/graphicSources.js";
+import { isBatchGraphicType } from "../grammar/schemas/batchGraphic.js";
+import { resolvePrimitiveOccupiedBounds } from "../grammar/schemas/graphicBounds.js";
+import { graphicClipBounds, intersectClipBounds } from "../grammar/schemas/graphicClip.js";
+import { MAX_BLEND_ITEM_PIXELS, MAX_BLEND_SCENE_PIXELS, MAX_BLEND_PIXEL_WORK } from "../grammar/weightedBlend.js";
 import { readPreparedShadows } from "./shadowState.js";
 import { readBlendMode } from "../grammar/compositing.js";
 import { patternFillGeometry, validatePatternWork } from "../grammar/patterns.js";
@@ -22,6 +27,7 @@ import {
 } from "../grammar/paint.js";
 import {
   requireFiniteProperty,
+  requirePathCommands,
   requireStringProperty
 } from "./canvas/validation.js";
 import { normalizeRendererFontWeight } from "./text.js";
@@ -68,19 +74,14 @@ function resourceNamespace(graphicSpec) {
   return namespace;
 }
 
+// XML 1.0 cannot carry these characters, escaped or not. Each is written as
+// U+FFFD, the replacement character, so text that data holds never stops the
+// drawing.
+const UNWRITABLE = /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+
 function escapeText(value) {
-  for (const character of value) {
-    const point = character.codePointAt(0);
-    if (!(
-      point === 9 || point === 10 || point === 13 ||
-      (point >= 0x20 && point <= 0xd7ff) ||
-      (point >= 0xe000 && point <= 0xfffd) ||
-      (point >= 0x10000 && point <= 0x10ffff)
-    )) {
-      throw new TypeError("SVG output requires XML 1.0-compatible strings.");
-    }
-  }
   return value
+    .replace(UNWRITABLE, "\uFFFD")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
@@ -387,12 +388,7 @@ function serializePathData(commands) {
 
 function serializePath(state, graphicId, properties) {
   validateConcreteGraphicProperties("path", properties);
-  const commands = properties.commands;
-  if (!Array.isArray(commands)) {
-    throw new Error(
-      `Graphic "${graphicId}" requires concrete path commands.`
-    );
-  }
+  const commands = requirePathCommands(properties, graphicId);
   const hasFill = properties.fill !== undefined;
   const hasStroke = properties.stroke !== undefined;
   if (!hasFill && !hasStroke) {
@@ -508,6 +504,12 @@ function serializeText(state, graphicId, properties) {
 }
 
 function serializeConcreteGraphic(state, id, graphic) {
+  if (isBatchGraphicType(graphic.type)) {
+    const output = [];
+    visitGraphicSources(id, graphic, graphic.type, (rowId, row) => output.push(serializeConcreteGraphic(state, rowId, row)));
+    return output.join("");
+  }
+  if (graphic.type === "weighted-blend") return serializeWeightedBlend(state, id, graphic.properties);
   if (Object.hasOwn(graphic.properties ?? {}, "shadow")) {
     const glyph = state.shadows?.get(id);
     if (!glyph) throw new Error(`Graphic "${id}" requires a prepared shadow glyph.`);
@@ -543,6 +545,65 @@ function serializeConcreteGraphic(state, id, graphic) {
     return serializeText(state, id, properties);
   }
   throw new Error(`SVG renderer does not support "${graphic.type}" yet.`);
+}
+
+function serializeWeightedSource(state, source) {
+  let body = serializeConcreteGraphic(state, source, source);
+  body = element("g", [["transform", `translate(${source.offset.map(formatNumber).join(" ")})`]], body);
+  for (const clip of [source.clip, ...source.clips].reverse()) {
+    const id = `ggaction-clip-${state.resourceNamespace}-${state.clipCount++}`;
+    state.definitions.push(element("clipPath", [["id", id], ["clipPathUnits", "userSpaceOnUse"]], serializeClip(clip)));
+    body = element("g", [["clip-path", `url(#${id})`]], body);
+  }
+  return body;
+}
+function serializeWeightedBlend(state, id, properties) {
+  validateConcreteGraphicProperties("weighted-blend", properties);
+  const active = properties.sources.filter(source => source.weight > 0);
+  let bounds;
+  for (const source of active) {
+    // SVG retains native Text and its exact embedded font. The explicit source
+    // viewport bounds its filter without substituting estimated glyph metrics.
+    let b = source.type === "text" ? graphicClipBounds(source.clip) : resolvePrimitiveOccupiedBounds(source.type, source.properties);
+    if (!b) continue;
+    if (source.type !== "text") b = { left: b.left + source.offset[0], right: b.right + source.offset[0], top: b.top + source.offset[1], bottom: b.bottom + source.offset[1] };
+    for (const clip of [source.clip, ...source.clips]) b = intersectClipBounds(b, graphicClipBounds(clip));
+    if (b.right <= b.left || b.bottom <= b.top) continue;
+    bounds = bounds ? { left: Math.min(bounds.left, b.left), right: Math.max(bounds.right, b.right), top: Math.min(bounds.top, b.top), bottom: Math.max(bounds.bottom, b.bottom) } : b;
+  }
+  if (!bounds || properties.opacity === 0) return "";
+  const x = Math.floor(bounds.left) - 1, y = Math.floor(bounds.top) - 1;
+  const width = Math.ceil(bounds.right) + 1 - x, height = Math.ceil(bounds.bottom) + 1 - y, pixels = width * height;
+  state.blendPixels = (state.blendPixels ?? 0) + pixels;
+  state.blendWork = (state.blendWork ?? 0) + pixels * active.length;
+  if (!Number.isSafeInteger(pixels) || pixels > MAX_BLEND_ITEM_PIXELS || state.blendPixels > MAX_BLEND_SCENE_PIXELS || state.blendWork > MAX_BLEND_PIXEL_WORK) throw new RangeError("Weighted blend SVG filter exceeds its pixel budget.");
+  const blend = properties.blend;
+  const effects = [["opacity", properties.opacity], ["style", blend === undefined || blend === "normal" ? undefined : `mix-blend-mode:${blend}`]];
+  if (active.length === 1 && active[0].weight === 1) return element("g", effects, serializeWeightedSource(state, active[0]));
+  const filterId = `ggaction-weighted-${state.resourceNamespace}-${state.clipCount++}`, filter = [];
+  let queue = active.map((source, index) => {
+    const sourceId = `${filterId}-source-${index}`, result = `source-${index}`;
+    state.definitions.push(element("g", [["id", sourceId], ["transform", `translate(${-x} ${-y})`]], serializeWeightedSource(state, source)));
+    filter.push(element("feImage", [["href", `#${sourceId}`], ["result", result]]));
+    return { result, weight: source.weight };
+  });
+  let index = 0;
+  // Balanced weighted averages avoid repeatedly attenuating an accumulated
+  // eight-bit filter buffer while preserving the same premultiplied sum.
+  while (queue.length > 1) {
+    const next = [];
+    for (let i = 0; i < queue.length; i += 2) {
+      if (!queue[i + 1]) { next.push(queue[i]); continue; }
+      const a = queue[i], b = queue[i + 1], weight = a.weight + b.weight, result = `sum-${index++}`;
+      filter.push(element("feComposite", [["in", a.result], ["in2", b.result], ["operator", "arithmetic"],
+        ["k1", 0], ["k2", a.weight / weight], ["k3", b.weight / weight], ["k4", 0], ["result", result]]));
+      next.push({ result, weight });
+    }
+    queue = next;
+  }
+  state.definitions.push(element("filter", [["id", filterId], ["x", x], ["y", y], ["width", width], ["height", height],
+    ["filterUnits", "userSpaceOnUse"], ["primitiveUnits", "userSpaceOnUse"], ["color-interpolation-filters", "linearRGB"]], filter.join("")));
+  return element("g", effects, element("rect", [["x", x], ["y", y], ["width", width], ["height", height], ["filter", `url(#${filterId})`]]));
 }
 
 function openNestedCanvas(state, id, canvas) {
@@ -612,10 +673,9 @@ function serializeBody(graphicSpec, rootId, rootCanvas, width, height, state) {
       }
     },
     item({ id, object, owner }) {
-      output.push(serializeConcreteGraphic(state, id, {
-        ...object,
-        type: object.type ?? owner.type
-      }));
+      output.push(serializeConcreteGraphic(state, id, object.type === undefined ? {
+        ...object, type: owner.type
+      } : object));
     },
     exit({ id, object }) {
       if (
@@ -686,9 +746,11 @@ export function renderToSVG(program, options = {}) {
   walkGraphicTreeEvents(graphicSpec, {
     enter({object}) {
       if (object.clip !== undefined) validateGraphicClip(object.clip, object.type);
-      if (isBlendMode(readBlendMode(object.properties)) && readBlendMode(object.properties) !== "normal") state.hasBlend = true;
+      const properties = isBatchGraphicType(object.type) ? object.properties?.appearance : object.properties;
+      if (isBlendMode(readBlendMode(properties)) && readBlendMode(properties) !== "normal") state.hasBlend = true;
     },
-    item({object}) { if (isBlendMode(readBlendMode(object.properties)) && readBlendMode(object.properties) !== "normal") state.hasBlend = true; }
+    item({object}) { const properties = isBatchGraphicType(object.type) ? object.properties?.appearance : object.properties;
+      if (isBlendMode(readBlendMode(properties)) && readBlendMode(properties) !== "normal") state.hasBlend = true; }
   });
   const body = serializeBody(
     graphicSpec,
@@ -721,9 +783,10 @@ export function renderToSVG(program, options = {}) {
 // Internal adapter: only concrete graphics and opaque correspondence keys enter here.
 export function renderTransitionGraphics(graphicSpec, identities, options = {}) {
   concreteFonts(graphicSpec);
-  const prepared = readPreparedShadows(graphicSpec, options.shadows), shadows = new Map();
-  const scene = collectTransitionGraphics(graphicSpec, identities, { onNode(id, node) {
-    if (prepared.has(id)) shadows.set(node.key, prepared.get(id));
+  const prepared = readPreparedShadows(graphicSpec, options.shadows), shadows = new Map([...prepared].filter(([key]) => typeof key === "object"));
+  const scene = collectTransitionGraphics(graphicSpec, identities, { onNode(id, node, _rowIndex, preparationKey) {
+    const key = preparationKey ?? id;
+    if (prepared.has(key)) shadows.set(node.key, prepared.get(key));
   } });
   let namespace;
   const state = { definitions: [], gradientCount: 1, clipCount: 1,

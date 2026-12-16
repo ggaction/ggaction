@@ -9,6 +9,7 @@ import { renderToPDFBuffer } from "../../src/renderers/pdf.js";
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../src/persistence.js";
 import { createTransitionScene, renderTransitionScene } from "../../src/scene.js";
 import { blendOver } from "../oracles/compositing.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const rows = [{ category: "a", group: "east", value: 1 }, { category: "b", group: "west", value: 2 }];
 const items = program => program.graphicSpec.objects.bars.items;
@@ -111,7 +112,7 @@ for (const mode of ["multiply", "screen"]) {
       const { x, y, width, height, opacity } = item.properties;
       const actual = [...concrete.context.getImageData(Math.floor(x + width / 2), Math.floor(y + height / 2), 1, 1).data];
       const expected = blendOver([0, 0, 1, opacity], [0.2, 0.4, 0.6, 1], mode).map(value => Math.round(value * 255));
-      actual.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= (i === 3 ? 0 : 1), JSON.stringify({ actual, expected })));
+      actual.forEach((value, i) => assertClose(value, expected[i], { tolerance: (i === 3 ? 0 : 1), message: JSON.stringify({ actual, expected }) }));
     }
     assert.equal(renderToSVG(graphic), renderToSVG(program));
     assert.match(renderToSVG(graphic), new RegExp(`mix-blend-mode:${mode}`));

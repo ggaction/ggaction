@@ -1,6 +1,9 @@
 import { directProgramOperations } from "../program-traces.js";
 import { chart, hconcat, vconcat, prepareDataUpdate, prepareImageResource, prepareFontResource, prepareTextMetrics } from "../../../src/index.js";
+import { sameChart } from "../../../src/inspection.js";
 import { readFileSync } from "node:fs";
+import { prepareGraphEdgeRoutes, createGraphRouteExecutor, computeGraphEdgeRoutesAsync } from "../../../src/graph.js";
+import { ROUTE_EXECUTION_MAXIMA } from "../../../src/grammar/graph/routes/execution.js";
 
 import { loadZooDataset } from "../datasets/zoo.js";
 import {
@@ -11,6 +14,7 @@ import {
   realisticLifecycleRows,
   realisticSourceFields
 } from "./realistic-data.js";
+import { cellCanvas } from "./facet-cell-canvas.js";
 
 // Prepare once, then keep every recipe build synchronous on the exact immutable
 // receiver. This unused source fixture is separate from the chart's source rows.
@@ -48,9 +52,30 @@ const fontCreated = imageResourceBase.createFontResource({ prepared: await prepa
   { kind: "create", id: "unusedLifecycleFont", ...fontSource }, fontHost), requestToken: fontHost.requestToken });
 const fontMeasured = fontCreated.applyTextMetrics({ prepared: await prepareTextMetrics(fontCreated, { id: "lifecycle-exact-font", fonts: ["unusedLifecycleFont"] },
   { requestToken: fontHost.requestToken, decode: fontHost.decode, measure: fontHost.measure }), requestToken: fontHost.requestToken });
-const preparedResourceBase = fontMeasured.replaceFontResource({ prepared: await prepareFontResource(fontMeasured,
+const fontResourceBase = fontMeasured.replaceFontResource({ prepared: await prepareFontResource(fontMeasured,
   { kind: "replace", target: "unusedLifecycleFont", ...fontSource }, fontHost), requestToken: fontHost.requestToken })
   .removeResource({ kind: "font", id: "unusedLifecycleFont", cascade: true });
+
+// Exercise one prepared native route update on its exact receiver, then remove
+// the temporary graph so the recipes below start from the same resources.
+const routeExecutor = createGraphRouteExecutor({ createWorker() {
+  const listeners = new Map();
+  return { addEventListener: (type, listener) => listeners.set(type, listener), removeEventListener: type => listeners.delete(type), terminate: () => listeners.clear(),
+    postMessage({ job }) { computeGraphEdgeRoutesAsync(structuredClone(job)).then(data => listeners.get("message")?.({ data }), error => listeners.get("error")?.({ error })); } };
+} });
+const routeHost = { requestToken: "lifecycle-route", executor: routeExecutor, deadlineMs: 30000 };
+const routeBase = fontResourceBase.createData({ id: "unusedRouteNodes", values: [{ id: 0 }, { id: 1 }] })
+  .createData({ id: "unusedRouteEdges", values: [{ id: "e", source: 0, target: 1 }] })
+  .createGraphData({ id: "unusedRouteGraph", nodes: "unusedRouteNodes", edges: "unusedRouteEdges", nodeKey: "id", edgeKey: "id", source: "source", target: "target" })
+  .layoutGraph({ id: "unusedRouteLayout", graph: "unusedRouteGraph", method: "fixed", options: { positions: [{ key: 0, x: 0, y: 0 }, { key: 1, x: 10, y: 10 }] } });
+const routeCreated = routeBase.bundleGraphEdges({ prepared: await prepareGraphEdgeRoutes(routeBase, { kind: "create", id: "unusedRoute", graph: "unusedRouteGraph",
+  layout: "unusedRouteLayout", method: "edge-path", options: { execution: { policy: "bounded-route@1", ...ROUTE_EXECUTION_MAXIMA } } }, routeHost), requestToken: routeHost.requestToken });
+const routeUpdated = routeCreated.applyGraphEdgeRoutesUpdate({ prepared: await prepareGraphEdgeRoutes(routeCreated, { kind: "update", edit: { action: "editLayout",
+  args: { target: "unusedRouteLayout", node: { key: 1, x: 20, y: 5 } } } }, routeHost), requestToken: routeHost.requestToken });
+routeExecutor.dispose();
+const preparedResourceBase = routeUpdated.removeResource({ kind: "edge-route", id: "unusedRoute", cascade: false })
+  .removeResource({ kind: "layout", id: "unusedRouteLayout", cascade: false }).removeResource({ kind: "graph", id: "unusedRouteGraph", cascade: false })
+  .removeData({ id: "unusedRouteEdges" }).removeData({ id: "unusedRouteNodes" });
 
 const CARTESIAN_CANVAS = Object.freeze({
   width: 920,
@@ -309,8 +334,9 @@ function buildScatterFacade(factors) {
     .editYScale({ target: "scatterFacade", nice: true })
     .editColorScale({ target: "scatterFacade", palette: factors.palette })
     .editShapeScale({ target: "scatterFacade", range: "auto" })
-    .encodePointRadius({ target: "scatterFacade", value: factors.radius })
+    .encodePointRadius({ target: "scatterFacade", value: factors.radius + 2 })
     .removePointRadius({ target: "scatterFacade" })
+    .encodePointRadius({ target: "scatterFacade", value: factors.radius })
     .encodeAngle({ target: "scatterFacade", field: "angle" })
     .removeEncoding({ target: "scatterFacade", channel: "shape" })
     .createTextPlot({
@@ -455,7 +481,10 @@ function buildMarkLifecycle(factors) {
     .encodeAngle({ target: "ticks", field: "angle" })
     .editTickMark({ target: "ticks", length: factors.length, stroke: "#dc2626" })
     .removeEncoding({ target: "ticks", channel: "angle" })
-    .removeMark({ target: "ticks" })
+    .createTickMark({ id: "removedTicks", data: "paths", length: 16 })
+    .encodeX({ target: "removedTicks", field: "position", scale: { id: "x" } })
+    .encodeY({ target: "removedTicks", field: "value", scale: { id: "y" } })
+    .removeMark({ target: "removedTicks" })
     .createGuides({ legend: false })
     .createTitle({ text: lifecycleTitle(factors, "Ranged observations") });
 }
@@ -478,6 +507,14 @@ function buildHorizonLifecycle(factors) {
   const baseline = realistic
     ? ordered[Math.floor((ordered.length - 1) * (factors.baseline === 2 ? 0.4 : 0.6))]
     : factors.baseline;
+  // The edit's baseline is what the final chart keeps, so each factor value
+  // takes a different observed level: rounded measurements (temperature
+  // anomalies) repeat, and two quantiles of the rows can be one value.
+  const levels = [...new Set(ordered)];
+  const editedLevel = Math.floor((levels.length - 1) * 0.45);
+  const editedBaseline = factors.baseline === 2
+    ? levels[editedLevel]
+    : levels[Math.min(levels.length - 1, Math.max(editedLevel + 1, Math.floor((levels.length - 1) * 0.55)))];
   return chart()
     .createCanvas(cartesianCanvas(factors))
     .createData({ id: "horizonSource", values: rows })
@@ -494,9 +531,7 @@ function buildHorizonLifecycle(factors) {
     .editHorizon({
       target: "horizon",
       bands: factors.bands === 2 ? 3 : 2,
-      baseline: realistic
-        ? ordered[Math.floor((ordered.length - 1) * 0.5)]
-        : factors.baseline + 0.5,
+      baseline: realistic ? editedBaseline : factors.baseline + 0.5,
       palette: { positive: "greens", negative: "oranges" }
     })
     .createGuides({
@@ -514,6 +549,9 @@ function buildRegressionLifecycle(factors) {
     .encodeX({ target: "points", field: "x", scale: { nice: true, zero: false } })
     .encodeY({ target: "points", field: "y", scale: { nice: true, zero: false } })
     .encodeColor({ target: "points", field: "group" })
+    // A first fit taken off again: the regression below starts from the points alone.
+    .createRegression({ target: "points", method: "loess" })
+    .removeRegression({ target: "points" })
     .createRegression({
       target: "points",
       method: "linear",
@@ -814,9 +852,12 @@ function buildCartesianGuideLifecycle(factors) {
   program = program
     .removeXAxis()
     .removeYAxis()
-    .removeLegend({ target: "guidePoints" })
+    .removeLegend({ target: "guidePoints", channels: ["size"] })
     .removeTitle()
-    .createTitle({ text: lifecycleTitle(factors, "Guide-rich relationship") });
+    .createTitle({
+      text: lifecycleTitle(factors, "Guide-rich relationship"),
+      ...(factors.subtitle ? { subtitle: "Focused and aggregate guide edits" } : {})
+    });
   return program;
 }
 
@@ -980,7 +1021,7 @@ function facetLifecycleCanvas(factors) {
 function buildFacetScaleLifecycle(factors) {
   const rows = lifecycleSourceRows(factors.dataset, "facet", "zoo-facet-imbalance");
   return chart()
-    .createCanvas(facetLifecycleCanvas(factors))
+    .createCanvas(cellCanvas(facetLifecycleCanvas(factors)))
     .createData({ id: "facetRows", values: rows })
     .createPointMark({ id: "facetPoints" })
     .encodeX({ target: "facetPoints", field: "x", scale: { zero: false } })
@@ -988,6 +1029,10 @@ function buildFacetScaleLifecycle(factors) {
     .encodeColor({ target: "facetPoints", field: "category" })
     .createGuides({ legend: false })
     .createTitle({ text: lifecycleTitle(factors, "Faceted comparison") })
+    // Faceting is an edit like any other: removing it returns to the chart,
+    // and faceting that chart again starts the lifecycle over.
+    .facet({ field: "facet", columns: factors.columns })
+    .removeFacet()
     .facet({
       field: "facet",
       columns: factors.columns,
@@ -1001,7 +1046,7 @@ function buildFacetScaleLifecycle(factors) {
 function facetGridUnit(factors) {
   const rows = lifecycleSourceRows(factors.dataset, "facet", "zoo-facet-imbalance");
   return chart()
-    .createCanvas(facetLifecycleCanvas({ ...factors, columns: 2 }))
+    .createCanvas(cellCanvas(facetLifecycleCanvas({ ...factors, columns: 2 })))
     .createData({ id: "gridRows", values: rows })
     .createPointMark({ id: "gridPoints" })
     .encodeX({ target: "gridPoints", field: "x", scale: { zero: false } })
@@ -1311,6 +1356,8 @@ function buildDirectDataResources(factors) {
     .layoutGraph({ id: "directGraphLayout", graph: "directGraph", method: "circular", options: { radius: 25 } })
     .bundleGraphEdges({ id: "directEdgeRoutes", layout: "directGraphLayout", method: "edge-path" })
     .editEdgeRoute({ target: "directEdgeRoutes", options: { exponent: 3 } })
+    .createGeoRouteData({ id: "directRouteGeometry", routes: "directEdgeRoutes", coordinateKind: "planar" })
+    .editGeoRouteData({ target: "directRouteGeometry", routes: "directEdgeRoutes", coordinateKind: "planar" })
     .createGraphPlot({ id: "directGraphPlot", layout: "directGraphLayout", labels: {} })
     .editGraphPlot({ target: "directGraphPlot", routes: false, nodes: { radius: 4 }, edges: { strokeWidth: 1 } })
     .editLayout({ target: "directGraphLayout", options: { startAngle: 30 } })
@@ -1342,8 +1389,11 @@ function buildDirectDataResources(factors) {
     .editGeoLODData({ target: "directGeoLOD", zoom: 1 })
     .createProjection({ id: "directProjection", type: "identity", fit: { geometry: "directGeometry", width: 200, height: 100, padding: 4 } })
     .editProjection({ target: "directProjection", reflectX: true })
+    .navigateProjection({ target: "directProjection", operation: { type: "pan", deltaPx: [1, 0] } })
     .editGeometryData({ target: "directGeometry", limits: { maxFeatures: 100000 } })
     .createCoordinate({ id: "directGeoPlane", type: "geo", projection: "directProjection" })
+    .createGeoAnnotation({ id: "directGeoAnnotation", coordinate: "directGeoPlane", anchor: { type: "feature", geometry: "directGeometry", key: rows[0].id }, text: rows[0].category })
+    .editGeoAnnotation({ target: "directGeoAnnotation", dx: 4, text: `${rows[0].category}: ${rows[0].positive}` })
     .createGeoShapeMark({ id: "directGeoShape", coordinate: "directGeoPlane", geometry: "directGeometry", opacity: .3 })
     .editGeoShapeMark({ target: "directGeoShape", fill: "#2563eb" })
     .createGeoPointMark({ id: "directGeoPoints", coordinate: "directGeoPlane", geometry: "directGeometry", radiusPx: 3 })
@@ -1351,6 +1401,10 @@ function buildDirectDataResources(factors) {
     .createGeometryData({ id: "directGeoLines", format: "geojson", coordinateKind: "planar", values: { type: "LineString", coordinates: rows.map(row => [row.x, row.positive]) } })
     .createGeoLineMark({ id: "directGeoLinesMark", coordinate: "directGeoPlane", geometry: "directGeoLines", strokeWidth: 1 })
     .editGeoLineMark({ target: "directGeoLinesMark", opacity: .6 })
+    .createGeometryData({ id: "directGeoWinding", format: "geojson", coordinateKind: "geographic", polygonWinding: factors.includeEmpty ? "right-hand" : "left-hand", featureKey: "id",
+      values: { type: "FeatureCollection", features: rows.map((row, index) => ({ type: "Feature", id: row.id,
+        properties: { category: row.category }, geometry: { type: "Point", coordinates: [index % 180, row.positive % 80] } })) } })
+    .editGeometryData({ target: "directGeoWinding", polygonWinding: factors.includeEmpty ? "left-hand" : "right-hand" })
     .createProjection({ id: "directGeoSphere", type: "equirectangular", translatePx: [200, 150] })
     .createCoordinate({ id: "directGeoGridFrame", type: "geo", projection: "directGeoSphere" })
     .createGraticule({ id: "directGeoGrid", coordinate: "directGeoGridFrame", extentDeg: [[-40, -20], [40, 20]], stepDeg: [20, 20] })
@@ -1416,7 +1470,15 @@ function buildDirectDataResources(factors) {
     .createPointMark({ id: "resourcePoints", data: "directSource" })
     .encodeX({ target: "resourcePoints", field: "x" })
     .encodeY({ target: "resourcePoints", field: "positive", scale: { id: "directContours-y" } })
-    .createStatisticalReference({id:"resourceMean",source:"resourcePoints",axis:"y"});
+    .createAnnotation({ id: "resourceNote", space: "screen", x: 20, y: 20, text: rows[0].category })
+    .editAnnotation({ target: "resourceNote", dx: 4 })
+    .createStatisticalReference({id:"resourceMean",source:"resourcePoints",axis:"y"})
+    // Each chart note and guide collection has its symmetric remover; the panel ends as it was.
+    .createReferenceLine({ id: "resourceRule", y: rows[0].positive }).removeReferenceLine({ target: "resourceRule" })
+    .createReferenceBand({ id: "resourceBand", y: [rows[0].positive, rows[0].positive + 1] }).removeReferenceBand({ target: "resourceBand" })
+    .createStatisticalReference({ id: "resourceMedian", source: "resourcePoints", axis: "x" })
+    .removeStatisticalReference({ target: "resourceMedian" })
+    .createAnnotation({ id: "resourceGone", space: "screen", x: 30, y: 30, text: "gone" }).removeAnnotation({ target: "resourceGone" });
   const panel = () => chart().createCanvas(cartesianCanvas(factors))
     .createData({ id: "directSource", values: rows });
   const resourcePanels = vconcat({ id: "directAnalysis", programs: [
@@ -1425,10 +1487,22 @@ function buildDirectDataResources(factors) {
       id: "directDot",
       data: "directSource",
       category: "category",
+      orientation: "vertical",
       value: "x",
       summary: "mean",
       guides: false
-    }) },
+    }).switchCategoryMark({ target: "directDot", to: "bar", fill: "#336699" })
+      .switchCategoryMark({ target: "directDot", to: "point", radius: 4, fill: "#336699" }) },
+    { id: "revised-plot", program: panel().createDotPlot({
+      id: "revisedPlot",
+      data: "directSource",
+      category: "category",
+      orientation: "vertical",
+      value: "x",
+      summary: "mean",
+      guides: false
+    }).editPlot({ target: "revisedPlot", summary: "median" })
+      .switchMark({ target: "revisedPlot", to: "bar" }) },
     { id: "lollipop", program: panel().createLollipopPlot({
       id: "directLollipop",
       data: "directSource",
@@ -1436,7 +1510,7 @@ function buildDirectDataResources(factors) {
       value: "positive",
       summary: "mean",
       guides: false
-    }) },
+    }).createGuides().removeGuides({ grid: true, legend: true }).removeAxes() },
     { id: "dumbbell", program: panel().createDumbbellPlot({
       id: "directDumbbell",
       data: "directSource",
@@ -1482,7 +1556,19 @@ function buildDirectDataResources(factors) {
     .createData({ id: "waterfallSource", values: sourceRows.map(row => ({ ...row, stageRole: "delta" })) })
     .createWaterfallPlot({ id: "directWaterfall", x: "category", value: "positive", role: "stageRole", guides: false })
     .editWaterfallPlot({ target: "directWaterfall", connectors: false });
-  return vconcat({ programs: [{ id: "resources", program: resourcePanels }, { id: "waterfall", program: waterfall }] });
+  // Sample widths retain the authentic source values; this is an API witness,
+  // separate from the owning real-table width interpretation tests.
+  const trail = chart().createCanvas(cartesianCanvas(factors))
+    .createData({ id: "trailSource", values: sourceRows })
+    .createTrailPlot({ id: "directTrail", x: "x", y: "y", width: 8, groupBy: "color", guides: false })
+    .editTrailPlot({ target: "directTrail", width: 12, lineCap: "round" });
+  // Table is an independent keyed presentation. All original source rows remain
+  // available to its footer even when its explicit visible limit is smaller.
+  const table = chart().createCanvas(cartesianCanvas(factors))
+    .createData({ id: "tableSource", values: sourceRows })
+    .createTablePlot({ id: "directTable", columns: ["category", { field: "positive", cell: "bar", footer: "sum" }], rowLimit: 3 })
+    .editTablePlot({ target: "directTable", sortBy: [{ field: "positive", order: "descending" }], cells: { stroke: "#475569" } });
+  return vconcat({ programs: [{ id: "resources", program: resourcePanels }, { id: "waterfall", program: waterfall }, { id: "trail", program: trail }, { id: "table", program: table }] });
 }
 
 function appendConditionalPoints(program) {
@@ -2214,7 +2300,7 @@ function realisticLifecycleMetadata(base, factors) {
     "action-parallel-facade": ["create"],
     "action-mark-lifecycle": ["create", "edit", "remove"],
     "action-horizon-lifecycle": ["create", "edit"],
-    "action-regression-lifecycle": ["create", "edit"],
+    "action-regression-lifecycle": ["create", "edit", "remove"],
     "action-interval-lifecycle": ["create", "edit"],
     "action-box-lifecycle": ["create", "edit"],
     "action-gradient-lifecycle": ["create", "edit"],
@@ -2223,7 +2309,7 @@ function realisticLifecycleMetadata(base, factors) {
     "action-polar-guides": ["create", "edit"],
     "action-selection-lifecycle": ["create", "remove", "filter", "select", "highlight"],
     "action-composition-lifecycle": ["create", "edit", "remove", "compose", "reassign"],
-    "action-facet-scale-lifecycle": ["create", "edit", "compose"],
+    "action-facet-scale-lifecycle": ["create", "edit", "remove", "compose"],
     "action-facet-grid-lifecycle": ["create", "edit", "compose"],
     "action-repeat-charts-lifecycle": ["create", "compose"],
     "action-direct-data-resources": ["create", "edit", "filter", "remove", "compose"],
@@ -2282,7 +2368,7 @@ function lifecycleSignature(base, factors) {
     ],
     "action-horizon-lifecycle": ["encodeHorizon", "editHorizon"],
     "action-regression-lifecycle": [
-      "createRegression", "editRegressionBand", "editRegressionLine", "editRegression"
+      "createRegression", "removeRegression", "editRegressionBand", "editRegressionLine", "editRegression"
     ],
     "action-box-lifecycle": ["createBoxPlot", "editBoxPlot"],
     "action-gradient-lifecycle": ["createGradientPlot", "editGradientPlot"],
@@ -2302,11 +2388,12 @@ function lifecycleSignature(base, factors) {
       "hconcat", "createOverlay", "editOverlay", "createLayerPlot", "createAdjacentPlot", "editCompositionScales", "editCompositionLayout", "insertCompositionChild",
       "reorderCompositionChildren", "removeCompositionChild", "replaceCompositionChild"
     ],
-    "action-facet-scale-lifecycle": ["facet", "editFacetScales", "editFacetGuides"],
+    "action-facet-scale-lifecycle": ["facet", "removeFacet", "editFacetScales", "editFacetGuides"],
     "action-facet-grid-lifecycle": ["facetGrid", "editFacetSource"],
     "action-repeat-charts-lifecycle": ["repeatCharts"],
     "action-direct-data-resources": [
-      "applyDataUpdate", "createImageResource", "replaceImageResource", "createImageMark", "editImageMark", "createFontResource", "replaceFontResource", "removeResource",
+      "createAnnotation", "editAnnotation", "removeReferenceLine", "removeReferenceBand", "removeStatisticalReference",
+      "removeAnnotation", "removeGuides", "removeAxes", "applyDataUpdate", "createImageResource", "replaceImageResource", "createImageMark", "editImageMark", "createFontResource", "replaceFontResource", "removeResource",
       "editCanvas", "createDensityData", "createBin2DData", "createDerivedData", "createScale",
       "removeData", "removeScale", "removeCoordinate",
       "createParameter", "editParameter", "removeParameter",
@@ -2395,7 +2482,7 @@ function observeLifecycleFeatures(base, program, factors) {
   }
   if ([...operations].some(value =>
     value.startsWith("edit") || value === "jitterPoints" || value === "packPoints" ||
-      value === "orderCategories"
+      value === "orderCategories" || value === "switchCategoryMark" || value === "switchMark"
   )) features.push("lifecycle:edit");
   if ([...operations].some(value => value.startsWith("remove"))) {
     features.push("lifecycle:remove");
@@ -2419,65 +2506,38 @@ function observeLifecycleFeatures(base, program, factors) {
   return Object.freeze(features);
 }
 
-const TRACE_ONLY_LIFECYCLE_FACTORS = Object.freeze({
-  "action-scatter-facade": Object.freeze(["radius"]),
-  "action-mark-lifecycle": Object.freeze(["length"]),
-  "action-horizon-lifecycle": Object.freeze(["baseline"]),
-  "action-cartesian-guides": Object.freeze(["align", "subtitle"]),
-});
-
 function directTraceNode(program, operation) {
   return program.trace?.children?.find(node => node.op === operation)?.args;
 }
 
-function traceOnlyFactorEvidence(base, program, factors, factor) {
-  if (base.id === "action-scatter-facade" && factor === "radius") {
-    return directTraceNode(program, "encodePointRadius")?.value === factors.radius
-      ? "trace-only:encodePointRadius.value-before-removePointRadius"
-      : undefined;
+// Whether a factor shows in the final chart is a predicate on final programs:
+// the chart built with the factor's other value is not the same chart
+// (sameChart compares meaning and drawn output). It is decided once per recipe,
+// dataset and factor, on the first build that asks; the realistic factor
+// contract checks every value on several datasets.
+const finalFactorEffects = new Map();
+function finalFactorEvidence(base, program, factors, factor) {
+  const key = `${base.id}\u0000${factors.dataset}\u0000${factor}`;
+  if (!finalFactorEffects.has(key)) {
+    const current = JSON.stringify(factors[factor]);
+    const other = base.factors[factor]?.find(value => JSON.stringify(value) !== current);
+    finalFactorEffects.set(key, other !== undefined &&
+      !sameChart(program, base.build({ ...factors, [factor]: other }))
+      ? `final-semantic-or-graphic:${base.id}:${factor}:differs-from-${JSON.stringify(other)}`
+      : undefined);
   }
-  if (base.id === "action-mark-lifecycle" && factor === "length") {
-    return directTraceNode(program, "editTickMark")?.length === factors.length
-      ? "trace-only:editTickMark.length-before-removeMark"
-      : undefined;
-  }
-  if (base.id === "action-horizon-lifecycle" && factor === "baseline") {
-    const rows = lifecycleSourceRows(factors.dataset, "path", "zoo-path-order")
-      .filter(row => Number.isFinite(row.value));
-    const ordered = rows.map(row => row.value).sort((left, right) => left - right);
-    const expected = factors.dataset.startsWith("tt-")
-      ? ordered[Math.floor((ordered.length - 1) * (factors.baseline === 2 ? 0.4 : 0.6))]
-      : factors.baseline;
-    return directTraceNode(program, "encodeHorizon")?.baseline === expected
-      ? "trace-only:encodeHorizon.baseline-before-editHorizon"
-      : undefined;
-  }
-  if (base.id === "action-cartesian-guides" && factor === "align") {
-    return directTraceNode(program, "editLegendLayout")?.align === factors.align
-      ? "trace-only:editLegendLayout.align-before-removeLegend"
-      : undefined;
-  }
-  if (base.id === "action-cartesian-guides" && factor === "subtitle") {
-    const expected = factors.subtitle ? "Focused and aggregate guide edits" : false;
-    return directTraceNode(program, "editTitle")?.subtitle === expected
-      ? "trace-only:editTitle.subtitle-before-removeTitle"
-      : undefined;
-  }
-  return undefined;
+  return finalFactorEffects.get(key);
 }
 
 function observeLifecycleFactorEffects(base, program, factors) {
-  const traceOnly = new Set(TRACE_ONLY_LIFECYCLE_FACTORS[base.id] ?? []);
   return Object.freeze(Object.keys(factors)
     .filter(factor => factor !== "dataset")
     .flatMap(factor => {
-      const evidence = traceOnly.has(factor)
-        ? traceOnlyFactorEvidence(base, program, factors, factor)
-        : base.id === "action-selection-lifecycle" && factor === "count"
-          ? selectionCountEvidence(program, factors)
+      const evidence = base.id === "action-selection-lifecycle" && factor === "count"
+        ? selectionCountEvidence(program, factors)
         : base.id === "action-facet-scale-lifecycle" && factor === "columns"
           ? facetColumnEvidence(program, factors)
-          : `final-semantic-or-graphic:${base.id}:${factor}`;
+          : finalFactorEvidence(base, program, factors, factor);
       return evidence === undefined
         ? []
         : [Object.freeze({ factor, value: factors[factor], evidence })];
@@ -2503,7 +2563,7 @@ function facetColumnEvidence(program, factors) {
     child.resolvedScales.x?.range?.at(-1) === finalX
   );
   return directTraceNode(program, "facet")?.columns === factors.columns &&
-    directTraceNode(program, "createCanvas")?.width === canvas.width &&
+    directTraceNode(program, "createCanvas")?.plot?.width === cellCanvas(canvas).plot.width &&
     program.compositionSpec?.columns === materializedColumns &&
     children.length > 0 && finalRangesMatch
     ? "final-semantic-or-graphic:facet.columns+canvas.width+composition+child-x-range"
@@ -2564,7 +2624,9 @@ export const REALISTIC_LIFECYCLE_REQUIRED_FEATURES = Object.freeze([
 ]);
 
 export const LIFECYCLE_EXPECTED_ACTIONS = Object.freeze([
-  "createProjection", "editProjection",
+  "createAnnotation", "editAnnotation",
+  "createProjection", "editProjection", "navigateProjection",
+  "createGeoAnnotation", "editGeoAnnotation",
   "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule",
   "createOverlay", "editOverlay", "createLayerPlot", "createAdjacentPlot", "editCompositionScales",
   "reviseData", "applyDataUpdate", "createImageResource", "replaceImageResource", "createImageMark", "editImageMark", "createFontResource", "replaceFontResource", "removeResource", "applyTextMetrics", "removeTextMetrics",
@@ -2580,7 +2642,7 @@ export const LIFECYCLE_EXPECTED_ACTIONS = Object.freeze([
   "editECDFData", "editNormalizedData", "editCompleteData", "editImputedData",
   "editAreaMark", "editRuleMark", "encodeShape", "encodeAngle", "removePointRadius",
   "encodeYOffset", "encodeParallelCoordinates", "removeEncoding", "encodeHorizon",
-  "editHorizon", "createRegression", "editRegression", "editErrorBar",
+  "editHorizon", "createRegression", "editRegression", "removeRegression", "editErrorBar",
   "editErrorBand", "editErrorBandBoundary", "editBoxPlot", "createGradientPlot",
   "editGradientPlot", "createViolinPlot", "editXAxisTicksAndLabels",
   "editYAxisTicksAndLabels", "editXAxis", "editYAxis", "removeXAxis",
@@ -2594,12 +2656,12 @@ export const LIFECYCLE_EXPECTED_ACTIONS = Object.freeze([
   "editParallelScale", "editStrokeScale",
   "removeMarkHighlight", "highlightMarks", "editThetaAxis", "editRadialAxis",
   "editThetaGrid", "editRadialGrid", "replaceCompositionChild", "editFacetScales",
-  "facetGrid", "repeatCharts", "editFacetSource", "insertCompositionChild",
+  "facetGrid", "repeatCharts", "editFacetSource", "removeFacet", "insertCompositionChild",
   "removeCompositionChild", "reorderCompositionChildren",
   "createScatterPlot", "createTextPlot", "createLinePlot", "createAreaPlot", "layoutSeries", "createBarPlot", "createParallelCoordinates",
   "createRugPlot", "createStripPlot", "packPoints", "removePointPacking",
   "createBeeswarmPlot", "createRaincloudPlot", "editRaincloudPlot",
-  "createECDFData", "createDotPlot",
+  "createECDFData", "createDotPlot", "switchCategoryMark", "editPlot", "switchMark",
   "createLollipopPlot", "createDumbbellPlot", "editEndpointPlot",
   "removeData", "removeScale", "removeCoordinate",
   "createECDFPlot", "editECDFPlot", "createIntervalPlot", "createRegressionPlot",

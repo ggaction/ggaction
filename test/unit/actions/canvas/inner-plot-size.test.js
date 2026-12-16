@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const labels = ["Long sample category alpha", "Long sample category beta"];
 const values = labels.flatMap((x, i) => labels.map((y, j) => ({ x, y, z: i + j })));
@@ -17,8 +18,8 @@ const heatmap = {
 };
 function assertSize(program, width = 30, height = 30) {
   const plot = resolveGraphicBounds(program);
-  assert.ok(Math.abs(plot.width - width) < 1e-9);
-  assert.ok(Math.abs(plot.height - height) < 1e-9);
+  assertClose(plot.width, width, { tolerance: 1e-9 });
+  assertClose(plot.height, height, { tolerance: 1e-9 });
   return plot;
 }
 
@@ -56,7 +57,13 @@ test("Inner dimensions remain editable and survive persistence and margin edits"
   const outer = resized.graphicSpec.objects.canvas.properties;
   const fixed = resized.editCanvas({ plot: false, width: outer.width + 30 });
   assert.equal(fixed.materializationConfigs.canvas.plot, undefined);
-  assertSize(fixed, 90, 45);
+  // Margins grown around the plot were the layout's, not the author's: the
+  // fixed Canvas is laid out from the authored margins, as a new chart is.
+  const fresh = chart().createCanvas({ width: outer.width + 30, height: outer.height })
+    .createData({ values }).createHeatmap(heatmap);
+  assert.deepEqual(fixed.materializationConfigs.canvas.margin, fresh.materializationConfigs.canvas.margin);
+  assert.deepEqual(fixed.graphicSpec.objects.canvas.properties, fresh.graphicSpec.objects.canvas.properties);
+  assert.deepEqual(resolveGraphicBounds(fixed), resolveGraphicBounds(fresh));
 });
 
 test("Explicit inner constraints reject conflicting outer sizes and invalid policies atomically", () => {
@@ -70,13 +77,20 @@ test("Explicit inner constraints reject conflicting outer sizes and invalid poli
   }
   const source = chart().createCanvas({ plot: { width: 30, height: 30 } });
   const before = serializeProgram(source);
-  assert.throws(() => source.editCanvas({ width: 100 }), /cannot be combined/);
+  // One request cannot state both; an outer size said later replaces the plot size.
+  assert.throws(() => source.editCanvas({ width: 100, plot: { width: 30, height: 30 } }), /cannot be combined/);
+  const outer = source.editCanvas({ width: 100 });
+  assert.equal(outer.graphicSpec.objects.canvas.properties.width, 100);
+  assert.equal(outer.materializationConfigs.canvas.plot, undefined);
   assert.equal(serializeProgram(source), before);
 });
 
-test("Fixed outer Canvas behavior retains its overflow error", () => {
-  const source = chart().createCanvas({ width: 130, height: 130, margin: 50 }).createData({ values });
+test("Fixed outer Canvas behavior retains its overflow error under exact layout", () => {
+  const source = chart().createCanvas({ width: 130, height: 130, margin: 50, layout: "strict" }).createData({ values });
   assert.throws(() => source.createHeatmap(heatmap), /do not fit/);
+  // The default grows the Canvas instead and remembers the size it was given.
+  const grown = chart().createCanvas({ width: 130, height: 130, margin: 50 }).createData({ values }).createHeatmap(heatmap);
+  assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 130, height: 130 });
 });
 
 test("Automatic title margins support all edges and subsequent guide authoring", () => {
@@ -122,7 +136,16 @@ test("Diagonal label rectangles use their shared rotated frame for overlap check
   const result = build(30);
   assertSize(result);
   assert.deepEqual(result.editCanvas({ plot: { width: 30, height: 30 } }).graphicSpec, result.graphicSpec);
-  assert.throws(() => build(10), /labels overlap each other/);
+  // Too narrow for the written turn: the labels take the fallback the default
+  // layout uses (turn further or thin) and the margins grow; the plot stays.
+  const narrow = build(10);
+  assertSize(narrow, 10, 30);
+  const boxes = narrow.graphicSpec.objects.xAxisLabels.items.filter(item => item.properties.text !== "")
+    .map(item => resolveConcreteGraphicBounds(narrow.graphicSpec, item.id));
+  for (let index = 1; index < boxes.length; index += 1) {
+    assert.ok(boxes[index].left >= boxes[index - 1].right - 1e-9 || boxes[index].top >= boxes[index - 1].bottom - 1e-9,
+      "the drawn labels do not overlap");
+  }
 });
 
 test("Combined horizontal legends can exceed a small plot without changing its dimensions", () => {

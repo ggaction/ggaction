@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 3,
+  "name": "editPlot",
+  "layer": "user-facing",
+  "domain": "charts",
+  "summary": "Revise a plot by restating any option it can be created with: a field, a statistic, a series, a style, a guide.",
+  "signature": "editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;",
+  "intents": [
+    "edit plot",
+    "edit",
+    "change",
+    "complete chart",
+    "chart facade",
+    "plot",
+    "change the statistic, field, series or orientation of a chart"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing plot",
+      "canvas and dataset context"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark",
+    "removeScale",
+    "createDotPlot",
+    "createBarPlot"
+  ],
+  "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark"
+  ],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing plot",
+      "canvas and dataset context"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "\"horizontal\" | \"vertical\" | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "string | { field: string } | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "string | { field: string; aggregate?: string } | undefined"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "false | AggregateOperation | undefined"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "false | AggregateOperation | undefined"
+    }
+  ],
+  "callPatterns": [
+    "editPlot({ target?, orientation?, category?, value?, aggregate?, summary? })"
+  ],
+  "snippet": "program.editPlot({ orientation: \"horizontal\" })",
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"no-such-role\" or \"single-orientation\": the plot kind does not take the option at details.optionPath.",
+      "fix": "Drop that option, or use an option of the action that created the plot."
+    },
+    {
+      "error": "code \"missing-resource\": the chart has no plot, or target names none.",
+      "fix": "Call the action in details.use to create a plot, or pass a target from details.candidates."
+    }
+  ],
+  "route": "/reference/actions/charts-data/#editplot"
+}

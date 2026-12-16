@@ -5,6 +5,8 @@ title: Color Encoding
 
 # Color Encoding
 
+Color marks by a field, so each category or value gets its own color, or give every mark one color.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## `encodeColor(options)`
@@ -35,7 +37,7 @@ per series. Raw Area supports an independent group field or tuple. Color must be
 | `target` | point, line, area, bar, rect, or arc mark ID | current mark |
 | `fieldType` | `"nominal"`, `"ordinal"`, `"quantitative"`, or `"temporal"` | `"nominal"` |
 | `aggregate` | aggregate operation; quantitative aggregate bars only | matching measure aggregate |
-| `layout` | `"stack"`, `"fill"`, `"group"`, `"overlay"`, `"diverging"`, or `"center"` | mark policy |
+| `layout` | `"stack"`, `"fill"`, `"group"`, `"overlay"`, `"diverging"`, `"center"`, or `"wiggle"` | mark policy |
 | `palette` | palette name or `{ name, count?, extent? }`; shorthand for `scale.palette` | omitted |
 | `scale.id` | scale ID | `"color"` |
 | `scale.type` | `"ordinal"` | `"ordinal"` |
@@ -45,12 +47,12 @@ per series. Raw Area supports an independent group field or tuple. Color must be
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: "tableau10" }
 });
@@ -72,12 +74,12 @@ entries:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Cylinders",
   fieldType: "ordinal",
   scale: { palette: "reds" }
@@ -99,12 +101,12 @@ palettes also accept an optional two-value `extent` within `[0, 1]`.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: { name: "set2", count: 3 } }
 });
@@ -121,12 +123,12 @@ scales are fully resolved, and concrete rects use the implicit `0.72` band width
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `groupedBars`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-groupedBars.encodeColor({
+const updated = groupedBars.encodeColor({
   field: "sex",
   layout: "group",
   scale: { palette: "tableau10" }
@@ -145,12 +147,12 @@ domain must contain every observed category.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `histogram`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `histogram` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-histogram.encodeColor({
+const updated = histogram.encodeColor({
   field: "Origin",
   layout: "stack",
   scale: {
@@ -171,12 +173,12 @@ endpoint and reject explicit measure domains that exclude zero. Call
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `histogram`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `histogram` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-histogram.encodeColor({ field: "Origin", layout: "fill" });
+const updated = histogram.encodeColor({ field: "Origin", layout: "fill" });
 ```
 
 On an area mark, author grouping directly or through
@@ -184,19 +186,19 @@ On an area mark, author grouping directly or through
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `densityArea`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `densityArea` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-densityArea.encodeColor({
+const updated = densityArea.encodeColor({
   field: "Origin",
   layout: "overlay",
   scale: { palette: "tableau10" }
 });
 ```
 
-Area layouts support `stack`, `fill`, `overlay`, `diverging`, and `center`; `group` is
+Area layouts support `stack`, `fill`, `overlay`, `diverging`, `center`, and `wiggle`; `group` is
 bar-only. Each existing path receives the resolved color for its group. Path order,
 color domain order, and legend order have separate roles;
 Canvas and shared-scale changes rematerialize every affected area fill.
@@ -211,7 +213,7 @@ layout; group-to-stack transitions remove active offsets and only unused automat
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `target: "occupations"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "occupations"`.
 
 <!-- snippet-context:end -->
 
@@ -249,12 +251,12 @@ omitting `aggregate` inherits that measure aggregate:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `bars` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-bars
+const updated = bars
   .encodeY({ field: "population", aggregate: "sum", stack: null })
   .encodeColor({
     field: "population",
@@ -268,12 +270,12 @@ source rows cannot be chosen arbitrarily for one final rectangle:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `bars`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `bars` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-bars.encodeColor({
+const updated = bars.encodeColor({
   field: "lifeExpectancy",
   fieldType: "quantitative",
   aggregate: "mean",
@@ -308,7 +310,7 @@ then declare `encodeGroup` when it contains several series. Every existing serie
 must have exactly one finite numeric color value, including all missing-break
 subpaths. Without grouping, the entire area is one series. Color never creates
 extra series, changes their order, interpolates between vertices, or changes layout.
-Use `layoutSeries` independently for stack, fill, center, overlay, or diverging placement.
+Use `layoutSeries` independently for stack, fill, center, wiggle, overlay, or diverging placement.
 
 The same scale drives the area fills and `createLegend({ channels: ["color"] })`.
 Gradient legends, sampled color symbols, and discretized intervals retain their
@@ -332,7 +334,7 @@ Geometry and opacity stay independent.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -362,6 +364,19 @@ A Tick accepts one color or stroke field. Remove its encoding before switching
 channels or editing a constant stroke. Color removal restores default stroke.
 Categorical color, aggregate, layout and point-only unknown remain unsupported.
 Basic has no Tick/Rug authoring.
+
+### Moving streamgraph baseline
+
+Use `layoutSeries({ mode: "wiggle" })` on a vertical Area with aligned numeric or temporal x samples and
+nonnegative values. The baseline minimizes the thickness-weighted squared movement of layer centers
+between adjacent samples. Each connected run starts at zero; all-zero samples retain the prior baseline,
+and an explicit missing break resets the next run. Series retain their source appearance order.
+Categorical x, horizontal areas, custom path order and Bar layouts cannot use this mode.
+Explicit y domains must contain every shifted bound. Each layout has at most 10,000 samples and cells.
+See the [executable Area workflow](../../tutorials/area-layout.md#use-a-moving-streamgraph-baseline).
+
+The wiggle value scale must support zero; logarithmic value scales are rejected.
+
 
 ## Related
 

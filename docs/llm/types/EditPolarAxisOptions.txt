@@ -5,5 +5,5 @@ export interface EditPolarAxisOptions {
   ticks?: false | VisibleGuide<PolarTickOptions>;
   labels?: false | VisibleGuide<PolarLabelOptions>;
   ticksAndLabels?: false | VisibleTickGroup<PolarTicksAndLabelsOptions>;
-  title?: false | VisibleGuide<PolarTitleOptions>;
+  title?: false | string | VisibleGuide<PolarTitleOptions>;
 }

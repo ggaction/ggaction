@@ -1,4 +1,4 @@
-import { requireStringValue as requireField } from "../core/validation.js";
+import { requireStringValue as requireField, unknownOption } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { normalizeTemporalValue, validateTemporalUnit } from "./scales/fields.js";
 
@@ -81,7 +81,7 @@ export function validateTimeZone(timeZone) {
 function rejectUnknownKeys(value) {
   const unknown = Object.keys(value).find(key => !TRANSFORM_KEYS.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown time-unit transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown time-unit transform property "${unknown}".`), unknown);
   }
 }
 

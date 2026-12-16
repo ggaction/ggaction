@@ -33,7 +33,7 @@ export function createCarsOriginScatterplotFacet(rows) {
       field: "Miles_per_Gallon",
       scale: { nice: true, zero: false }
     })
-    .encodeRadius({ value: 2.5 })
+    .encodePointRadius({ value: 2.5 })
     .encodeColor({
       field: "Cylinders",
       fieldType: "ordinal",
@@ -47,6 +47,9 @@ export function createCarsOriginScatterplotFacet(rows) {
       legend: false
     })
     .facet({ field: "Origin", guides: { legend: "shared" } })
+    // Each panel is 250 by 230: a size said to the facet source is the size
+    // of each cell, and the figure grows with its cells.
+    .editCanvas({ width: 250, height: 230, target: { childPath: [], facetSource: true } })
     .createTitle({
       text: "Horsepower and Fuel Economy",
       subtitle: "Faceted by Origin",

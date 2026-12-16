@@ -134,6 +134,11 @@
     "editErrorBand({ target?, data?, x?, y?, groupBy?, fill?, opacity?, curve? })"
   ],
   "snippet": "program.editErrorBand({ opacity: 0.35 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editErrorBand option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, x, y, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editerrorband"
 }

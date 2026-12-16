@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
@@ -13,7 +14,7 @@ import {expectedColor,pixels} from "./reference.js";
 import {startStaticServer} from "../../../../support/static-server.js";
 import {openBrowserPage,assertNoBrowserErrors,closeBrowserWithEvidence,saveBrowserEvidence} from "../../../../support/browser.js";
 import {ensureVariantMetadata} from "../../../../support/artifact-metadata.js";
-const root=fileURLToPath(new URL("../../../../../",import.meta.url)),directory=path.join(root,".artifacts/test/png/charts/mark-shadows/native");
+const root=fileURLToPath(new URL("../../../../../",import.meta.url)),directory=testOutputPath("charts/mark-shadows/native");
 const hash=value=>createHash("sha256").update(value).digest("hex");
 const bytes=value=>Buffer.from(value.split(",")[1],"base64");
 async function decode(buffer,ratio=1){const image=await loadImage(buffer),canvas=createCanvas(frame.width*ratio,frame.height*ratio);assert.equal(image.width,frame.width*ratio);assert.equal(image.height,frame.height*ratio);canvas.getContext("2d").drawImage(image,0,0);return canvas;}

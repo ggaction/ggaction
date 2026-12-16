@@ -222,7 +222,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 
 ## `createPointMark`
 
-- Signature: `createPointMark({ blend?, clip?, id?, data?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? } = {})`
+- Signature: `createPointMark({ blend?, clip?, id?, data?, maxItems?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? } = {})`
 - `id`: Implemented optional 새 layer/graphic ID. 첫 unnamed point는 `"point"`; 동일 type이 이미 있으면 required다.
 - `data`: Implemented, existing dataset ID. 생략하면 current data를 사용한다.
 - `shape`
@@ -231,15 +231,29 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 - `fill`, `opacity`, `stroke`, `strokeWidth`: Implemented creation-time appearance shorthand. 각각
   `editPointMark`와 같은 validation/config persistence를 사용하며 wrapped `editPointMark`로 적용한다.
   `stroke: false`는 outline과 width를 끈다. Field-driven color와 constant fill은 충돌한다.
-- Capacity: selected materialized raw dataset은 layer별 50,000개 inclusive다. missing skip 이전 raw
-  cardinality와 concrete collection 양쪽을 검사한다. 50,001은 `resource-limit`,
-  `optionPath: "Point mark item count"`, `limit: 50000`, `actual: 50001`로 원자적으로 거부한다.
-  Full/Basic initial/incomplete, createScatterPlot, source revision/rebind, property arrays,
-  mixed shapes, Canvas/scale replay, selection/highlight, accessibility, facet/nested composition,
-  editable persistence가 같은 소유권 정책을 사용한다. Graphic-only structural validation은 기존
-  의미·capacity 미검사 경계를 유지한다. Evidence: `test/unit/actions/marks/point-capacity.test.js`.
+- Capacity: `maxItems?: PositiveInteger`는1..100000 safe integer이며 기본50000을 유지한다.
+  명시값만 `materializationConfigs.marks[id].maxItems`에 저장한다. missing skip 이전 selected raw
+  dataset과 concrete collection 양쪽이 같은 inclusive limit을 따르며 source/array 값을 줄이지 않는다.
+  초과는 `resource-limit`, `optionPath: "Point mark item count"`, 해당 `limit`과 `actual`로 원자 거부한다.
+  `undefined`는 생성 시 생략과 같다. Full/Basic initial/incomplete, 공유 point facade의
+  `point.maxItems`(Dumbbell은 startPoint/endPoint), source revision/rebind, property arrays, mixed shape,
+  Canvas/scale replay, selection/highlight, accessibility, facet/nested composition, editable restore가
+  실제 point/data/graphic ID·type 및 retained child owner에서 같은 정책을 읽는다. 각 owner는 독립
+  한도를 가지므로 composition 합계100000 초과도 가능하다. nonpoint/unowned graphic은 일반10000이다.
+  Editable codec는 무효값·nonpoint capacity·유실된 capacity의 초과 raw/output을 거부한다.
+  Graphic-only structural validation의 의미·capacity 미검사 경계와 일반 generated10000/work10M,
+  path·animation·hit의 별도 한도는 바꾸지 않는다. 이 옵션은 latency/SLO 보장이 아니다.
+  Evidence: `test/unit/actions/marks/point-capacity.test.js`,
+  `test/unit/actions/marks/point-explicit-capacity.test.js`, `test/contracts/point-capacity-types.test.js`.
 - Effect: dataset cardinality와 같은 길이의 point graphic collection을 만들며 아직 위치 property가
-  없으므로 encoding 전에는 보이지 않을 수 있다.
+  없으므로 encoding 전에는 보이지 않을 수 있다. 위치가 하나라도 없는 point item을 renderer(SVG, Canvas, PNG)에
+  넘기면 bare graphic 오류 대신 `incompatible-resource`, `reason: "position-missing"`, `resourceId`(item),
+  `optionPath`(`"x"`/`"y"`), `use`(`"encodeX"`/`"encodeY"`)로 거부한다. 메시지 접두사(`Graphic "<id>" requires a
+  finite x property.`)는 유지한다. path glyph(diamond 등)는 자기 x/y가 없으므로 `optionPath`·`use` 없이 두 쌍을
+  메시지에 적는다. Polar point도 graphic에는 theta/radius가 없어 `use`는 Cartesian encoder를 가리킨다(메시지가
+  `encodeTheta`·`encodeRadius`를 함께 적는다). Line/bar/area/text/tick/rect는 위치가 없으면 item이 0개라 그리지 않는다.
+  불완전 point item과 그 appearance를 유지하는 계약은 바꾸지 않았다. Evidence:
+  `test/unit/actions/marks/incomplete-positions.test.js`.
 - Default glyph size: compatible Cartesian x/y 또는 Polar theta/r position이 완성되면 materializer가
   radius `3`을 concrete child에 적용한다. 이는 renderer fallback이나 semantic property가 아니다.
   Field-driven size, 명시적 `encodeRadius`, 보존 가능한 concrete size, default radius 순으로 결정한다.
@@ -253,7 +267,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 
 ### Formal values — `createPointMark`
 
-- Implemented: `createPointMark({ blend?: BlendMode; clip?: boolean; id?: UserId; data?: UserId; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: UnitInterval; stroke?: NonEmptyString | false; strokeWidth?: NonNegativeFinite; lineCap?: LineCap; lineJoin?: LineJoin; miterLimit?: PositiveFinite } = {})`
+- Implemented: `createPointMark({ blend?: BlendMode; clip?: boolean; id?: UserId; data?: UserId; maxItems?: PositiveInteger; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: UnitInterval; stroke?: NonEmptyString | false; strokeWidth?: NonNegativeFinite; lineCap?: LineCap; lineJoin?: LineJoin; miterLimit?: PositiveFinite } = {})`
 - Planned (NOT IMPLEMENTED): —
 - `clip` follows [the shared Cartesian plot-clipping contract](#shared-cartesian-plot-clipping).
 - Proposed (NOT IMPLEMENTED): —
@@ -276,24 +290,27 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ## `editPointMark`
 
 - Implemented: immutable constant shape and appearance edits for existing point marks.
-- Signature: `editPointMark({ blend?, clip?, target?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? })`.
+- Signature: `editPointMark({ blend?, clip?, target?, maxItems?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? })`.
 - `target`은 existing point mark다. current compatible mark 또는 유일한 point mark로 infer하며
   ambiguity는 explicit target을 요구한다.
-- `shape`은 shared `PointShape` named 14종 또는 명시적 단순 polygon이다. Field-driven `encodeShape`가 있으면 constant shape
-  edit와 충돌하므로 오류다.
-- `fill`은 아래 shared `FillPaint` 계약이며 field-driven `encodeColor`가 있으면 충돌하므로 오류다.
+- `shape`은 shared `PointShape` named 14종 또는 명시적 단순 polygon이다. Field-driven `encodeShape`가 있으면 나중에 말한 constant shape이
+  그 encoding과 shape legend를 대체한다(LIFECYCLE.md의 Later statements decide).
+- `fill`은 아래 shared `FillPaint` 계약이며 field-driven `encodeColor`가 있으면 constant fill이 그 encoding과 legend를 대체한다.
 - `opacity`는 `[0, 1]`, `stroke`는 non-empty color string 또는 edit-time `false`, `strokeWidth`는 non-negative
   finite logical pixel이다. `stroke: false`는 outline과 stored width를 함께 비활성화하며 simultaneous
   `strokeWidth`는 오류다. 이후 string stroke는 point default width `1`로 복원한다.
 - `strokeWidth`는 constant string stroke 또는 field-driven stroke encoding이 활성화되어 있어야 한다.
-- Scalar opacity conflicts with active field opacity; use `encodeOpacity({ value })` for explicit replacement.
-- 최소 한 appearance property가 필요하며 omitted properties는 기존 stored config를 보존한다.
+- Scalar opacity said after an active field opacity replaces it, exactly as `encodeOpacity({ value })` does.
+- 최소 한 appearance 또는 `maxItems` property가 필요하며 omitted properties는 기존 stored config를 보존한다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md).
+- `maxItems`는 생성과 같은1..100000이며 생략 시 보존한다. 명시 `undefined`는 저장값을 제거하고
+  기본50000으로 복귀한다. 새 limit에 대한 현재 raw/output 검산을 첫 state-changing child 이전에
+  마치므로 낮추기·제거 실패는 이전 program과 trace를 보존한다.
 - Effect: mark materialization config를 갱신하고 wrapped `rematerializePointMark`로 concrete items를
   circle, rect 또는 area/radius-normalized path recipe로 교체한다. Semantic mark/data/encoding은 바꾸지 않는다.
 
 ### Formal values — `editPointMark`
 
-- Implemented: `editPointMark({ blend?: BlendMode; clip?: boolean; target?: UserId; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: UnitInterval; stroke?: NonEmptyString | false; strokeWidth?: NonNegativeFinite; lineCap?: LineCap; lineJoin?: LineJoin; miterLimit?: PositiveFinite })`.
+- Implemented: `editPointMark({ blend?: BlendMode; clip?: boolean; target?: UserId; maxItems?: PositiveInteger | undefined; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: UnitInterval; stroke?: NonEmptyString | false; strokeWidth?: NonNegativeFinite; lineCap?: LineCap; lineJoin?: LineJoin; miterLimit?: PositiveFinite })`.
 - Planned (NOT IMPLEMENTED): —
 - `clip` follows [the shared Cartesian plot-clipping contract](#shared-cartesian-plot-clipping).
 - Proposed (NOT IMPLEMENTED): —
@@ -301,9 +318,9 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ### Value coverage — `editPointMark`
 
 - ✅ Covered: inferred/explicit target, fourteen named shapes and explicit area/radius polygons, preserved size intent and nested rematerialization trace.
-- ✅ Covered: missing/unknown/ambiguous target, invalid shape, field-driven shape conflict and immutable failure.
+- ✅ Covered: missing/unknown/ambiguous target, invalid shape, constant shape replacing a field-driven shape and immutable failure.
 - ✅ Covered: fill/opacity/stroke/strokeWidth validation and persistence across position rematerialization;
-  field-driven color conflict.
+  constant fill replacing a field-driven color. Evidence: `test/unit/actions/encodings/constant-replaces-encoding.test.js`.
 - ✅ Covered: outline disable, simultaneous/disabled width rejection, default-width restoration, Canvas replay.
 - No proposal: radius and field-driven opacity remain owned by their corresponding encoding actions.
 - Evidence: `test/unit/actions/marks/edit-point-mark.test.js`.
@@ -345,7 +362,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 
 - Signature: `editTickMark({ blend?, clip?, target?, length?, stroke?, strokeWidth?, opacity?, lineCap?, lineJoin?, miterLimit? })`.
 - `target`: current compatible Tick, otherwise unique Tick으로 infer하며 ambiguity는 explicit target을 요구한다.
-- 최소 한 edit property가 필요하다. Omitted properties는 current config를 보존한다.
+- 최소 한 edit property가 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). Omitted properties는 current config를 보존한다.
 - Validation은 create action과 동일한 positive length, non-empty stroke, non-negative width와 unit opacity를 사용한다.
 - Effect: identity, data, coordinate, x/y와 angle assignment를 보존하고 mark config를 structural copy한 뒤
   wrapped `rematerializeTickMark`로 concrete endpoints와 appearance를 다시 만든다.
@@ -359,7 +376,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ### Value coverage — `editTickMark`
 
 - ✅ Covered: inferred/explicit target, partial/full edit, resize persistence, immutable earlier program과 nested trace.
-- ✅ Covered: missing/unknown/ambiguous target, empty edit와 invalid scalar rejection.
+- ✅ Covered: missing/unknown/ambiguous target과 invalid scalar rejection, empty edit unchanged.
 - Evidence: `test/unit/actions/marks/tick-mark.test.js`.
 
 ## `jitterPoints`
@@ -414,7 +431,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ## `removeJitter`
 
 - Signature: `removeJitter({ target? } = {})`.
-- Lifecycle: Assignment removal. Stored jitter가 있는 current/unique point target을 infer한다.
+- Lifecycle: Assignment removal. Stored jitter가 있는 unique point target을 infer한다. Recency(current mark)로 고르지 않으며 여럿이면 `code: "ambiguous-resource"`와 `candidates`로 거절한다.
 - Effect: `materializationConfigs.jitters[target]`을 structural remove하고 wrapped point rematerialization으로
   semantic scale position을 복구한다. Semantic encoding, data, scale, mark와 unrelated configs는 보존한다.
 
@@ -442,7 +459,9 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
   포함하며 `padding`의 기본은 1 logical pixel이다.
 - Placement는 measure coordinate와 stable source index 또는 unique `key` identity 순서의
   `point-pack-greedy-v1` 문법이다. 같은 input/state는 환경과 호출 순서에 관계없이 같은 concrete position을 낸다.
-- `overflow` 기본 `"error"`는 충돌 없는 위치가 없으면 program 전체를 보존하고 실패한다.
+- `overflow` 기본 `"error"`는 충돌 없는 위치가 없으면 program 전체를 보존하고 실패한다. 이 실패는 layout reason을
+  실어 기본 Canvas에서는 plot이 커지도록 Canvas가 커지고(CORE.md "Space refusals on a default Canvas"),
+  `layout: "strict"`와 exact-inner `plot`에서만 그대로 거부된다.
   `"overlap"`은 충돌 수, displacement 순으로 best-effort 위치를 선택하고 `resolved.unresolvedItemCount`와
   item별 `collisionCount`를 기록한다.
 - State는 `materializationConfigs.pointPacking[target]`이 policy와 resolution을 소유한다. Canvas, scale,
@@ -471,7 +490,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ## `removePointPacking`
 
 - Signature: `removePointPacking({ target? } = {})`.
-- Stored packing이 있는 current/unique point target을 찾아 assignment를 제거하고 wrapped point
+- Stored packing이 있는 unique point target(recency로 고르지 않으며 여럿이면 `ambiguous-resource`)을 찾아 assignment를 제거하고 wrapped point
   rematerialization으로 현재 semantic scale position을 복구한다. 다른 semantic/config state는 보존한다.
 - Evidence: `test/unit/actions/marks/point-packing.test.js`.
 
@@ -485,6 +504,19 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 - ✅ Covered: inferred/explicit target, exact semantic-position restoration, config cleanup and immutable prior state.
 - Evidence: `test/unit/actions/marks/point-packing.test.js`.
 
+## Missing values
+
+- Point, Bar, Rect, Tick, Rule, row-backed Text의 `missing`은 `"skip" | "error"`이며 `"drop"`/`"drop-row"`는 `"skip"`으로
+  저장한다(`validateItemMissing`). Mark action에서 생략하면 이전처럼 error다(`resolveItemMissing`).
+- Plot action(`createScatterPlot`, `createBarPlot`, `createHeatmap`, `createLinePlot`, 통계 plot)은 정책을 말하지 않고 row가
+  매핑한 field 값을 빠뜨리면 mark에 `"skip"`(line은 break를 그릴 수 있을 때 `"break"`)을 저장한다(`plotMissing`,
+  `prepareFacadeMissingData`). 완전한 row에서는 아무것도 저장하지 않으므로 이전 spec과 같다. `scale.unknown`을 말한 field는
+  fallback이 그리므로 세지 않는다. `inspectProgram`은 skip한 mark마다
+  `{ code: "missing-input", reason: "missing-skipped", resource: mark }` finding으로 뺀 row 수와 field를 말한다.
+- Line/Area의 `missing`은 `"skip" | "break" | "error"`이며 skip은 `"break"`로 저장한다. `createLinePlot({ missing })`은
+  `line.missing`과 같다.
+- Evidence: `test/unit/actions/charts/missing-values-draw.test.js`.
+
 ## `removeMark`
 
 제거한 owner와 owned child가 사용하던 scale에 다른 consumer가 남으면 domain과 그 consumer의
@@ -496,6 +528,12 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
   selection/highlight ownership, legends owned by the removed marks and unreferenced generated datasets.
 - User source datasets, coordinates and scales are preserved. Axes and grids are removed only when the removed
   mark was their last position-scale consumer; shared guides remain.
+- Without `target` the owner is the one stable mark (chart notes — labels, reference lines, annotations — and owned
+  parts are not candidates). Removal is never decided by recency: with several stable marks the call refuses with
+  `{ code: "ambiguous-resource", optionPath: "target", candidates }`. An unknown target refuses with
+  `{ code: "missing-resource", optionPath: "target", resourceId, candidates }`; a generated part refuses with
+  `{ code: "incompatible-resource", reason: "owned-mark", resourceId, use: "removeMark", target: <plot owner> }`
+  (labels: `use: "removeMarkLabels"`).
 
 ### Formal values — `removeMark`
 
@@ -507,6 +545,90 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
 - ✅ Covered: explicit/current owner, unknown/generated-child target, ordinary shared-resource removal,
   regression ownership closure, derived-data release, selection/highlight cleanup and immutability.
 - Evidence: `test/unit/actions/marks/remove-mark.test.js` and Roadmap 3 focused-editing Gate.
+
+## `removeReferenceLine`
+
+- Signature: `removeReferenceLine({ target? } = {})`.
+- `createReferenceLine`가 만든 reference line를 지운다. 대상은 `chartNoteKinds`(`src/selectors/layers.js`)가 `referenceLine`로
+  분류하는 layer뿐이다(reference line/band는 `referenceAuthoring` 또는 `statisticalReference` config를 가진 rule/rect,
+  statistical reference는 `statisticalReference` config, annotation은 상수 text datum을 가진 text mark 또는 screen anchor).
+  선택은 `resolveEligibleLayer`의 explicit/current/unique 규칙을 따르고, 실제 제거는 `removeMark({ target })`가 소유한다
+  (owned data, legend, scale consumer 정리가 같다).
+- 그 종류가 없으면 `missing-resource`이고 author가 쓴 요청이면 program을 그대로 돌려준다. 다른 종류의 mark를 target하면
+  `{ reason: "mark-type" }`이며 역시 그대로 돌려준다. 여러 개 중 current가 아니면 `ambiguous-resource`와 `candidates`.
+
+### Formal values — `removeReferenceLine`
+
+- Implemented: `removeReferenceLine(options?: { target?: UserId })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeReferenceLine`
+
+- ✅ Covered: untargeted/targeted removal, absent kind no-op, other-kind target no-op, removeMark effects.
+- Evidence: `test/unit/actions/marks/note-removers.test.js`.
+
+## `removeReferenceBand`
+
+- Signature: `removeReferenceBand({ target? } = {})`.
+- `createReferenceBand`가 만든 reference band를 지운다. 대상은 `chartNoteKinds`(`src/selectors/layers.js`)가 `referenceBand`로
+  분류하는 layer뿐이다(reference line/band는 `referenceAuthoring` 또는 `statisticalReference` config를 가진 rule/rect,
+  statistical reference는 `statisticalReference` config, annotation은 상수 text datum을 가진 text mark 또는 screen anchor).
+  선택은 `resolveEligibleLayer`의 explicit/current/unique 규칙을 따르고, 실제 제거는 `removeMark({ target })`가 소유한다
+  (owned data, legend, scale consumer 정리가 같다).
+- 그 종류가 없으면 `missing-resource`이고 author가 쓴 요청이면 program을 그대로 돌려준다. 다른 종류의 mark를 target하면
+  `{ reason: "mark-type" }`이며 역시 그대로 돌려준다. 여러 개 중 current가 아니면 `ambiguous-resource`와 `candidates`.
+
+### Formal values — `removeReferenceBand`
+
+- Implemented: `removeReferenceBand(options?: { target?: UserId })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeReferenceBand`
+
+- ✅ Covered: untargeted/targeted removal, absent kind no-op, other-kind target no-op, removeMark effects.
+- Evidence: `test/unit/actions/marks/note-removers.test.js`.
+
+## `removeStatisticalReference`
+
+- Signature: `removeStatisticalReference({ target? } = {})`.
+- `createStatisticalReference`가 만든 statistical reference를 지운다. 대상은 `chartNoteKinds`(`src/selectors/layers.js`)가 `statisticalReference`로
+  분류하는 layer뿐이다(reference line/band는 `referenceAuthoring` 또는 `statisticalReference` config를 가진 rule/rect,
+  statistical reference는 `statisticalReference` config, annotation은 상수 text datum을 가진 text mark 또는 screen anchor).
+  선택은 `resolveEligibleLayer`의 explicit/current/unique 규칙을 따르고, 실제 제거는 `removeMark({ target })`가 소유한다
+  (owned data, legend, scale consumer 정리가 같다).
+- 그 종류가 없으면 `missing-resource`이고 author가 쓴 요청이면 program을 그대로 돌려준다. 다른 종류의 mark를 target하면
+  `{ reason: "mark-type" }`이며 역시 그대로 돌려준다. 여러 개 중 current가 아니면 `ambiguous-resource`와 `candidates`.
+
+### Formal values — `removeStatisticalReference`
+
+- Implemented: `removeStatisticalReference(options?: { target?: UserId })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeStatisticalReference`
+
+- ✅ Covered: untargeted/targeted removal, absent kind no-op, other-kind target no-op, removeMark effects.
+- Evidence: `test/unit/actions/marks/note-removers.test.js`.
+
+## `removeAnnotation`
+
+- Signature: `removeAnnotation({ target? } = {})`.
+- `createAnnotation`가 만든 annotation를 지운다. 대상은 `chartNoteKinds`(`src/selectors/layers.js`)가 `annotation`로
+  분류하는 layer뿐이다(reference line/band는 `referenceAuthoring` 또는 `statisticalReference` config를 가진 rule/rect,
+  statistical reference는 `statisticalReference` config, annotation은 상수 text datum을 가진 text mark 또는 screen anchor).
+  선택은 `resolveEligibleLayer`의 explicit/current/unique 규칙을 따르고, 실제 제거는 `removeMark({ target })`가 소유한다
+  (owned data, legend, scale consumer 정리가 같다).
+- 그 종류가 없으면 `missing-resource`이고 author가 쓴 요청이면 program을 그대로 돌려준다. 다른 종류의 mark를 target하면
+  `{ reason: "mark-type" }`이며 역시 그대로 돌려준다. 여러 개 중 current가 아니면 `ambiguous-resource`와 `candidates`.
+
+### Formal values — `removeAnnotation`
+
+- Implemented: `removeAnnotation(options?: { target?: UserId })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeAnnotation`
+
+- ✅ Covered: untargeted/targeted removal, absent kind no-op, other-kind target no-op, removeMark effects.
+- Evidence: `test/unit/actions/marks/note-removers.test.js`.
 
 ## `createLineMark`
 
@@ -530,7 +652,7 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
 - `tension`: cardinal 전용 finite `[0,1]`, 생략 기본 0이다. Tangent에 `1-tension`을 곱한다. Endpoint는 기존 duplicate-neighbor 규칙, 2점은 linear fallback을 유지한다. 다른 curve로 편집하면 이전 tension을 제거하며 동시에 explicit tension을 지정하면 거부한다. Create/edit, facade forwarding, resize/grouping과 저장/복원에 유지한다.
 - Resource bound: line path 또는 완성된 area path가 30,000개를 초과하는 concrete command로
   확장되면 command 배열을 만들기 전에 deterministic `RangeError`로 거부한다.
-- `stroke`: Implemented non-empty constant color. Field-driven color encoding과 충돌한다.
+- `stroke`: Implemented non-empty constant color. Field-driven color encoding이 있으면 `editLineMark({ stroke })`가 그것을 대체한다(LIFECYCLE.md의 Later statements decide).
 - `opacity`: Implemented `[0, 1]` constant appearance이며 default concrete value는 `1`이다.
 - `closed`: Implemented boolean, 기본값은 `false`다. Polar line에서만 사용할 수 있으며 `true`이면
   각 series의 마지막 명령에 정확히 하나의 `Z`를 추가한다. 첫 data point를 복제하지 않는다.
@@ -549,8 +671,10 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
   category의 inferred series를 합치지 않는다. Explicit group과 한 series 안의 color uniqueness는 strict하다.
   Aggregate/bin/parallel/polar 및 다른 appearance channel의 fallback 범위는 확대하지 않는다.
   Evidence: `test/unit/actions/encodings/categorical-line-unknown.test.js`.
-- Raw Cartesian singleton series는 위치/domain/범례 identity를 보존하고 단일 M command로 materialize한다.
-  선분이나 가짜 관측값을 만들지 않는다. Direct/pathOrder에 적용하며 aggregate/Polar의 최소 점 수는 유지한다.
+- 한 점뿐인 line series는 위치/domain/범례 identity를 보존하고 단일 M command로 materialize한다.
+  선분이나 가짜 관측값을 만들지 않는다. Series를 어떻게 나누었든(direct, pathOrder, aggregate, Polar) 같으며,
+  모든 series가 한 점이어도(범주 field로 색을 나눈 line) 거부하지 않는다.
+  Evidence: `test/unit/actions/marks/path-single-point-series.test.js`.
 - Creation-time `stroke`/`opacity`는 wrapped `editLineMark`로 적용해 direct edit과 같은 validation/config를 사용한다.
 - Effect: semantic `line` layer와 길이 0의 path collection을 만든다. x/y encoding이 완성되기
   전에는 path가 없다.
@@ -579,7 +703,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   - ✅ Covered: 전체 8-value vocabulary, omission→linear, exact straight/step/cubic commands, short smooth-series fallback와 invalid rejection.
   - ✅ Covered: create-time config persistence, Canvas/scale/group rematerialization과 approved step primitive/public pair.
 - `stroke`, `opacity`
-  - ✅ Covered: representative creation, invalid values, color-encoding conflict and grouping rematerialization persistence.
+  - ✅ Covered: representative creation, invalid values, constant stroke replacing a color encoding and grouping rematerialization persistence.
 - `closed`
   - ✅ Covered: omission→false, Polar open/closed paths, one `Z` per series, edit convergence, Cartesian rejection,
     non-linear Polar rejection, reverse scales, resize, grouping, filtering and highlighting rematerialization.
@@ -599,9 +723,10 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   전달되면 stored line config와 every concrete series path를 갱신한다. `opacity`도 active field와 scalar edit가
   충돌한다. 명시적 mode replacement는 encodeStrokeWidth/encodeOpacity({ value })를 사용한다.
 - `curve`: shared `CurveInterpolation`. Field, grouping, coordinates와 scale semantics를 유지한 채 commands를 다시 만든다.
-- `stroke`: non-empty constant color이며 field-driven color encoding과 충돌한다. `opacity`는 `[0, 1]`이다.
+- `stroke`: non-empty constant color다. Field-driven color encoding이 있으면 나중에 말한 constant가 그 encoding과 legend를
+  대체하고, color field로만 나뉘던 series는 `group`으로 유지된다(LIFECYCLE.md의 Later statements decide). `opacity`는 `[0, 1]`이다.
 - `closed`: Polar line의 open/closed path를 전환하는 boolean이다. Cartesian line에는 적용할 수 없다.
-- 최소 한 변경값이 필요하다. 아직 x/y encoding이 완성되지 않은 line은 config만 저장하고, complete line은 wrapped
+- 최소 한 변경값이 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). 아직 x/y encoding이 완성되지 않은 line은 config만 저장하고, complete line은 wrapped
   `rematerializeLineMark`를 호출한다.
 
 ### Formal values — `editLineMark`
@@ -614,9 +739,9 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ### Value coverage — `editLineMark`
 
 - ✅ Covered: explicit/current/unique target, stroke width zero/positive와 전체 curve vocabulary.
-- ✅ Covered: empty edit, unknown option/target, ambiguity, invalid width/curve와 earlier-program immutability.
+- ✅ Covered: empty edit(unchanged), unknown option/target, ambiguity, invalid width/curve와 earlier-program immutability.
 - ✅ Covered: Canvas resize, group rematerialization, deterministic nested trace and approved monotone primitive/public pair.
-- ✅ Covered: constant stroke/opacity validation, create/edit convergence, color conflict and rematerialization persistence.
+- ✅ Covered: constant stroke/opacity validation, create/edit convergence, color-encoding replacement and rematerialization persistence.
 - ✅ Covered: open/closed Polar edit, exactly one closing command, invalid Cartesian/non-linear combinations and atomic failure.
 - Evidence: `test/unit/actions/marks/edit-line-mark.test.js` and
   `test/charts/cars-line-chart/variants/capabilities.test.js`.
@@ -655,7 +780,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 - Signature: `editBarMark({ clip?, target?, blend?, fill?, outline?, opacity?, stroke?, strokeWidth?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight?, cornerRadiusBottomLeft?, lineCap?, lineJoin?, miterLimit? })`.
 - `target`: current compatible bar, unique bar, or explicit existing bar ID.
-- `fill`: 아래 shared `FillPaint` 계약이다. 모든 구조화된 paint를 shared validator로 정규화한다. Field-driven color encoding과 함께 사용할 수 없다.
+- `fill`: 아래 shared `FillPaint` 계약이다. 모든 구조화된 paint를 shared validator로 정규화한다. Field-driven color encoding이 있으면 나중에 말한 fill이 그 encoding과 legend를 대체한다(LIFECYCLE.md의 Later statements decide).
 - `opacity`: unit interval. `stroke`: non-empty color or `false`; false는 concrete transparent zero-width outline로
   materialize한다. `strokeWidth`는 non-negative finite이며 removed stroke에 단독 적용할 수 없다.
 - `blend`: 생략은 보존, `"multiply"`, `"screen"`, `"difference"`는 final bar item 하나의 fill+outline을 합친 source에
@@ -676,7 +801,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ### Value coverage — `editBarMark`
 
 - ✅ Covered: inferred/explicit target, fill, opacity, stroke, width, outline removal/restoration, combined edits.
-- ✅ Covered: color-fill conflict, empty/unknown/invalid options, missing target and immutable failure.
+- ✅ Covered: fill replacing a color encoding, empty edit unchanged, unknown/invalid options, missing target and immutable failure.
 - ✅ Covered: uncolored/color histogram, Canvas rematerialization and compatibility with selected bar overrides.
 - Evidence: `test/unit/actions/marks/edit-bar-mark.test.js` and
   `test/charts/mark-selection-bars/public.test.js`.
@@ -729,6 +854,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   `test/unit/actions/marks/edit-area-mark.test.js`, density and regression chart tests.
 
 - `missing`: Implemented `"error"|"break"`, 기본 error. Semantic mark.missing에만 저장한다. Break는 raw Area 측정 endpoint의 null/undefined에서 2점 이상 segment로 나누며 density/horizon 재해석을 거부한다.
+  한 점뿐인 series(또는 segment)는 고립 표본으로 path를 만들지 않고 domain에만 기여한다. 모든 series가 한 점이어도 빈 path collection이다.
 - 명시적 break 뒤 인접한 유효 sample이 없으면 유한한 원래 좌표 domain을 유지하는 빈 path collection이다.
   Sparse grouped Area는 `createCompleteData`로 먼저 정렬한다. count/sum의 명시적 zero fill과 mean의 null gap은 구분한다.
 - Evidence: test/unit/actions/encodings/area-endpoints.test.js.
@@ -736,12 +862,12 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ## `editAreaMark`
 
 - Signature: `editAreaMark({ blend?, clip?, target?, fill?, outline?, opacity?, stroke?, strokeWidth?, curve?, missing?, lineCap?, lineJoin?, miterLimit? })`.
-- Constant opacity edits reject an active field opacity encoding; `encodeOpacity({ value })` explicitly replaces that field assignment. A field opacity is one value per existing Area series, using the same public encoding and legend lifecycle as Line opacity.
+- A constant opacity said after an active field opacity encoding replaces that field assignment, as `encodeOpacity({ value })` does. A field opacity is one value per existing Area series, using the same public encoding and legend lifecycle as Line opacity.
 - `target`: existing area mark. Current compatible mark 또는 유일한 area mark를 infer하고 ambiguity는
   explicit target을 요구한다.
-- `fill`, `opacity`: constant graphical appearance다. Field-driven color encoding이 있으면 fill edit는
-  오류지만 opacity는 독립적으로 수정할 수 있다.
-- Structured fill은 각 concrete path bounds를 기준으로 적용된다. 기존 color encoding은 fallback fill보다 우선하며 color encoding 제거 시 persisted gradient가 복원된다. 기존 encoded-fill edit 충돌 오류는 유지한다.
+- `fill`, `opacity`: constant graphical appearance다. Field-driven color encoding이 있으면 나중에 말한 fill이 그 encoding과
+  legend를 대체하고(color field로만 나뉘던 series는 `group`으로 유지) opacity는 독립적으로 수정할 수 있다.
+- Structured fill은 각 concrete path bounds를 기준으로 적용된다. 기존 color encoding은 fallback fill보다 우선하며 color encoding 제거 시 persisted gradient가 복원된다. Color encoding 위에 말한 fill edit는 그 encoding을 대체한다.
 - `configureAreaStrokeFromFill`은 gradient fallback과 함께 사용할 수 없다. Gradient와 solid stroke를 한 edit에 지정하여 기존 fill-owned outline을 교체하는 것은 허용한다.
 - `stroke`: non-empty string은 outline을 생성/교체하고 `false`는 outline과 stored width를 제거한다.
 - `strokeWidth`: non-negative finite number. Width-only edit은 active outline을 요구한다.
@@ -760,7 +886,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ### Value coverage — `editAreaMark`
 
 - ✅ Covered: inferred/explicit target, fill/opacity, outline create/replace/width/remove와 incomplete config.
-- ✅ Covered: empty/unknown/ambiguous target, invalid appearance, encoded-fill conflict, atomic failure and
+- ✅ Covered: empty edit unchanged, unknown/ambiguous target, invalid appearance, fill replacing an encoded fill, atomic failure and
   earlier-program immutability.
 - ✅ Covered: approved density primitive/public pair and fill → stroke Canvas order.
 - ✅ Covered: every curve token, invalid curve failure, earlier-program immutability and concrete closed commands.
@@ -811,8 +937,8 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ### Value coverage — `editArcMark`
 
-- ✅ Covered: inferred target, geometry/appearance persistence, Canvas and scale rematerialization, color conflict,
-  invalid values and earlier-program immutability.
+- ✅ Covered: inferred target, geometry/appearance persistence, Canvas and scale rematerialization, fill replacing a
+  color encoding, invalid values and earlier-program immutability.
 - ✅ Covered: outline disable, disabled-width rejection and default-width restoration after Canvas rematerialization.
 - Evidence: `test/unit/actions/marks/arc-mark.test.js`.
 
@@ -853,7 +979,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - Target resolution is explicit Rule → current Rule → unique Rule. Missing, non-Rule and ambiguous targets fail.
 - At least one style is required. Full closed-option and value validation happens before the first child action.
 - Requested children run in stroke → strokeWidth → strokeDash → opacity order and reuse their encoding owners.
-  Active field appearance conflicts with a scalar edit; call that encoder with `{ value }` to replace the binding.
+  A scalar said after an active field appearance replaces that binding, as the encoder called with `{ value }` does.
 - Width accepts zero; opacity is in `[0,1]`; stroke is a non-empty color string; dash uses shared names/patterns.
 - Endpoint, data, cap, and statistical ownership remain unchanged. ErrorBar appearance uses `editErrorBar`.
 - Complete rules rematerialize immediately; incomplete rules retain appearance until completion. Canvas changes,
@@ -868,7 +994,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ### Value coverage — `editRuleMark`
 
 - ✅ Covered: creation/editor/lower-chain exact graphic, draw-order and Canvas call parity; child order, pending
-  style, full preflight, field conflicts, target inference, invalid values, resize and immutable failure.
+  style, full preflight, scalar over field replacement, target inference, invalid values, resize and immutable failure.
 - Evidence: `test/unit/actions/marks/rule-style-authoring.test.js`.
 
 ## `createRectMark`
@@ -925,14 +1051,19 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ### Value coverage — `editRectMark`
 
-- ✅ Covered: inferred target, appearance persistence, disabled stroke, color conflict, invalid values, empty edit,
+- ✅ Covered: inferred target, appearance persistence, disabled stroke, fill replacing a color encoding, invalid values, empty edit (unchanged),
   rematerialization, and earlier-program immutability.
 - Evidence: `test/unit/actions/marks/rect-mark.test.js`.
 
 ## `createStatisticalReference`
 
 - Approved scope: the user explicitly requested one native statistical action for the unified Add statistic card.
-- Signature: `createStatisticalReference({ id?, source, axis, population?, field?, groupBy?, statistic?, statistics?, ...style })`.
+- Signature: `createStatisticalReference({ id?, source?, axis?, population?, field?, groupBy?, statistic?, statistics?, ...style })`.
+- `source`를 생략하면 다른 action처럼 현재 mark(`context.currentMark`)이고, 없으면 `code: "missing-resource"`, `optionPath: "source"`,
+  `candidates`(layer id)로 거부한다. `axis`를 생략하면 source가 quantitative position을 하나만 가질 때 그 축이고, 둘이거나 없으면
+  `reason: "role-missing"`, `optionPath: "axis"`, `candidates: ["x", "y"]`로 거부한다. 같은 규칙이 `createReferenceLine`/
+  `createReferenceBand`의 statistical branch에 적용된다(`normalizeDynamicReference`, `src/actions/marks/references.js`).
+  `statistic`은 `"mean"`처럼 operation 이름만 써도 `{ op }`와 같다.
 - Full API Aggregate create-only facade. A wrapped child `createReferenceLine` or `createReferenceBand`
   owns the existing Rule/Rect semantic configuration, derived dataset, validation and materialization.
   Grouped source-color defaults additionally wrap `encodeStroke`; no new grammar.
@@ -990,6 +1121,18 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   다른 definition 충돌 규칙도 그대로 따른다. Plot space의 source/temporalUnit과 data space의 data/coordinate는 오류다.
 - Data space의 temporalUnit은 source 기본값을 명시적으로 override할 수 있다. 참조 datum도 자동 도메인에
   기여한다. Source 도메인을 동결하거나 복제하지 않으며 explicit domain을 사용하면 범위를 고정할 수 있다.
+- Categorical axis: 선택 축이 nominal/ordinal이면 literal 값은 그 scale의 현재 범주 중 하나여야 한다.
+  범주가 아닌 값(숫자 포함)은 축에 유령 범주를 추가하지 않고, 범주 목록과 `space: "plot"` 대안을 알려 주며
+  state 변경 전에 거부한다. Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
+- Fixed domain: 선택 축 scale의 semantic domain이 숫자 두 개로 고정되어 있으면(저자가 `editScale({ domain })`로
+  고정했거나 ECDF의 누적 비율처럼 통계가 고정한 경우) reference는 그 domain을 넓히지 않는다. 범위 밖 값은
+  plot 밖에 그려지는 대신 `<op> <axis> value <v> is outside the fixed domain [a, b] of scale "<id>"`로 거부되고
+  details는 `reason: "outside-domain"`, `use: "editScale"`이다.
+- Bound data: literal reference는 source의 `filterMarks` wrapper가 아니라 그 아래의 unfiltered dataset에
+  묶인다. 따라서 filter를 reference 앞에 걸었든 뒤에 걸었든 같은 상태가 되고, reference가 filter의
+  derived dataset을 붙잡아 이후 owner 편집을 막지 않는다.
+  Evidence: `test/unit/actions/marks/reference-fixed-domain.test.js`,
+  `test/unit/actions/data/mark-filter-companions.test.js`.
 - Statistical branch는 non-reference Cartesian source mark ID, `axis: "x"|"y"`, 하나의 `statistic`을 요구한다.
   `statistic`은 `{op:"mean"|"median"|"min"|"max"}` 또는 `{op:"quantile",p}`이고 p는 inclusive [0,1]이다.
   `field` 생략은 source의 현재 axis field 역할을 매 replay마다 추적하며, 명시한 field는 source reencode 뒤에도 유지된다.
@@ -1043,6 +1186,9 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ### Value coverage — `createReferenceLine`
 
+- ✅ Covered: bin된 position scale(histogram의 측정 축)도 literal 상수를 받는다. 상수는 scale을 빌릴 뿐 관측값을 내지
+  않으므로 bin 정의에 참여하지 않고, 자동 domain은 그 값까지 넓어진다. `createReferenceBand`도 같다
+  (`src/materialization/scales/policies/binnedPosition.js`, `test/unit/actions/charts/plot-handover.test.js`).
 - ✅ Covered: literal source inference/ambiguity, empty data, scalar/category/year/timestamp, domain contribution, log/reverse,
   dynamic mean/quantile, bound/visible filter semantics, selection invariance, axis/field replay, domain exclusion, derived edits,
   facet-local values, owned deletion, strict/atomic errors, lower-chain trace, resize, labels, styles, types, Full/Basic boundaries and PNG parity.
@@ -1088,17 +1234,56 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - Aggregate create-only facade: wrapped `createTextMark`, `encodeText`, then optional `layoutLabels` remain visible children.
   Subsequent edits use those child resources through `editTextMark`, `encodeText`, `layoutLabels`, and `removeLabelLayout`.
 - The source uses exactly the explicit/current/unique inference of `createTextMark`; no eligible source is an error.
+  Labels always attach to a mark, so when no mark reads the current data (a dataset was added since the chart was
+  drawn) the same inference runs over every mark instead of failing.
   Explicit incomplete sources are supported. Independent `data`, the lower-level `text` alias, and `target` are not options.
 - The omitted ID is `<source>-labels`; an existing semantic or graphical resource at that ID is an error. Use an explicit
   ID for an additional label layer on the same source. Different sources have independent default label IDs.
 - `field`, `value`, and `content` are mutually exclusive with the same semantics, supported marks, formatting and validation
-  as `encodeText`. Omitting all three means `content: "value"`; this requires a Bar or Arc with a supported semantic measure.
-  Point/Line/Rule/Rect require an explicit field or constant rather than guessing one position channel as the value.
+  as `encodeText`. Omitting all three infers what the source stands for, so the same call works whatever plot an earlier
+  step made (shared `defaultMarkLabelContent`): a Bar or Arc shows `content: "value"`; a path (Line, Trail, Area) shows its
+  series field (`color`, then `stroke`, `fill`, `group`, `detail`) and, with no series, the quantitative position at its
+  end, summarized or not; any other source shows its unaggregated quantitative position field (`y` when both positions
+  are quantitative), and a mark placed by two categories shows the quantitative field it is shaded or sized by.
+- With no content named, a plot's labels are read from the mark that carries what the plot stands for (shared
+  `plotLabelAnchor`). The plot is the inferred source's owner chain (`ownedChildren`). A plot that draws a range per
+  category — a mark with a field at both ends of one axis, such as a box, a gradient band or the summary inside a
+  raincloud — is labelled at its centre: the one Point or Rule among its marks that draws a single quantity on the same
+  data and is not an end of any range (a box's median, a gradient's centre). Every other plot is labelled at its owner
+  (a regression plot at its points, whichever member is current). `source` becomes that mark and the default ID is
+  `<owner>-labels`; the labels follow the plot through `filterMarks` and its editor. A `source` that names a member
+  inside a plot is taken as named, and naming `field`, `value` or `content` keeps the named or inferred source.
+  No kind is listed: the rule reads ownership and encodings only.
+- An Area is a label source with the Line's grain: one label per final series item. Its anchor is the end of its band
+  along the independent axis (shared `areaBandAxis`): on the measured edge when the band rests on its baseline
+  (`<axis>2` is a datum and the layout is overlay), at the middle of the end when it floats (a stacked layer, a range,
+  a violin). An explicit field reads the final ordered member row, as for a Line.
+- A path's summarized position (`aggregate` on the Line's measure) is read where the path ends: the series item carries
+  the last drawn point (`geometry.end`) and `field` returns that value, not a member row's.
+  A row mark with a summarized position, or a source with no quantity at all, still requires an explicit field or
+  constant, and the error says so.
   `format` defaults to `"auto"`, including fractional shares; specify `".0%"` or another percent token for percentages.
-- Appearance defaults to centered/middle text at the source's existing final-item anchor. Other appearance defaults and
+  With `"auto"` a number prints as written when its decimal expansion is short (up to three fractional digits:
+  `1234.56`, `0.125`); a longer expansion (a mean, a ratio, floating-point noise) keeps four significant digits and never
+  fewer than two decimals (`24.333…` → `24.33`, `0.1 + 0.2` → `0.3`). Strings and integers are unchanged.
+- Appearance defaults to centered/middle text at the source's existing final-item anchor. When the content was inferred
+  for a Point, Line, Trail or Area and the author gave none of `align`, `baseline`, `dx`, `dy` or `placement`, the label is placed
+  clear of its mark instead (shared `defaultMarkLabelOffset`): above a Point (`baseline: "bottom"`, `dy: -6`), after the
+  end of a Line, a Trail or an Area drawn along x (`align: "left"`, `dx: 6`), above an Area drawn along y. An explicit `field` keeps the centered default. Other appearance defaults and
   source-fill contrast use `createTextMark`. Semantic placement is opt-in; when omitted, no sign-dependent offset is inferred.
   An outside semantic placement uses the ordinary text fill unless the author supplied an explicit fill, while inside and
   center Arc/Rect labels retain source-fill contrast. Explicit appearance overrides the facade defaults.
+- Full geographic Shape/Point/Line and Graticule are source-owned Text sources without a dataset. Each currently
+  visible eligible feature produces one label, including multipart features. The anchor is its source-space centroid
+  projected through the source coordinate; a clipped/non-drawable centroid produces no Text item. Generated graticules
+  expose their existing `axis` and numeric `value` fields. Explicit fields/constants use ordinary Text formatting.
+  Original feature keys and joined row references remain attached; LOD representation aliases are scoped to the label
+  layer while current hit identity stays on the visible feature. `placement: {anchor:"center"}` is supported;
+  other semantic boundary anchors have no geographic meaning. Native dx/dy and `layoutLabels` remain available.
+  Use `inheritColor` or constant fill as for other source labels; direct field color still requires independent Text.
+  Projection clip controls anchor visibility. The generic Text `clip` option retains its Cartesian-only contract.
+  Geometry, join, detail, projection, source, selection and parameter revisions refresh source then labels once.
+  No new geometric annotation anchor or dataset is stored. Fixed `createGeoAnnotation` keeps its separate single-anchor contract.
 - A Line source creates one label per final series item. Its anchor is the last concrete path coordinate and an explicit
   field reads the final ordered member row. This supports endpoint labels without changing Line path or selection grain.
 - `rotation` inherits the shared Text `RotationInput`: a legacy finite number means radians, while an exact
@@ -1111,7 +1296,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - Omitting both `select` and `selection` labels every source final item. `select` accepts the existing `MarkSelector` grammar;
   `selection` names one stored selection whose target must equal the label source. These branches are exclusive. Requested
   state is stored as `labelAuthoring.selection` with kind `all`, `inline`, or `named`; resolved keys and row indices are never
-  stored. Empty membership is a successful empty Text collection and does not alter the source body or scale domain.
+  stored. Labels created without `field`/`value`/`content` store `labelAuthoring.inferred: true`, so a rebuild re-infers content. Empty membership is a successful empty Text collection and does not alter the source body or scale domain.
 - Inline and named selectors evaluate the source's current unhighlighted final-item grain after mark filtering. Rank selectors
   choose membership with the existing count/ties rules, then labels retain source item order. Named selection edits replay
   dependent labels before source highlights are reapplied. Removing a referenced named selection is rejected until the label
@@ -1134,11 +1319,13 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ### Value coverage — `createMarkLabels`
 
-- ✅ Covered: shortest call, source-owned IDs, explicit/inferred Point/Bar/Line/Rule/Rect/Arc sources, all text content branches, appearance overrides,
+- ✅ Covered: shortest call on every complete-plot kind, source-owned IDs, explicit/inferred Point/Bar/Line/Area/Rule/Rect/Arc sources,
+  range plots labelled at their centre, summarized paths, readable automatic numbers, all text content branches, appearance overrides,
   incomplete source completion, optional layout and lower edits, resize/filter replay, source removal, nested trace,
   inline/named/all membership, rank ties and source order, empty matches, complete-source share denominators, selection edit/removal dependencies,
   invalid-state atomicity, literal primitive/public graphics and Canvas/PNG equality, public types and installed package/browser discovery.
-- Evidence: `test/unit/actions/marks/mark-labels.test.js`, `test/contracts/mark-label-content.test.js`,
+- Evidence: `test/unit/actions/marks/mark-labels.test.js`, `test/unit/actions/marks/mark-label-defaults.test.js`,
+  `test/contracts/mark-label-content.test.js`,
   `test/contracts/selected-labels.test.js`, `test/contracts/semantic-label-anchors.test.js`,
   `test/contracts/text-content-types.test.js`, `scripts/package-consumer.js`,
   `test/browser/package-consumer.browser.js`.
@@ -1225,7 +1412,10 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ## `removeMarkLabels`
 
-- Signature: `removeMarkLabels({ target } | { source })`. Exactly one selector is required and no target inference occurs.
+- Signature: `removeMarkLabels({ target } | { source } | {})`. At most one selector is given. With neither, the source is the
+  one mark that has labels, never the labels made last; several labelled marks refuse with
+  `removeMarkLabels source is ambiguous; provide source ("a" or "b")` (`code: "ambiguous-resource"`, `candidates`), and a
+  chart with no labels is returned unchanged (LIFECYCLE.md). Evidence: `test/unit/actions/charts/unchanged-requests.test.js`.
 - Full-only mutable-resource action. `target` accepts one source-owned Text label layer. Independent Text and annotations use
   `removeMark`. `source` accepts one existing Point/Line/Bar/Rule/Rect/Arc label source and removes every attached Text layer
   whose semantic `source` is that ID. An existing source with zero attached labels is a successful no-op.
@@ -1259,10 +1449,10 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ## `createAnnotation`
 
-- Signature: `createAnnotation({ id?, text, anchor?, format?, source?, x?, y?, space?, data?, coordinate?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout? })`.
+- Signature: `createAnnotation({ id?, text, anchor?, format?, source?, select?, selection?, x?, y?, space?, data?, coordinate?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout? })`.
 - Exactly one anchor branch is selected. Mark anchor omits x/y/space and uses explicit/current/unique final-item source.
   Data anchor requires x and y and selects one explicit/current/unique complete Cartesian layer for data, coordinate,
-  both scales, field types and temporal units. Plot anchor requires `space:"plot"`, finite x/y in [0,1], optional
+  both scales, field types and temporal units. Screen anchor requires `space:"screen"` and finite x/y in local Canvas logical pixels, with x right and y down. It creates no dataset, scale or coordinate and rejects source/data/coordinate/membership. Plot anchor requires `space:"plot"`, finite x/y in [0,1], optional
   existing data/coordinate, and ordinary `<id>-x`/`<id>-y` linear [0,1] scales. x=0 is left; y=0 is bottom.
 - `anchor:"plot-center"`는 plot x/y=.5와 align:center/baseline:middle을 함께 소유한다.
   x/y/space/source/align/baseline 병용은 오류다. data/coordinate/style/dx/dy/layout은 기존 plot branch와 같다.
@@ -1272,22 +1462,26 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - `rotation` uses the same `RotationInput` and radians normalization as Text and Mark Labels.
 - Data datum contributes to automatic domains and is independent after creation. Mark anchor retains source-owned
   final-item lifecycle. Plot named scales remain ordinary editable resources. No nearest-mark search, hidden dataset,
-  annotation registry, or editAnnotation action exists.
+  annotation registry exists.
 - The full lower chain is preflighted on a discarded immutable branch. Branch conflicts, ambiguous/incomplete source,
   missing axis, plot bounds, content/style/layout errors fail before child effects. Source-owned Text aliases are excluded
   from data-source inference.
-- Later edits use encodeText, encodeX/Y, editTextMark, layoutLabels/removeLabelLayout, editScale and removeMark.
+- Later edits use editAnnotation or the lower encodeText, encodeX/Y, editTextMark, layoutLabels/removeLabelLayout, editScale and removeMark actions.
 - Plot-anchored annotations can accompany Polar and Parallel facets. Their Cartesian plot frame does not change the primary chart family; notes replay within each populated cell.
 
 ### Formal values — `createAnnotation`
 
 - Implemented: `CreateAnnotationOptions = TextStyle & { id?: UserId; text: unknown; format?: TextFormat;
-  layout?: false | Omit<LabelLayoutOptions,"target"> } & (MarkAnchor | DataAnchor | PlotAnchor | PlotCenterAnchor)`.
-- MarkAnchor: `{ source?: UserId; x?: never; y?: never; space?: never; data?: never; coordinate?: never }`.
+  layout?: false | Omit<LabelLayoutOptions,"target"> } & (MarkAnchor | DataAnchor | PlotAnchor | PlotCenterAnchor | ScreenAnchor)`.
+- MarkAnchor: `{ source?: UserId; x?: never; y?: never; space?: never; data?: never; coordinate?: never } & MarkLabelSelectionOptions`.
+- Mark anchors accept either inline `select` or same-source named `selection`, using createMarkLabels final-item membership. Data/plot/plot-center anchors reject both. Empty membership stays empty; no nearest-row inference occurs.
 - DataAnchor: `{ x: unknown; y: unknown; space?: "data"; source?: UserId; data?: never; coordinate?: never }`.
 - PlotAnchor: `{ x: UnitInterval; y: UnitInterval; space: "plot"; source?: never; data?: UserId; coordinate?: UserId }`.
 - PlotCenterAnchor: `{ anchor:"plot-center"; data?:UserId; coordinate?:UserId; x?:never; y?:never; space?:never; source?:never; align?:never; baseline?:never }`. Other branches reject `anchor`.
-- Proposed (NOT IMPLEMENTED): nearest-mark search, a dedicated annotation registry, and an `editAnnotation` facade.
+- ScreenAnchor: `{ space:"screen"; x:FiniteNumber; y:FiniteNumber; source?:never; data?:never; coordinate?:never; select?:never; selection?:never }`.
+- Screen anchors store `layer.annotationAnchor={space:"screen",x,y}` with existing constant Text encoding and style. They attach to the local Canvas, preserve coordinates across resize/margin/data/scale edits, and use ordinary nested child transforms. `clip:true` uses the local Canvas extent. Collision layout may displace the concrete text while the stored anchor remains unchanged.
+- Screen items have one stable `[childNamespaces,owner,"item",["annotation","screen"]]` key, `{kind:"screen"}` graphic lineage, and no rows/resource references. Codec validates the exact screen Text owner; named selection/highlight and removal retain native lifecycle. Field/conditional encodings and source-owned placement/membership are unavailable.
+- Proposed (NOT IMPLEMENTED): nearest-mark search and a dedicated annotation registry.
 
 ### Value coverage — `createAnnotation`
 
@@ -1296,13 +1490,50 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   option/type exclusivity, ambiguity, invalid child inputs, previous/caller immutability, lower/literal graphic and PNG parity.
 - Evidence: `test/unit/actions/marks/annotation.test.js`, `test/contracts/annotation.test.js`, installed package/browser probes.
 
+## `editAnnotation`
+
+- Signature: `editAnnotation({ target?, text?, format?, x?, y?, placement?, layout?, select?, selection?, all?, ...TextStyle })`. Full-only.
+- Targets an existing Text layer created by createAnnotation, createTextMark or createMarkLabels. Resolution is explicit,
+  then current eligible Text, then unique Text; ambiguous/missing/non-Text targets reject. The patch must be nonempty.
+- Independent Cartesian x/y edits require both existing position bindings to be constant datum encodings with scales.
+  Each requested axis preserves its current field type, temporal unit, scale and coordinate. A single axis may change.
+  Existing screen anchors instead accept finite x/y in local Canvas logical pixels. Source-owned, field-driven, conditional and other non-Cartesian positions reject; this facade does not create/rebind an anchor.
+  Plot fraction scales remain ordinary editable scales; subsequent datum edits use native encoding validation.
+- `text` invokes encodeText with a constant value. `format` alone reformats existing unconditional constant content;
+  field/content/conditional definitions require explicit replacement text or the lower encodeText action.
+- TextStyle has the native fill, stroke cap/join details, outline, shadow, blend, clip, opacity, font, alignment, rotation, multiline,
+  inheritColor and dx/dy options. Native applicability/conflict/validation rules are unchanged. dx/dy reject when an
+  offset encoding or conditional owns that channel; explicit lower encoding actions remain available.
+- `select`, `selection`, or `all:true` replaces source-owned label membership through editMarkLabelSelection. Exactly one is allowed; independent Text rejects them. Named selections must target the same source, empty inline membership produces no labels, and native reference/removal/revision semantics remain unchanged.
+- `placement` replaces source-owned semantic placement or accepts `"auto"`; `layout` sets a target-free label layout,
+  while false removes the active collision layout. Disabling collision layout precedes placement replacement so its
+  old leader cannot falsely conflict. Native placement and collision leaders cannot coexist.
+- The complete child chain is preflighted on a discarded immutable branch before applying visible wrapped children.
+  Failure preserves the original program, trace and caller input. Content, position, style, placement and layout keep
+  their existing single owners; source revisions, scale/Canvas replay, selection/highlight, codec and removal remain native.
+- No registry, hidden data, new renderer, creation shortcut or screen-anchor conversion is introduced. Basic rejects.
+
+### Formal values — `editAnnotation`
+
+- Implemented: `EditAnnotationOptions = Omit<TextMarkOptions,"id"|"data"|"source"|"text"|"missing"> &
+  { target?: UserId; text?: unknown; format?: TextFormat; x?: unknown; y?: unknown;
+  placement?: MarkLabelPlacement|"auto"; layout?: false|Omit<LabelLayoutOptions,"target"> } &
+  ((MarkLabelSelectionOptions & {all?:never}) | {all:true; select?:never; selection?:never})`.
+- Proposed (NOT IMPLEMENTED): no additional options in this editor.
+
+### Value coverage — `editAnnotation`
+
+- ✅ Covered: datum/type/scale preservation, categorical/time/plot anchors, source-owned placement, layout/leader removal,
+  native parity, explicit screen anchors and rowless lineage, immutable preflight failures, typed aggregate item membership, named-selection replay, scoped command commit and restore, Basic boundary.
+- Evidence: `test/unit/interaction-annotation.test.js`, `test/unit/annotation-screen.test.js`, `test/contracts/interaction-types.test.js`.
+
 ## `createTextMark`
 
 - Signature: `createTextMark({ blend?, clip?, id?, data?, source?, text?, fill?, outline?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy? } = {})`.
 - The first omitted ID resolves to `"text"`. Passing `data` explicitly creates an independent text layer; otherwise
   the current compatible point, bar, rect, rule, or complete arc layer, then one unique compatible layer, supplies data,
   coordinate, compatible position encodings, and a persisted semantic `source` relation.
-- Explicit `source` selects an existing point/bar/rule/rect/arc with data, regardless of current mark or dataset.
+- Explicit `source` selects an existing point/bar/line/rule/rect/arc with data or a Full geographic feature/graticule mark, regardless of current mark or dataset.
   It is mutually exclusive with `data`. Invalid IDs, missing layers and unsupported source kinds reject before creation.
   An explicit source may be incomplete: content and appearance persist, no text items are created until its position is
   complete, and later source encoding actions materialize the labels. Automatic inference retains its existing eligibility.
@@ -1502,6 +1733,7 @@ Evidence: `test/unit/grammar/steffen-curve.test.js`, `test/unit/actions/marks/st
 
 - Signature: `createImageMark({ id?, image?, viewport?, fit?, align?, opacity?, alt?, clip?, shadow? })`.
 - Full-only resource mark with one item and no dataset/field/scale/coordinate. ID defaults to the first `image` role; another mark of that type requires explicit ID. Omitted image requires exactly one stored image resource. Exact image revision and alternative text are semantic state; placement options belong to materialization config.
+- Image-owned field encodings, scale bindings and axis/legend bindings are not applicable. Guides on companion native plots, plot reflow, decorative composition, and image opacity/highlight remain supported.
 - Viewport defaults to `"auto"` (current plot); explicit `{x,y,width,height}` uses finite plot-local coordinates and positive dimensions. Fit is `contain|cover|fill`, default contain. Align is two numbers in [0,1], default [.5,.5]. Opacity defaults 1, alt defaults empty string. Explicit null is invalid. Viewport clipping always applies; additional `clip` is false or the shared explicit rectangle/path geometry in plot coordinates.
 - Produces a self-contained concrete image draw rectangle with original bytes/dimensions/hash; renderers never calculate fit or fetch. Stable key is tied to the mark role and retained on resource replacement. Canvas resizing recomputes auto viewports, preserves explicit viewport dimensions and moves both with plot margins.
 - Item selection/opacity highlight, clipped rectangular bounds, accessible alt, scenes, editable/graphic-only restore and explicit concat children are supported. Facet/repeat images decorate each native data plot without contributing a partition anchor or consuming the repeated field. Image-only facets still require a data-backed primary chart. Data encodings and non-opacity image highlight styles reject explicitly.

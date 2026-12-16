@@ -126,7 +126,7 @@ test("validates histogram targets, channels, layout, and recipes", () => {
     .createData({ id: "cars", values: rows })
     .createBarMark({ id: "bars" });
 
-  assert.throws(() => incomplete.createLegend(), /categorical mark is ambiguous/);
+  assert.throws(() => incomplete.createLegend(), /no mark with a color or stroke encoding/);
   assert.throws(
     () => program.createLegend({ channels: ["strokeDash"] }),
     /only the color channel/

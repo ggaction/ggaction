@@ -6,6 +6,7 @@ import {
   buildPolarCircleCommands,
   resolvePolarPoint
 } from "../../../src/grammar/polarPaths.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const frame = Object.freeze({
   centerX: 100,
@@ -13,9 +14,7 @@ const frame = Object.freeze({
   availableRadius: 50
 });
 
-function close(actual, expected, tolerance = 1e-10) {
-  assert.equal(Math.abs(actual - expected) < tolerance, true);
-}
+const close = within(1e-10);
 
 test("preserves the canonical four-cubic circle commands", () => {
   const commands = buildPolarCircleCommands(frame, 25);

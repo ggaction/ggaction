@@ -135,12 +135,12 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
       "required": false,
-      "type": "readonly [string, string] | undefined"
+      "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
     },
     {
       "name": "target",
@@ -152,6 +152,15 @@
     "createDensityData({ id, field, source?, target?, groupBy?, bandwidth?, extent?, steps? })"
   ],
   "snippet": "program.createDensityData({ id: \"density-data-1\", field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Density dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createDensityData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, field, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createdensitydata"
 }

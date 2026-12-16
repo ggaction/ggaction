@@ -1,6 +1,6 @@
 export interface PolarTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   text?: string;
   offset?: number;
   color?: string;

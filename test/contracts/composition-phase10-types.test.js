@@ -20,6 +20,9 @@ import type {
 } from ${JSON.stringify(path.join(root, "types/program.js"))};
 declare const p: ChartProgram;
 declare const child: ChartProgram;
+p.encodeColor({ target: { childPath: ["analysis"], id: "values" }, field: "alternative" });
+p.editScale({ target: { childPath: ["analysis"] }, id: "measure", domain: [0, 20] });
+p.reviseData({ target: [{ childPath: ["structure"] }, { childPath: ["analysis"] }], source: "data", id: "updated", values: [{ id: 1, amount: 6 }, { id: "1", amount: 2 }] });
 const grid: FacetGridOptions = {
   rows: { field: "region", values: ["east", "west"] },
   columns: { field: "year", values: [2024, 2025] },
@@ -49,7 +52,7 @@ p.repeatCharts({ channel: "radius", fields: ["sales"] });
 p.repeatCharts({ channel: {}, fields: ["sales"] });
 // @ts-expect-error repeat fields are non-empty.
 p.repeatCharts({ channel: "x", fields: [] });
-// @ts-expect-error insert needs a stable child id.
+// Without an id the slot takes the id of the one plot the program holds.
 p.insertCompositionChild({ program: child });
 // @ts-expect-error reorder requires a non-empty tuple.
 p.reorderCompositionChildren({ order: [] });

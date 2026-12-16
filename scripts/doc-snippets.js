@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { showcaseDisplays } from "./generate-doc-showcase.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -18,7 +19,10 @@ export async function copyDocumentationSupportFiles(example, destination) {
   });
   for (const { relative, source } of files) {
     let bytes = await readFile(path.join(root, source));
-    if (/\.[cm]?js$/.test(source)) bytes = Buffer.from(bytes.toString("utf8").replace(/from (["\'])\.\.\/\.\.\/src\/index\.js\1/g, 'from "ggaction"'));
+    if (/\.[cm]?js$/.test(source)) bytes = Buffer.from(bytes.toString("utf8")
+      .replace(/from (["\'])\.\.\/\.\.\/src\/index\.js\1/g, 'from "ggaction"')
+      .replace(/from (["\'])\.\.\/\.\.\/src\/inspection\.js\1/g, 'from "ggaction/inspection"')
+      .replace(/from (["\'])\.\.\/\.\.\/src\/graph\.js\1/g, 'from "ggaction/graph"'));
     if (/\.[cm]?js$/.test(source) && /(?:from\s*|import\s*\()["'][^"']*\bsrc\//.test(bytes.toString("utf8"))) {
       throw new Error("Documentation support modules must import the public installed package.");
     }
@@ -51,6 +55,29 @@ export function documentationCodeBlocks(markdown) {
   return blocks;
 }
 
+// Paired HTML is executable input, not an implicit Canvas selector fallback.
+export function documentationHtmlHost(blocks, block, options) {
+  if (options.host === undefined) return {};
+  if (options.host === "node") {
+    if (options.environment !== "node-esm" || options.rendering !== "authoring-only" || options.resultKind !== "semantic") {
+      throw new Error("A Node documentation host requires a semantic authoring Node module.");
+    }
+    return {};
+  }
+  if (options.host !== "paired-html" || options.environment !== "browser-module" ||
+      options.rendering !== "renders-canvas" || options.mode !== "complete") {
+    throw new Error("A paired HTML host requires a complete rendering browser module.");
+  }
+  const hosts = blocks.filter(candidate => candidate.language === "html" &&
+    candidate.heading === block.heading && candidate.line < block.line);
+  if (hosts.length !== 1 || Buffer.byteLength(hosts[0].code) > 131072 ||
+      /<script\b/i.test(hosts[0].code)) {
+    throw new Error("A paired HTML host requires one bounded preceding HTML block without scripts in the same section.");
+  }
+  const html = hosts[0].code;
+  return { html, htmlSha256: createHash("sha256").update(html).digest("hex") };
+}
+
 export async function documentationPrograms() {
   const registry = JSON.parse(await readFile(
     path.join(root, "docs/_data/snippet_programs.json"), "utf8"
@@ -67,11 +94,14 @@ export async function documentationPrograms() {
     throw new Error("Every tutorial and recipe needs a runnable entry in docs/_data/snippet_programs.json.");
   }
   const extra = JSON.parse(await readFile(path.join(root, "docs/_data/snippet_cases.json"), "utf8"));
+  const showcase = await showcaseDisplays();
   if (new Set(extra.map(entry => entry.id)).size !== extra.length) throw new Error("Snippet case IDs must be unique.");
   return Promise.all([...Object.entries(registry), ...extra.map(({ file, ...options }) => [file, options])].map(async ([file, options]) => {
     const source = await readFile(path.join(root, "docs", file), "utf8");
     const blocks = documentationCodeBlocks(source);
-    const javascript = blocks.filter(block => ["js", "javascript"].includes(block.language));
+    // Generated showcase programs are copies of example modules, never a page's own program.
+    const javascript = blocks.filter(block => ["js", "javascript"].includes(block.language) &&
+      !showcase.has(block.code));
     if (options.contains && javascript.filter(item => item.code.includes(options.contains)).length !== 1) {
       throw new Error(`${file}: snippet marker must select exactly one block: ${options.contains}`);
     }
@@ -87,6 +117,6 @@ export async function documentationPrograms() {
         !/^[A-Za-z_$][\w$]*(?:\s*,\s*[A-Za-z_$][\w$]*)*$/.test(options.result ?? "")) {
       throw new Error(`${file} must identify its environment and observable result.`);
     }
-    return { file, ...options, ...block, sha256: createHash("sha256").update(block.code).digest("hex") };
+    return { file, ...options, ...block, ...documentationHtmlHost(blocks, block, options), sha256: createHash("sha256").update(block.code).digest("hex") };
   }));
 }

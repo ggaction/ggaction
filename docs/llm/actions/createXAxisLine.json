@@ -102,6 +102,15 @@
     "createXAxisLine({ target?, scale?, color?, lineWidth?, position? })"
   ],
   "snippet": "program.createXAxisLine({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": Axis line requires scale \"x\" on the x channel.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createXAxisLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, scale, position, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createxaxisline"
 }

@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const rows = () => [
   { x: 1, y: 2, group: "A", "": { cell: [1, 2] }, " ": "first" },
@@ -59,7 +60,7 @@ test("field references, generated fields, lineage inputs and resource IDs remain
     () => source.createData({ id: "", values: [] }),
     () => source.reviseData({ source: "source", id: "", values: rows() })
   ]) assert.throws(action);
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
 });
 
 test("row-preserving transforms retain unnamed cells and never invent empty-field lineage", () => {

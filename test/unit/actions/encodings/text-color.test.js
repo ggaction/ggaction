@@ -31,7 +31,7 @@ test("text color conflicts and unsupported inheritance fail explicitly",()=>{
  assert.throws(()=>text().editTextMark({inheritColor:"fill"}),/source-owned/);
  assert.throws(()=>text().editTextMark({inheritColor:"invalid"}),/source-owned|inheritColor/);
  assert.equal(text().editTextMark({fill:"black"}).encodeColor({field:"g"}).semanticSpec.layers[0].encoding.color.field,"g");
- assert.throws(()=>text().encodeColor({field:"g"}).editTextMark({fill:"black"}),/conflicts/);
+ assert.equal(text().encodeColor({field:"g"}).editTextMark({fill:"black"}).semanticSpec.layers[0].encoding.color,undefined);
  assert.throws(()=>text().encodeColor({field:"g",layout:"stack"}),/not supported/);
 });
 test("inherited fill follows aggregate source items and selected labels",()=>{

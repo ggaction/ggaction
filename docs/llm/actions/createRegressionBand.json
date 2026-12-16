@@ -186,6 +186,15 @@
     "createRegressionBand({ id, data, x, lower, upper, coordinate, xScale, yScale })"
   ],
   "snippet": "program.createRegressionBand({ id: \"regression-band-1\", data: \"data-1\", x: \"x\", lower: \"lower\", upper: \"upper\", coordinate: \"coordinate-1\", xScale: \"x-scale\", yScale: \"y-scale\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Regression band id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRegressionBand option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, x, lower, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createregressionband"
 }

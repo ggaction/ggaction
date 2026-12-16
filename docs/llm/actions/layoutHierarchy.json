@@ -93,6 +93,15 @@
     "layoutHierarchy({ id, method, target?, hierarchy?, order?, options? })"
   ],
   "snippet": "program.layoutHierarchy({ id: \"tree-layout\", hierarchy: \"hierarchy\", method: \"tree\", options: { nodeSize: [20, 10], siblingGap: 10, depthGap: 20, orientation: \"vertical\" } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": layout id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown layoutHierarchy option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, hierarchy, method, order, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#layouthierarchy"
 }

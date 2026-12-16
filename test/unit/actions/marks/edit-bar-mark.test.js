@@ -6,6 +6,7 @@ import { createCarsHistogram } from "../../../../examples/cars-histogram/program
 import { createCarsBoxPlot } from "../../../../examples/cars-box-plot/program.js";
 import { createJobsGroupedBar } from "../../../../examples/jobs-grouped-bar/program.js";
 import { loadCars, loadJobs } from "../../../support/data.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function uncoloredBar() {
   return chart()
@@ -59,6 +60,7 @@ test("edits whole-bar appearance and retains it after rematerialization", () => 
     child.properties.opacity === 0.6 &&
     child.properties.strokeWidth === 2
   ), true);
+  assertLeavesChartUnchanged(base, () => base.editBarMark({}), "an edit that states nothing changes nothing");
   assert.equal(base.markConfigs.bar, undefined);
 });
 
@@ -76,12 +78,12 @@ test("removes a visible outline and can later restore it", () => {
   ), true);
 });
 
-test("edits encoded-color bars except for their field-driven fill", () => {
+test("edits encoded-color bars, and a constant fill replaces their color encoding", () => {
   const histogram = createCarsHistogram(loadCars());
-  assert.throws(
-    () => histogram.editBarMark({ fill: "red" }),
-    /cannot be combined with a color encoding/
-  );
+  const constant = histogram.editBarMark({ fill: "red" });
+  assert.equal(constant.semanticSpec.layers[0].encoding.color, undefined);
+  assert.equal(constant.guideConfigs.legend?.color, undefined);
+  assert.deepEqual([...new Set(constant.graphicSpec.objects[constant.semanticSpec.layers[0].id].items.map(item => item.properties.fill))], ["red"]);
   const outlined = histogram.editBarMark({
     stroke: "#111827",
     strokeWidth: 1.5,
@@ -131,7 +133,6 @@ test("applies whole-mark fill to an uncolored ranged bar", () => {
 test("validates bar edits atomically", () => {
   const base = uncoloredBar();
   for (const [options, error] of [
-    [{}, /requires fill, opacity, stroke, or strokeWidth/],
     [{ fill: "" }, /non-empty string/],
     [{ opacity: 2 }, /from 0 to 1/],
     [{ stroke: false, strokeWidth: 1 }, /while removing stroke/],

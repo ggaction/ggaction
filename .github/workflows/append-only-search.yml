@@ -1,0 +1,45 @@
+name: Append-only search
+
+# The generated append-only test draws 300 new seeds every day. What it finds
+# on a given day depends on the date, not on a commit of ours, so the search
+# runs on a schedule rather than gating every pull request. CI runs the same
+# test on fixed seeds (1-60) and on every seed a search has found
+# (FOUND_SEEDS in test/support/appendOnly/knownFailures.js): a seed found
+# here is fixed or recorded there, and gates every change from then on.
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: append-only-search-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  append-only-search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # A failure prints its seed and the command that reruns it.
+      - name: Run generated append-only sequences on today's seeds
+        env:
+          GGACTION_APPEND_ONLY_SEQUENCES: 300
+          GGACTION_APPEND_ONLY_SEED: daily
+        run: node scripts/run-check.js test-append-only -- node --test test/contracts/append-only-properties.test.js
+      - name: Retain the search receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: append-only-search-${{ github.run_attempt }}
+          path: .artifacts/checks
+          if-no-files-found: warn
+          retention-days: 14

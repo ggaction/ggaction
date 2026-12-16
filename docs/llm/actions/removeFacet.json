@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 3,
+  "name": "removeFacet",
+  "layer": "user-facing",
+  "domain": "composition",
+  "summary": "Return a facet, grid or repeat to the one chart it draws.",
+  "signature": "removeFacet(options?: RemoveFacetOptions): ChartProgram;",
+  "intents": [
+    "remove facet",
+    "remove",
+    "delete",
+    "chart composition",
+    "small multiples",
+    "facet"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing facet",
+      "complete child chart program"
+    ],
+    "owns": [],
+    "idOptions": []
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "createTitle",
+    "editCanvas"
+  ],
+  "editableVia": [],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing facet",
+      "complete child chart program"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [],
+  "callPatterns": [
+    "removeFacet()"
+  ],
+  "snippet": "program.removeFacet()",
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeFacet option \"unknownOption\".",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    }
+  ],
+  "route": "/reference/actions/charts-data/#removefacet"
+}

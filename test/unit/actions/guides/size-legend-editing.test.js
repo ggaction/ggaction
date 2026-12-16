@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertLeavesChartUnchanged, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 function base() {
-  return chart().createCanvas({ width: 640, height: 420,
+  return chart().createCanvas({ layout: "strict", width: 640, height: 420,
     margin: { left: 60, right: 180, top: 40, bottom: 60 } })
     .createData({ values: [{ x: 1, y: 2, m: 10, group: "A" },
       { x: 2, y: 3, m: 20, group: "B" }, { x: 3, y: 5, m: 30, group: "B" }] })
@@ -17,7 +18,7 @@ const props = (p, id, key) => p.graphicSpec.objects[id].items.map(item => item.p
 
 test("edits standalone size content and replays exact equal-area samples and styles", () => {
   const p = base();
-  const snapshot = JSON.stringify(p);
+  const snapshot = stateSnapshot(p);
   const args = { count: 3, title: "Mass", labels: { color: "#123456", fontWeight: 700 }, titleStyle: { color: "#654321" } };
   const q = p.editLegend(args);
   assert.deepEqual(props(q, "sizeLegendSymbols", "radius"), [2, Math.sqrt(20), 6]);
@@ -34,7 +35,7 @@ test("edits standalone size content and replays exact equal-area samples and sty
   assert.deepEqual(props(replay, "sizeLegendSymbols", "radius"), [2, Math.sqrt(20), 6]);
   assert.equal(replay.graphicSpec.objects.sizeLegendLabels.items[0].properties.fontWeight, 700);
   assert.equal(replay.graphicSpec.objects.sizeLegendLabels.items[0].properties.fill, "#123456");
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   assert.deepEqual(args.labels, { color: "#123456", fontWeight: 700 });
   const formatted = p.editLegendLabels({ format: ".1e", offset: 20 });
   assert.deepEqual(props(formatted, "sizeLegendLabels", "text"), ["1.0e+1", "1.5e+1", "2.0e+1", "2.5e+1", "3.0e+1"]);
@@ -79,7 +80,8 @@ test("keeps content edits through filtered data and independent categorical owne
 
 test("rejects unsupported standalone size options and invalid proposals atomically", () => {
   const p = base();
-  const failures = [{}, { count: 1 }, { count: 3.5 }, { count: 10001 }, { title: "" },
+  assertLeavesChartUnchanged(p, () => p.editLegend({}), "an edit that states nothing changes nothing");
+  const failures = [{ count: 1 }, { count: 3.5 }, { count: 10001 }, { title: "" },
     { count: 3, labels: { fontSize: 0 } }, { labels: { offset: -1 } },
     { titleStyle: { offset: 10 } }, { labels: { format: { decimals: 1 } } },
     { target: "other", count: 3 }, { target: null, count: 3 }];
@@ -88,9 +90,9 @@ test("rejects unsupported standalone size options and invalid proposals atomical
   }
   assertAtomicFailures(p, failures.map(args => ({ operation: () => p.editLegend(args), inputs: [args] })));
   assert.throws(() => p.editLegendLayout({ position: "left" }), /more left-margin or Canvas space/);
-  const basic = basicChart().createCanvas({ margin: { right: 180 } }).createData({ values: [{ x: 1, y: 2, m: 3 }] })
+  const basic = basicChart().createCanvas({ layout: "strict", margin: { right: 180 } }).createData({ values: [{ x: 1, y: 2, m: 3 }] })
     .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" }).encodeSize({ field: "m" });
   const basicLegend = basic.createLegend({ channels: ["size"] });
   assert.equal(basicLegend.graphicSpec.objects.sizeLegendSymbols.items.length, 5);
-  assert.equal(basicLegend.editLegend, undefined);
+  assert.equal(hasAction(basicLegend, "editLegend"), false);
 });

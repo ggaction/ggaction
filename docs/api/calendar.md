@@ -3,7 +3,7 @@ layout: default
 title: Calendar Plots
 ---
 
-# Calendar plots
+# Calendar Plots
 
 Aggregate observations by civil day and place each date in a week/weekday cell.
 These chart-authoring actions require the Full `ggaction` entry point. The same
@@ -12,6 +12,59 @@ cells, month boundaries and labels render with Canvas, SVG, PNG and PDF.
 {% include chart-example.html id="calendar" %}
 
 The [calendar tutorial](../tutorials/calendar.md) uses the shared executable example.
+
+## Example with real data
+
+<!-- showcase-program:us-births-calendar:start -->
+
+{% include chart-example.html id="us-births-calendar" %}
+
+`createUsBirthsCalendar` builds this chart from real data. It receives the rows of `data/showcase/us-births-2000-2014.csv` (FiveThirtyEight, CC BY 4.0) with numeric fields parsed.
+Draw the returned program with `render` in a browser or `renderToPNG` in Node.
+
+```javascript
+import { chart } from "ggaction";
+
+// FiveThirtyEight daily United States births, 2014 only.
+export function createUsBirthsCalendar(births) {
+  const days = births
+    .filter(row => row.year === 2014)
+    .map(row => ({
+      date: `2014-${String(row.month).padStart(2, "0")}-${String(row.date_of_month).padStart(2, "0")}`,
+      births: row.births
+    }));
+
+  return chart()
+    .createCanvas({
+      width: 960,
+      height: 250
+    })
+    .createData({ id: "births", keyField: "date", values: days })
+    .createCalendarLayout({
+      id: "days",
+      date: "date",
+      value: "births",
+      start: "2014-01-01",
+      end: "2014-12-31",
+      timeZone: "UTC",
+      weekStartsOn: 1,
+      aggregate: "sum",
+      missing: "empty"
+    })
+    .createCalendarPlot({
+      color: { type: "sequential", palette: "viridis" },
+      labels: { week: false },
+      monthBoundary: { stroke: "#475569", strokeWidth: 1 }
+    })
+    .createLegend({ target: "calendar", title: "Births per day" })
+    .createTitle({
+      text: "United States births in 2014",
+      subtitle: "Weekends and holidays have far fewer births than weekdays"
+    });
+}
+```
+
+<!-- showcase-program:us-births-calendar:end -->
 
 ## `createCalendarLayout`
 

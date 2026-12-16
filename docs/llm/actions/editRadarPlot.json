@@ -22,7 +22,9 @@
     ],
     "owns": [],
     "idOptions": [
-      "target"
+      "target",
+      "data",
+      "coordinate"
     ]
   },
   "authoringRoles": [
@@ -30,8 +32,9 @@
     "H3"
   ],
   "wraps": [
-    "createFoldData",
-    "editThetaScale"
+    "removeMark",
+    "removeScale",
+    "createRadarPlot"
   ],
   "editableVia": [
     "editRadarPlot"
@@ -45,6 +48,14 @@
   "inference": [
     {
       "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "data",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "coordinate",
       "strategy": "explicit-current-unique-or-error"
     }
   ],
@@ -63,15 +74,70 @@
       "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
+      "name": "data",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "coordinate",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "string | readonly [string, ...string[]] | undefined"
+    },
+    {
+      "name": "order",
+      "required": false,
+      "type": "\"ascending\" | \"descending\" | readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
+    },
+    {
+      "name": "color",
+      "required": false,
+      "type": "LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> | undefined"
+    },
+    {
+      "name": "strokeDash",
+      "required": false,
+      "type": "Omit<{ value: DashPattern | DashStyle; field?: undefined; target?: string | undefined; fieldType?: undefined; scale?: undefined; }, \"target\"> | (Omit<Omit<...>, \"scale\"> & { ...; }) | undefined"
+    },
+    {
+      "name": "line",
+      "required": false,
+      "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: PathMissingPolicy | undefined; strokeWidth?: number | undefined; ... 4 more ...; closed?: false | undefined; }, \"clip\" | ... 3 more ... | \"tension\"> & { ...; }) | undefined"
+    },
+    {
+      "name": "guides",
+      "required": false,
+      "type": "false | RadarGuideOptions | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "RadarCategoryChannel | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel | undefined"
+    },
+    {
       "name": "wide",
-      "required": true,
-      "type": "{ fields: readonly [string, string, ...string[]]; summary?: \"mean\" | \"median\" | false | undefined; normalize?: \"minmax\" | false | undefined; }"
+      "required": false,
+      "type": "{ fields?: readonly [string, string, ...string[]] | undefined; summary?: \"mean\" | \"median\" | false | undefined; normalize?: \"minmax\" | false | undefined; } | undefined"
     }
   ],
   "callPatterns": [
     "editRadarPlot({ target?, wide: { fields } })"
   ],
   "snippet": "program.editRadarPlot({ target: \"radarPlot\", wide: { fields: [\"quality\", \"speed\"] } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": Radar plot requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createRadarPlot)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editradarplot"
 }

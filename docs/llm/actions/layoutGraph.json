@@ -87,6 +87,15 @@
     "layoutGraph({ id, method, target?, graph?, options? })"
   ],
   "snippet": "program.layoutGraph({ id: \"network-layout\", graph: \"network\", method: \"circular\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Layout id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown layoutGraph option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, graph, method, options)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#layoutgraph"
 }

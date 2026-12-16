@@ -7,7 +7,7 @@ title: Marks
 
 {% include chart-example.html id="scatterplot" lead=true %}
 
-Marks define the semantic form of a layer. Create a mark first, then connect it
+Marks are what a chart draws for its data: points, bars, lines, areas, text, and more. Create a mark first, then connect it
 to data through position, grouping, and appearance encodings. The first mark of
 each type infers its ID and current dataset when those choices are unambiguous.
 
@@ -23,7 +23,7 @@ This complete module first creates a scatterplot, then refines its existing mark
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -93,15 +93,25 @@ See the [mark action reference](../reference/actions/marks.md) for exact signatu
 | Tick | `createTickMark` | `editTickMark` | Centered line collection |
 | Text | `createTextMark` | `editTextMark`, `layoutLabels`, `removeLabelLayout`, `removeMarkLabels` | Text collection |
 | Rect | `createRectMark` | `editRectMark` | Rect collection |
+| Image | `createImageMark` | `editImageMark` | One image item |
 
 Point, Bar, Rect, Tick, Rule, and row-backed Text marks accept
-`missing: "error" | "skip"` in their create and edit actions. The explicit
-`"error"` policy rejects the first `null`, absent, or `undefined` value in any
-field-backed active encoding. `"skip"` removes that row from every scale domain
-and concrete item calculation for the mark, so its selections, labels, and
-inspection counts use the same eligible set. Omission preserves the earlier
-per-mark behavior. Area keeps its separate `"error" | "break"` series policy;
-Arc missing values must be handled by the data or aggregate policy.
+`missing: "skip" | "error"` in their create and edit actions (`"drop"` is the
+same word as `"skip"`). `"skip"` removes a row with a `null` or absent value in
+a field-backed active encoding from every scale domain and concrete item
+calculation for the mark, so its selections, labels, and inspection counts use
+the same eligible set; `inspectProgram` reports a `missing-skipped` finding
+naming the mark, the count and the fields. `"error"` rejects the first such
+row, and a mark action that states no policy keeps that strict default. A plot
+action (`createScatterPlot`, `createBarPlot`, `createHeatmap`, `createLinePlot`
+and the statistical plots) that states no policy states `"skip"` for its mark
+when its rows miss a value of a field it maps, so a plot draws what it can;
+over complete rows it stores no policy, as before. A field read through a scale
+with `unknown` keeps its rows: the fallback draws them. Line and Area take
+`"skip" | "break" | "error"`; a path leaves the row out and breaks there, so
+`"skip"` is stored as `"break"`, and `createLinePlot({ missing })` says the
+same as `line.missing`. Arc missing values must be handled by the data or
+aggregate policy.
 
 Use `removeMark({ target? })` to remove one complete stable mark owner. It also
 removes generated composite children, unreferenced generated datasets, owned
@@ -110,7 +120,7 @@ another mark remain:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `layeredProgram`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `layeredProgram` from that setup. It refers to `target: "points"`.
 
 <!-- snippet-context:end -->
 
@@ -121,16 +131,36 @@ const barsOnly = layeredProgram.removeMark({ target: "points" });
 Generated children such as regression lines cannot be removed directly;
 select their stable owner instead.
 
+Each chart note has the remover named after its create action:
+`removeReferenceLine`, `removeReferenceBand`, `removeStatisticalReference`
+and `removeAnnotation`, each `({ target? })`. Each removes one note of its kind
+through `removeMark`; without `target` it removes the note made last, or the
+only one. A chart without such a note, or a `target` of another kind, is
+returned unchanged.
+
 Creation establishes semantic ownership but may leave an empty collection.
 Concrete graphics appear when the required encodings make the mark renderable.
 Later Canvas, scale, grouping, or appearance edits explicitly rematerialize
 those graphics.
 
+## Image marks
+
+`createImageMark({ id?, image?, viewport?, fit?, align?, opacity?, alt?, clip?, shadow? })`
+places one stored [image resource](rendering.md#embedded-images) as one selectable item
+(Full only). `image` may be omitted when exactly one image resource exists. `viewport`
+defaults to `"auto"` (the current plot); an explicit `{x, y, width, height}` uses plot-local
+logical pixels. `fit` is `"contain"` (default), `"cover"` or `"fill"`; `align` is `[x, y]` in
+`[0, 1]`, default `[0.5, 0.5]`; `opacity` defaults to 1 and `alt` to `""`. The viewport always
+clips; `clip` adds a rectangle or path clip, and `false` removes it. Image marks take no data,
+field encodings or scales, and highlighting supports opacity only. `editImageMark` preserves
+omitted options; `viewport: "auto"` restores plot-following placement. `removeMark` keeps the
+shared image resource. See the [image example](../tutorials/image-assets.md).
+
 ## Shared inference
 
 - `data` defaults to the current dataset.
 - The first omitted mark ID uses the semantic role: `"point"`, `"line"`,
-  `"area"`, `"arc"`, `"bar"`, `"rect"`, `"rule"`, `"tick"`, or `"text"`.
+  `"area"`, `"arc"`, `"bar"`, `"rect"`, `"rule"`, `"tick"`, `"text"`, or `"image"`.
 - A second mark of the same type requires an explicit ID.
 - A newly layered mark can inherit compatible data, coordinate, x, and y
   encodings from the current layer, or one unique source on the current dataset.
@@ -155,7 +185,7 @@ row after both x and y encodings are complete:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `cars`. Resource selectors used here: `target: "ticks"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `cars` from that setup. It refers to `target: "ticks"`.
 
 <!-- snippet-context:end -->
 

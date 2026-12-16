@@ -36,12 +36,14 @@
 
 ### Formal values — `createOHLCPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `color`, `x`, `data`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createOHLCPlot(options: TargetedOptions<CreateOHLCPlotOptions>): ChartProgram`.
 - Planned: 추가 값 없음.
 - Proposed (NOT IMPLEMENTED): label로 가격 역할 추론, body 높이의 자동 확대.
 
 ### Value coverage — `createOHLCPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: finite OHLC inequalities, whole-row omission, typed row compound identity, literal primitives and four backend comparison.
 - Evidence: `test/unit/ohlc-plot.test.js`, `test/unit/grammar/ohlc-plot.test.js`, `test/unit/grammar/financial-roles.test.js`, `test/charts/ohlc/public.test.js`, `test/charts/ohlc/renderer.render.js`, `test/browser/ohlc.browser.js`.
 

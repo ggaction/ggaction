@@ -23,7 +23,8 @@
     "owns": [],
     "idOptions": [
       "target",
-      "data"
+      "data",
+      "coordinate"
     ]
   },
   "authoringRoles": [
@@ -32,10 +33,8 @@
   ],
   "wraps": [
     "removeMark",
-    "editScale",
-    "createViolinPlot",
-    "createIntervalPlot",
-    "createStripPlot"
+    "removeScale",
+    "createRaincloudPlot"
   ],
   "editableVia": [
     "editRaincloudPlot"
@@ -54,6 +53,10 @@
     {
       "input": "data",
       "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "coordinate",
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -68,7 +71,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "target",
@@ -77,6 +80,11 @@
     },
     {
       "name": "data",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "coordinate",
       "required": false,
       "type": "string | undefined"
     },
@@ -119,6 +127,11 @@
       "name": "color",
       "required": false,
       "type": "false | RaincloudColorChannel | undefined"
+    },
+    {
+      "name": "guides",
+      "required": false,
+      "type": "false | CartesianCategoricalPointGuideOptions | undefined"
     }
   ],
   "callPatterns": [
@@ -126,6 +139,11 @@
     "editRaincloudPlot({ target?, orientation?, side?, density?, summary?, points?, color? })"
   ],
   "snippet": "program.editRaincloudPlot({ target: \"raincloudPlot\", side: \"after\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editRaincloudPlot requires a Raincloud plot.",
+      "fix": "Call details.use (createRaincloudPlot)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editraincloudplot"
 }

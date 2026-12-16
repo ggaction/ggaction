@@ -1,4 +1,4 @@
-import { canvasOverflowError } from "./canvas.js";
+import { canvasOverflowError, layoutSpaceError } from "./canvas.js";
 import { annotateError } from "../core/diagnostics.js";
 import { PLOT_LEGEND_POSITIONS } from "./legend.js";
 import { SIDE_LEGEND_BLOCK_GAP, HORIZONTAL_LEGEND_BLOCK_GAP } from "./legendLane.js";
@@ -20,7 +20,7 @@ export function resolveLegendGroupPlacement({ blocks, group, plot, canvas, allow
     const width = block.bounds.right - block.bounds.left;
     const height = block.bounds.bottom - block.bounds.top;
     if (blockLayout === "wrap" && !column && !corner && width > limit && !allowOverflow) {
-      throw new Error("Horizontal legend block requires more plot width.");
+      throw layoutSpaceError(new Error("Horizontal legend block requires more plot width."), { width: width - limit });
     }
     if (!column && blockLayout === "wrap" && x > 0 && x + width > limit) {
       x = 0; y += rowHeight + gap; rowHeight = 0;
@@ -43,7 +43,8 @@ export function resolveLegendGroupPlacement({ blocks, group, plot, canvas, allow
     left = plot.x + placement.at.x; top = plot.y + placement.at.y;
   } else if (corner) {
     if (!deferPlotFit && (width + 2 * placement.offset > plot.width || height + 2 * placement.offset > plot.height)) {
-      throw new Error("In-plot legend group does not fit the plot inset.");
+      throw layoutSpaceError(new Error("In-plot legend group does not fit the plot inset."),
+        { width: width + 2 * placement.offset - plot.width, height: height + 2 * placement.offset - plot.height });
     }
     left = placement.position.endsWith("left") ? plot.x + placement.offset
       : plot.x + plot.width - placement.offset - width;
@@ -65,7 +66,8 @@ export function resolveLegendGroupPlacement({ blocks, group, plot, canvas, allow
   }
   const occupied = { left, top, right: left + width, bottom: top + height };
   if (corner && !deferPlotFit && (occupied.left < plot.x || occupied.top < plot.y || occupied.right > plot.x + plot.width || occupied.bottom > plot.y + plot.height)) {
-    throw new Error("In-plot legend group does not fit the plot inset.");
+    // Only an authored along-offset moves a fitting group past the plot edge.
+    throw layoutSpaceError(new Error("In-plot legend group does not fit the plot inset."));
   }
   if (!deferCanvasFit && !canvas.deferCanvasFit && (occupied.left < 0 || occupied.top < 0 || occupied.right > canvas.width || occupied.bottom > canvas.height)) {
     const error = canvasOverflowError("Legend group requires more Canvas space.", [occupied], canvas);

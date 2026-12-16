@@ -9,7 +9,7 @@ import { graphicTreeSnapshot } from "../../../support/graphic-tree.js";
 
 function regressionProgram() {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 480,
       margin: { top: 40, right: 190, bottom: 70, left: 80 }

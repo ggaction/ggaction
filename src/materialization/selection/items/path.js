@@ -20,7 +20,7 @@ import {
   uniqueFields
 } from "./common.js";
 
-function seriesDefinitions(layer, dataset, series) {
+export function pathSeriesItemDefinitions(layer, dataset, series) {
   const groups = new Map();
   series.forEach((item, graphicIndex) => {
     // Every selection derivation requests lineage; use exact source indices
@@ -29,12 +29,17 @@ function seriesDefinitions(layer, dataset, series) {
     const memberKeys = item.sourceIndices.map(index => dataset.rowKeys[index]);
     const identity = canonicalJSON(encodeValue(item.key));
     if (!groups.has(identity)) groups.set(identity, { key: item.key, segments: [] });
-    groups.get(identity).segments.push({ members, memberKeys, graphicIndex });
+    const group = groups.get(identity);
+    group.segments.push({ members, memberKeys, graphicIndex });
+    // Where the series ends, in the values its path draws: a summarized
+    // position has no row to read that quantity from.
+    if (item.values?.length > 0) group.end = item.values.at(-1);
   });
-  return [...groups.values()].map(({ key, segments }) => {
+  return [...groups.values()].map(({ key, segments, end }) => {
     const members = segments.flatMap(segment => segment.members);
     const fields = { ...uniqueFields(members), ...key };
     return { fields, channels: channelMapFromRow(fields, layer), members,
+      ...(end === undefined ? {} : { geometry: { end } }),
       semanticIdentity: ["series", key], memberKeys: segments.flatMap(segment => segment.memberKeys),
       topologyKeys: segments.map(segment => segment.memberKeys),
       graphicIndices: segments.map(segment => segment.graphicIndex),
@@ -84,7 +89,7 @@ export function resolveLineItems(program, layer, dataset, grain, resolveItems, s
     program,
     layer,
     "series",
-    seriesDefinitions(layer, dataset, derived.series),
+    pathSeriesItemDefinitions(layer, dataset, derived.series),
     "path"
   , { selectionResolvers });
 }
@@ -100,7 +105,7 @@ export function resolveAreaItems(program, layer, dataset, grain, resolveItems, s
     program,
     layer,
     "series",
-    seriesDefinitions(layer, dataset, derived.series),
+    pathSeriesItemDefinitions(layer, dataset, derived.series),
     "path"
   , { selectionResolvers });
 }

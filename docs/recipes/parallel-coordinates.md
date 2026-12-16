@@ -11,11 +11,19 @@ title: Parallel Coordinates Recipe
 
 {% include runnable-recipe-note.html %}
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.
+
+<!-- snippet-context:end -->
+
 ```javascript
-import { chart } from "ggaction";
+import { chart, render } from "ggaction";
+
+const cars = await fetch("/cars.json").then(response => response.json());
 
 const program = chart()
-  .createCanvas({ margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+  .createCanvas()
   .createData({ values: cars })
   .createParallelCoordinates({
     dimensions: [
@@ -26,6 +34,8 @@ const program = chart()
     ],
     color: "Origin"
   });
+
+render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
 `cars` is an array of plain row objects. Every eligible row becomes one open
@@ -47,3 +57,5 @@ path across the ordered dimensions.
 
 [Parallel Coordinates API](../api/parallel-coordinates.md) ·
 [Series encodings](../api/series-encodings.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

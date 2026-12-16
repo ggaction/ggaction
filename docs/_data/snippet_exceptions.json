@@ -1,10 +1,17 @@
 [
   {
     "id": "README.md#a-grammar-of-graphical-action:1",
-    "sha256": "ee451748b0747b8928c1c09e4e91e9ca169bd00f868e92c49d180c3a6da17e74",
+    "sha256": "b8619d7a89a9cfbb2f6d6d5a08afbb6518f5110ef9c4944ec107aee894c03e0a",
     "mode": "contextual-fragment",
     "owner": "README.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A grammar of graphical action\" on README.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "README.md#revise-by-appending-calls:1",
+    "sha256": "ab5711af0e5cbc567f0512853879612e4ee089f93da9ab1c8d5a2d853c47a5ec",
+    "mode": "contextual-fragment",
+    "owner": "README.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise by appending calls\" on README.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/accessibility.md#accessible-svg:1",
@@ -22,42 +29,42 @@
   },
   {
     "id": "docs/advanced/axis-components.md#complete-single-channel-axes:1",
-    "sha256": "24af79b4b64aa791c5f144847bebe2612c54dd1f76e0096c708799051f8b69cc",
+    "sha256": "ae85a2d65a504752c0a153d0f8e102f5470c364b4cdf1cecd4324259b5103fa4",
     "mode": "contextual-fragment",
     "owner": "docs/advanced/axis-components.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete single-channel axes\" on docs/advanced/axis-components.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/advanced/axis-components.md#lines:1",
-    "sha256": "4d9412c6311d1839afad48ffa500a6104f436c5caa030d5ff28683438788869f",
+    "sha256": "87154c77d2c96f3a69efc5f739d0d62fff8db40a22f2aed6f9c40e92a01d87e3",
     "mode": "contextual-fragment",
     "owner": "docs/advanced/axis-components.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Lines\" on docs/advanced/axis-components.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/advanced/axis-components.md#ticks:1",
-    "sha256": "217a0dec8d0ad73925708f4181eebbfec7c37bcb0c8f577e62151760076e798c",
+    "sha256": "7896b5fe9e7b7459fccd757e82332bebce5ee8523f28ac4232e63f13423f960a",
     "mode": "contextual-fragment",
     "owner": "docs/advanced/axis-components.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Ticks\" on docs/advanced/axis-components.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/advanced/axis-components.md#labels:1",
-    "sha256": "52056c3ac29f53ef3a97a2daa468f4593f5ca967e60b9f7e6362d5010bc59526",
+    "sha256": "3a48e7a9241ebb1d2a33ae189d1d27848caa1061772cbaaf2e143a40902c38a0",
     "mode": "contextual-fragment",
     "owner": "docs/advanced/axis-components.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Labels\" on docs/advanced/axis-components.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/advanced/axis-components.md#ticks-and-labels-together:1",
-    "sha256": "91e4e6261f81e279ad400bf9844c436be949448968291b2b33fa66d1b089899d",
+    "sha256": "6e29bfd37175fda16960ac5200ca27f88e71c1c1e75068b5205be3f932da6f21",
     "mode": "contextual-fragment",
     "owner": "docs/advanced/axis-components.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Ticks and labels together\" on docs/advanced/axis-components.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/advanced/axis-components.md#titles:1",
-    "sha256": "ec1abe12e4a5f8b8d0c9ef4c729cb7eab41626477d5a918ac98aaa6304ada4f4",
+    "sha256": "b9848f864feff31d55e6d1484bec8d0d24f2840119bec143821ef2738b56e54f",
     "mode": "contextual-fragment",
     "owner": "docs/advanced/axis-components.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Titles\" on docs/advanced/axis-components.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -71,28 +78,28 @@
   },
   {
     "id": "docs/api/appearance/mark-style.md#stroke-color-and-line-rule-appearance:1",
-    "sha256": "a96c87b917d257f8986475d46cbea5f10f8c17495e811d096f79ab1b6658a027",
+    "sha256": "6a25a8f533a3b2a748ed571e5eda595458b2419443d85244d736feda3c432615",
     "mode": "contextual-fragment",
     "owner": "docs/api/appearance/mark-style.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Stroke color and Line/Rule appearance\" on docs/api/appearance/mark-style.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/appearance/mark-style.md#stroke-color-and-line-rule-appearance:2",
-    "sha256": "7e93f47330fe44fad92d30e53e30798740d3fd7b27e852cddeee2d1ba878e6b5",
+    "sha256": "9f0448550348e901f4d4dd0050905f629403ec1d3e25a89b5f75811defd22dc0",
     "mode": "contextual-fragment",
     "owner": "docs/api/appearance/mark-style.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Stroke color and Line/Rule appearance\" on docs/api/appearance/mark-style.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/appearance/mark-style.md#-encodebarwidth-band-pixels-target-:1",
-    "sha256": "c4e22dfa2859f3c91d399c75cb26b06924f98a9cb9bf899d9efea1bbe7f7526f",
+    "sha256": "82f5601da11a46e2c0cd0ae2fd6f2b7503329369f3170f6803e2f98c8d9125cc",
     "mode": "contextual-fragment",
     "owner": "docs/api/appearance/mark-style.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeBarWidth({ band?, pixels?, target? })`\" on docs/api/appearance/mark-style.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/appearance/point.md#-encoderadius-value-target-:1",
-    "sha256": "dd92dd204d0c733c0d2583bcad515035b1852cc02181062e16185c0c0af86cf8",
+    "sha256": "b21392f9c7f111773c026e90f563b185b8e7a364f16ad9b8759992e7b9150df9",
     "mode": "contextual-fragment",
     "owner": "docs/api/appearance/point.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeRadius({ value, target? })`\" on docs/api/appearance/point.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -106,7 +113,7 @@
   },
   {
     "id": "docs/api/appearance/point.md#point-field-encodings:1",
-    "sha256": "87d38a65e5bcb3367c862f5df16ee064dd8c295be7445383218c84bdc7275338",
+    "sha256": "1e4e928fe0ae6d690505f0405337012dc9aff638087b646ffb23e458354faede",
     "mode": "contextual-fragment",
     "owner": "docs/api/appearance/point.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Point field encodings\" on docs/api/appearance/point.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -120,7 +127,7 @@
   },
   {
     "id": "docs/api/appearance/selection-and-highlighting.md#mark-selection-and-highlighting:2",
-    "sha256": "e7f9e29423ba29725ad10f14f0ff010b5138582f8a41050df90ea4bc1b4aac9a",
+    "sha256": "c6aeca4fab5649f846ac1c1a79f2315ec4e8ae82ecab78565ade23fa0c8a2808",
     "mode": "contextual-fragment",
     "owner": "docs/api/appearance/selection-and-highlighting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Mark selection and highlighting\" on docs/api/appearance/selection-and-highlighting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -134,7 +141,7 @@
   },
   {
     "id": "docs/api/appearance/selection-and-highlighting.md#mark-selection-and-highlighting:4",
-    "sha256": "90abe71281643ea76bb3cde0a84cc95bc5e9d7e54867ba9c07d974d1c87c1fbc",
+    "sha256": "12eea2c3c6767b59677c09444b20d3e0682a7c8babee243b7f53de45be0edb00",
     "mode": "contextual-fragment",
     "owner": "docs/api/appearance/selection-and-highlighting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Mark selection and highlighting\" on docs/api/appearance/selection-and-highlighting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -162,21 +169,21 @@
   },
   {
     "id": "docs/api/axes/complete.md#moving-a-complete-axis-and-refining-its-text:1",
-    "sha256": "0abdb598ef23e7d49526132441319e723cdcab744b371c7627e26dee37cd242c",
+    "sha256": "6687e0c0c97a6583206ae461bc334123df36557e06191658cd30af28ad67ef27",
     "mode": "contextual-fragment",
     "owner": "docs/api/axes/complete.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Moving a complete axis and refining its text\" on docs/api/axes/complete.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/axes/complete.md#styling-native-tick-dashes:1",
-    "sha256": "cf1f11d653404c55e48dca7db30604813c72d379fa6f18facb9ba4c05e57114e",
+    "sha256": "d1075e5bf6b5a166b4dbd580c316a2d26c1d050d1161a9bad57188ce81d1dd6e",
     "mode": "contextual-fragment",
     "owner": "docs/api/axes/complete.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Styling native tick dashes\" on docs/api/axes/complete.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/axes/complete.md#-createaxes-options-:1",
-    "sha256": "d5dcaf02169388ab3fb2f3ca12c0f46a200005e277b234305cb1e3a8942f734b",
+    "sha256": "7daa71de6dbbdd9f4afcfa503040ca5827cdd205b47f97971a655e6335324d19",
     "mode": "contextual-fragment",
     "owner": "docs/api/axes/complete.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createAxes(options?)`\" on docs/api/axes/complete.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -190,14 +197,14 @@
   },
   {
     "id": "docs/api/axes/complete.md#-createaxes-options-:3",
-    "sha256": "e617151251ffbc6048bd2e7e1fd8f2d31a02347143f6c7d7957cdba6f2c3cb6e",
+    "sha256": "be16ef684ab436c70d5e7090904f3846075bbe261dfef57bd2c8e0ee299b47de",
     "mode": "contextual-fragment",
     "owner": "docs/api/axes/complete.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createAxes(options?)`\" on docs/api/axes/complete.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/axes/complete.md#-createaxes-options-:4",
-    "sha256": "9e744feb00c85430d869bc1e92a91d99050760e66c33d22e125cab1ba65345e8",
+    "sha256": "6e559eab44382f2c9975fcdc7d2bbab6c5fa837afc6b2a400411c7f1d18d4159",
     "mode": "contextual-fragment",
     "owner": "docs/api/axes/complete.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createAxes(options?)`\" on docs/api/axes/complete.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -211,7 +218,7 @@
   },
   {
     "id": "docs/api/axes/complete.md#intentional-title-label-overlap:2",
-    "sha256": "b0b86d257872a189422b110828fa12597b17291c9452034e39a1f08e2fd8a95a",
+    "sha256": "bf6ccacb88b349ce09971043ab703e23204179aee6e01b4b498fcf4bf246733a",
     "mode": "contextual-fragment",
     "owner": "docs/api/axes/complete.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Intentional title-label overlap\" on docs/api/axes/complete.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -246,7 +253,7 @@
   },
   {
     "id": "docs/api/axes.md#editing-a-complete-axis:1",
-    "sha256": "4446b38bdbf8d3f4394b5362aca61d43174d76d1e24fd64bd01cee74620eb3c4",
+    "sha256": "b7ea8e60ac64b5e0a23b3fea871f5a4c863df00c60bb39b976bc31210c97c83d",
     "mode": "contextual-fragment",
     "owner": "docs/api/axes.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing a complete axis\" on docs/api/axes.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -260,7 +267,7 @@
   },
   {
     "id": "docs/api/axes.md#edit-several-existing-axes:1",
-    "sha256": "87632174e3f458d85c132caea7bcbb51c66492e6f4e03b57791bdbf7dbc803ed",
+    "sha256": "77e122ab6ab4ead5bf74eee080fc9e7ccfa40b55b50c4b482128727a42bde39d",
     "mode": "contextual-fragment",
     "owner": "docs/api/axes.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Edit several existing axes\" on docs/api/axes.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -336,6 +343,20 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createTextPlot`\" on docs/api/basic-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/api/basic-charts.md#revise-or-redraw-a-plot:1",
+    "sha256": "150b20feb556c213f7b540ffb8b6598de5bd345932ed75c85091984d85d77b6d",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/basic-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw a plot\" on docs/api/basic-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/basic-charts.md#revise-or-redraw-a-plot:2",
+    "sha256": "83991ba0edae4fc1200f4414601e91d9b35f8de8d68c89724d7671d4b0dd9655",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/basic-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw a plot\" on docs/api/basic-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/api/box-plots.md#at-a-glance:1",
     "sha256": "de5c3cdb9d2da15ab286c576417833a06f43b832836902bf46d3bb1ff712a09b",
     "mode": "contextual-fragment",
@@ -351,14 +372,14 @@
   },
   {
     "id": "docs/api/box-plots.md#-createboxplot-:2",
-    "sha256": "50f30f95c76b123ace34cead31a3f5fca8dab987ad17b5160a46a8f1a88dc0c5",
+    "sha256": "4942d8da012c3c9a2324ed986ff124792b94c40ea011e4cedacb1d78b97b86d4",
     "mode": "contextual-fragment",
     "owner": "docs/api/box-plots.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createBoxPlot`\" on docs/api/box-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/box-plots.md#-createboxplot-:3",
-    "sha256": "ad102548ee35aa1b7279e6b10d2f9f4f9256b25580402a4355b0137f17d17e5b",
+    "sha256": "af683b18d10e0cba3d490c6bf69f2cccb2510fa5df283e3d8c751bed20ba8cb8",
     "mode": "contextual-fragment",
     "owner": "docs/api/box-plots.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createBoxPlot`\" on docs/api/box-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -383,6 +404,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/api/box-plots.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Precomputed summaries\" on docs/api/box-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/box-plots.md#-createboxplot-:4",
+    "sha256": "bd2a94a83670deabdda865c3870831dd4e59029611e16a8ddf04d9f2ac6a27d6",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/box-plots.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createBoxPlot`\" on docs/api/box-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/canvas.md#-createcanvas-options-:1",
@@ -411,6 +439,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/api/canvas.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`fitCanvas(options?)`\" on docs/api/canvas.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/canvas.md#when-the-canvas-grows:2",
+    "sha256": "e79d52b69a08a1673effbc04a529e0ffa652586557430903f8e1bbacdcdc2fd2",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/canvas.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"When the Canvas grows\" on docs/api/canvas.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/composition/editing.md#edit-the-layout:1",
@@ -463,7 +498,7 @@
   },
   {
     "id": "docs/api/composition/facets.md#rotate-panel-headers:1",
-    "sha256": "4a712ff09a24fef648d3fd62a806a7c674843db8adbf3c23a9e05df49e8220c0",
+    "sha256": "65a9067dc8734e18af045d1824a39f24e39e9b77b1fb48800738029444f49836",
     "mode": "contextual-fragment",
     "owner": "docs/api/composition/facets.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Rotate panel headers\" on docs/api/composition/facets.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -533,10 +568,24 @@
   },
   {
     "id": "docs/api/composition/facets.md#share-the-existing-top-margin:1",
-    "sha256": "09bd667565ddb9aeeeb9a92127aa58be5670d5b328ed805b8a3c65d00914a9d2",
+    "sha256": "3890f846a8c7619a0470737020b9f985b445240f037da155ee2a328354692d19",
     "mode": "contextual-fragment",
     "owner": "docs/api/composition/facets.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Share the existing top margin\" on docs/api/composition/facets.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/composition/facets.md#the-canvas-size-is-the-whole-figure:1",
+    "sha256": "42c957a6c62b67b7b68501ee636c6e7763d4b91adb5da006cde5f4562191ce66",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/composition/facets.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"The Canvas size is the whole figure\" on docs/api/composition/facets.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/composition/facets.md#change-the-partition-or-return-to-one-chart:1",
+    "sha256": "e6ad412ed39f7194f5b36ed44936d437d8427038a6985341979ed640845c15e3",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/composition/facets.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Change the partition or return to one chart\" on docs/api/composition/facets.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/composition.md#arrange-complete-programs:1",
@@ -554,7 +603,7 @@
   },
   {
     "id": "docs/api/coordinates.md#-createcoordinate-id-type-layers-projection-:1",
-    "sha256": "c56595dcf03d00e9056d75787582b93c207fca46e6aa4243d02e2d86022381c3",
+    "sha256": "f4278845bb9d54e2e1a8f2fb5f86d0a6fb577a59629d44eccdfafc6a2673f650",
     "mode": "contextual-fragment",
     "owner": "docs/api/coordinates.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createCoordinate({ id?, type?, layers?, projection? })`\" on docs/api/coordinates.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -638,21 +687,21 @@
   },
   {
     "id": "docs/api/data/filtering.md#-filterdata-id-source-field-oneof-noneof-predicate-range-nulls-:3",
-    "sha256": "f18a676e7b5c5e52d6e1df9af5e2c62d4267a3bb05529ae04ad474bdac4f39a9",
+    "sha256": "757a67862e09c7cd5f49b20c27370f8b88985968612ea4470149b8e639430d5e",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/filtering.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`filterData({ id, source?, field, oneOf | noneOf | predicate | range, nulls? })`\" on docs/api/data/filtering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/data/filtering.md#-filtermarks-target-mode-recompute-selector-filter-marks-:2",
-    "sha256": "e53dfbf266a10c9fc821441db564d8d9d7a3a81529c1c066e2afbc5a2c50874b",
+    "sha256": "24c476413aa37e776ce117dd8dfe694834c5dbf108d7d8f542dd423d6fa71e61",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/filtering.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`filterMarks({ target?, mode?, ...selector })` {#filter-marks}\" on docs/api/data/filtering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/data/filtering.md#-filtermarks-target-mode-recompute-selector-filter-marks-:3",
-    "sha256": "b96ff556f3e855b7e130ddb501ebf6bb40ab04fd64604ba2d0efb542044405ba",
+    "sha256": "eb347996df8556c539bb1fa926708906aee1addc3c1e201ea24c38bfac743cbc",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/filtering.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`filterMarks({ target?, mode?, ...selector })` {#filter-marks}\" on docs/api/data/filtering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -663,6 +712,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/api/data/filtering.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`removeMarkFilter({ target? } = {})`\" on docs/api/data/filtering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/data/filtering.md#-filtermarks-target-mode-recompute-selector-filter-marks-:4",
+    "sha256": "b96ff556f3e855b7e130ddb501ebf6bb40ab04fd64604ba2d0efb542044405ba",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/data/filtering.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`filterMarks({ target?, mode?, recompute?, ...selector })` {#filter-marks}\" on docs/api/data/filtering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/data/missing-data.md#-createcompletedata-id-source-key-groupby-values-sequence-calendar-fill-members-createcompletedata-id-source-key-groupby-values-sequence-fill-members-:1",
@@ -687,7 +743,7 @@
   },
   {
     "id": "docs/api/data/revisions-and-removal.md#-editsorteddata-target-sortby-dependents-edit-sorted-data-:1",
-    "sha256": "59069dd77d02bcc20c4980ae59a0aa340b3ee78e3c2875730f1e07fcce274562",
+    "sha256": "dbbaaafa7caf4134b4a2708eceb9b602c3377937b54ce34ffdf641ee7de54f1e",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/revisions-and-removal.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editSortedData({ target, sortBy, dependents? })` {#edit-sorted-data}\" on docs/api/data/revisions-and-removal.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -722,7 +778,7 @@
   },
   {
     "id": "docs/api/data/source-and-derived.md#-createsorteddata-id-source-sortby-create-sorted-data-:1",
-    "sha256": "0271b038007cebf5bfeaa3afb21712a94b8c0f82e6a22a9a158043949e06bd0b",
+    "sha256": "5e715f042cb82308f2093ecf95d07c588e3dfa675dff6ab6d178bbc1becdc01f",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/source-and-derived.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createSortedData({ id, source?, sortBy })` {#create-sorted-data}\" on docs/api/data/source-and-derived.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -736,7 +792,7 @@
   },
   {
     "id": "docs/api/data/statistical-transforms.md#-createregressiondata-id-source-x-y-groupby-method-degree-span-confidencemethod-level-confidence-interval-predict-missing-:1",
-    "sha256": "568911ae1b6fd0453cfc087c8cf81e0289a5670d65fbe508dd3d04af62cd8853",
+    "sha256": "fa2af7bf939de9babed53fb1590d9423ca7a3a1fbafc9872f72f5461f19d0876",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/statistical-transforms.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createRegressionData({ id, source?, x, y, groupBy?, method?, degree?, span?, confidenceMethod?, level?, confidence?, interval?, predict?, missing? })`\" on docs/api/data/statistical-transforms.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -750,14 +806,14 @@
   },
   {
     "id": "docs/api/data/statistical-transforms.md#-createintervaldata-id-source-field-groupby-center-extent-method-level-missing-as-create-interval-data-:1",
-    "sha256": "20d8b64a50c758198b251a6c1c0c245a66b7846685a84417f292be6bf603e133",
+    "sha256": "faba1eff178e26bcb3ca6f41b77d72c581ca0730c8c264193a18b29de709e071",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/statistical-transforms.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createIntervalData({ id, source?, field, groupBy?, center?, extent?, method?, level?, missing?, as? })` {#create-interval-data}\" on docs/api/data/statistical-transforms.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/data/statistical-transforms.md#-createdensitydata-id-source-field-groupby-bandwidth-extent-steps-kernel-normalization-weight-missing-as-:1",
-    "sha256": "c8b8dc99689a0c42f5b37a18681575c00d5f32344dfdb799b4f207b56bf8122b",
+    "sha256": "5121e496f5dd599b61e52495ca717ad9c05525a79213f32762bd76341786a650",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/statistical-transforms.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createDensityData({ id, source?, field, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, weight?, missing?, as? })`\" on docs/api/data/statistical-transforms.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -862,35 +918,35 @@
   },
   {
     "id": "docs/api/error-bands.md#-createerrorband-options-:2",
-    "sha256": "4f68896737982901efc9132ebd48a3c9abf00768737955868804ddfb530046c9",
+    "sha256": "2caba54bb0046f72e1a1eb831ec6dbf06114701ad98f76e28d7f4bde661b31b9",
     "mode": "contextual-fragment",
     "owner": "docs/api/error-bands.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createErrorBand(options?)`\" on docs/api/error-bands.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/error-bands.md#inference-and-ownership:1",
-    "sha256": "bda1bafdec479ef2b6c7d2ae06684cb8453c0edd0fee4b815ce46c2ebe5a6f2d",
+    "sha256": "a00bfea9d90ba1c0de7ba936abf353dc7bd37265d2281c7fcff012d6d0f16c86",
     "mode": "contextual-fragment",
     "owner": "docs/api/error-bands.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Inference and ownership\" on docs/api/error-bands.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/error-bands.md#editing-the-band:1",
-    "sha256": "a77216d748115682609163e927c76f13ad34c8f9b27a2d51abba3355a21a5a41",
+    "sha256": "c864920116a25f3950e99e02b17b4647b14c87c58c5ed9f677955c4537fdd739",
     "mode": "contextual-fragment",
     "owner": "docs/api/error-bands.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing the band\" on docs/api/error-bands.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/error-bands.md#editing-the-band:2",
-    "sha256": "d131d29e34aaca52b8fae86f2a7e457c90c4c59f5f5e60ede40fc346d648fbaa",
+    "sha256": "a1924e33e4907c5a9270e2ee720ebd3513a419436107ce2137b4663075f6c8e5",
     "mode": "contextual-fragment",
     "owner": "docs/api/error-bands.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing the band\" on docs/api/error-bands.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/error-bands.md#editing-the-band:3",
-    "sha256": "e502c68bcf98bbd0730fb8cf22d01fd919407cc569df1b15873dfd2924dfbe3f",
+    "sha256": "fbd3cb7577ffbf18ddb0e85d8697e8704456595ab305e3660d914baf242f0637",
     "mode": "contextual-fragment",
     "owner": "docs/api/error-bands.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing the band\" on docs/api/error-bands.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -911,7 +967,7 @@
   },
   {
     "id": "docs/api/error-bars.md#grouped-point-and-whisker-positions:2",
-    "sha256": "2de31e30084e6405736681b7d2e60f54998da2af19ee35f3f4c2d2c7df833287",
+    "sha256": "cc7e0e646a5a8d4ab88cbb0cd671b3852b1360f1c44b2baf42181843377274e0",
     "mode": "contextual-fragment",
     "owner": "docs/api/error-bars.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Grouped point-and-whisker positions\" on docs/api/error-bars.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -995,28 +1051,28 @@
   },
   {
     "id": "docs/api/grids.md#-creategrid-options-:1",
-    "sha256": "c3fb1d0c1a4db11da83189337bcd0ca7f9f887732735377d33a393c6a77d5ae5",
+    "sha256": "2d1c8824390a6e4750fecab8de0dac6604f84242f8cfb39b21b17b9997d5c5f7",
     "mode": "contextual-fragment",
     "owner": "docs/api/grids.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGrid(options?)`\" on docs/api/grids.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/grids.md#-creategrid-options-:2",
-    "sha256": "97e9301ba06cdd7170c7287bcdd9c382e89f02013db688fd3c92eccd91877ec1",
+    "sha256": "23a8fa00e5fe2faf1d2285b337eae3f13685d994e36fdcdeb625a0da7346ed01",
     "mode": "contextual-fragment",
     "owner": "docs/api/grids.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGrid(options?)`\" on docs/api/grids.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/grids.md#editing-grids:1",
-    "sha256": "bb54168afaae265e906b14f8ccee9c0ac67b88bb2b7466beb54bc89d736e726e",
+    "sha256": "cd49beebbe0e6d607e3d19a087b98caa6595eef0777f9041499afd49b6f96858",
     "mode": "contextual-fragment",
     "owner": "docs/api/grids.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing grids\" on docs/api/grids.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/grids.md#editing-grids:2",
-    "sha256": "fa335ac90039b5aa707f375e5c0084d44052d0a9685d72c2189907b11ed4cf66",
+    "sha256": "80232d2c59faf1ad510e7b7d56ea2130ad80fc35e0e355832b4deef94bc87a0f",
     "mode": "contextual-fragment",
     "owner": "docs/api/grids.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing grids\" on docs/api/grids.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1030,21 +1086,21 @@
   },
   {
     "id": "docs/api/guides.md#-createguides-options-:1",
-    "sha256": "b64a6837137f55f9e7ddc90ab9ebadb1018b226dd9c56dc84098d6e12b5142c9",
+    "sha256": "fdb693a0f747c239c58f0ce827de9f5e644468e1ce8b993171608f9b7c65b67d",
     "mode": "contextual-fragment",
     "owner": "docs/api/guides.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGuides(options?)`\" on docs/api/guides.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/guides.md#-createguides-options-:2",
-    "sha256": "4e5ef016239d97c77edef3ff57da7c134129ac2a39082f8b10313a3e3023d2d4",
+    "sha256": "a1e5f5fbc9709c09702eb601f7d806b552a581dc8bdca5cb9921c925168e1971",
     "mode": "contextual-fragment",
     "owner": "docs/api/guides.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGuides(options?)`\" on docs/api/guides.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/guides.md#-createguides-options-:3",
-    "sha256": "c9aee8a1197c6e2863b5738197b6cc68bc5767868a7cb68e5c0e790d540ed2ab",
+    "sha256": "3c267dee1ca7195a3f84a78cf49eb9dee48d35ca9fb352f91b5791a4ee2d6956",
     "mode": "contextual-fragment",
     "owner": "docs/api/guides.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGuides(options?)`\" on docs/api/guides.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1058,42 +1114,42 @@
   },
   {
     "id": "docs/api/guides.md#choose-a-concise-authoring-action:1",
-    "sha256": "b88f1f248015d158893554b8c21d6ef1259acc903f74459666c7d472059bf39f",
+    "sha256": "9b32bbd83c903470084e537e013b5c9446cb89f350912f4a4ff528c85ef3a13a",
     "mode": "contextual-fragment",
     "owner": "docs/api/guides.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Choose a concise authoring action\" on docs/api/guides.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/guides.md#choose-a-concise-authoring-action:2",
-    "sha256": "57291a7cfd0af0f4e84f6ee37c108c0b4b354a663419a7760f612b27c85a5aec",
+    "sha256": "54465c498be06fe18977d2808b448caaee36d42f53209da1a1a3a9162768694c",
     "mode": "contextual-fragment",
     "owner": "docs/api/guides.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Choose a concise authoring action\" on docs/api/guides.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/guides.md#choose-a-concise-authoring-action:3",
-    "sha256": "e8f4c5c4b198c7b445f3b454d710f37b6b3a364ab1aa5e63fd7aae08b320a547",
+    "sha256": "6c3b6a4683333f475e0cfb9b2c0c17a4ab08fc0ebee2e04742e50f1066677188",
     "mode": "contextual-fragment",
     "owner": "docs/api/guides.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Choose a concise authoring action\" on docs/api/guides.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/guides.md#choose-a-concise-authoring-action:4",
-    "sha256": "79a4da85ac622163bf5c62b30ffaf808706d9df02791d1af4346a6e3b14118f2",
+    "sha256": "38460502e5bdd33c33f29f6ce897aa629d7037176bb48135453b2f5510eb7e28",
     "mode": "contextual-fragment",
     "owner": "docs/api/guides.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Choose a concise authoring action\" on docs/api/guides.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/categorical.md#-createlegend-options-:1",
-    "sha256": "023776ca3cefa77c367dcbc28b71d690b65502735f951f93b151b491fa062f77",
+    "sha256": "ce942035647b1f42c0cd066500074f5453dd989086206925fbe74f67925a010b",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createLegend(options?)`\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/categorical.md#-createlegend-options-:2",
-    "sha256": "7f389c916f353774774f404b285b746f6216e40a1a3287ff53ba3558c91befdf",
+    "sha256": "1663c867370dc1ed3153a9a71c9fbd9e3410e2e7d95b45cc5f233bb4c564ab3c",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createLegend(options?)`\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1107,56 +1163,56 @@
   },
   {
     "id": "docs/api/legends/categorical.md#-createlegend-options-:4",
-    "sha256": "7c4861d11d42c91902438d089a7aff3b62c1a44a3b18c2998fba895020eebd7d",
+    "sha256": "660e06b7ec6cc29ea63b6205d5e6a9dc83ff60d6a057ab2289e5cca1a2b41b40",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createLegend(options?)`\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/categorical.md#combined-categorical-and-size-layout:1",
-    "sha256": "ef0745a01b356b2d484b5a7d0d4e55475d309ccf58e49958b057419d84d29d54",
+    "sha256": "e972cbbe4cae047a1a3b647d3fa8f7b345d8f0b2d95b4e0755f956a55f094ddf",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Combined categorical and size layout\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/categorical.md#recipe-layer-opacity:1",
-    "sha256": "60628d1a86ca95954a28c9ae000b19d7a954dbc0798fffa38c6c1cd252bc85c8",
+    "sha256": "79e695cdf50cab4a18a212d1b9506df730637422c835396c4134ce1597183d1d",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Recipe layer opacity\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/categorical.md#sample-windows:1",
-    "sha256": "a196969cb3ce029f18a36fd2d22d772ad726c3afff56fbe43e8b9376103a4ef3",
+    "sha256": "eb06d913dc0af7ae62a25005c712fb03434329fa6e9212434f84738e73f53eec",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Sample windows\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/categorical.md#quantitative-color-and-size:1",
-    "sha256": "4e4a75b1cff8721309e3691296638b8f4b8adcde2568e7d2d463bb6a1fd649d0",
+    "sha256": "d79933270b14010ccb69a504a207d600d60af26fdbc559dcc3d9289b52883c9f",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Quantitative color and size\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/composite.md#layered-symbols:1",
-    "sha256": "13414f678f15a5e544d6811ea40dba2688197ed9b178b5c61ef59b5a71a1f2b3",
+    "sha256": "f9908c95c8e9d71edf386353b71cca5980181149ecc36cdad7217c8cb1a61ee8",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/composite.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Layered symbols\" on docs/api/legends/composite.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/composite.md#layered-symbols:2",
-    "sha256": "8668dcd5050e854ec757d6e63bb98dc930a3d1a097debd26ceadf35fdedada88",
+    "sha256": "5fc437e27f6570a1f095515574bbadcfa6a33e9cf22e16631a3a19c236016bd8",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/composite.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Layered symbols\" on docs/api/legends/composite.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/composite.md#layered-symbols:3",
-    "sha256": "7f7f947a8bccf5f4d371e01be55b2f337a9d764f4b6cdbb4ac568afebce1d6b6",
+    "sha256": "2ea4acd07301e4ccffebdaf466b6ca1b47a34709052cefeaccb5127567200fc8",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/composite.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Layered symbols\" on docs/api/legends/composite.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1170,42 +1226,42 @@
   },
   {
     "id": "docs/api/legends/composite.md#optional-border:1",
-    "sha256": "14c2e930ed92b80eca3a8796fd2288700445c3de5e2fe81794558bf3d398a026",
+    "sha256": "6758647c6d67835af0df4e6ac937be5ca1e8fc69cc2e1af65706b163a67a83b0",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/composite.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Optional border\" on docs/api/legends/composite.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/continuous.md#continuous-color-stroke-and-opacity:1",
-    "sha256": "dd80d75d53eee63f6db36bdcc49fdbe8fd112fce8264179b3476f70d5588d60e",
+    "sha256": "48872d8612b05b2e9370afd7e0a6b30c99dba4b1046da993a3245c51e0b05415",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/continuous.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous color, stroke, and opacity\" on docs/api/legends/continuous.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/continuous.md#continuous-color-stroke-and-opacity:2",
-    "sha256": "afc18c6a331d21234f7006f546d26eecaa18d3f9aff533e192ccde7b81a90ab8",
+    "sha256": "edf6af57e53f71a1d700c5a2a5e25606a34edd020fb8399df89fbd450c370a71",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/continuous.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous color, stroke, and opacity\" on docs/api/legends/continuous.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/continuous.md#continuous-color-stroke-and-opacity:3",
-    "sha256": "e269abcd0076237e9034e4dad78035c597bf5f6a8182302f506065287ba4b8bc",
+    "sha256": "bd9a8c2fa5395871bbba4ae8a3cea0496ad64f14f7eefa66f993a0ce65d4b0c4",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/continuous.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous color, stroke, and opacity\" on docs/api/legends/continuous.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/continuous.md#continuous-color-stroke-and-opacity:4",
-    "sha256": "e9721d7f1017ef6e81cab3ebeadebf0b39863f34f73ef036e59aebc669b552e1",
+    "sha256": "3b984366ad32938133aa1328b1c30fc3ee15c20c0259526070438b5afa2be864",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/continuous.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous color, stroke, and opacity\" on docs/api/legends/continuous.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/continuous.md#choose-exact-gradient-ticks:1",
-    "sha256": "b5f6ffd863524ba7a57a55d1474dbbcbe7dd0193976ae24cfbf87134ec403735",
+    "sha256": "cb3442ea1674b727d693fd2f394c0a514068a0be41e90a615f1ec83307294bf5",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/continuous.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Choose exact gradient ticks\" on docs/api/legends/continuous.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1219,21 +1275,21 @@
   },
   {
     "id": "docs/api/legends/continuous.md#show-a-continuous-color-scale-as-symbols:2",
-    "sha256": "17478d3a49093afe3a3f819c54cc7c7c09a136718e9bdf6e0fb2e29677a0e8ca",
+    "sha256": "88ecb4f92e15dac2fbea66e06363c38b6159f40ce4296606b351be815c252808",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/continuous.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Show a continuous color scale as symbols\" on docs/api/legends/continuous.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/continuous.md#show-a-continuous-color-scale-as-symbols:3",
-    "sha256": "1319c70f3a9a98f91884855981e125714d76f80e6dd730f75e53cb3fd32c5469",
+    "sha256": "c9ff9cbdf9cdc10b14011e6fa29564f6151fa54d201a182f04b55e4591079c25",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/continuous.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Show a continuous color scale as symbols\" on docs/api/legends/continuous.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/editing.md#updates-and-trace:1",
-    "sha256": "f310054abcd02549c2b9d7f369cbc70e383110685edd3bfeee12bdedc778e631",
+    "sha256": "af3e1da261b7114451a7b54b200472b7760e5e653818026cbb2bddc915861df9",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/editing.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Updates and trace\" on docs/api/legends/editing.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1254,7 +1310,7 @@
   },
   {
     "id": "docs/api/legends/editing.md#updates-and-trace:4",
-    "sha256": "a77584d6ad8e18827db9de6515db3884f8d35bd33eb5382cd5e3bcb7fb9e7fb9",
+    "sha256": "f97341fca96e011ff7461c863f0323483422c1d314775815e5b17010008a6878",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/editing.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Updates and trace\" on docs/api/legends/editing.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1282,7 +1338,7 @@
   },
   {
     "id": "docs/api/legends/editing.md#focused-edits:1",
-    "sha256": "627cf956a49c6ce61322a979719ede8b8677e5e3f724c385549de99688f2c58b",
+    "sha256": "86d687d1d728f689b486cd2b720212280cdb0aa209896c5ad0a814bc7bb77e0c",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/editing.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Focused edits\" on docs/api/legends/editing.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1303,42 +1359,42 @@
   },
   {
     "id": "docs/api/legends/editing.md#numeric-sample-display-labels:1",
-    "sha256": "0d557196dc152754ad26a81eb370dceed9f14cff0dd71e6c67b2abde6075f8aa",
+    "sha256": "541257c750b32916e558a44604b90f0e04f6960aa30a51824d0fda3a68b91fb7",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/editing.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Numeric sample display labels\" on docs/api/legends/editing.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/editing.md#dashed-frames:1",
-    "sha256": "7cc79fac47c5d602c5fc0c3ec205cb4c1f58cc2ea2b99acaaa34eab1f44e394f",
+    "sha256": "112c80cff39fc60f6caec6332038e124ae42621291acd6d6f1e114c04ef45c96",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/editing.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Dashed frames\" on docs/api/legends/editing.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends.md#editing-one-block:1",
-    "sha256": "46e8bf94d158bd4a0cafc94af7fad3f69f82b3fd282c870806f76a83465724a1",
+    "sha256": "860f4924debe8efd6d467d65810324ebc39f2bfbabfa0148d00f59f6104d1410",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing one block\" on docs/api/legends.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends.md#space-rows-by-content:1",
-    "sha256": "1e38f6ab48084bf36b9152f285cd3c25b92a7eab60f9941800f1c82d52ba7ed2",
+    "sha256": "dd270d76798f9c860aa4a955f74fd11b1ad391020323f78c49afd95fd23e0ae6",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Space rows by content\" on docs/api/legends.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/marks/bar.md#-createbarmark-id-data-missing-fill-opacity-stroke-strokewidth-cornerradius-cornerradiustopleft-cornerradiustopright-cornerradiusbottomright-cornerradiusbottomleft-linecap-linejoin-miterlimit-:2",
-    "sha256": "f3cc1a7351b61e8680ff763b61e7ee88f6147ef13b07d0efa780d147b42281fb",
+    "sha256": "30e6202a682fc9669e974ca3e26fd98b06ea527558b368d91235e19b891bcf4c",
     "mode": "contextual-fragment",
     "owner": "docs/api/marks/bar.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createBarMark({ id?, data?, missing?, fill?, opacity?, stroke?, strokeWidth?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight?, cornerRadiusBottomLeft?, lineCap?, lineJoin?, miterLimit? } = {})`\" on docs/api/marks/bar.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/marks/bar.md#-editbarmark-target-blend-fill-opacity-stroke-strokewidth-cornerradius-cornerradiustopleft-cornerradiustopright-cornerradiusbottomright-cornerradiusbottomleft-linecap-linejoin-miterlimit-edit-bar-mark-:1",
-    "sha256": "505e43a79a1719a4b27f35b8e21bfe5d96165e8e1c9bb2995bbdc8996ec56f59",
+    "sha256": "c28a0ffe1561a5eb0d86ce7abe54081900511d4f5ac58e5471e41eac55cfc616",
     "mode": "contextual-fragment",
     "owner": "docs/api/marks/bar.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editBarMark({ target?, blend?, fill?, opacity?, stroke?, strokeWidth?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight?, cornerRadiusBottomLeft?, lineCap?, lineJoin?, miterLimit? })` {#edit-bar-mark}\" on docs/api/marks/bar.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1401,7 +1457,7 @@
   },
   {
     "id": "docs/api/marks/line-area.md#-editlinemark-target-missing-stroke-strokewidth-opacity-curve-tension-closed-linecap-linejoin-miterlimit-:1",
-    "sha256": "1555b357c670579ba2e102fd547039c7cde1b1c20d336049cdb32e2e45a9e54a",
+    "sha256": "3f6c6dc1091273a515d7659861ff51e83064054c2591ef25f50449b369087800",
     "mode": "contextual-fragment",
     "owner": "docs/api/marks/line-area.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editLineMark({ target?, missing?, stroke?, strokeWidth?, opacity?, curve?, tension?, closed?, lineCap?, lineJoin?, miterLimit? })`\" on docs/api/marks/line-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1422,7 +1478,7 @@
   },
   {
     "id": "docs/api/marks/line-area.md#-editareamark-target-fill-opacity-stroke-strokewidth-curve-missing-linecap-linejoin-miterlimit-:1",
-    "sha256": "da08b652ff7101ce72117cf3941f68e8b624bda03ba7c73879a2c52b9ce96d77",
+    "sha256": "1d24060f142e6c1573c7091b74f25ea3c76e57f0c8fb64adc34e1be65ae5a582",
     "mode": "contextual-fragment",
     "owner": "docs/api/marks/line-area.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editAreaMark({ target?, fill?, opacity?, stroke?, strokeWidth?, curve?, missing?, lineCap?, lineJoin?, miterLimit? })`\" on docs/api/marks/line-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1442,7 +1498,7 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editArcMark({ target?, innerRadius?, padAngle?, fill?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? })`\" on docs/api/marks/line-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/api/marks/point.md#-editpointmark-target-shape-fill-opacity-stroke-strokewidth-linecap-linejoin-miterlimit-:1",
+    "id": "docs/api/marks/point.md#-editpointmark-target-maxitems-shape-fill-opacity-stroke-strokewidth-linecap-linejoin-miterlimit-:1",
     "sha256": "8ce349070e5ca728fca6adcad4a8b85c91062df010aee15e458aeb33e26edf7f",
     "mode": "contextual-fragment",
     "owner": "docs/api/marks/point.md",
@@ -1478,7 +1534,7 @@
   },
   {
     "id": "docs/api/marks/rect.md#-createrectmark-id-data-missing-fill-opacity-stroke-strokewidth-cornerradius-cornerradiustopleft-cornerradiustopright-cornerradiusbottomright-cornerradiusbottomleft-linecap-linejoin-miterlimit-:2",
-    "sha256": "637d3e4bfb57d5cf96e3bf8cbec170c257f24ef294fa3986f0c556a0915447e4",
+    "sha256": "5751405103231906bcdbde837a9a948ba6916db043abdb78d39e46da77cf2b3f",
     "mode": "contextual-fragment",
     "owner": "docs/api/marks/rect.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createRectMark({ id?, data?, missing?, fill?, opacity?, stroke?, strokeWidth?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight?, cornerRadiusBottomLeft?, lineCap?, lineJoin?, miterLimit? } = {})`\" on docs/api/marks/rect.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1548,7 +1604,7 @@
   },
   {
     "id": "docs/api/marks/text.md#-encodetext-target-field-value-content-normalizeby-format-:1",
-    "sha256": "d6babdb52c96dd614fac0b286ca48aa7b4a07b2b0abee78b22ba42b2d74e2f17",
+    "sha256": "c7a1da8d925ea14fa9be83bc2d34cdc966c4f7eaa8f82b84372d50645e4c2d19",
     "mode": "contextual-fragment",
     "owner": "docs/api/marks/text.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeText({ target?, field?, value?, content?, normalizeBy?, format? })`\" on docs/api/marks/text.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1645,15 +1701,22 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Polar categories and legend order\" on docs/api/position/category-ordering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/api/position/category-ordering.md#-ordercategories-options-:2",
+    "sha256": "6d4b56988404b61dbc4415afe62a424b88d46a71099327d9802367d7868e1d75",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/position/category-ordering.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`orderCategories(options)`\" on docs/api/position/category-ordering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/api/position/histogram.md#at-a-glance:1",
-    "sha256": "c9dc6326f914c91d5bcefc05836b35ebba07a34d67fa9e0f2c422cd455ef3858",
+    "sha256": "02f4d165cd5c70213859b6fc3093c8853e1860c62618df93179284267ac6d95d",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/histogram.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"At a glance\" on docs/api/position/histogram.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/histogram.md#at-a-glance:2",
-    "sha256": "2278aba07cb43d540cd29ce9099cf65d488402c56958d2059d1acdedc9c288e8",
+    "sha256": "438c607790bda59f32bcc0f874b6d905d306098af40135e8a8172d7699f68f26",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/histogram.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"At a glance\" on docs/api/position/histogram.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1667,7 +1730,7 @@
   },
   {
     "id": "docs/api/position/offsets.md#at-a-glance:1",
-    "sha256": "9d4837501dccf5e0791cc576103de8516e4524792fc32707b00383e69c302d7d",
+    "sha256": "cbeb78e9a84793542bfc27d256858757919d96eb072c6035632ccca88c8c429f",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/offsets.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"At a glance\" on docs/api/position/offsets.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1681,84 +1744,84 @@
   },
   {
     "id": "docs/api/position/ordinal-bars.md#ordinal-bar-encodex-options-:1",
-    "sha256": "1e514a97fd5b733271cc37a39bca64a27b673e0a9f35bb1e2eed0b7ff02c197e",
+    "sha256": "be9e8d96a55f307b14063150056181df330008136e17c6e9072bb49259b2e938",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/ordinal-bars.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Ordinal bar `encodeX(options)`\" on docs/api/position/ordinal-bars.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/ordinal-bars.md#aggregate-ordinal-bar-encodey-options-:1",
-    "sha256": "e6a1ef8e3aa38daf2d98f7e980e63e0a5a55c3a36a49d698e3dbcf675a80b859",
+    "sha256": "2685ccc46dcdc83d87c9ec97ad86276b646da2de8ac6f973aab544cbe100b286",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/ordinal-bars.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Aggregate ordinal bar `encodeY(options)`\" on docs/api/position/ordinal-bars.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/ordinal-bars.md#aggregate-ordinal-bar-encodey-options-:2",
-    "sha256": "d7dd870e92ba97581042d98f88a5966b8d81dd950d6ed965b6bff500ce1462da",
+    "sha256": "b08df2481c2f72dde87443150037fcc7cf168640c95f9b1ace76ce763e30bed9",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/ordinal-bars.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Aggregate ordinal bar `encodeY(options)`\" on docs/api/position/ordinal-bars.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/ordinal-bars.md#temporal-and-horizontal-bars:1",
-    "sha256": "6da2d8a4868ba578b2fd4ce439da61ca0a2d96ae17ac130fee3023120efada55",
+    "sha256": "485afe61cbf05da808728a52d0daca76f8251cda881fd94acd401844a68d8e8e",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/ordinal-bars.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Temporal and horizontal bars\" on docs/api/position/ordinal-bars.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/quantitative.md#point-encodex-options-and-encodey-options-:1",
-    "sha256": "ef901b6e049e535b4724721bfdff91b773e6601a9a5fd2a37c765a221943c2d2",
+    "sha256": "4636c06891f2882af75da86f44c89dc9e21a99616ef3af322083b3a091a121bb",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/quantitative.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Point `encodeX(options)` and `encodeY(options)`\" on docs/api/position/quantitative.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/temporal.md#temporal-line-encodex-options-:1",
-    "sha256": "185a361c14a4cc36431491b83c36373578c87373f0ccdf4887193db286a6cce0",
+    "sha256": "0c32ee614a3bdc5e75343f57abd7ee4c49316f952baaa8883254bfb6d7df4667",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/temporal.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Temporal line `encodeX(options)`\" on docs/api/position/temporal.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/temporal.md#explicit-input-units:1",
-    "sha256": "1937a96572ba6d7461b4c7ad4cd9c80faf356b4ac6c84fa6cb844303128f874a",
+    "sha256": "5494b561afbeb21cde49ec14572066d8954fad1216c4b336f1c21087ebcb5042",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/temporal.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Explicit input units\" on docs/api/position/temporal.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/temporal.md#aggregate-line-encodey-options-:1",
-    "sha256": "826cd891c968c3251aee3f89a340567cac2672dc4f230b0606e383afa695bf2a",
+    "sha256": "7b144ae225de96d771a82fda9f8788f1fb85b718eeecf8bcba33e8c39f2d0768",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/temporal.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Aggregate line `encodeY(options)`\" on docs/api/position/temporal.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/temporal.md#aggregate-line-encodey-options-:2",
-    "sha256": "6fe518ff800fb8187109c2207ab3e5414a817ef56969c789f14748679ec2d8a5",
+    "sha256": "7cc608f75586d25534185bff39034180291cae4913635ad74312ff3c3d02dad0",
     "mode": "contextual-fragment",
     "owner": "docs/api/position/temporal.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Aggregate line `encodeY(options)`\" on docs/api/position/temporal.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position-encodings.md#polar-positions:1",
-    "sha256": "f9027faa8c6576bdfd149fd11c37c9047e85620043ca25a70f9a882e17c0ccd1",
+    "sha256": "ead71f46877ddb6dc1e24bb112b54e0ad66188f54f1bf42615f604df9f7dd28d",
     "mode": "contextual-fragment",
     "owner": "docs/api/position-encodings.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Polar positions\" on docs/api/position-encodings.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position-encodings.md#measured-radial-sectors:1",
-    "sha256": "6c6dfab259e113235b3a76a1b04e4438c40c942433e44c54e9da8edab0b5dcfb",
+    "sha256": "aedd7e222ce24a2eab7df3bd4813993a8629334ae6d7d9cffa2c803f3a2da83a",
     "mode": "contextual-fragment",
     "owner": "docs/api/position-encodings.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Measured radial sectors\" on docs/api/position-encodings.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position-encodings.md#rule-endpoints:1",
-    "sha256": "aa786fd1edfc6e2a6f649e33035760caa8bfea74d1a37a3a336fbef55352fe80",
+    "sha256": "62feb49a849d5b2aabe1d53ac719c57a51db6f950d843e858d40f414770a6943",
     "mode": "contextual-fragment",
     "owner": "docs/api/position-encodings.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Rule endpoints\" on docs/api/position-encodings.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1772,14 +1835,14 @@
   },
   {
     "id": "docs/api/regression.md#-createregression-options-:2",
-    "sha256": "ad8fdbda625aef02261cfeddcfe785d61b4b597433a33072bbbef2de1f94aa78",
+    "sha256": "89f742a9812861ba9aa97baf64963d2ab6b361e366e1197363224d38e0ba22b2",
     "mode": "contextual-fragment",
     "owner": "docs/api/regression.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createRegression(options?)`\" on docs/api/regression.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/regression.md#-createregression-options-:3",
-    "sha256": "45554c55ffdcbd3afc7bd74bf95f08c7d37f51f66cdcc69777fff1da6547eac0",
+    "sha256": "ef8f10da67acae65a15d3a05731f8c11ae8eca69dfa065ce42ee93ee4921f046",
     "mode": "contextual-fragment",
     "owner": "docs/api/regression.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createRegression(options?)`\" on docs/api/regression.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1884,14 +1947,14 @@
   },
   {
     "id": "docs/api/scales/continuous-color.md#named-palettes:1",
-    "sha256": "aad63d1328d17bd56d60264b2a356f9ceb2e87438f5e4023835e51ed93e26339",
+    "sha256": "97e5fd08fc72f3e99400c193b6f9ac8a8522fe7f97c12bf98f6b2b0ff1f2d9c3",
     "mode": "contextual-fragment",
     "owner": "docs/api/scales/continuous-color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Named palettes\" on docs/api/scales/continuous-color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/scales/continuous-color.md#continuous-point-and-aggregate-bar-color:1",
-    "sha256": "63b501449f5d4632733ddf874083db6bac7ce1d15d3007d12080dcf375790ac9",
+    "sha256": "7789d657d634e3bc9ceb7938ba2a3d0243b4cd00e4ddd8fa7a2b2ac4353a7329",
     "mode": "contextual-fragment",
     "owner": "docs/api/scales/continuous-color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous point and aggregate-bar color\" on docs/api/scales/continuous-color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1905,7 +1968,7 @@
   },
   {
     "id": "docs/api/scales/discretized-color.md#discretized-quantitative-color:1",
-    "sha256": "4e781558ed6c4b335c8926e96355e5d1ae2848330e8336800c601ddeb8286951",
+    "sha256": "1f947fd259a943110b3c667cd991feaf059d8acae072aa9822b5d9247c4b2091",
     "mode": "contextual-fragment",
     "owner": "docs/api/scales/discretized-color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Discretized quantitative color\" on docs/api/scales/discretized-color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1919,21 +1982,21 @@
   },
   {
     "id": "docs/api/scales/missing-values.md#missing-and-invalid-values:1",
-    "sha256": "edd9c11893433af6b9113e275ee26c1fca6a4e32efff25bc28051f01d327435c",
+    "sha256": "2b9301f142913822bd5bac3680ff0c7919298ddd0d91c31c4b5d99863e088b0d",
     "mode": "contextual-fragment",
     "owner": "docs/api/scales/missing-values.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Missing and invalid values\" on docs/api/scales/missing-values.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/scales/ordinal-and-dash.md#discrete-and-ordinal-scales:1",
-    "sha256": "aae41a541c73d5007918929aaa595bea5e8bd0872922eedc440778fbf4395e9f",
+    "sha256": "371652171539d26787917860002862fcf95124b794da3e487dfd4c10cf0b2f1f",
     "mode": "contextual-fragment",
     "owner": "docs/api/scales/ordinal-and-dash.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Discrete and ordinal scales\" on docs/api/scales/ordinal-and-dash.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/scales/ordinal-and-dash.md#stroke-dash-ranges:1",
-    "sha256": "0b0387c85819a7be36a2f0693c29a2b239be6311e5167c44482db4efe897c708",
+    "sha256": "3d45863943559498612ec58eaace7f388dfbb14bc86bfa0d93cef6866728fe1d",
     "mode": "contextual-fragment",
     "owner": "docs/api/scales/ordinal-and-dash.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Stroke-dash ranges\" on docs/api/scales/ordinal-and-dash.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1954,7 +2017,7 @@
   },
   {
     "id": "docs/api/scales.md#at-a-glance:3",
-    "sha256": "ac09cee098eeb3bd402419fcd7a97c44e06d61e686d4459dcd61621868624c0f",
+    "sha256": "e7a29d743a593e6c166d39066c0202a846cd99d2fc59e7972fc24045d4fa5825",
     "mode": "contextual-fragment",
     "owner": "docs/api/scales.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"At a glance\" on docs/api/scales.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1982,7 +2045,7 @@
   },
   {
     "id": "docs/api/scales.md#count-based-linear-domain-rounding:4",
-    "sha256": "33e4e1aa584c2546946f9e7435cc5b70d3ad8d1251fb1e8d50e28ca00df2e6d4",
+    "sha256": "c657d782818425e11e1873ff9a35d7964facc9a80e42f3ecc9d41c7617238eda",
     "mode": "contextual-fragment",
     "owner": "docs/api/scales.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Count-based linear domain rounding\" on docs/api/scales.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1996,49 +2059,49 @@
   },
   {
     "id": "docs/api/series/color.md#-encodecolor-options-:1",
-    "sha256": "7c2eed02d0c55018c0174a3be61e4db8547746138646eb50d71c479809601c5e",
+    "sha256": "dd68214e862e8627ec278607dbc7405f6fe7402ac5419a18bbf7aaf99d8e50c0",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeColor(options)`\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series/color.md#-encodecolor-options-:2",
-    "sha256": "542e6800254b06f13f9b76cdb8e16eb96189a4a0f1ae3224f9bf098d571fc541",
+    "sha256": "98c82440266e700df47a9762d8e156230fffe92930268ee7b76f521f4b0d9a12",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeColor(options)`\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series/color.md#-encodecolor-options-:3",
-    "sha256": "aad63d1328d17bd56d60264b2a356f9ceb2e87438f5e4023835e51ed93e26339",
+    "sha256": "97e5fd08fc72f3e99400c193b6f9ac8a8522fe7f97c12bf98f6b2b0ff1f2d9c3",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeColor(options)`\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series/color.md#-encodecolor-options-:4",
-    "sha256": "260ff86dd7c8d126e74ebf0d1659eef428386bd99b4c62553e8f2a3b50ec2fb7",
+    "sha256": "76c056e3d0f6958c859519ce00e055fc6fb6a4755cb02f2c61663002b8448737",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeColor(options)`\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series/color.md#-encodecolor-options-:5",
-    "sha256": "740e07bd4923c5aac3f1ab3c1181222b7346bbff310dd693254bbb86427b3ac4",
+    "sha256": "cde601d6006d35fb5c4846b1ee5f1cff04f6ecf074708add8479ec0bb6981255",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeColor(options)`\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series/color.md#-encodecolor-options-:6",
-    "sha256": "123d051ed0eb34e97c18f6f4f85154272decb5b2615233ee8194d47cdf6d2db5",
+    "sha256": "022b9c5b49a71bcfbb4da179d56f46cc62dd509038eb95c23a106ec8edbd058c",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeColor(options)`\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series/color.md#-encodecolor-options-:7",
-    "sha256": "ad1cc0ded0907ae94c9c441a7fc602359c759c29a389f5679b49afa055a3df55",
+    "sha256": "e03b50cc1e1b68cc671647585ae2d5e67a9a01bb4ab03bcfeb42a361397bbaad",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeColor(options)`\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2052,14 +2115,14 @@
   },
   {
     "id": "docs/api/series/color.md#continuous-aggregate-bar-color:1",
-    "sha256": "f3fc8e46dd86962d3b81fa38f1c95d3a474a6e5e5e696fe134857fd022c28b93",
+    "sha256": "0a2d51f2e37f5bab316e93a0dfaf8ffc2f91f0c82b774382d8fd1d19dd4f296f",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous aggregate-bar color\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series/color.md#continuous-aggregate-bar-color:2",
-    "sha256": "2638366bcc01938e006b8df49bf1b446de2b5cd41661ccb1cffadffc7c05a7f3",
+    "sha256": "b8c62807a966d37cce94edf4975080fc2ccc7051c4c3ff6df62bf3789323b3d2",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/color.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous aggregate-bar color\" on docs/api/series/color.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2073,21 +2136,21 @@
   },
   {
     "id": "docs/api/series/stroke-dash.md#-encodestrokedash-options-:1",
-    "sha256": "ed71d22a3ec82b2c7163418988ef67ae63dacd0374e486feec25c71022a2c871",
+    "sha256": "308a94a492c6b9c00a0c7d7568e8ef38c86f3f38b470672695769d58c69c5e1c",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/stroke-dash.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeStrokeDash(options)`\" on docs/api/series/stroke-dash.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series/stroke-dash.md#-encodestrokedash-options-:2",
-    "sha256": "c38e2366ccc15b30f4b7782e1c28bf72a09326b6b13bea3a1f87a917b38d0ed1",
+    "sha256": "5b3a160a68ae49e732d50368a3c30984daad974696d2fb719b30e47be3e69d25",
     "mode": "contextual-fragment",
     "owner": "docs/api/series/stroke-dash.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeStrokeDash(options)`\" on docs/api/series/stroke-dash.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/series-encodings.md#independent-series-identity:1",
-    "sha256": "fcaf10636db7e98bc54d33193e2daa8dd3dffd0cc12abec1986d7284a2a4715b",
+    "sha256": "551af3c8e696d87d7d290342d92cbbabd6f2573be35d4d4aeaba24c2c8788727",
     "mode": "contextual-fragment",
     "owner": "docs/api/series-encodings.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Independent series identity\" on docs/api/series-encodings.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2101,7 +2164,7 @@
   },
   {
     "id": "docs/api/titles.md#-createtitle-options-:1",
-    "sha256": "95f998ba188d7b14b3bead4c864639606ec42d64638d73e45af088c5d4185b24",
+    "sha256": "dbeeef5e74a7b7ec94b667d738ca3f1fff7f02f2f8b3c92b4bb81fef6f0f8238",
     "mode": "contextual-fragment",
     "owner": "docs/api/titles.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createTitle(options)`\" on docs/api/titles.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2177,6 +2240,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing\" on docs/api/violin-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/api/violin-plots.md#violins-side-by-side-by-a-series:1",
+    "sha256": "0e29f8c294b34261064591d753260bd55a57a6982943be4671c97c5e5d811348",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/violin-plots.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Violins side by side by a series\" on docs/api/violin-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/compatibility.md#entry-points:1",
     "sha256": "745651bfeb0f40bd7f51be70ef91733ac719f46e4170c2f94d33f729742a60e2",
     "mode": "contextual-fragment",
@@ -2206,7 +2276,7 @@
   },
   {
     "id": "docs/data-updates.md#revise-a-source-and-its-dependent-chart:1",
-    "sha256": "346467d64f1f059f4c3d34a5f5e40174c2fa78b7002f8226582f59a3bd7496d5",
+    "sha256": "d57c79469eca38f61aaab520ccb42e1b3b91325b5052cc8225541a5fdfaf37d0",
     "mode": "contextual-fragment",
     "owner": "docs/data-updates.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise a source and its dependent chart\" on docs/data-updates.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2226,11 +2296,53 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Save and restore snapshots\" on docs/data-updates.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/editing-charts.md#editing-a-chart:1",
+    "sha256": "ca9a94e9d4b92aa0a033477a71724d7c1d629e89f169eab4469e997191f25f4e",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing a Chart\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#name-a-target-when-the-chart-has-several-marks:1",
+    "sha256": "a83078e6a0b3fb2e041063860597ae8b053ab61e0dbbb1fcee75fc789f3bbc82",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Name a target when the chart has several marks\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#name-a-target-when-the-chart-has-several-marks:2",
+    "sha256": "af2eb25f9a9a5fee30a1cc382fe4cf17153f789656a2932c675e49467e54f0e5",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Name a target when the chart has several marks\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#layout-on-a-fixed-canvas:1",
+    "sha256": "92b3159c2a09d2ea622a814100850143f546900aed7e81967c88cf0fa3a285bd",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Layout on a fixed Canvas\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#when-a-call-is-rejected:1",
+    "sha256": "cba2558428e7ea5ac19d40225d9d456af49f39f805a83e4e079e5b3ca4b9a593",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"When a call is rejected\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/errors-and-recovery.md#recover-without-losing-the-previous-chart:1",
     "sha256": "d2d1d3d7a80ca7b3cf83d8d8c9ead0dfd56d2e88450955745f5ed59679e3a067",
     "mode": "contextual-fragment",
     "owner": "docs/errors-and-recovery.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Recover without losing the previous chart\" on docs/errors-and-recovery.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/errors-and-recovery.md#layout-details:1",
+    "sha256": "c1652811c65472b3de72698f80eaecebfdd3e21e54c4401e674b4e0f0ed015f7",
+    "mode": "contextual-fragment",
+    "owner": "docs/errors-and-recovery.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Layout details\" on docs/errors-and-recovery.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/action-authoring.md#register-the-implementation:1",
@@ -2262,77 +2374,77 @@
   },
   {
     "id": "docs/extension/primitives.md#-editsemantic-property-value-remove-:1",
-    "sha256": "8756376774c7eecb1fd5cb071b10051a3747743fe2937d661b6906e83b105ca1",
+    "sha256": "47796bf832a1ebc620864553b66bc4988bfd2a7e68835308f03e26f45772c719",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editSemantic({ property, value | remove })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-editsemantic-property-value-remove-:2",
-    "sha256": "27bec8517a62e88c60718ede8856b0d4c88934d2ceb699872ef11a9a704afacd",
+    "sha256": "a601ea273c1f72e3ac4f152c11fcd89218ccc4bbe3cc274c8227574fc6a17d37",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editSemantic({ property, value | remove })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-creategraphics-id-type-length-parent-before-after-:1",
-    "sha256": "bfdda32e1c7a76447227fa51f5da23a1fba7fd9100c79c89ebc5d004f8700a04",
+    "sha256": "a7b26eb8d4c79473067e19fdcffb1637584be63f9eaf2a0add0148515689e736",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGraphics({ id, type, length?, parent?, before?, after? })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-creategraphics-id-type-length-parent-before-after-:2",
-    "sha256": "d25ab8dff999d73d4a32ea58a05d7f4c3dfc7935f1fda6543006aa393c764583",
+    "sha256": "79270fc27fa766ef9427dba7e712a69de7ad21150dfe405041659bf73713932f",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGraphics({ id, type, length?, parent?, before?, after? })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-creategraphics-id-type-length-parent-before-after-:3",
-    "sha256": "59a30c5ab6cad198107d4cdd0f55096d8d5bd6dbc7049584f6d6400d379cc55a",
+    "sha256": "ca1f0438eae885e25bfba6e10e9e378b900a06b08bf37c5b6a8b0fc83839726e",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGraphics({ id, type, length?, parent?, before?, after? })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-creategraphics-id-type-length-parent-before-after-:4",
-    "sha256": "0539f557f16cc1cf8efced1f06b533a3f7b6aa92900740435e4556f1b94e21ce",
+    "sha256": "3497719efbd98e512878bbf735dccff2764779c16b45e3b9bc53d254139f1e50",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGraphics({ id, type, length?, parent?, before?, after? })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-creategraphics-id-type-length-parent-before-after-:5",
-    "sha256": "8eb84bb2f75f11f1b96fd8ce4c217dbffb62cd285aac815165ba3740b91366a9",
+    "sha256": "b6fd79ad1567f5b2c119f97f8354b2947d1673f48c3b64db662773566b69dbe4",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGraphics({ id, type, length?, parent?, before?, after? })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-creategraphics-id-type-length-parent-before-after-:6",
-    "sha256": "850a047ad3830b7ce56dd6722332b019c31364c919a71bc882990e2725cdf131",
+    "sha256": "19a069c3ac54dcbb2c1342eaab40de5d3c874e7d3705e4a5f425d91e0a2d28b6",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createGraphics({ id, type, length?, parent?, before?, after? })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-editgraphics-target-property-value-remove-:1",
-    "sha256": "c0f30c56307fb8fad97837c71e31821c7ef7c03ff11410afeaad50f2627a5135",
+    "sha256": "5ec249e0d23c981db9ed7dd06ae2ed59e87bcc05b323bc1ab6e840569e3361ad",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editGraphics({ target, property, value | remove })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#-editgraphics-target-property-value-remove-:2",
-    "sha256": "82ef5659e48f7ad895acb9d15d7abcd0c667f9d98e2af6fab2a7d906da238111",
+    "sha256": "d09a7dcfeba72444e579173ce712a94dcd104961a8733381b7fa32b41975c8eb",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`editGraphics({ target, property, value | remove })`\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/extension/primitives.md#scale-materialization:1",
-    "sha256": "16ba5aa82585149d337b27f9bcd4f80718073a8293d9b2a4b4eaf019be49329b",
+    "sha256": "ef3fe50856a4a704046ad92a5eb9b66b495cdcd63aac5615fcf14c7f2ea80b84",
     "mode": "contextual-fragment",
     "owner": "docs/extension/primitives.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Scale materialization\" on docs/extension/primitives.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2352,15 +2464,8 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Loading in browsers\" on docs/fonts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/getting-started.md#2-build-the-program:1",
-    "sha256": "14c0501a8cb73d808b9181331de8af8c740e9f883a091eb4773cf4641258f47e",
-    "mode": "contextual-fragment",
-    "owner": "docs/getting-started.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"2. Build the program\" on docs/getting-started.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
     "id": "docs/inspection.md#program-inspection:1",
-    "sha256": "6d15d17be58f7519df13460ccab8f2b86b1ebf998cdd4540f0cb4088d45b22e8",
+    "sha256": "aa5dfbb4c10e7e12e9ee08e20f5e161c849586dc2cd448a4253d7552accd2e0d",
     "mode": "contextual-fragment",
     "owner": "docs/inspection.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Program Inspection\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2394,8 +2499,36 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Inspect concrete results\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/inspection.md#preflight-an-action:2",
+    "sha256": "db7b025127e1823ba5b467d5a9086912c2cf7e8ce5bd308c186f5fa9d46da0b7",
+    "mode": "contextual-fragment",
+    "owner": "docs/inspection.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Preflight an action\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/inspection.md#list-the-plots-of-a-program:1",
+    "sha256": "268e056b12c37c146b2e9feb38b56cf92437ba695403afea403071a3f9dc6c60",
+    "mode": "contextual-fragment",
+    "owner": "docs/inspection.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"List the plots of a program\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/inspection.md#compare-chart-meaning:1",
+    "sha256": "b4c9d8671c9d743b527e92dbfb60cd1f48813a0acba0c6cf2ac49f3ff973c38b",
+    "mode": "contextual-fragment",
+    "owner": "docs/inspection.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Compare chart meaning\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/inspection.md#list-every-resource-with-its-editor:1",
+    "sha256": "bae7a1930e3e1357bb8781da3f34ce810af72201217931c7bd5becf537baff1e",
+    "mode": "contextual-fragment",
+    "owner": "docs/inspection.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"List every resource with its editor\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/llm-authoring.md#complete-program-bootstrap:1",
-    "sha256": "12bfc0108a7e58210c7379bc1ddda5835feeb9be0a6084d533732258fcd8bfad",
+    "sha256": "c1800c6d8efe5c91fc7ac9c2528c59833fd8e551352d6b87412a65afe576c0ce",
     "mode": "contextual-fragment",
     "owner": "docs/llm-authoring.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete program bootstrap\" on docs/llm-authoring.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2422,11 +2555,32 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Renderer selection\" on docs/llm-authoring.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/llm-authoring.md#editing-an-existing-program:1",
+    "sha256": "111353ee2feeb37025edc15e68e1fc73a6d7870ed285c47c1ed328360b1ac89b",
+    "mode": "contextual-fragment",
+    "owner": "docs/llm-authoring.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing an existing program\" on docs/llm-authoring.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/llm-authoring.md#recovering-from-a-refused-call:1",
+    "sha256": "84da728e72c01cd4682b0ee45ccda8696449dd0019600cde51e1b8b2e34ba4cb",
+    "mode": "contextual-fragment",
+    "owner": "docs/llm-authoring.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Recovering from a refused call\" on docs/llm-authoring.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/mcp.md#one-tool-workflow:1",
-    "sha256": "de164ebcbfd544edff53e2fda6c858b4b70018897db6f601613cd0bffb21437f",
+    "sha256": "fff32ce7851406b9baf313b1964e722f3aea8c6d7ed4e1160526c5a1184cf7ba",
     "mode": "contextual-fragment",
     "owner": "docs/mcp.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"One-tool workflow\" on docs/mcp.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/mcp.md#revision-requests:1",
+    "sha256": "769518bb756da56581353a4013e5ae09c801255f2f478b8b8b167ca56741ce5c",
+    "mode": "contextual-fragment",
+    "owner": "docs/mcp.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revision requests\" on docs/mcp.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/performance.md#measure-authoring-and-rendering-separately:1",
@@ -2437,14 +2591,14 @@
   },
   {
     "id": "docs/recipes/heatmap.md#raw-row-binned-flow:1",
-    "sha256": "1f748d28f89e6e0e9c8d3d4bbc23ea23a5cb163d2db93039b23ccb75ea1bb835",
+    "sha256": "fa6390a638a99428fca669c467348cd7cb015a689cd932a3fc968b3dce3da556",
     "mode": "contextual-fragment",
     "owner": "docs/recipes/heatmap.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Raw-row binned flow\" on docs/recipes/heatmap.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/recipes/heatmap.md#the-library-infers:1",
-    "sha256": "603fdd14c286138eae03766e891c02a378ddbf0fbf9067c4808b9e3b51f14061",
+    "sha256": "c1f7fab3688ea2af575cf7b38e9dce09984001ce6889e83937360bc60b9d5e71",
     "mode": "contextual-fragment",
     "owner": "docs/recipes/heatmap.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"The library infers\" on docs/recipes/heatmap.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2464,50 +2618,36 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete browser pattern\" on docs/responsive-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/troubleshooting.md#a-legend-needs-more-margin:1",
-    "sha256": "2bcbde6bdd391fc873087ece16b9b8bba6d8631caac8d8230ef1cfe08be130b2",
-    "mode": "contextual-fragment",
-    "owner": "docs/troubleshooting.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A legend needs more margin\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
-    "id": "docs/troubleshooting.md#a-legend-needs-more-margin:2",
-    "sha256": "ef863f8ac95a8d538c3691d3bceb6fa4cf92f7e9f2b69a8d1df3b5d251a3a993",
-    "mode": "contextual-fragment",
-    "owner": "docs/troubleshooting.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A legend needs more margin\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
     "id": "docs/troubleshooting.md#a-target-cannot-be-inferred:1",
-    "sha256": "8cb3158fda9fcb6ef5acc607aa63bc1e0818661af5c0350a5b2cb6e7206abaa0",
+    "sha256": "747fe180aaef0440de90c63d811800378595c0afb85cdfc483a960b9aebb749c",
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A target cannot be inferred\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/troubleshooting.md#a-scale-cannot-be-shared:1",
-    "sha256": "5f30bc0477512f5f10ac2855ad9fc89a9694e1980c64a29e25f759a417b4a59d",
+    "sha256": "0aad9b006b406a7e55879c47a685736ecd7b38e895c9dc028af789e22a8a5555",
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A scale cannot be shared\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/troubleshooting.md#an-explicit-domain-omits-data:1",
-    "sha256": "b67a7e219e8cca6feb71eea1b395c0dbf24d4eba9a039767c9f1408ae9ea432b",
+    "sha256": "9c8adefb15fc48c921db0ca4bf1a6b55f7522470ed29454285a0e1a74a878fed",
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"An explicit domain omits data\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/troubleshooting.md#-createdata-rejects-the-dataset:1",
-    "sha256": "3029584b74f5dedc1e7cececf3b432849f2a42b9c511fe6a98d342af09a6bbe4",
+    "sha256": "e3c9714663d893a4eec0ec630f40107b4bb9d065e03336faabbc63d97555c6d2",
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createData()` rejects the dataset\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/troubleshooting.md#temporal-values-cannot-be-parsed:1",
-    "sha256": "12aeb7d9afc98d60eb8b47cc84fbe86bc58877b9e6366a22ba68062080f4c7db",
+    "sha256": "f223e70b69feb297e5b8f56ff241b7a8207ae01e1c085b20d2248a5a42a002ca",
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Temporal values cannot be parsed\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2521,7 +2661,7 @@
   },
   {
     "id": "docs/troubleshooting.md#a-facet-or-composition-cannot-share-a-resource:1",
-    "sha256": "b41b982f3f3ee05e0e227bf43f2332290d79c022a91d76905422798cf9024c08",
+    "sha256": "5b0c74c80cb7254355849790bc1d5ec8ea9def33b03ab1fb0bd65ae0bb98000e",
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A facet or composition cannot share a resource\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2541,22 +2681,43 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Node PNG or PDF export is unavailable in the browser\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/troubleshooting.md#inspect-the-program:1",
-    "sha256": "57baccf672a5dd1e6e36fe99df9100fe385372296c93d0431f683e710b14fb70",
+    "id": "docs/troubleshooting.md#a-guide-does-not-fit-the-margins:1",
+    "sha256": "0d3d3853fcb8c9879fcc7a122582e62b2f0b55b7334e1bab42f725396e5495ef",
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Inspect the program\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A guide does not fit the margins\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/troubleshooting.md#inspect-the-program:2",
-    "sha256": "53b20da32abc45b4ea252ef96183217a357ebf0f54798da766b97aa08acb1846",
+    "id": "docs/troubleshooting.md#a-guide-does-not-fit-the-margins:2",
+    "sha256": "17a36804bd68a794a3ef2cb480e431e2a64a1b0738023632e08c940ca0d143b3",
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Inspect the program\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A guide does not fit the margins\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/troubleshooting.md#a-guide-does-not-fit-the-margins:3",
+    "sha256": "367d9c5040f5a02343f190a2bbd72fcc075f150f3c82d10c51f31b2d87cbeaad",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A guide does not fit the margins\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/troubleshooting.md#the-chart-is-larger-than-the-size-i-asked-for:1",
+    "sha256": "04ab13180eb90f009aae8989abdd84c0740995f862753ef776476f62e6cb3a0e",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"The chart is larger than the size I asked for\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/troubleshooting.md#labels-are-missing-or-a-title-has-more-lines-than-i-wrote:1",
+    "sha256": "154e72507398c37340dc4c6cb0ab844798812a56eee6715784a900b9f2ba83de",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Labels are missing or a title has more lines than I wrote\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/area-layout.md#choose-bounds-and-orientation:1",
-    "sha256": "01822313970f189c19b1096e5dfca81c3394b03c66d0f3a99e5cfd8845c7c101",
+    "sha256": "6912d896ecb50b2c3fc5e43f20ee2fd565fe9dd6e56dab6434ffdfbbe2fbb116",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/area-layout.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Choose bounds and orientation\" on docs/tutorials/area-layout.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2569,18 +2730,18 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Separate series identity, placement, and color\" on docs/tutorials/area-layout.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/tutorials/density-area.md#complete-density-facade:1",
-    "sha256": "d266b1a239cf6fd0e7b8e33db14c7c0570e7094d411900e32f83bf55a7dac421",
-    "mode": "contextual-fragment",
-    "owner": "docs/tutorials/density-area.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete density facade\" on docs/tutorials/density-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
     "id": "docs/tutorials/density-area.md#move-and-wrap-the-title:1",
-    "sha256": "a16700a26d759f1f8058fd2a58cb393a7aaf69a0de14172b7cbe7f37e6e2a67f",
+    "sha256": "b2845ccfcb1b3f58f285c4837e9f8a2b67e87d03890974a4fb5e9a37c92f0323",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/density-area.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Move and wrap the title\" on docs/tutorials/density-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/tutorials/density-area.md#complete-density-plot:1",
+    "sha256": "e27f52152fc349a9b943c28e3920b5043d76aa2068df91346d3238e2fb7479f8",
+    "mode": "contextual-fragment",
+    "owner": "docs/tutorials/density-area.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete density plot\" on docs/tutorials/density-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/ecdf.md#reuse-the-derived-rows:1",
@@ -2597,7 +2758,7 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise the statistical source\" on docs/tutorials/ecdf.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/tutorials/endpoint-plots.md#dot-lollipop-and-dumbbell-plots:2",
+    "id": "docs/tutorials/endpoint-plots.md#a-small-worked-example:2",
     "sha256": "b28fe404b8e6c7661b139006348b0015cc4b476dc8ed587136336834c88628db",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/endpoint-plots.md",
@@ -2605,10 +2766,10 @@
   },
   {
     "id": "docs/tutorials/error-band.md#horizontal-bands-and-boundaries:1",
-    "sha256": "0da9d4d960be1d0c4863d49b31f22b1b61b6fe2ecb8a522df82758070c9287e5",
+    "sha256": "6f36cb1f1dda576e5776521bbe7053af9058e0d989a577abe1a4df7b5c5a246e",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/error-band.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Horizontal bands and boundaries\" on docs/tutorials/error-band.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+    "reason": "Continuation of the tutorial's complete program: it reuses the gapminder rows that program fetched. The same horizontal createErrorBand call over the repository Gapminder rows was run during review and completes."
   },
   {
     "id": "docs/tutorials/error-bar.md#add-intervals-to-an-existing-layer:1",
@@ -2619,38 +2780,38 @@
   },
   {
     "id": "docs/tutorials/grouped-bar.md#width-spacing-and-reassignment:1",
-    "sha256": "7a77387de41f26088f406993291c4f3f72fb5453d4fe580f0a2b53956ff50595",
+    "sha256": "a7848eb129f6262fd406b2c4d2c6ec1470dae3f69fb351cb275473010c3d1115",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/grouped-bar.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Width, spacing, and reassignment\" on docs/tutorials/grouped-bar.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/grouped-bar.md#width-spacing-and-reassignment:2",
-    "sha256": "a35b57a6a9864decc7052ba7f6151d3fde03f53b77337f5376947ff2d09df2d0",
+    "sha256": "8fbe8a3ced525793979bb9b9388a9d8d29bb97e731c9a1ff6751c19e891d7c48",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/grouped-bar.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Width, spacing, and reassignment\" on docs/tutorials/grouped-bar.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/grouped-bar.md#width-spacing-and-reassignment:3",
-    "sha256": "72620ac09e7ae3978d7cfaffe2614e00a5619fceabe64b7c201a6f05fd6664fe",
+    "sha256": "d3e29a8145881af570d56141ac024710a54ef536e2d33463589fbea3e438b3f9",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/grouped-bar.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Width, spacing, and reassignment\" on docs/tutorials/grouped-bar.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+    "reason": "Continuation of the tutorial's grouped bar program. Switching the existing sex grouping to layout stack on the repository jobs rows was run during review and completes; the former job grouping failed because 255 legend entries cannot fit the margin."
+  },
+  {
+    "id": "docs/tutorials/grouped-bar.md#sort-and-redraw:1",
+    "sha256": "61701e7830f4d794d45a5f4a01d0665b1380dd9d50d844cdedffff0c39e5e29d",
+    "mode": "contextual-fragment",
+    "owner": "docs/tutorials/grouped-bar.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Sort and redraw\" on docs/tutorials/grouped-bar.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/histogram.md#what-the-actions-establish:1",
-    "sha256": "ff57ae831714e6ae1e298cceeabb61fe9bf1bdab47604a77382b031d149b750e",
+    "sha256": "891d34bd677d3ceaebf44a3d509f0108a4a651fff7b14dcc0c8da0e27ac5d361",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/histogram.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"What the actions establish\" on docs/tutorials/histogram.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
-    "id": "docs/tutorials/horizon.md#complete-horizon-facade:1",
-    "sha256": "b3c70cf461e5e41185acf7fc6f76036aabced14f1b694cfbef16ce457c13972d",
-    "mode": "contextual-fragment",
-    "owner": "docs/tutorials/horizon.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete Horizon facade\" on docs/tutorials/horizon.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/horizon.md#revise-without-mutation:1",
@@ -2658,6 +2819,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/horizon.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise without mutation\" on docs/tutorials/horizon.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/tutorials/horizon.md#complete-horizon-plot:1",
+    "sha256": "923fd10a366766a383af576aa139e1deacce0a46f2f9205104f4569f5f220d71",
+    "mode": "contextual-fragment",
+    "owner": "docs/tutorials/horizon.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete Horizon plot\" on docs/tutorials/horizon.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/line-chart.md#change-the-curve:1",
@@ -2689,21 +2857,21 @@
   },
   {
     "id": "docs/tutorials/mark-selection.md#highlight-grouped-maximum-points:1",
-    "sha256": "58c6087b3d3ad6776ec87b17bcc8c302070c1478bad8166fda19f0ae8fc370b5",
+    "sha256": "ef27c1d0b29b2df5a193f8da332e1763846da71fe092bfa871571e809a8df5ea",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/mark-selection.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Highlight grouped maximum points\" on docs/tutorials/mark-selection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/mark-selection.md#select-a-complete-histogram-stack:1",
-    "sha256": "dd67fe0f7c2d4ce4a428dfa7472cad7f064740146c06837d73ed99d6e16d0870",
+    "sha256": "54b8e0fcad2daf358e13063fd171df5099fcf0ac7092bc8418c5b10efc416d94",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/mark-selection.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Select a complete histogram stack\" on docs/tutorials/mark-selection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/mark-selection.md#highlight-one-line-series:1",
-    "sha256": "90abe71281643ea76bb3cde0a84cc95bc5e9d7e54867ba9c07d974d1c87c1fbc",
+    "sha256": "12eea2c3c6767b59677c09444b20d3e0682a7c8babee243b7f53de45be0edb00",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/mark-selection.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Highlight one line series\" on docs/tutorials/mark-selection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2717,7 +2885,7 @@
   },
   {
     "id": "docs/tutorials/polar-arcs.md#complete-pie-and-donut-plots:1",
-    "sha256": "7e01fa809c4c633cdbe961c2fbafc324a47f3312b3c408e05c766063e30bd4ca",
+    "sha256": "3a313ceb0c66eaf07a854f14fa77dde338b259ea02f5af1f1b8b795ef6226312",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete pie and donut plots\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2731,28 +2899,28 @@
   },
   {
     "id": "docs/tutorials/polar-arcs.md#sum-a-field-into-weighted-sectors:1",
-    "sha256": "74c92d34153d9bbb53f56bf04b1fdf98e03b9805a49840c14c1880c7c9c07d5d",
+    "sha256": "b8cfe8133e1f25f700397ea5ecd0017e061e1bc9a2cda982a33ed8dfe6075e40",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Sum a field into weighted sectors\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/polar-arcs.md#measured-rose-and-radial-bar-plots:1",
-    "sha256": "6e3c851f312294b15e927377472de31ea6ef7ba5d74044b7ddeaf87325d83dcd",
+    "sha256": "c6d72b1a47e72767578f74bf4cc52f37a3ded0edf055390b61be820a6425d76e",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Measured rose and radial bar plots\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/polar-arcs.md#rose-overlays:1",
-    "sha256": "c4bd611a253df759ea07f9688be8c5ce71d0f711ea4fbca07d363e2c5e5e6355",
+    "sha256": "6682965bf33a0f3af9261717c55d89348395eda46559289b99bdc7d622a17f61",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Rose overlays\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/polar-arcs.md#radial-bars:1",
-    "sha256": "c91d3547d8f4d7d5c16bfe67915226d843289af2182980d55c76e11928c8514d",
+    "sha256": "8c11778192992afd0cf305907bd0255f76a51d8dfcb9125427bfe32a0a512afe",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Radial bars\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2766,7 +2934,7 @@
   },
   {
     "id": "docs/tutorials/polar-lines.md#closed-radar-paths:1",
-    "sha256": "c1b197198be68eb63e4b199c406fcadb307ceac73017ab0d5a4080f526915da0",
+    "sha256": "0d770d5de5592711d436fe6c035e28fe9ea1e5f0ab5b05c26f5028febe892201",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-lines.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Closed radar paths\" on docs/tutorials/polar-lines.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2787,42 +2955,42 @@
   },
   {
     "id": "docs/tutorials/polar-points.md#add-polar-guides:1",
-    "sha256": "8e3847da674503fe0966963782489a3dae11a6c14feba4ca8da83232ddcd0f95",
+    "sha256": "c9391706bff3de95fbffa9477f1fd73c11e5eebc3dd24fc6a8ddb2aeb4de03ab",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-points.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Add Polar guides\" on docs/tutorials/polar-points.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/scatterplot.md#reassign-encodings:1",
-    "sha256": "d479cae27627883d52ce92992684fdfd8b8005e1356d6c904da85a548287edb6",
+    "sha256": "8e81bd7fcb5cc794b2b4562fda287f6b676613d71700a621293ac3655ae48a4c",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Reassign encodings\" on docs/tutorials/scatterplot.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+    "reason": "Alternative program over the tutorial's loaded cars rows. Run during review with the repository cars rows that have every reassigned field; the explicit margins leave room for both axis titles, which the former 30-pixel margin did not."
   },
   {
     "id": "docs/tutorials/scatterplot.md#continuous-appearance-variants:1",
-    "sha256": "845e195147b059ba48dd27f0b4a096cb7d95cfd92cc2e549e0117b830955b9e2",
+    "sha256": "9bbd1356a16de966a23e2a82703f590eb08a5043f64d6ab54a644cb076510b83",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous appearance variants\" on docs/tutorials/scatterplot.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/scatterplot.md#continuous-appearance-variants:2",
-    "sha256": "47302f198db4f8be70915239dd9eb099931880783ea19473853b67fe139f3b76",
+    "sha256": "b72d0bcaabe9e7c3c75373dbd7b6d47cb41bfecfd17b8474cb46eb69ec48c8be",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous appearance variants\" on docs/tutorials/scatterplot.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/supported-features.md#individual-display-text:1",
-    "sha256": "2e63f1268c8ae5ac99066216941b7530df934bdddd273074b8e00bc39cc29843",
+    "sha256": "43a814843e89632bca129ba53cbb9ea073c83e25935fc26a0ff8c92dafb49e6e",
     "mode": "contextual-fragment",
     "owner": "docs/supported-features.md",
     "reason": "Requires an existing parallel-coordinate program with a categorical region axis and target plot. This display-text API fragment does not supply chart construction or input data."
   },
   {
     "id": "docs/supported-features.md#individual-display-text:2",
-    "sha256": "bf307af64367c1fa97941c370fa1189c75a6caace72f3551454d6e2030394a62",
+    "sha256": "69c1b40a7dec438b0edfa36d7d7e5ea318915efb445db792ae7572155eedffda",
     "mode": "contextual-fragment",
     "owner": "docs/supported-features.md",
     "reason": "Requires an existing labels text mark whose items retain region and sales fields. This edit fragment illustrates semantic item identity without supplying the source chart or label creation."
@@ -2882,5 +3050,145 @@
     "mode": "contextual-fragment",
     "owner": "docs/api/interaction.md",
     "reason": "This browser continuation requires the prepared points program, picked selection and mounted Canvas named in the text. Native browser brush and lasso execution with actual rendering and captured pointers is verified at DPR 1 and 2 in interaction-region.browser.js."
+  },
+  {
+    "id": "docs/api/interaction.md#prepare-assets-before-committing:1",
+    "sha256": "3cf82b6785d31dadcf7855d52345ae805e62a390973325d19cf268bc848ba096",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/interaction.md",
+    "reason": "Requires the retained-image program, Canvas context and explicit interactionBindings supplied in the text. The exact fragment is executed with real browser image bytes for committed commands and pointer previews in test/browser/interaction-session.browser.js. Authentic graph frame preparation and matching preview/frame assets are additionally verified by the public current-graph drag browser and installed consumers."
+  },
+  {
+    "id": "docs/api/interaction.md#prepare-edits-before-replacing-the-program:1",
+    "sha256": "d2ba963d0e1da08724959b45ef21d2bdb2a21c685e1a8f64307cb695cea5ce1d",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/interaction.md",
+    "reason": "Requires the explicitly named graph, layout and network plot. The exact fragment is executed by the native-update browser regression before real worker supersession and disposal checks."
+  },
+  {
+    "id": "docs/api/interaction.md#observe-the-mounted-surface-size:1",
+    "sha256": "49988ce70c7af967223aa4d7a3464202cece9489de63334112d603fc7599ec99",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/interaction.md",
+    "reason": "Requires a rendered Full program and DOM element. The exact fragment is executed with a native browser ResizeObserver at DPR 2 in interaction-session.browser.js, including accepted Canvas/SVG parity and disconnect cleanup."
+  },
+  {
+    "id": "docs/api/animation.md#render-the-same-frame:1",
+    "sha256": "26a9f09fb97fb8488b209de42d800aa60d449631d334c1eeb6d207517fbbfaf3",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/animation.md",
+    "reason": "This Node continuation uses frames prepared by the first complete example and requires the optional native Canvas backend. The same renderer calls and frames are covered by the animation installed consumer and four-backend tests."
+  },
+  {
+    "id": "docs/api/animation.md#play-with-an-explicit-clock:1",
+    "sha256": "ca79a2c86c14397f823ca1702a66c95996d919157c7e5d3e9aabb0c9350f91bd",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/animation.md",
+    "reason": "This browser continuation uses restored from the first complete example and a host Canvas element. The host explicitly supplies requestAnimationFrame and performance.now; controller behavior is verified by the public player tests."
+  },
+  {
+    "id": "docs/api/edge-routes.md#explicit-bounded-execution:1",
+    "sha256": "d85555f9cf121e477af3b9829296037226c8cc51b02fb9374f770de6a3120760",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/edge-routes.md",
+    "reason": "The host fragment needs the caller-owned graph g and layout l plus the separately served ES module worker. Its exact code is checked in the installed bounded-route browser qualification."
+  },
+  {
+    "id": "docs/api/edge-routes.md#explicit-bounded-execution:2",
+    "sha256": "6ee07b3b6e36d419a09aca519c1af4275b08366844e0bb814c683e343b3f0a38",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/edge-routes.md",
+    "reason": "This complete worker module runs in a separate Worker global and produces a completion packet rather than a ChartProgram. Its exact code is checked with the accompanying installed host fragment in browser qualification."
+  },
+  {
+    "id": "docs/api/edge-routes.md#-applygraphedgeroutesupdate-:1",
+    "sha256": "83606946cf46a38db488fe24d77edb15f749c2db8f9a71de11dc019ee70052ae",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/edge-routes.md",
+    "reason": "The fragment needs a completed Full program with version 2 routes, the caller-owned layout l and a served route executor worker. Its exact code is executed from this heading in the installed native-route browser qualification."
+  },
+  {
+    "id": "docs/api/live.md#build-an-interactive-chart:1",
+    "sha256": "2bd55af7af0aa520d6538996f8af62949422f54794e2fe1402cfb5c80ee8a84f",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/live.md",
+    "reason": "Browser-only live chart fragment. It needs a DOM canvas element and pointer events, which Node cannot provide; the same chain, tooltip, hover and brush behavior is executed against a recorded document surface in test/unit/live/live-chart.test.js."
+  },
+  {
+    "id": "docs/api/live.md#data-and-change:1",
+    "sha256": "7968785ae851eb84a93d4b7d6de314779251f1d8f46183ac2e72c69306d44a86",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/live.md",
+    "reason": "Contextual continuation of the live scatter example. It needs that attached live chart, a second live chart named other, and browser animation frames; setData, animateTo, linkTo and save are executed in test/unit/live/live-chart.test.js."
+  },
+  {
+    "id": "docs/getting-started.md#4-change-the-chart:1",
+    "sha256": "387a0ec6e51be56a5b8e11ec85254e98f671e2d73fdbf2b6c6480eea8908c01a",
+    "mode": "contextual-fragment",
+    "owner": "docs/getting-started.md",
+    "reason": "Continuation of the executable step 2 program: it needs that program and its canvas. The same editPointMark call on the same chart and its trace operations are asserted in test/docs/getting-started.test.js."
+  },
+  {
+    "id": "docs/getting-started.md#5-save-it-as-an-image:1",
+    "sha256": "40741da14eb4086ef3bb313c0a2d27a4671ef90a6b40d48e7955e3863e9f1026",
+    "mode": "contextual-fragment",
+    "owner": "docs/getting-started.md",
+    "reason": "Browser continuation of step 4 that needs the edited chart, a DOM document and object URLs to trigger a download; renderToSVG on the same program is asserted in test/docs/getting-started.test.js."
+  },
+  {
+    "id": "docs/getting-started.md#5-save-it-as-an-image:2",
+    "sha256": "91fc69f1a59dd97874b54c5cf11310adf83863b8386556e7eaa1f125f237eb9c",
+    "mode": "contextual-fragment",
+    "owner": "docs/getting-started.md",
+    "reason": "Complete Node.js script that reads public/cars.json from the project created in step 1 and writes cars.png with the optional native Canvas peer; the same program renders to PNG in the documentation image generator."
+  },
+  {
+    "id": "docs/getting-started.md#4-change-the-chart:2",
+    "sha256": "9db09932fb11635c1c232d8f28e8075893923dd8d8f85c439ce69dd810a1a216",
+    "mode": "contextual-fragment",
+    "owner": "docs/getting-started.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"4. Change the chart\" on docs/getting-started.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/graphs.md#run-inference-in-a-browser-worker:1",
+    "sha256": "76b1757fe88f5c7ab1b6f2400feb0ef336e3b39b33eb5f347e08f3eca86588c9",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/graphs.md",
+    "reason": "Worker support file, not a page module. Its source is examples/graph-inference/browser-worker.js with the public ggaction/graph import, and the graph-inference-browser-worker case bundles and runs it in a module Worker in Chromium."
+  },
+  {
+    "id": "docs/editing-charts.md#compositions-of-charts:1",
+    "sha256": "62494e22b8e3d4981ff42f9c9a77bccfcc217a48a14d48fa3f73b2395f5e4c81",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Compositions of charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#compositions-of-charts:2",
+    "sha256": "447ce5966e36927eaa9718e797f6e89fba14d4373f7557a20c87d66653053887",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Compositions of charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#revise-or-redraw-any-plot:1",
+    "sha256": "c383e8ca2302a39337348ff6bac2aae8841e21d7fb7fd286f09015d20438b447",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw any plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#revise-or-redraw-any-plot:3",
+    "sha256": "8b1e6c79a640c3e4a7229f61831f76dac9dd199314b0e39ed50058911326b4f9",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw any plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#saying-something-again:1",
+    "sha256": "9acb096b1b4a73474ce8bb3ac838be9caa566643d1f525267300e10a5870629e",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Saying something again\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   }
 ]

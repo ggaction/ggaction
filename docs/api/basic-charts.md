@@ -11,16 +11,9 @@ Basic chart actions create a complete mark, its encodings, and applicable
 guides in one traceable call. Create a Canvas and dataset first, then provide
 only the fields that define the chart.
 
-For Strip, Beeswarm, Raincloud, Dot, Lollipop, and Dumbbell plots, use
-`missing: "skip"` to exclude rows with missing required roles. The default is
-`"error"`. Raincloud and endpoint plots use the same complete observations for
-all their children, retain the original source for later role edits, and replay
-the policy when data is revised. Other statistical requirements still apply:
-for example, a density estimate needs enough varying observations per group.
-
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -43,6 +36,76 @@ See [Mark Style](./appearance/mark-style.md#stroke-caps-joins-and-rounded-rectan
 This page covers six common Cartesian facades. Use [Choose a Chart](./chart-picker.md)
 for all H0 chart families and their package and editing paths.
 
+## Missing values
+
+Every plot kind that reads a value takes `missing`: `"skip"` (`"drop"` is the
+same word) leaves out a row with a missing value and draws the rest, and
+`inspectProgram` reports a `missing-skipped` finding with the count; `"error"`
+refuses the row instead. A plot that states no policy skips when its rows miss
+a mapped value (a line breaks there where its positions allow it), and over
+complete rows stores no policy. Raincloud and endpoint plots use the same complete observations for
+all their children, retain the original source for later role edits, and replay
+the policy when data is revised. Other statistical requirements still apply:
+for example, a density estimate needs enough varying observations per group.
+
+## Example with real data
+
+<!-- showcase-program:global-temperature-heatmap:start -->
+
+{% include chart-example.html id="global-temperature-heatmap" %}
+
+`createGlobalTemperatureHeatmap` builds this chart from real data. It receives the rows of `data/showcase/global-temperatures.csv` (NASA GISTEMP, public domain) with numeric fields parsed.
+Draw the returned program with `render` in a browser or `renderToPNG` in Node.
+
+```javascript
+import { chart } from "ggaction";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// NASA GISTEMP global monthly anomalies relative to 1951–1980.
+export function createGlobalTemperatureHeatmap(temperatures) {
+  const cells = temperatures.flatMap(row => MONTHS.map(month => ({
+    year: row.Year,
+    month,
+    anomaly: row[month]
+  }))).filter(cell => Number.isFinite(cell.anomaly));
+
+  return chart()
+    .createCanvas({
+      width: 960,
+      height: 360
+    })
+    .createData({ id: "temperatures", values: cells })
+    .createHeatmap({
+      id: "anomalies",
+      x: { field: "year", fieldType: "ordinal" },
+      y: { field: "month", fieldType: "ordinal", scale: { domain: MONTHS } },
+      color: {
+        field: "anomaly",
+        fieldType: "quantitative",
+        // A symmetric domain keeps zero anomaly at the white center.
+        scale: { type: "sequential", domain: [-1.4, 1.4], range: ["#2166ac", "#f7f7f7", "#b2182b"] }
+      },
+      guides: {
+        axes: {
+          x: {
+            title: { text: "Year" },
+            ticksAndLabels: { values: [1880, 1900, 1920, 1940, 1960, 1980, 2000, 2020] }
+          },
+          y: { title: false }
+        },
+        legend: { title: "Anomaly (°C)" }
+      }
+    })
+    .createTitle({
+      text: "Global surface temperature, 1880–2023",
+      subtitle: "Monthly anomaly from the 1951–1980 mean · NASA GISTEMP"
+    });
+}
+```
+
+<!-- showcase-program:global-temperature-heatmap:end -->
+
 ## Choose a facade
 
 | Facade | Shortest complete decision | Guides when omitted |
@@ -55,9 +118,11 @@ for all H0 chart families and their package and editing paths.
 | `createHeatmap` | `{ x, y }`, or `{ x, y, bin: {} }` | applicable guides |
 
 These facades create a complete common Cartesian chart from fields. After
-creation, editing returns to the action that owns the decision; for example,
-use `encodeY`, `editScale`, `editBarMark`, or `editLegend` rather than a generic
-facade editor.
+creation, revise the plot by appending a call: `editPlot` restates any option
+of the facade, and `switchMark` redraws the plot as another kind (see
+[Revise or redraw a plot](#revise-or-redraw-a-plot)). The actions that own one
+decision, such as `encodeY`, `editScale`, `editBarMark`, or `editLegend`, remain
+available for that decision.
 
 ### The Basic package entry
 
@@ -71,19 +136,170 @@ Basic also supports `createParameter` and `createComputedData`, including explic
 version 2 expressions. Parameter editing/removal and derived-data editing remain
 Full actions. [Expressions and parameters](./data/expressions-and-normalization.md)
 
+What a Basic program can change after creation is its Canvas (`editCanvas`, and
+`createCanvas` again), its marks (`editPointMark`, `editLineMark`,
+`editBarMark`, `editRectMark`), and its axes (`editAxes` and the axis line,
+tick, label, and title editors). `editTitle`, `editPlot`, `switchMark`,
+`reviseData`, and the remove actions are Full actions: build the chart from
+`ggaction`, or continue the Basic program with `chart(program)` from `ggaction`,
+to append them. A Basic program has no Full action as a method. A Basic refusal names in `use` only a call the Basic
+program has; when the next step is a Full action, the message says so.
+
+## Revise or redraw a plot
+
+A plot made by one of these facades, or by any other `create*Plot` action, is
+revised by appending a call to the program. You do not go back to the `create`
+call or rebuild the chart. Both actions are part of the Full `ggaction` entry;
+`ggaction/basic` does not include them.
+
+```text
+editPlot(options: EditPlotOptions): ChartProgram
+switchMark(options: SwitchMarkOptions): ChartProgram
+```
+
+| Action | Options | Result |
+| --- | --- | --- |
+| `editPlot` | `{ target?, ...options }`: any option of the plot's create action, or a role word | The same kind of plot with those options restated; every option the call does not name stays |
+| `switchMark` | `{ target?, to, ...options }`: `to` names the new kind; other options are passed to that kind | The same data, roles, and guides drawn as another kind |
+
+`target` is the plot's `id`. Omit it when the chart has one plot. `to` is one
+of `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`, `rose`,
+`radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`, `gradient`,
+`strip`, `beeswarm`, `raincloud`, `regression`, or `heatmap`. The chart title,
+the axes, and the legend are kept. To change a statistic as well as the kind,
+append `editPlot` after `switchMark`.
+
+Role words name what an option does rather than where it is drawn, so the same
+word works whether the plot is vertical or horizontal and whatever kind it is.
+Every complete-plot action reads them when it creates a plot, also as the
+`plot.options` of `createLayerPlot` and `createAdjacentPlot`, and `editPlot`
+reads them when it restates one:
+
+| Role word | Means | Shapes | Example |
+| --- | --- | --- | --- |
+| `category` | The discrete field whose values lay out the marks; a field of another type is read as its values | `"field"`, `{ field }` | `createBarPlot({ category: "region", value: "sales" })` |
+| `value` | The measured field | `"field"`, `{ field }`, and `{ field, aggregate }` on a kind that summarizes | `createDotPlot({ category: "region", value: { field: "sales", aggregate: "mean" } })` |
+| `aggregate` or `summary` | How rows are summarized into one mark, beside the value | an aggregate operation | `editPlot({ aggregate: "mean" })` |
+| `color`, `groupBy` or `split` | The field that separates the marks into series | `"field"`, `{ field }`; `false` in a word the kind does not have means no series, and in its own word keeps the kind's meaning | `createHistogram({ value: "sales", groupBy: "region" })` |
+| `x`, `y` | A position on a Cartesian kind; on a kind named by category and value, the position each stands on | as the kind's position | `createDotPlot({ x: "region", y: "sales" })` |
+| `theta`, `radius` | A position on a polar kind | as the kind's position | `createPiePlot({ category: "region", theta: "sales" })` |
+| `orientation` | `"vertical"` (the category runs along x, the value up y) or `"horizontal"`; a one-field kind is vertical when its field runs along x | `"vertical"`, `"horizontal"` | `createBoxPlot({ category: "region", value: "sales", orientation: "horizontal" })` |
+| `data` | The dataset the plot reads | a dataset id | `createAreaPlot({ data: "monthly", x: "month", y: "sales" })` |
+
+A kind's own words stay its words and mean the same request: a histogram's
+`field`, a pyramid's `stage`, an area's `valueChannel`, a density plot's
+`densityChannel`, a dumbbell's `start` and `end`, a rug's `edge`. The plot
+records the request in its own words, so `editPlot` and `switchMark` read it the
+same whichever words made it. A summarized value on a kind whose marks each draw
+one row (an area, a heatmap, a radar) is drawn from the rows summarized first,
+into the plot's own `<id>SummaryData` dataset.
+
+A role word the plot's kind does not have is rejected, not ignored, when the
+plot is created as when it is edited. A scatter plot draws one mark per row, so
+`aggregate` (or a position stated with `aggregate`) is rejected with
+`reason: "no-such-role"`, `candidates` lists the roles the kind has, and `use`
+names a sibling action that has the role (`createDotPlot` here). A histogram or
+a pie has one orientation, so `orientation` is rejected with
+`reason: "single-orientation"`. A role stated twice with two different values,
+such as `category` beside the position it names, is rejected with
+`reason: "role-conflict"`; two different statistics, such as
+`value: { field, aggregate: "mean" }` beside `aggregate: "sum"`, with
+`reason: "statistic-stated-twice"`. A new kind that needs a position the
+plot does not have, such as a category for a histogram redrawn as bars, is
+rejected with `reason: "role-missing"`, and the fields to choose from are in
+`candidates`. See [Errors and Recovery](../errors-and-recovery.md#reasons).
+
+| Kind | Category | Value | Summary | Series | Turns with `orientation` |
+| --- | --- | --- | --- | --- | --- |
+| bar, line | `category` or the position it stands on | `value`, `{ field, aggregate }` | `aggregate`, `summary` | `color` (`groupBy`, `split`; a line also takes `groupBy` itself) | yes |
+| area | as bar | as bar; summarized first | as bar | `color`, `groupBy` (`split`) | yes (`valueChannel`) |
+| scatter, text, strip, beeswarm, box, violin, gradient | `category` (not on a scatter's two measures) | `value` | no | `color` (`groupBy`, `split`; a violin also takes `split` itself) | yes |
+| interval | `category` | `value`; `{ field, aggregate: "mean" \| "median" }` is its center | `aggregate`, `summary` | `color`, `groupBy` | yes |
+| regression | no (`x` is continuous) | `value` | no | `color`, `groupBy` | yes |
+| horizon, trail | no for horizon | `value` | no | horizon: `groupBy` (`split`); trail: `color`, `groupBy` | no |
+| dot, lollipop | `category`, or `x`/`y` | `value`, or `x`/`y` | `summary`, `aggregate` | `color` | yes |
+| dumbbell | `category`, or `x`/`y` | `start`, `end` (no single `value`; `createDotPlot` has one) | `summary`, `aggregate` | no | yes |
+| raincloud | `category`, or `x`/`y` | `value`, or `x`/`y` | no | `color` | yes |
+| pie | `category` | `value` or `theta` | `aggregate`, `summary` | `color` | no |
+| rose, radial bar | `category` or `theta` | `value` or `radius` | `aggregate`, `summary` | `color` | no |
+| radar | `category` or `theta` | `value` or `radius`; summarized first | `aggregate`, `summary` | `color`, `groupBy` | no |
+| polar scatter, polar line | `category` or `theta` | `value` or `radius` | no | `color` (polar line also `groupBy`) | no |
+| histogram | (`category` names the series) | `value` or `x` (`field`); `y` stands it horizontal | no | `color` (`groupBy`, `split`, `category`) | yes (its own `orientation`) |
+| density, ECDF | (`category` names the series) | `value` or `x`; a density also `y` (`field`) | no | `color`, `groupBy` (`split`, `category`) | density: yes (`densityChannel`) |
+| rug | no | `value` (`x` or `y`) | no | no | yes (`edge` follows) |
+| heatmap | `category` (`x`) beside `y` | `value` (`color`); summarized first | `aggregate`, `summary` | no | no |
+| pyramid | `category` (`stage`) | `value` | no | `color` | its own `orientation` |
+| waterfall, OHLC | `category` (`x`) | waterfall: `value` or `y`; OHLC: `low`, `high`, `open`, `close` | no | no | no |
+| parallel coordinates, table, tree, treemap, partition, graph, calendar | no | no | no | parallel coordinates and table: `color` | no |
+
+The two examples continue from `program`, a bar plot of total sales per region
+made with `createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })`
+over rows that have `region`, `sales`, and `profit`.
+
+Show mean profit instead of total sales:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
+
+```javascript
+const byProfit = program.editPlot({ value: "profit", aggregate: "mean" });
+```
+
+Draw the same totals as a line:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
+
+```javascript
+const asLine = program.switchMark({ to: "line" });
+```
+
+[Editing a Chart](../editing-charts.md#revise-or-redraw-any-plot) is the guide
+to these two actions: what each kind keeps, how a session of appended requests
+reads, and how compositions and facets take the same calls.
+
 ## Shared behavior
 
 - `data` is optional when there is a current dataset or exactly one dataset.
-  Pass it explicitly when more than one dataset could apply.
+  With several datasets, a facade that names none reads the data stated last
+  when it has the fields the request names; when it does not and exactly one
+  dataset does, that one is read. When several others have them the call is
+  rejected (`code: "ambiguous-resource"`, the datasets in `candidates`): name
+  one with `data`. `inspectProgram` reports each call that read data without
+  naming it while the chart had more than one dataset
+  (`code: "resolved-target"`).
 - `id` is optional for the first chart of each family. A stable default role is
   used; a conflicting role requires an explicit ID.
 - A field may be a string or an encoding option object. Use the object form for
   field types, scales, aggregates, and other channel-specific options.
-- `guides` is optional. Omission or `{}` reuses compatible guides and creates
-  missing components for this facade's layer. Axes and grids must use the same
-  coordinate and scale IDs; legends must also match channels, domain order, and
-  symbol recipe. Existing titles and styles are retained. Conflicting explicit
-  guide styles require the owning editor or a disabled guide branch.
+- A second plot on the same frame shares it. A position that names no scale
+  reads the scale the frame already uses for that channel when that scale can
+  read the field (a category on a band or point scale, a measure on a
+  continuous one), whichever facade is called and in whichever order; a mark
+  that stands on bands turns a point scale into its bands. The guides that
+  agree are shared: the same scale keeps its axis and grid, and a channel on
+  the same field and scale keeps its legend. The guides that differ are added:
+  an x scale of its own gets its own axis on the opposite side, and a legend of
+  a kind the chart does not have yet gets its own block. When the block a
+  legend would take already shows something else, the plot is drawn without a
+  legend of its own. Existing titles and styles are retained.
+- `guides` is optional. Omission or `{}` asks for those defaults. A request
+  that states something an existing guide shows differently (another title, a
+  removed line, another symbol) is rejected with `reason: "guide-conflict"`
+  and the guide's editor in `use` (`editXAxis`, `editYAxis`, `editLegend`,
+  `editGrid`); `guides: false` adds the plot without stating it.
+- A plot whose positions the frame's axes cannot read (a category where the
+  frame measures, a second y scale) is rejected with
+  `reason: "incompatible-frame"` and `use: "createAdjacentPlot"`; the message
+  writes the `createAdjacentPlot({ plot: { action, options } })` call that draws
+  it in a frame of its own beside the chart. Guides never decide this: the
+  same pair is drawn or rejected with and without `guides: false`.
 - `guides: false` and nested `false` skip this call's requests; they do not delete
   existing guides. Automatic `createGuides()` also keeps existing collections and
   creates missing applicable collections. An explicit collection object retains
@@ -95,9 +311,12 @@ Full actions. [Expressions and parameters](./data/expressions-and-normalization.
   plots have no owned appearance legend. Use the lower guide actions to describe
   another layer. Heatmap interval-color legends are currently unsupported.
 - A facade validates its complete option object before changing the program.
-- To revise the result, use the resource action that owns the decision, such as
-  `encodeX`, `editScale`, `editPointMark`, or `editLegend`. Aggregate
-  `editScatterPlot`-style actions are intentionally not provided.
+- To revise the result, append `editPlot` with the facade options to change, or
+  `switchMark` to redraw the plot as another kind; see
+  [Revise or redraw a plot](#revise-or-redraw-a-plot). A resource action that
+  owns one decision, such as `encodeX`, `editScale`, `editPointMark`, or
+  `editLegend`, changes that decision alone. There is no separate
+  `editScatterPlot`-style action per facade: `editPlot` serves every plot.
 
 Canvas and source data remain separate authoring decisions. Basic chart
 actions never create either one or silently choose among ambiguous resources.
@@ -113,7 +332,7 @@ create field encodings; `point` controls constant point appearance.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -169,7 +388,7 @@ positions, ordering, domains and segment ownership.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -221,6 +440,18 @@ Required options are `x` and `y`. Position option objects select vertical,
 horizontal, aggregate, or ranged geometry. `color.layout` owns grouped,
 stacked, normalized-fill, overlay, and diverging arrangements.
 
+To show one point per group, call `program.switchCategoryMark({ to: "point" })`
+on a single layer with a nominal X group, a linear Y measure, and no other
+encoded channel; its axes and grid stay.
+The action carries over the bar's aggregate or reuses a supplied summary.
+Call `switchCategoryMark({ to: "bar" })` on the result to switch back.
+The [working example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/switch-category-mark)
+shows how the category order follows a later change of measure.
+This action requires the full program. Any other plot (colored or horizontal
+bars, a dot plot), and any other `to`, is redrawn as `switchMark` redraws it,
+with `"point"` read as `"dot"`: `switchMark({ to: "dot" })` draws one point per
+category from the same aggregate and keeps the axes and title.
+
 Use `{ lower, upper }` on one axis for raw interval bars. The opposite axis
 may be categorical, temporal, or numeric. Bounds remain per-row values: no mean, sum,
 or stacking is introduced. Do not combine a range with `field`, `aggregate`,
@@ -234,7 +465,7 @@ channel. Numeric bars preserve repeated centers and allow overlay layout only.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -263,7 +494,7 @@ on either axis and accept temporal scale options.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -276,7 +507,7 @@ const bars = chart()
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -296,7 +527,47 @@ The stable default mark ID is `barPlot`. `width` accepts the same band or
 logical-pixel options as `encodeBarWidth`; `bar` controls constant fill,
 opacity, stroke, and stroke width.
 
-For interval-width bars with a separate Y measure, use `createBarPlot` with `x.bin` and `y.aggregate`; see [bins with a separate measure](position/histogram.md#bins-with-a-separate-measure).
+For interval-width bars with a separate Y measure, use `createBarPlot` with `x.bin` and `y.aggregate` (or `y.bin` and `x.aggregate` for horizontal bars); see [bins with a separate measure](position/histogram.md#bins-with-a-separate-measure).
+
+### Bar chart from real data
+
+<!-- showcase-program:cars-mpg-bars:start -->
+
+{% include chart-example.html id="cars-mpg-bars" %}
+
+`createCarsMpgBars` builds this chart from real data. It receives the rows of `data/cars.json` (1970–1982 car models).
+Draw the returned program with `render` in a browser or `renderToPNG` in Node.
+
+```javascript
+import { chart } from "ggaction";
+
+// Average fuel economy of 1970–1982 cars by cylinder count and region of origin.
+export function createCarsMpgBars(cars) {
+  const common = cars.filter(car => [4, 6, 8].includes(car.Cylinders))
+    .map(car => ({ cylinders: `${car.Cylinders} cylinders`, origin: car.Origin, mpg: car.Miles_per_Gallon }));
+
+  return chart()
+    .createCanvas({ width: 760, height: 440 })
+    .createData({ id: "cars", values: common })
+    .createBarPlot({
+      id: "bars",
+      x: { field: "cylinders", fieldType: "ordinal", scale: { domain: ["4 cylinders", "6 cylinders", "8 cylinders"] } },
+      y: { field: "mpg", aggregate: "mean", scale: { domain: [0, 35] } },
+      color: { field: "origin", layout: "group", scale: { domain: ["USA", "Japan", "Europe"], range: ["#2563eb", "#dc2626", "#f97316"] } },
+      guides: {
+        axes: { x: { title: false }, y: { title: { text: "Average miles per gallon" } } },
+        legend: { title: "Origin" },
+        grid: { horizontal: true, vertical: false }
+      }
+    })
+    .createTitle({
+      text: "Fewer cylinders, more miles per gallon",
+      subtitle: "Average fuel economy of 1970–1982 car models · no European or Japanese 8-cylinder cars"
+    });
+}
+```
+
+<!-- showcase-program:cars-mpg-bars:end -->
 
 ## `createHistogram`
 
@@ -309,7 +580,7 @@ encodings because those meanings depend on each other.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -329,7 +600,10 @@ Choose exactly one of `maxBins`, `binStep`, or `binBoundaries`. Optional
 `xScale`, `yScale`, `stack`, `color`, and `bar` values use the corresponding
 histogram, color, and bar contracts.
 Both histogram position axes use continuous scales: x represents bin extents and
-y represents count or stacked mass. Grid `count` and explicit `values` remain
+y represents count or stacked mass. `orientation: "horizontal"` trades them: bins
+lie along y and counts along x, and the chart is the vertical one transposed.
+`xScale` and `yScale` still name their channels. `editPlot({ orientation })` turns
+a histogram either way and keeps its series, filters, styles, and titles. Grid `count` and explicit `values` remain
 available; categorical `bandPosition` is unavailable in both directions.
 
 ## `createHeatmap`
@@ -345,7 +619,7 @@ rectangular grid and cell color represents the generated count.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -367,7 +641,7 @@ const heatmap = chart()
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -440,7 +714,7 @@ Create one independent text mark per data row, without aggregation:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 

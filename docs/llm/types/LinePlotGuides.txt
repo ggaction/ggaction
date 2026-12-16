@@ -4,3 +4,4 @@ type LinePlotGuides<Continuous extends "horizontal" | "vertical"> = Omit<CPathGu
   });
   legend?: false | (Omit<PathLegendOptions, "order"> & { order?: LegendValueOrder | { channel: Continuous extends "horizontal" ? "x" : "y"; values?: never } });
 };
+/** `createLinePlot` options, in its own words or in the shared role words. */

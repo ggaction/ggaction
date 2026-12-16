@@ -42,7 +42,11 @@
     "encodeX2",
     "encodeY2"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default",
@@ -94,7 +98,7 @@
     {
       "name": "color",
       "required": false,
-      "type": "BinnedHeatmapColorOptions | RectColorChannel | undefined"
+      "type": "BinnedHeatmapColorOptions | { field: string; fieldType?: \"quantitative\" | undefined; aggregate: AggregateOperation; } | RectColorChannel | undefined"
     },
     {
       "name": "id",
@@ -120,6 +124,31 @@
       "name": "guides",
       "required": false,
       "type": "false | CartesianSeparateGuideOptions | undefined"
+    },
+    {
+      "name": "missing",
+      "required": false,
+      "type": "MissingPolicy | undefined"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<AggregateOperation> | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "target",

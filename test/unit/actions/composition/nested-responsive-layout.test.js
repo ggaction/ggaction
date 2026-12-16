@@ -10,7 +10,8 @@ import { namespaceGraphicId } from "../../../../src/materialization/compositionS
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { getErrorDetails } from "../../../../src/diagnostics.js";
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
+import { within } from "../../../support/numeric-assertions.js";
+const close = within(1e-8);
 function checkFacet(facet, domain) {
   const { layout } = resolveFacetProgramLayout(facet), columns = new Map(), footers = [];
   for (const placement of layout.children) {
@@ -51,7 +52,13 @@ test("three-row responsive facets preserve the shared domain, aligned plots and 
 test("shared responsive domains remain exact across large label widths and independent policy edits", () => {
   const values = nestedRows.map((row, i) => ({ ...row, value: (i % 4 + 1) * 10 ** Math.floor(i / 4) }));
   const source = createNestedResponsiveSource().reviseData({ source: "rows", id: "wide", values });
-  const facet = source.facet({ field: "panel", columns: 2, spacing: "content", gap: 32, guides: { axes: "outer" } });
+  const whole = source.facet({ field: "panel", columns: 2, spacing: "content", gap: 32, guides: { axes: "outer" } });
+  // The source's 340x300 Canvas is the whole figure: the cells share its
+  // width, and the figure takes the closest height three rows can be drawn at.
+  assert.deepEqual(whole.graphicSpec.objects.canvas.properties.width, 340);
+  assert.deepEqual(Object.values(whole.children).map(child => child.resolvedScales.y.domain), Array(5).fill([0, 40000]));
+  // Stating the cell's own size draws every cell at 340x300.
+  const facet = whole.editFacetSource({ action: { method: "editCanvas", options: { width: 340, height: 300 } } });
   checkFacet(facet, [0, 40000]);
   const independent = facet.editFacetScales({ y: "independent" });
   assert.deepEqual(Object.values(independent.children).map(child => child.resolvedScales.y.domain), [[0,4],[0,40],[0,400],[0,4000],[0,40000]]);

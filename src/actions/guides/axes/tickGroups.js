@@ -1,6 +1,7 @@
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { selectCartesianAxis } from "../../../selectors/axes.js";
 import { resolveAxisTickEditConfig } from "./ticks.js";
+import { withDeferredAxisLabelSync } from "../../../materialization/guides/axisLabelSync.js";
 import { resolveAxisLabelEditConfig } from "./labels.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { action } from "../../../core/action.js";
@@ -152,15 +153,19 @@ function makeEdit(channel) {
       const shared = select(args, SHARED_EDIT);
       const hasShared = Object.keys(shared).length > 0;
       let next = this;
+      const editsLabels = hasShared || Object.hasOwn(args, "labels");
 
       if (hasShared || Object.hasOwn(args, "ticks")) {
-        next = next[operation.editTicks]({
+        const editTicks = candidate => candidate[operation.editTicks]({
           ...shared,
           ...(args.ticks ?? {})
         });
+        next = editsLabels
+          ? withDeferredAxisLabelSync(next, selectCartesianAxis(next, channel, shared, { create: false }).id, editTicks)
+          : editTicks(next);
       }
 
-      if (hasShared || Object.hasOwn(args, "labels")) {
+      if (editsLabels) {
         next = next[operation.editLabels]({
           ...shared,
           ...(args.labels ?? {})

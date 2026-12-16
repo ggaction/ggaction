@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -17,9 +18,10 @@ import { startStaticServer } from "../../../../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from "../../../../support/browser.js";
 import { ensureVariantMetadata } from "../../../../support/artifact-metadata.js";
 import { assertDisplayedProgram } from "../../../../support/visual-variants.js";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 const root = fileURLToPath(new URL("../../../../../", import.meta.url));
-const directory = path.join(root, ".artifacts/test/png/charts/paint/pattern-paints");
+const directory = testOutputPath("charts/paint/pattern-paints");
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const dataBytes = value => Buffer.from(value.split(",")[1], "base64");
 async function decode(bytes) {
@@ -30,8 +32,7 @@ async function decode(bytes) {
 function checks(canvas, fixture, backend) {
   return samplePixels(fixture).map(sample => {
     const actual = [...canvas.getContext("2d").getImageData(...sample.pixel, 1, 1).data];
-    for (let index = 0; index < 4; index++) assert.ok(Math.abs(actual[index] - sample.color[index]) <= (index === 3 ? 0 : 1),
-      JSON.stringify({ style: fixture.style, backend, sample: sample.name, actual, expected: sample.color }));
+    for (let index = 0; index < 4; index++) assertClose(actual[index], sample.color[index], { tolerance: (index === 3 ? 0 : 1), message: JSON.stringify({ style: fixture.style, backend, sample: sample.name, actual, expected: sample.color }) });
     return { ...sample, actual };
   });
 }
@@ -41,7 +42,7 @@ test("renders every pattern primitive through Canvas, SVG, PNG and PDF", async (
   const evidence = [];
   await mkdir(directory, { recursive: true });
   try {
-    server = await startStaticServer(root); browser = await chromium.launch({ headless: true });
+    server = await startStaticServer(root, { dependencies: "repository" }); browser = await chromium.launch({ headless: true });
     const opened = await openBrowserPage(browser, `${server.baseUrl}test/charts/structured-paints/variants/pattern-paints/browser.html`, {
       waitFor: () => document.querySelector("#status").textContent === "Ready"
     });

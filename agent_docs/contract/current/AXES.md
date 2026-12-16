@@ -45,7 +45,11 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
 
 `createXAxis`와 `createYAxis`는 같은 option shape를 사용한다.
 
-- `scale`: optional scale ID. 생략하면 channel ID를 사용하거나 parent `createAxes`가 유일한 scale을 전달한다.
+- `scale`: optional scale ID. 생략하면 그 축의 기존 semantic binding을, 없으면 그 channel의 mark들이 함께 쓰는 유일한
+  position scale을(plot facade의 `mainCategory`처럼 channel 이름이 아닌 scale 포함), 그것도 없으면 channel ID를 쓴다.
+  각 component create(`create*AxisLine/Ticks/Labels/Title`)도 같은 규칙을 쓰므로 `removeXAxis` 뒤의
+  `editXAxisTitle`·`editXAxisLabels` 등은 그 component만 다시 만든다(제목·범례와 같은 "edit은 없는 것을 만든다").
+  Evidence: `test/unit/actions/guides/axis-edit-after-removal.test.js`.
 - `coordinate`: optional existing coordinate ID. 일반 축은 선택 channel/scale을 소비하는 layer가 연결된다.
   `coordinate`와 `scale`을 모두 명시하면 mark/data 없는 standalone 축도 생성할 수 있다.
   Standalone은 Cartesian coordinate와 nonempty explicit scale.domain을 요구한다. 자동 domain은 거부한다.
@@ -68,7 +72,7 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
 
 - Create parameters: `scale?`, `position?`, `color?`, `lineWidth?`.
 - Edit parameters: `position?`, `color?`, `lineWidth?`; scale은 semantic guide에서 읽는다.
-- `scale`: create-only ID, 기본 channel ID.
+- `scale`: create-only ID, 기본은 `createXAxis`의 `scale` 추론과 같다.
 - `position`: x=`"bottom" | "top"`, y=`"left" | "right"`; defaults는 bottom/left다.
 - `color`: non-empty string, 기본 theme text color.
 - `lineWidth`: non-negative finite number, 기본값 `1`; 0은 보이지 않는 line을 허용한다.
@@ -88,7 +92,9 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
   Polar/Parallel에서는 거부한다. values로 바꾸면 이전 rounding을 지운다. values-mode에서
   rounding을 선택하려면 count도 명시한다. count-mode에서는 현재 count를 유지한다.
   새 policy를 선택한 tick owner의 선택 편집은 기존 labels와 inferred grid를 ordered plan으로
-  함께 갱신한다. label 호출은 existing tick owner의 생략 정책을 상속하고 명시 충돌은 거부한다.
+  함께 갱신한다. label 호출은 existing tick owner의 생략 정책을 상속한다. label 쪽에서 표본
+  (`count`/`values`/`rounding`)을 명시하면 충돌로 거부하지 않고 tick owner가 먼저 그 표본을 받는다
+  (아래 "Shared sample" 규칙).
   새-policy labels를 먼저 만들었다면 후속 ticks도 그 유일한 선택 정책을 상속한다.
   label만 있는 축은 기존처럼 grid의 자동 정책을 선언하지 않는다. Inferred grid는 tick owner의
   정책을 재사용하며, 다른 owner 정책은 ambiguity 오류다. Explicit grid count/values는 기존
@@ -101,6 +107,20 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
 - `values`: scale domain 안의 finite number/timestamp 또는 ordinal scalar array. histogram x는 둘 다
   생략하면 bin boundaries, ordinal x는 domain 전체를 사용한다. 생성 전 resolved cardinality는 최대
   `10,000`이다.
+- Shared sample: 한 축의 ticks와 labels는 표본 결정(`count` | `values`, `rounding`)을 하나만 가진다.
+  어느 쪽 편집기로 표본을 바꾸든 sibling이 같은 action 안에서 따라온다. `edit[XY]AxisTicks`는 표본을
+  바꾼 뒤 기존 labels를 같은 표본으로 다시 materialize하고, `edit[XY]AxisLabels`는 표본을 tick owner에
+  먼저 전달한 뒤 자신의 나머지 옵션(`overlap`, `rotation`, `format` 등)과 함께 한 번에 적용한다.
+  따라서 한쪽만 고친 뒤의 다음 guide 편집이 "tick/label 개수 불일치"로 실패하지 않는다.
+- Stored values: `values` 목록은 저자가 줄 때 한 번만 domain 내부인지 검사한다. 저장된 목록은 이후
+  data/scale/encoding 변경으로 domain이 줄어도 무효가 되지 않는다. 현재 domain이 덮지 않는 값은 그리지
+  않을 뿐이고(ticks, labels, grid 모두), domain이 다시 넓어지면 돌아온다. Config의 `values`는 저자가 준
+  그대로 유지한다. Polar guide는 기존 엄격 규칙(항상 domain 내부)을 유지한다.
+  Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
+  읽을 수 없는 축은 만들지 않는다: 덮는 값이 범주 축에서 0개, 연속 축에서 2개 미만(목록이 2개 이상일 때)이면
+  그 축은 자기 표본을 보여 준다(범주 축은 domain 전체, 연속 축은 목록과 같은 개수의 nice tick). 축이 다른 변수를
+  보이게 된 경우(field·집계·방향·data 교체)가 여기에 해당한다. 목록은 저장된 채 남고, 축이 그 변수를 다시 보이면
+  돌아온다. Plot rebuild(`editPlot`, `switchMark`, kind editor)가 저장된 목록을 다시 건넬 때는 재검사하지 않는다.
 - Shared histogram scale의 자동 boundaries는 모든 binned consumer가 같은 boundary array를 계산할 때만
   유일한 결과로 재사용한다. 서로 다른 boundaries면 explicit values 또는 독립 scale이 필요하다.
 - `alongOffset`: signed finite logical-pixel displacement, 기본 `0`. X는 오른쪽, Y는 아래쪽이 양수다. Scale domain/range, axis line, label/grid 위치를 바꾸지 않고 mapped tick 위치에 더한다.
@@ -134,13 +154,16 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
   선택한 축 바깥쪽에 `offset` 간격으로 배치한다. X축의 기울어진 label은 회전 방향과
   top/bottom 위치에서 문자열 끝 정렬을 추론하고 middle baseline을 사용하므로 세로 글리프가
   tick 위에 수평으로 가운데 정렬된다. 회전된 동일 collection의 충돌은 공통 회전 좌표계에서
-  검사하며, 공간이 부족하면 Canvas나 여백을 변경하지 않고 거부한다.
+  검사한다. `layout: "strict"`에서 공간이 부족하면 Canvas나 여백을 변경하지 않고 거부한다. 기본 Canvas는
+  아래 "Label space on a default Canvas"를 따른다.
 - `maxWidth`: positive finite measured width다. 지정하면 각 tick text를 deterministic shared text metric으로
   concrete line item에 줄바꿈한다. Edit의 `false`는 wrap policy를 제거하며 같은 호출에서 `wrap`이나
   `lineHeight`와 함께 쓸 수 없다.
 - `wrap`: `"word" | "character"`, 기본값은 `"word"`다. 너무 긴 word와 character mode는 Unicode grapheme cluster 단위로 나누며 결합 문자·한글 자모·emoji cluster를 보존한다. cluster 하나가 maxWidth보다 넓어도 쪼개지 않는다. LF·CRLF·CR hard break와 빈 줄의 간격을 보존한다. Boundary는 `Intl.Segmenter` grapheme 정책을 사용한다.
   Evidence: `test/unit/actions/guides/grapheme-wrapping.test.js`, `test/browser/backend-compatibility.browser.js`.
-- `lineHeight`: fontSize 이상의 finite number다. 생략하면 `fontSize * 1.2`다.
+- `lineHeight`: fontSize 이상의 finite number다. 생략하면 `fontSize * 1.2`다. Edit가 `fontSize`만 바꾸고 저장된
+  `lineHeight`가 새 크기를 덮지 못하면, 저장된 leading 비율(`lineHeight / 이전 fontSize`)을 유지하도록 같은 비율로
+  커진다. 여전히 덮는 값은 그대로 두고, 한 호출에서 덮지 못하는 `lineHeight`를 직접 지정하면 오류다.
 - `overlap`: `"error" | "allow"`, 기본값은 `"error"`다. Allow는 label-label 교차만 허용하며 Canvas
   overflow는 계속 거부한다. 같은 축 제목이 명시적 `overlap: "allow"`를 저장한 경우에만 그 제목과의 교차도 허용한다.
   Axis title과 label의 교차는 실제 개별 concrete label item의 occupied bounds로 검사한다.
@@ -171,22 +194,46 @@ Continuous labelMap evidence: `test/unit/actions/guides/continuous-axis-display-
 
 ### Responsive Cartesian labels
 
-`responsive: false | { sequence?, maxLines?, skipStride?, rotationCandidates? }`를 focused/whole/ticksAndLabels/facade label 옵션에서 지원한다. 새 policy는 활성 Canvas responsive를 요구한다. Default는 sequence `['wrap','skip','rotate']`, maxLines2, skipStride2, rotations−π/4·−π/2다. 순서 변경은 거부하며 maxLines1..10000, stride2..10000, distinct rotation 후보1..10000개, radians/degrees 정규화를 사용한다. 실제 candidate×value 작업은 기존 work budget을 먼저 검사한다.
+`responsive: boolean | "auto" | { sequence?, maxLines?, skipStride?, rotationCandidates? }`를 focused/whole/ticksAndLabels/facade label 옵션에서 지원한다. `true`는 기본 policy(`{}`)이고 `false`는 policy를 지우며 `"auto"`(`null`)는 author가 쓰지 않은 기본으로 되돌린다. Policy는 어떤 Canvas에서도 측정된다(Canvas responsive mode를 요구하지 않는다). Default는 sequence `['wrap','skip','rotate']`, maxLines2, skipStride2, rotations−π/4·−π/2다. sequence는 세 단계를 모두 적어야 하며 적힌 순서와 관계없이 wrap, skip, rotate 순서로 시도한다(빠진 단계는 `bad-value`, `optionPath: "responsive.sequence"`, `candidates`로 거부한다). 또한 maxLines1..10000, stride2..10000, distinct rotation 후보1..10000개, radians/degrees 정규화를 사용한다. 실제 candidate×value 작업은 기존 work budget을 먼저 검사한다.
 
-Native→wrap→skip→declared rotations 순서로 선택하고 maxLines를 넘겨 잘라내지 않는다. Skip은 raw0,k,2k만 남기며 ticks/domain/rows는 그대로다. 명시 maxWidth 보존, 자동 X width는 선택 anchors 간 최소 거리, 자동 Y width는 minimum plot 및 반대쪽 margin과 offset을 제외한 available lane이다. Empty labelMap은 계속 숨겨진다. Flush true는 비영 회전 후보를 제외한다. Missing exact metric은 fallback 사유가 아니라 준비 오류다. Exhaustion은 layout-unsatisfied와 requiredBounds를 반환한다.
+Native→wrap→skip→declared rotations 순서로 선택하고 maxLines를 넘겨 잘라내지 않는다. Skip은 raw0,k,2k만 남기며 ticks/domain/rows는 그대로다. 명시 maxWidth 보존(회전 후보에도 적용), maxWidth가 없으면 회전 후보의 줄 길이는 축을 따라 놓일 때의 폭과 축 바깥 공간(Canvas 짧은 변의 1/3) 중 큰 쪽이다: 회전한 label의 줄은 축을 가로질러 쌓이므로 축 방향 간격이 줄 길이를 제한하지 않는다. Author가 쓴 policy도 stride의 배수(2·4·6·8·12·…)로 계속 솎아내고, 그래도 맞지 않으면 마지막 단계로 첫 label 하나만 남긴다(거부하지 않음; ticks/domain/rows는 그대로). 자동 X width는 선택 anchors 간 최소 거리, 자동 Y width는 minimum plot 및 반대쪽 margin과 offset을 제외한 available lane이다. Empty labelMap은 계속 숨겨진다. Flush true는 비영 회전 후보를 제외한다. Missing exact metric은 fallback 사유가 아니라 준비 오류다. Exhaustion은 layout-unsatisfied와 requiredBounds를 반환한다.
+
+Author가 policy를 쓰지 않은 adopted 기본(고정 outer Canvas의 measured layout)은 같은 후보를 쓰되 skip을 한 번으로 끝내지 않는다: `skipStride`의 배수 2·4·6·8·12·16·24·…(매 단계가 직전의 절반 이상을 남김, label 두 개가 남는 데까지)를 차례로 시도하고 각 stride마다 unrotated wrap 다음 declared rotations를 본다. X의 categorical(ordinal/band/point) 축은 skip 전에 전체 label을 회전해 보고, 회전한 label의 `maxWidth`는 작성자 `maxWidth`가 있으면 그 값이고, 없으면 anchors 간격이 아니라 `min(canvas.width, canvas.height) / 3`과 가장 긴 단어 폭 중 큰 값이다(솎은 label은 skip 후보의 축 방향 폭도 하한이다). 작성자 `maxWidth`가 없고 가장 넓은 label이 그보다 길면 줄바꿈해 회전한 후보 다음에 한 줄 그대로 회전한 후보(`maxWidth` = 가장 넓은 label)를 본다. 따라서 label이 많은 축은 author가 준 Canvas 크기를 지키고 label만 솎이며 mark·tick·domain은 그대로다. 이 사다리로도 두 label이 들어가지 않을 때만 `layout-unsatisfied`가 되어 Canvas growth로 넘어간다. Author가 쓴 `responsive` policy도 같은 배수 사다리를 쓰고, Canvas growth 대신 마지막 단계로 첫 label 하나만 남긴다(`thinningStrides`, `src/materialization/axisLabelCandidates.js`). Evidence: `test/unit/actions/canvas/canvas-growth.test.js`, `test/unit/animation/axis-label-candidates.test.js`.
 
 Intent와 derived result는 guide config의 responsive와 responsiveResult에 각각 저장한다. Result는 stage/reason/indices/rotation 및 optional maxWidth/wrap이며 실제 concrete text/hit metadata가 같은 선택을 사용한다. Omission 보존, false 제거다. Canvas mode를 끄면 label intent만 dormant로 보존하고 result를 제거한다. Polar/Parallel에는 label fallback 옵션이 없다. Evidence는 CORE의 responsive 단일 검증 묶음과 같다.
+
+### Label space on a default Canvas
+
+- 기본 Canvas(`layout: "strict"`가 아님)에서 겹치거나 Canvas를 벗어나는 축 label은 거부하지 않는다. Author가
+  policy를 쓰지 않은 축은 위 adopted 기본 사다리(wrap → rotate → skip)를 쓰고, 그것으로도 안 되면 Canvas가 커진다.
+- 이 기본 폴백은 fixed outer Canvas뿐 아니라 strict가 아닌 exact-inner `plot` Canvas와 composition child
+  (`align: "plot"`으로 exact plot이 된 child 포함)에도 적용한다. Exact plot에서는 plot 크기를 지키고 margin이 커진다.
+  회전 단계마다 줄바꿈해 회전한 후보 다음에 한 줄 그대로 회전한 후보를 본다. 폴백이 모두 실패하면 작성된 label
+  그대로의 충돌 메시지(`The x-axis labels overlap each other.` 등, `reason: "label-overlap"`)로 거부한다.
+- 기본 폴백이 고른 결과(`responsiveResult.stage`가 `native`가 아님)는 `inspectProgram().findings`의
+  `labels-adapted` finding으로 보고한다(CORE.md "Space refusals on a default Canvas").
+- 회전한 여러 줄 label은 줄을 읽는 방향의 수직으로 `lineHeight`만큼 떨어뜨려 나란히 놓는다. −90°로 돌린 두 줄
+  label은 한 tick 아래 두 개의 세로 띠가 되며 같은 띠에 겹쳐 그리지 않는다. Collision 검사와 margin 예약은 그
+  전체 폭을 쓴다.
+- Author가 쓴 `responsive` label policy는 쓴 후보만 시도한다. 후보가 모두 실패하면 Canvas가 커지고, 상한까지
+  커져도 실패하면 거부한다.
+- 명시적 `flush: true`와 `overlap: "error"`로 쓴 축 제목 충돌의 기존 거부는 그대로다.
+- Evidence: `test/unit/actions/canvas/adopted-layout-fallbacks.test.js`,
+  `test/unit/actions/composition/composed-space-fallbacks.test.js`,
+  `test/unit/actions/guides/polar-axis-actions.test.js`, `test/charts/fitted-long-labels/primitive.test.js`.
 
 ## Shared ticks-and-labels contract
 
 - Create: `scale?`, `position?`, `count?`, `values?`, `ticks?`, `labels?`.
-- Edit: create option에서 scale을 제외하며 빈 edit는 오류다.
+- Edit: create option에서 scale을 제외한다. 빈 edit는 chart를 그대로 반환한다(LIFECYCLE.md의 Requests that ask for nothing).
 - `ticks`: `{ length?, color?, lineWidth?, alongOffset? }`.
 - `labels`: `{ offset?, format?, color?, fontSize?, fontFamily?, fontWeight?, rotation?, maxWidth?, wrap?, lineHeight?, overlap?, labelMap?, alongOffset?, flush?, flushThreshold?, colorMap?, responsive? }`; `labelMap`은 categorical/continuous Cartesian scale에 적용한다.
 - Effect: shared count/values를 tick과 label child에 원자적으로 전달한다. nested appearance는 해당 child만 바꾼다.
 
 ## Shared axis-title contract
 
+- 추론 제목을 가진 축에 field를 가진 consumer가 하나도 남지 않으면(예: literal reference line만 남은 순간)
+  오류 대신 현재 표시 중인 제목을 유지한다. Field를 가진 consumer가 돌아오면 다시 추론한다.
 - 같은 원본 측정값의 통계 레이어들은 provenance로 내부 생성 열을 해석한다. 명시적으로 서로 다른 측정값을 같은 value 축에 겹치면, 하나의 point title로 추론되지 않는 경우 원본 이름을 consumer 순서로 ` / `로 연결한다. 원본 field와 동일한 compound의 기본 title은 이 추론에 참여하며, 별도로 지정한 title과 충돌하면 기존 명시적 제목 규칙을 유지한다. Evidence: `test/unit/actions/composition/layer-plot.test.js`.
 
 - Create: `text?`, `scale?`, `position?`, `at?`, `offset?`, `rotation?`, `color?`, `fontSize?`,
@@ -213,7 +260,8 @@ Intent와 derived result는 guide config의 responsive와 responsiveResult에 �
   defaults와 오류 정책은 그대로다. Polar/Parallel에는 객체형을 허용하지 않는다.
   `createCanvas({plot:{width,height}})`의 자동 guide margin fitting은 relative title에도 적용한다.
   네 방향 모두 font/gap을 보존하며 필요한 margin만 늘리고 plot 크기는 유지한다.
-  fixed outer Canvas에서는 margin 초과를 계속 오류로 거부하며 이전 program/trace는 불변이다.
+  `layout: "strict"`인 fixed outer Canvas에서는 margin 초과를 계속 오류로 거부하며 이전 program/trace는 불변이다.
+  기본 Canvas는 CORE.md의 "Guide space on a fixed Canvas" 순서로 방을 낸다.
   Evidence: `test/unit/actions/guides/axis-title-label-relative-offset.test.js`,
   `test/browser/axis-title-label-relative-offset.browser.js` (네 independent child의 정확한
   anchors와 같은 실행 numeric public reference 대비 decoded RGBA exact equality).
@@ -237,7 +285,8 @@ Intent와 derived result는 guide config의 responsive와 responsiveResult에 �
 - `scale`: optional continuous scale ID; horizontal은 y, vertical은 x에서 유일하게 추론한다.
 - `coordinate`: optional Cartesian coordinate ID; encoded layers에서 추론한다.
 - `count`: positive integer, 최대 `10,000`, `values`와 mutually exclusive다.
-- `values`: 최대 `10,000`개의 non-empty finite number array이며 scale domain 안에 있어야 한다.
+- `values`: 최대 `10,000`개의 non-empty finite number array이며 줄 때 scale domain 안에 있어야 한다.
+  저장된 뒤에는 axis ticks의 "Stored values" 규칙을 따른다(현재 domain 밖 값은 그리지 않고 유지).
 - `color`: non-empty string, 기본 `"#e2e8f0"`.
 - `lineWidth`: non-negative finite number, 기본 `1`.
 - `strokeDash`: even-length non-negative finite number array, 기본 `[]`.
@@ -254,7 +303,7 @@ Evidence: `test/unit/actions/guides/axis-grid-along-offset.test.js`, `test/contr
 
 Cartesian/Polar complete 생성은 `line`, `ticksAndLabels`, `title`의 false를 해당 component 생략으로 처리한다. 생략/{}는 기본 생성이며 셋 모두 false는 no-enabled-component 오류다. Group 내부 ticks/labels는 스타일 객체만 받는다. 원하는 한 component만 추가할 때는 focused create를 사용한다.
 
-네 family의 complete edit는 line/ticks/labels/ticksAndLabels/title false로 existing component를 제거한다. Missing component 제거·편집은 오류이고 group false는 ticks와 labels 둘 다 요구한다. Group과 개별 ticks/labels를 동시에 지시할 수 없다. 마지막 component 제거는 전체 axis remove owner로 semantic/config/layout을 정리하고 grid·mark·scale은 유지한다. 삭제한 component는 replay에서 다시 생기지 않으며 복원은 focused create가 소유한다.
+네 family의 complete edit는 line/ticks/labels/ticksAndLabels/title false로 existing component를 제거한다. Cartesian·Polar complete edit는 singular guide lifecycle([`../README.md`](../README.md))을 따른다: missing component의 patch는 focused create로 위임되고, missing component 제거는 no-op이며, group false는 있는 쪽만 제거한다. Parallel field axes는 기존처럼 missing component 제거·편집이 오류다. Group과 개별 ticks/labels를 동시에 지시할 수 없다. 마지막 component 제거는 전체 axis remove owner로 semantic/config/layout을 정리하고 grid·mark·scale은 유지한다. 삭제한 component는 replay에서 다시 생기지 않으며 복원은 focused create가 소유한다.
 
 Radial angle edit는 existing component가 최소 하나 있어야 한다. Angle과 false를 함께 지정하면 유지되는 component만 새 각도로 갱신한다. Theta complete/focused create에는 angle이 없으며 과거 무시되던 complete angle도 이제 오류다. Facade 재사용은 disabled component를 만들지 않고 기존 component를 false로 선언하면 conflict로 거부한다.
 
@@ -504,7 +553,10 @@ styles. Polar/Parallel tick options are unchanged. Evidence:
 axis를 만든다. Theta axis는 outer circle, outward ticks, perimeter labels와 아래 title을 소유한다. Radial axis는
 기본 `90` degree center-to-edge baseline과 perpendicular ticks, labels, title을 소유한다.
 Polar label/title의 resolved text bounds가 Canvas를 벗어나거나 같은 label collection 안에서 충돌하면
-insufficient-space 오류로 전체 create/edit을 원자적으로 거부한다. Continuous-theta의 같은 anchor를 공유하는
+`layout: "strict"`에서는 insufficient-space 오류로 전체 create/edit을 원자적으로 거부한다. 이 거부는
+`reason: "label-overlap"`(충돌) 또는 `reason: "canvas-overflow"`와 `canvasOverflow`(이탈)를 싣는다. 기본 Canvas는
+같은 원인으로 margin을 풀고 Canvas를 키운다(radar, rose, radial bar의 긴 label 포함). Polar에는 label
+wrap/rotate/skip 폴백이 없으므로 방은 Canvas가 낸다. Continuous-theta의 같은 anchor를 공유하는
 두 seam endpoint label은 이 collision 검사에서 하나의 의도된 endpoint로 취급한다.
 
 ```typescript
@@ -660,7 +712,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ### Value coverage — `createThetaAxisLabels`
 
-- ✅ Covered: full/Basic classification, independent creation and aggregate equivalence, create order, restore, categorical typed display map/reset, continuous-theta rejection, resource/style errors, angle ownership, scale/Canvas replay and immutability.
+- ✅ Covered: full/Basic classification, independent creation and aggregate equivalence, create order, restore, categorical typed display map/reset, continuous-theta rejection, resource/style errors, angle ownership, scale/Canvas replay and immutability; 기본 Canvas에서 긴 theta label의 Canvas 성장과 `layout: "strict"`의 거부.
 - Evidence: `test/unit/actions/guides/polar-component-creation.test.js`, `test/contracts/polar-component-types.test.js`, `test/unit/actions/guides/polar-axis-actions.test.js`.
 
 ## `createRadialAxisLabels`
@@ -815,7 +867,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ### Value coverage — `removeThetaAxis`
 
-- ✅ Covered: complete removal, immutable prior state and missing-resource error.
+- ✅ Covered: complete removal, immutable prior state and missing-resource no-op.
 - No proposal; Evidence: Polar axis unit tests.
 
 ## `removeRadialAxis`
@@ -827,7 +879,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ### Value coverage — `removeRadialAxis`
 
-- ✅ Covered: complete removal, immutable prior state and missing-resource error.
+- ✅ Covered: complete removal, immutable prior state and missing-resource no-op.
 - No proposal; Evidence: Polar axis unit tests.
 
 ## `createXAxis`
@@ -986,7 +1038,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ## `editXAxisTicks`
 
-- Shared tick edit contract를 사용한다. existing tick config가 필요하다.
+- Shared tick edit contract를 사용한다. Ticks가 없으면 같은 option으로 `create{X,Y}AxisTicks`에 위임한다(singular guide lifecycle).
 - Coverage: `test/unit/actions/guides/axis-tick-actions.test.js`.
 
 ### Formal values — `editXAxisTicks`
@@ -1066,12 +1118,28 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ## `editXAxisLabels`
 
-- Shared label edit contract를 사용하며 existing config/graphic이 필요하다.
+- Shared label edit contract를 사용한다. Labels가 없으면 같은 option으로 `create{X,Y}AxisLabels`에 위임한다(singular guide lifecycle).
 - Coverage: `test/unit/actions/guides/axis-label-actions.test.js`.
+
+- Guide offset reset: 모든 guide offset 편집은 한 단어 `"auto"`로 되돌린다(`src/actions/guides/offsetReset.js`의
+  argument reader). 대상은 axis labels `offset`/`alongOffset`, ticks `alongOffset`, complete axis `offset`
+  (`edit{X,Y}Axis`와 그 nested `labels`/`ticks`/`ticksAndLabels`), chart title `offset`/`alongOffset`, legend `offset`
+  (`editLegend`), facet header `offset`(`editFacetHeaders`), axis title `offset`/`alongOffset`이다. `"auto"`는 저자가
+  offset을 말하지 않았을 때의 값으로 읽히므로, offset을 준 뒤 `"auto"`를 말하면 두 편집 이전과 같은 chart가 그려진다.
+  Trace는 저자가 쓴 `"auto"`를 그대로 보존한다. `alongOffset`으로 group이 된 legend는 group으로 남고 offset만 0이 된다.
+- `wrap`은 `maxWidth` 없이도 받는다. 이때 각 label은 축 방향으로 자기가 가진 자리(band, 또는 이웃 tick까지의 간격,
+  `responsiveLabelWidth`)에서 줄바꿈하고 width는 저장하지 않는다(Canvas를 따라 다시 계산). `lineHeight`만 주는 것은
+  여전히 거부한다(`Axis label lineHeight requires wrap or maxWidth.`).
+- Rotation 단위 규칙은 모든 rotation option에 하나다(`src/grammar/rotation.js`): bare number는 radians,
+  `{ value, unit }`는 `"degrees" | "radians"`(짧은 철자 `"deg" | "rad"`)를 명시한다. 한 바퀴(2π)를 넘는 bare number는
+  `invalid-value` / `reason: "rotation-unit"`으로 거부하고 details의 `expected`가 `{ value, unit: "degrees" }` 형태를
+  낸다. 한 바퀴를 넘게 돌리려면 `{ value, unit: "radians" }`를 쓴다.
 
 ### Formal values — `editXAxisLabels`
 
 - Implemented: create x label schema에서 `scale`을 제외한다. `labelMap:"auto"`는 기존 map을 제거한다.
+  `offset?: NonNegativeFinite | "auto"`, `alongOffset?: Finite | "auto"`, `wrap?: "word" | "character"`(`maxWidth` 없이 가능),
+  `rotation?: Finite(|v| ≤ 2π) | { value: Finite; unit: "radians" | "degrees" | "rad" | "deg" }`.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `editXAxisLabels`
@@ -1079,7 +1147,10 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - `position`, `count`, `values`, `offset`, `format`, color/font parameters
   - ✅ Covered: partial style edit, position transition, decimal/token format, tick conflict and Canvas
     rematerialization.
-- Evidence: `test/unit/actions/guides/axis-label-actions.test.js`.
+- ✅ Covered: `offset`/`alongOffset` `"auto"` reset(직접, `editXAxis` nested), `wrap` without `maxWidth`(word/character,
+  넓은 Canvas에서는 줄바꿈 없음, `maxWidth:false`로 제거), 한 바퀴를 넘는 bare rotation 거부와 degrees 형태.
+- Evidence: `test/unit/actions/guides/axis-label-actions.test.js`, `test/unit/actions/guides/guide-offset-reset.test.js`,
+  `test/unit/grammar/rotation.test.js`.
 
 ## `editYAxisLabels`
 
@@ -1153,7 +1224,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - `position`, `count`, `values`
   - ✅ Covered: atomic policy changes and invalid mutual use.
 - `ticks`, `labels`
-  - ✅ Covered: only requested child edit, both child edit and empty edit rejection.
+  - ✅ Covered: only requested child edit, both child edit and empty edit unchanged.
 - ✅ Covered: top position and label format tokens follow leaf actions.
 - Evidence: `test/unit/actions/guides/axis-tick-group-actions.test.js`.
 
@@ -1215,11 +1286,32 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 ## `editXAxisTitle`
 
 - Shared title edit contract를 사용하며 text 또는 appearance를 immutable하게 편집한다.
+- plot을 다시 만드는 편집(COMPLETE_CHARTS `editPlot`)에서 추론 제목과 요청이 쓴 제목은 field를 따르고, 저자가 쓴 제목은
+  남는다. 남은 제목이 쓸 때와 다른 변수 위에 있는 동안 `inspectProgram().findings`가 `reason: "axis-title-kept"`,
+  `use: "editXAxisTitle" | "editYAxisTitle"`인 info finding을 낸다. 새 text를 쓰거나 변수가 돌아오면 사라진다.
 - Coverage: axis-title tests가 data-space `at`, rematerialization과 invalid values를 검증한다.
+
+- `offset: "auto"`는 offset을 layout에 돌려준다: `inferredOffset:true`로 돌아가 labels에서 다시 측정한다.
+  `alongOffset: "auto"`는 저장된 along offset을 지운다. 저자가 준 숫자 offset은 최소값이다: labels가 커지면 title은
+  inferred title과 같이 바깥으로 밀리고 저장된 숫자는 유지된다(`placedTitleOffset`). 이는 채택된 layout뿐 아니라
+  고정 Canvas와 exact plot에서도 편집 순서와 무관하게 적용되며(labels 편집 후 title 편집, 또는 그 반대), plot 안쪽
+  (음수 offset) title과 labels가 반대편인 title은 쓴 자리에 둔다. `layout: "strict"`는 쓴 offset을 그대로 두고
+  label item 위의 title을 `guide-collision`으로 거부한다. 밀린 title은 `offset-raised` (`guide-collision`)
+  inspection finding으로 얼마나 밀렸는지 보고한다. Title이 label 행(label bounds의 합)에 걸칠 때만 밀리며, 행에서
+  떨어진 저자 offset은 그대로다. 밀린 title은 label ink에 따라 놓이므로 animation guide anchor가 `guide-layout`으로 보고한다. 숫자 legend offset도 같은 규칙으로 채택된 layout과 exact plot에서 최소값이며
+  (`raisesAuthoredGuideOffsets`), 밀린 legend도 `offset-raised` finding(`editLegend({ offset: "auto" })`)을 남긴다.
+  Evidence: `test/unit/actions/guides/axis-title-offset-minimum.test.js`.
+- Labels에서 측정하는 title(`offset: { from: "labels", gap }`)은 자기 쪽 axis side의 label ink에서 측정한다. 그 side에
+  label ink가 없으면(labels 제거, 모든 label이 빈 문자열, labels가 반대편) title은 남아서 그 side의 ticks 끝, ticks도
+  없으면 axis line에서 `gap`만큼 떨어져 측정한다(`axisRelativeTitleOffset`). 요청은 그대로 저장되어 labels가 돌아오면
+  다시 labels에서 측정한다. (이전에는 `Remove the label-relative axis title together with its labels.`,
+  `Label-relative title offset requires labels on the same axis side.`, `... requires nonempty axis labels.`로 거부했다.)
+  Animation은 이런 title을 label dependency 없이 layout 변화로 처리한다(`reason: "guide-layout"`).
 
 ### Formal values — `editXAxisTitle`
 
-- Implemented: create x title schema에서 `scale`을 제외한다.
+- Implemented: create x title schema에서 `scale`을 제외한다. `offset?: Finite | { from: "labels"; gap: NonNegativeFinite } | "auto"`,
+  `alongOffset?: Finite | "auto"`.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `editXAxisTitle`
@@ -1227,7 +1319,9 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - `text`, `position`, `at`, `offset`, `rotation`, style
   - ✅ Covered: semantic text edit, graphical-only appearance edit, data-space relocation, invalid values.
 - ✅ Covered: bottom/top position transitions follow `createXAxisTitle`.
-- Evidence: axis-title tests.
+- ✅ Covered: `"auto"` reset(숫자, label-relative, `alongOffset`, `editXAxis` nested, 손대지 않은 title에서는 no-op),
+  authored offset이 최소값(x/y, 편집 순서 무관), label-relative title의 labels 제거·복원·ticks 제거.
+- Evidence: axis-title tests, `test/unit/actions/guides/guide-offset-reset.test.js`.
 
 ## `editYAxisTitle`
 
@@ -1266,6 +1360,11 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
   scale rematerialization plan에 다시 들어가지 않으며 ordinary component/complete-axis create action으로 복원한다.
 - Errors: empty/unknown/nested-invalid options, group/leaf combination, requested missing edit/removal leaf,
   leaf value/layout validation failure. 실패는 returned partial state나 trace를 만들지 않는다.
+- `title`은 문자열로도 받는다: `title: "Country"`는 `title: { text: "Country" }`다. Cartesian `create*Axis`/`edit*Axis`,
+  `createAxes`/`createGuides`의 축 option, plot facade의 `guides.axes`, Polar 축 action이 같은 규칙을 쓴다
+  (`src/actions/guides/axes/words.js`). Parallel 축은 object만 받는다.
+- 축이 하나도 없는 상태에서 frame option(`position`, `offset`, `underlay`)만 주면 그 값으로 complete axis를 만든다
+  (`editYAxis({ position: "right" })`). Component를 지정한 요청은 기존대로 그 leaf가 없으면 만든다.
 
 ### Formal values — `editXAxis`
 
@@ -1277,6 +1376,8 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - ✅ Covered: shared top position, grouped label formatting, title offset, leaf trace and earlier-program immutability.
 - ✅ Covered: every x leaf/group removal, retained state, last-component cleanup, recreate and Canvas/scale replay.
 - ✅ Covered: empty, unknown nested, missing removal, mutually ambiguous tick options and aggregate failure atomicity.
+- ✅ Covered: string title on Cartesian, facade and Polar axis actions; frame-only edit of a missing axis creates it
+  (`test/unit/actions/charts/plot-handover.test.js`, `test/unit/actions/guides/axis-frame-offset.test.js`).
 - No proposal; Evidence: `test/unit/actions/guides/axis-actions.test.js`,
   `test/unit/actions/guides/axis-component-lifecycle.test.js` and axis lifecycle render/browser contracts.
 
@@ -1302,7 +1403,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 - Signature: `removeXAxis({ coordinate?, scale? } = {})`.
 - Existing x-axis semantic branch, four concrete axis components and stored guide config를 함께 제거한다.
-- Optional selector는 제거할 resource와 정확히 일치해야 하며 missing resource는 오류다. Mark, scale,
+- Optional selector는 제거할 resource와 정확히 일치해야 한다. 제거할 axis가 없으면 chart를 그대로 반환한다(LIFECYCLE.md). Mark, scale,
   coordinate와 independently shared resources는 보존한다.
 - `context.currentGuide`가 제거된 axis를 가리키면 해당 transient pointer를 함께 비운다.
 

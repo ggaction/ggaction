@@ -5,6 +5,8 @@ title: Discretized Color Scales
 
 # Discretized Color Scales
 
+Color quantitative values in a few classes (quantize, quantile, or thresholds) instead of a continuous gradient.
+
 {% include chart-example.html id="scatterplot" lead=true %}
 
 ## Discretized quantitative color
@@ -20,12 +22,12 @@ continuous gradient:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "life_expect",
   fieldType: "quantitative",
   scale: {
@@ -59,7 +61,7 @@ becomes an interval legend, or the reverse, in the same immutable action.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -99,8 +101,11 @@ Explicit extents, quantile samples, and threshold boundaries have different
 meanings. Supply a new `domain` when changing between those meanings; `"auto"`
 can explicitly request inference where that type supports it. Sequential and
 quantize share an extent, so a valid existing extent can be retained. Invalid
-shared consumers or a legend that cannot fit reject the complete edit without
-changing the earlier program. Aggregate bars keep their final aggregate grain;
+shared consumers reject the complete edit without changing the earlier program.
+The interval legend that replaces a gradient takes the room it needs: the plot
+gives up space and the Canvas grows when that is not enough. Only with
+`createCanvas({ layout: "strict" })` does a legend that cannot fit reject the
+edit. Aggregate bars keep their final aggregate grain;
 Rect keeps observed cells; temporal color cannot become discretized color
 without an explicit quantitative encoding. No nominal-to-numeric coercion occurs.
 

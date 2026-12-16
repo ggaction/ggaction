@@ -11,6 +11,8 @@ import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGrap
 import { pyramidSelectionPolicy } from "../../src/materialization/selection/policies/pyramid.js";
 import { exportAccessibleData } from "../../src/accessibility.js";
 import { createInteractionSession } from "../../src/interaction.js";
+import { hasAction } from "../../src/core/programActions.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const rows = [{ id: "a", stage: "Same", value: 100, group: "x" }, { id: "b", stage: "Same", value: 60, group: "y" }, { id: "c", stage: "Last", value: 20, group: "x" }];
 const base = () => chart().createCanvas({ width: 100, height: 90, margin: 0 }).createData({ id: "d", values: rows, keyField: "id" });
@@ -31,7 +33,7 @@ test("Pyramid explicit stage call preserves row identity despite duplicate stage
   assert.deepEqual(labels(p).map(item => item.properties.text), ["Same", "Same", "Last"]);
   for (const item of items) assert.equal(item.geometry.length, 2);
   assert.equal(inspectProgram(p).views[0].logicalDataItems, 3);
-  assert.equal(basic().createPyramidPlot, undefined);
+  assert.equal(hasAction(basic(), "createPyramidPlot"), false);
 });
 
 test("Pyramid area, directions and explicit percent meaning edit without mutating previous state", () => {
@@ -123,7 +125,7 @@ test("Pyramid rejects invalid final candidates before any state-changing child",
     assert.deepEqual(calls, []);
   }
   assert.throws(() => build().createPyramidPlot({ stage: "stage", value: "value" }), /explicit|exists|id/);
-  assert.throws(() => build().editPyramidPlot({}), /nonempty/);
+  { const built = build(); assert.deepEqual(built.editPyramidPlot({}).graphicSpec, built.graphicSpec, "an edit that states nothing changes nothing"); }
   for(const patch of [{stage:null},{value:null},{data:null},{coordinate:null}]) {
     calls.length=0;assert.throws(()=>new Capturing({...build()}).editPyramidPlot(patch),/null/);assert.deepEqual(calls,[]);
   }
@@ -210,22 +212,43 @@ test("Pyramid wrapping keeps hard breaks, empty text and grapheme clusters as co
   }
 });
 
-test("Pyramid insufficient label width and line height fail before children, while labels false bypasses text layout", () => {
+test("Pyramid insufficient label width and line height fail before children on a strict Canvas, while labels false bypasses text layout", () => {
   const calls=[];
   class Capturing extends ChartProgram {
     editSemantic(args){calls.push(args);return super.editSemantic(args);}
     createGraphics(args){calls.push(args);return super.createGraphics(args);}
     editGraphics(args){calls.push(args);return super.editGraphics(args);}
   }
-  const base=chart().createCanvas({width:12,height:12,margin:0}).createData({id:"d",values:[{stage:"Wide",value:1}]});
+  const base=chart().createCanvas({width:12,height:12,margin:0,layout:"strict"}).createData({id:"d",values:[{stage:"Wide",value:1}]});
   for(const fontSize of [5,20]) {
     assert.throws(()=>new Capturing({...base}).createPyramidPlot({stage:"stage",value:"value",labels:{fontSize}}),/label cannot fit/);
     assert.deepEqual(calls,[]);
   }
   assert.equal(base.createPyramidPlot({stage:"stage",value:"value",labels:false}).graphicSpec.objects.pyramid.items.length,1);
-  const good=build(); calls.length=0;
+  const good=chart().createCanvas({width:100,height:90,margin:0,layout:"strict"}).createData({id:"d",values:rows,keyField:"id"})
+    .createPyramidPlot({stage:"stage",value:"value",labels:{fontSize:4}}); calls.length=0;
   assert.throws(()=>new Capturing({...good}).editPyramidPlot({labels:{fontSize:100}}),/label cannot fit/);
   assert.deepEqual(calls,[]);
+});
+
+test("Pyramid labels too large for the Canvas grow it by what the stages measure, and the requested size stays the intent", () => {
+  const tiny=chart().createCanvas({width:12,height:12,margin:0}).createData({id:"d",values:[{stage:"Wide",value:1}]});
+  for(const orientation of ["down","right"]) for(const fontSize of [5,20]) {
+    const grown=tiny.createPyramidPlot({stage:"stage",value:"value",orientation,labels:{fontSize}});
+    const canvas=grown.graphicSpec.objects.canvas.properties, [label]=labels(grown);
+    assert.deepEqual(grown.materializationConfigs.canvas.requestedSize,{width:12,height:12});
+    assert.equal(label.properties.fontSize,fontSize);
+    const bounds=resolveTextBounds(label.properties,grown.materializationConfigs.textMetrics);
+    assert.ok(bounds.left>=0&&bounds.top>=0&&bounds.right<=canvas.width&&bounds.bottom<=canvas.height);
+  }
+  const edited=build().editPyramidPlot({labels:{fontSize:20}}), canvas=edited.graphicSpec.objects.canvas.properties;
+  assert.deepEqual(edited.materializationConfigs.canvas.requestedSize,{width:100,height:90});
+  assert.ok(canvas.width>100&&canvas.width<320,`the Canvas grows by the measured shortfall, not by repeated steps: ${canvas.width}`);
+  // One-sided growth would give 281x90; the labels also fit the requested 10:9 shape a step up.
+  assertClose(canvas.width/canvas.height, 100/90, { tolerance: 0.02, message: `the Canvas keeps the requested shape: ${canvas.width}x${canvas.height}` });
+  assert.ok(canvas.width*canvas.height<281*90*1.25,`no more area than one-sided growth needs: ${canvas.width}x${canvas.height}`);
+  const back=edited.editPyramidPlot({labels:{fontSize:4}}).graphicSpec.objects.canvas.properties;
+  assert.deepEqual([back.width,back.height],[100,90],"the Canvas returns to the requested size once the labels fit");
 });
 
 test("Pyramid font preparation closes wrapping queries and rejects missing exact metrics before children", async () => {

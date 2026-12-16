@@ -1,5 +1,6 @@
 type FocusedWeightedDerivedDataEdit<T, Weight> = {
-  target: string;
+  /** Optional when the chart has one standalone dataset of this editor's kind. */
+  target?: string;
   dependents?: DerivedDataDependents;
 } & (T extends unknown
   ? Omit<FocusedDerivedDataPatch<T>, "weight"> & { weight?: Weight | false }

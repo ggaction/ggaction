@@ -70,6 +70,15 @@
     "removeParallelAxis({ field, target? })"
   ],
   "snippet": "program.removeParallelAxis({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Parallel axis field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeParallelAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (field, target)."
+    }
+  ],
   "route": "/reference/actions/guides/#removeparallelaxis"
 }

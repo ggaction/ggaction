@@ -2,6 +2,7 @@ export interface CategoryDensityPlacement {
   type: "category";
   side?: DensityPlacementSide;
   width?: DensityPlacementWidth;
+  series?: DensityPlacementSeries;
   split?: DensityPlacementSplit;
   scale?: NonPointBandPositionScaleOptions;
 }

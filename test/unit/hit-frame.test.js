@@ -6,6 +6,7 @@ import { cloneAndFreeze } from "../../src/core/immutable.js";
 import { createTransitionScene, renderTransitionScene } from "../../src/scene.js";
 import { prepareHitShape } from "../../src/grammar/hitShapes.js";
 import { createHitFrameBridge } from "../../src/interaction/hitFrame.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 
 const metadata = itemKey => ({ itemKey, ownerId: "points", role: "mark", childPath: [], rowKeys: ["row"],
   resourceRefs: [{ kind: "data", id: "table", logicalId: "original", revision: 1 }] });
@@ -31,7 +32,7 @@ test("current intermediate frame hits its visible location and excludes both end
   assert.equal(at(bridge, 70).frameVersion, 1); assert.equal(bridge.getState().scene, mid.input.scene);
   assert.deepEqual(bridge.updateFrame(end.input), { applied: true, version: 2 });
   assert.equal(at(bridge, 120).target.itemKey, "point"); assert.equal(at(bridge, 70).target, null);
-  assert.equal(JSON.stringify([start.program, mid.program, end.program]), before);
+  assertStateUnchanged([start.program, mid.program, end.program], before);
 });
 
 test("rendered intermediate Canvas at DPR1/2/3 agrees with the CSS semantic target", () => {
@@ -75,7 +76,7 @@ test("invalid next frame preserves the exact previous snapshot, scene, targets a
   const next = frame(4, [{ key: "point", x: 90, opacity: 1 }]); next.input.entries[0].metadata.resourceRefs[0].revision = -1;
   assert.throws(() => bridge.updateFrame(next.input));
   assert.equal(bridge.getState(), previous); assert.equal(at(bridge, 20).target.itemKey, "point"); assert.equal(at(bridge, 90).target, null);
-  assert.equal(JSON.stringify(initial.program), before); assert.equal(Object.isFrozen(next.input.entries[0].metadata), false);
+  assertStateUnchanged(initial.program, before); assert.equal(Object.isFrozen(next.input.entries[0].metadata), false);
   next.input.entries[0].metadata.resourceRefs[0].revision = 2;
   assert.equal(bridge.updateFrame(next.input).applied, true); assert.equal(at(bridge, 90).target.resourceRefs[0].revision, 2);
   next.input.entries.length = 0; assert.equal(at(bridge, 90).target.itemKey, "point");

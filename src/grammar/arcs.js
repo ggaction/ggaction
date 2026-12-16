@@ -1,5 +1,6 @@
 import { validateOptionObject, validateNonNegativeFinite } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
+import { annotateError } from "../core/diagnostics.js";
 import {
   mapContinuousScaleValues,
   mapOrdinalPositionValues,
@@ -77,7 +78,7 @@ export function readArcColorValues(rows, layer) {
   categories.forEach((category, index) => {
     const value = values[index];
     if (groups.has(category) && !Object.is(groups.get(category), value)) {
-      throw new Error(`Arc category "${category}" must resolve to one color value.`);
+      throw annotateError(new Error(`Arc category "${category}" must resolve to one color value.`), { code: "invalid-value" });
     }
     groups.set(category, value);
   });
@@ -192,7 +193,7 @@ export function deriveProportionalArcThetaValues(rows, layer, { domain: requeste
     const group = groups.get(value);
     const distinctColors = [...new Set(group.sourceIndices.map(sourceIndex => colors[sourceIndex]))];
     if (distinctColors.length > 1) {
-      throw new Error(`Aggregated arc theta group "${value}" must resolve to one color value.`);
+      throw annotateError(new Error(`Aggregated arc theta group "${value}" must resolve to one color value.`), { code: "invalid-value" });
     }
     return {
       key: direct ? `${String(weights[value])}:${value}` : value,
@@ -241,7 +242,7 @@ export function deriveMeasuredArcValues(rows, layer) {
   const result = groups.map(group => {
     const distinctColors = [...new Set(group.sourceIndices.map(index => colors[index]))];
     if (distinctColors.length > 1) {
-      throw new Error(`Measured Arc category "${group.key}" must resolve to one color value.`);
+      throw annotateError(new Error(`Measured Arc category "${group.key}" must resolve to one color value.`), { code: "invalid-value" });
     }
     return { key: group.key, theta: group.key, count: group.sourceIndices.length,
       radius: stableFiniteSum(group.values, "Measured Arc radius aggregate"),

@@ -8,7 +8,8 @@ import {resolveFacetProgramLayout} from '../../../../src/materialization/facets.
 import {createFacetLaneUnit,createFacetSharedTopLaneProgram} from '../../../../examples/facet-shared-top-lane/program.js';
 
 const values=['A','B'].flatMap(panel=>['C','D'].map(column=>({panel,column,x:1,y:2,z:3})));
-function unit(){return chart().createCanvas({width:260,height:260,margin:{top:80,left:60,right:80,bottom:60}})
+// The Canvas is the whole figure: room for two 260 by 260 cells each way.
+function unit(size={width:410,height:432}){return chart().createCanvas({...size,margin:{top:80,left:60,right:80,bottom:60}})
   .createData({values}).createScatterPlot({x:'x',y:'y',guides:false});}
 const recipes=[p=>p.facet({field:'panel',spacing:'plot',gap:30}),
   p=>p.facetGrid({rows:{field:'panel'},columns:{field:'column'},spacing:'plot',gap:30}),
@@ -24,7 +25,9 @@ test('shortest shared creation equals editing and explicit stacked resets canoni
     assert.equal(Object.hasOwn(shared.editCompositionLayout({topLane:'stacked'}).compositionSpec,'topLane'),false);
     assert.deepEqual(deserializeProgram(serializeProgram(shared)).graphicSpec,shared.graphicSpec);
     assert.equal(deserializeProgram(serializeProgram(shared)).compositionSpec.topLane,'shared');
-    assert.deepEqual(Object.values(shared.children),Object.values(old.children));
+    // The lane the shared mode frees goes to the cells: the figure keeps its size.
+    assert.deepEqual(Object.keys(shared.children),Object.keys(old.children));
+    assert.deepEqual(shared.graphicSpec.objects.canvas.properties,old.graphicSpec.objects.canvas.properties);
     assert.throws(()=>shared.editCompositionLayout({spacing:'canvas'}),/requires spacing/);
     assert.equal(shared.editCompositionLayout({spacing:'canvas',topLane:'stacked'}).compositionSpec.spacing,'canvas');
     assert.equal(serializeProgram(old),before);
@@ -119,7 +122,7 @@ test('closed options, concat exclusion and canonical persisted schema reject wit
 });
 
 test('wrapped topology and non-Cartesian coordinates retain plot geometry',()=>{
-  const source=unit();
+  const source=unit({width:260,height:410});
   const wrapped=source.facet({field:'column',columns:1,spacing:'plot',gap:30,topLane:'shared'});
   const layout=resolveFacetProgramLayout(wrapped).layout;
   assert.equal(layout.children[1].y-layout.children[0].y,150);

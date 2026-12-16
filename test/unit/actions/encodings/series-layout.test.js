@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 import { chart } from "../../../../src/index.js";
 import { chart as basic } from "../../../../src/basic.js";
 import { resolveAreaMaterialization } from "../../../../src/actions/marks/area/materialize.js";
@@ -7,6 +8,7 @@ import { resolveBarItems } from "../../../../src/materialization/selection/items
 import { deriveAreaSeries } from "../../../../src/grammar/areaSeries.js";
 import { resolveAreaItems } from "../../../../src/materialization/selection/items/path.js";
 import { assertAtomicFailures } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = ["a", "b"].flatMap((series, group) => [2, 4, 3].map((value, x) => ({
   x, category: String(x), series, region: group ? "south" : "north", value: group ? [1, 2, 1][x] : value,
@@ -95,9 +97,11 @@ test("invalid area layout edits preserve every state and caller input", () => {
     { operation: () => p.layoutSeries({ mode: "stack", extra: true }) },
     { operation: () => p.encodeY2({ datum: 1 }).layoutSeries({ mode: "stack" }) },
     { operation: () => p.layoutSeries({ mode: "stack" }).removeEncoding({ channel: "group" }) },
-    { operation: () => p.layoutSeries({ mode: "stack" }).encodeY2({ datum: 1 }) },
-    { operation: () => p.encodeColor({ field: "category" }) }
+    { operation: () => p.layoutSeries({ mode: "stack" }).encodeY2({ datum: 1 }) }
   ]);
+  // A colour the plot's groups would split is the series: the groups give
+  // way to it, as createAreaPlot({ groupBy, color }) draws it.
+  assert.equal(layer(p.encodeColor({ field: "category" })).encoding.group.field, "category");
   assert.throws(() => area(rows.filter((_, i) => i !== 3), { layout: "stack" }), /aligned/);
   assert.throws(() => area([...rows, rows[0]], { layout: "stack" }), /unique/);
   assert.throws(() => area(rows.map(row => ({ ...row, value: -1 })), { layout: "fill" }), /non-negative/);
@@ -170,17 +174,17 @@ test("legacy layout assignments have one canonical owner and preserve an explici
 test("Basic exposes Bar layout while keeping the Area facade outside its entry", () => {
   const p = bar(rows, basic).layoutSeries({ mode: "stack" });
   assert.equal(items(p).length, 6);
-  assert.equal(p.createAreaPlot, undefined);
+  assert.equal(hasAction(p, "createAreaPlot"), false);
   assert.throws(() => p.layoutSeries({ mode: "center" }), /Centered bars/);
 });
 
 
 test("stacked Area lifecycle replays bounds, guides and source-based highlighting", () => {
   const p = area(rows, { layout: "stack", guides: {} });
-  const incomplete = p.removeEncoding({ channel: "y2" });
-  assert.equal(items(incomplete).length, 0);
-  const restored = incomplete.encodeY2({ datum: 0 });
-  assert.deepEqual(restored.graphicSpec, p.graphicSpec);
+  assertAtomicFailures(p, [{ operation: () => p.removeEncoding({ channel: "y2" }),
+    error: error => getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "encodeY2" }]);
+  const restated = p.encodeY2({ datum: 0 });
+  assert.deepEqual(restated.graphicSpec, p.graphicSpec);
   const resized = p.editCanvas({ width: 1200 });
   assert.notDeepEqual(items(resized)[0].properties.commands, items(p)[0].properties.commands);
   const recolored = p.highlightMarks({ select: { field: "series", op: "eq", value: "b" }, fill: "#123456" }).layoutSeries({ mode: "fill" });

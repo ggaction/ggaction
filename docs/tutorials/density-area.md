@@ -5,17 +5,23 @@ title: Density Area Chart Tutorial
 
 # Density Area Chart Tutorial
 
-## Complete density facade
+## Complete density plot
 
 {% include chart-example.html id="density-plot" lead=true %}
 
 Use `createDensityPlot` to complete a density chart in one action:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart } from "ggaction";
 
 const program = chart()
-  .createCanvas({ width: 1000, height: 700, margin: 150 })
+  .createCanvas({ width: 1000, height: 700 })
   .createData({ id: "source", values: [
     { value: 1, group: "A" }, { value: 2, group: "A" },
     { value: 3, group: "B" }, { value: 5, group: "B" }
@@ -30,14 +36,14 @@ explicit grid options can choose a direction. `editDensity` changes the statisti
 the group and the two generated value/density fields.
 
 The [runnable example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/density-plot) includes all three variants.
-The workflow below shows the same lower-level owners on car data.
+The workflow below shows the same lower-level actions on car data.
 
 
 ![Acceleration density by origin](../assets/images/cars-density-area.png){: loading="lazy" fetchpriority="auto" width="1440" height="1000" }
 
 This chart estimates the distribution of car acceleration separately for each
 Origin. The source rows remain immutable; `encodeDensity` creates a named
-derived dataset and materializes one translucent, zero-baseline area per
+derived dataset and draws one translucent, zero-baseline area per
 group. The complete module below uses the public npm package. The repository
 also contains a
 [runnable browser example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/cars-density-area)
@@ -53,6 +59,12 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/{{ si
 
 ## Complete program
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
@@ -61,11 +73,7 @@ if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 720,
-    height: 500,
-    margin: { top: 130, right: 40, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 720, height: 500 })
   .createData({ id: "cars", values: cars })
   .createAreaMark({ id: "densities", opacity: 0.5 })
   .encodeDensity({
@@ -95,9 +103,11 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The default layout makes room for the guides this chart draws.
+
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createAreaMark` | Area layer initially bound to `cars` | Empty path collection with opacity `0.5` |
 | `encodeDensity` | KDE transform, derived data, x/y and group encodings | Three sorted, baseline-closed command paths |
@@ -122,12 +132,15 @@ the three items without changing the chart-wide right-side legend default.
 The title is an independently editable resource. This optional continuation
 uses the `program` created above and returns a new program without changing it:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const bottomTitleProgram = program
-  .editCanvas({
-    height: 620,
-    margin: { top: 130, right: 40, bottom: 190, left: 80 }
-  })
+  .editCanvas({ height: 620 })
   .editTitle({
     text: "Distribution of Acceleration Across Vehicle Origins",
     subtitle: "Kernel density estimates for acceleration, grouped by origin in the cars dataset",
@@ -149,7 +162,7 @@ editing, and subtitle removal.
 
 ## Key action trace
 
-The atomic encoding exposes every reusable action it delegates to.
+The one-call encoding exposes every reusable action it delegates to.
 
 ```text
 program
@@ -172,7 +185,9 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-density-area/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/cars-density-area/`.
 - View the [complete chart program](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/cars-density-area/program.js).
 - Continue with [Encodings](../api/encodings.md),
   [Legends](../api/legends.md), and [Scale options](../api/scales.md).
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

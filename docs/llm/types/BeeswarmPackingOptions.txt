@@ -4,3 +4,4 @@ export interface BeeswarmPackingOptions {
   key?: string;
   overflow?: "error" | "overlap";
 }
+/** `createBeeswarmPlot` options, in its own words or in the shared role words. */

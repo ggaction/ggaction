@@ -1,11 +1,19 @@
+import { annotateError } from "../core/diagnostics.js";
 import { validateNonEmptyString } from "../core/validation.js";
 import { normalizeTemporalValue } from "./scales/fields.js";
 import { pathGroupFields, pathSeriesKey } from "./pathSeries.js";
 import { stableOrderPathValues } from "./pathOrder.js";
 
+// A path leaves out a row the way a mark does ("skip", or the derived-data
+// "drop"): it draws no vertex there, so the path breaks at it rather than
+// drawing a segment across a value it does not have.
+export const PATH_SKIP_WORDS = Object.freeze(["skip", "drop", "drop-row"]);
+
 export function validateLineMissing(value = "error") {
+  if (PATH_SKIP_WORDS.includes(value)) return "break";
   if (!["error", "break"].includes(value)) {
-    throw new Error('Line missing must be "error" or "break".');
+    throw annotateError(new Error('Line missing must be "skip", "break" or "error".'),
+      { code: "invalid-value", optionPath: "missing", candidates: ["skip", "break", "error"] });
   }
   return value;
 }
@@ -77,13 +85,16 @@ export function splitLineGapValues(values) {
 
 // Filtering painted runs must not delete the invisible separators and bridge them.
 export function retainLineGapBoundaries(rows, members, layer) {
-  if (layer?.mark?.type !== "line" || layer.mark.missing !== "break") return members;
+  const trail = layer?.mark?.type === "trail";
+  if ((!trail && layer?.mark?.type !== "line") || (trail ? layer.trail?.missing : layer.mark.missing) !== "break") return members;
+  const x = layer.encoding.x ?? layer.encoding.theta, y = layer.encoding.y ?? layer.encoding.radius;
+  const widthField = trail ? layer.trail.width.field : undefined;
   const fields = pathGroupFields(layer);
   const key = row => pathSeriesKey(fields.map(field => row[field]));
   const selectedSeries = new Set([...members].map(key));
   const result = new Set(members);
   for (const row of rows) {
-    if ((row[layer.encoding.x.field] == null || row[layer.encoding.y.field] == null) &&
+    if ((row[x.field] == null || row[y.field] == null || (widthField !== undefined && row[widthField] == null)) &&
         selectedSeries.has(key(row))) result.add(row);
   }
   return result;

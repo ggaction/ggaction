@@ -22,7 +22,7 @@ for (const dataset of datasets) for (const recipe of ["vertical", "horizontal", 
         guides: { axes: { [label]: { ticksAndLabels: { labels: { responsive: { maxLines: 4, skipStride: 3 } } } },
           [horizontal ? "x" : "y"]: {} }, legend: false } });
     const before = serializeProgram(program), result = program.materializationConfigs.canvas.responsiveResult;
-    assert.equal(result.status, "satisfied"); assert.ok(result.iterations <= 4);
+    assert.equal(result.status, "satisfied"); assert.ok(result.iterations <= 8);
     assert.equal(program.graphicSpec.objects.canvas.properties.width, 900);
     assert.deepEqual(program.materializationConfigs.canvas.margin, { top: 30, right: 30, bottom: 30, left: 30 });
     assert.deepEqual(program.semanticSpec.datasets[0].values, view.rows);

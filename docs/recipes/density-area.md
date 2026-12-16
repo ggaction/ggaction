@@ -11,17 +11,29 @@ title: Density Area Recipe
 
 {% include runnable-recipe-note.html %}
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.
+
+<!-- snippet-context:end -->
+
 ```javascript
-import { chart } from "ggaction";
+import { chart, render } from "ggaction";
+
+const cars = await fetch("/cars.json").then(response => response.json());
 
 const program = chart()
-  .createCanvas({ margin: { top: 100, right: 140 } })
-  .createData({ values })
-  .createAreaMark()
-  .encodeDensity({ field: "value", groupBy: "group" })
-  .encodeColor({ field: "group" })
+  .createCanvas()
+  .createData({ values: cars })
+  .createAreaMark({ opacity: 0.6 })
+  .encodeDensity({ field: "Acceleration", groupBy: "Origin" })
+  .encodeColor({ field: "Origin" })
   .createGuides();
+
+render(program, document.querySelector("#chart").getContext("2d"));
 ```
+
+The default layout makes room for the guides this chart draws.
 
 ## You must decide
 
@@ -48,3 +60,5 @@ options only when that composition is intentional.
 [Density area tutorial](../tutorials/density-area.md) ·
 [Encodings](../api/encodings.md#atomic-density) ·
 [Legends](../api/legends.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

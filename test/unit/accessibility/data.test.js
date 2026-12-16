@@ -6,6 +6,7 @@ import { chart, hconcat } from "../../../src/index.js";
 import { chart as basicChart } from "../../../src/basic.js";
 import { exportAccessibleData as out } from "../../../src/accessibility.js";
 import { buildActionRelationshipPrograms } from "../../../scripts/action-relationship-source.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const rows = [{g:"A",x:1,y:2},{g:"A",x:1,y:4},{g:"B",x:2,y:6},{g:"B",x:2,y:10}];
 const base = (values = rows, factory = chart) => factory().createCanvas({width:500,height:400,margin:50}).createData({values});
@@ -22,7 +23,7 @@ test("exports final aggregate endpoints with metadata, immutable output, and no 
   assert.deepEqual(values(view,"y2"),[3,8]);
   assert.equal(view.columns.find(c=>c.role==="y2").aggregate,"mean");
   assert.throws(()=>{view.rows[0].values["sales:y2"]=100;},TypeError);
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
   assert.equal(out(base(rows,basicChart).createBarPlot({x:"g",y:"y",guides:false})).views[0].rows.length,2);
 });
 
@@ -86,10 +87,10 @@ test("rejects invalid arguments, unknown targets, incomplete or unsupported owne
 test("exports every supported relationship corpus owner or explicitly identifies unsupported standalone text", () => {
   let supported=0, unsupported=0;
   for(const p of buildActionRelationshipPrograms()) {
-    const before=JSON.stringify(p);
+    const before=stateSnapshot(p);
     try { const result=out(p); assert.equal(result.schemaVersion,1); supported++; }
     catch(error) { assert.match(error.message,/Cannot export accessible data for mark "[^"]+": unsupported text owner/); unsupported++; }
-    assert.equal(JSON.stringify(p),before);
+    assertStateUnchanged(p, before);
   }
   assert.ok(supported>100); assert.ok(unsupported>0);
 });

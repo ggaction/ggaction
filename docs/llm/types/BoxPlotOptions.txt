@@ -3,9 +3,15 @@ export interface BoxPlotOptions {
   id?: string;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   coordinate?: string;
+  /**
+   * A field other than the category is the plot's series: one box per
+   * category and series value, side by side in the category band, with its
+   * legend when the plot shows guides. The category itself, or a constant,
+   * only paints the boxes.
+   */
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";
@@ -27,9 +33,15 @@ export interface BoxPlotOptions {
     strokeWidth?: number;
   };
   outlier?: StrokeStyleDetails & {
+    fill?: string;
     shape?: PointShape;
     radius?: number;
     opacity?: number;
   };
   guides?: false | BoxPlotGuideOptions;
 }
+
+/**
+ * `editBoxPlot` is `editPlot` under the box plot's name: it takes the options
+ * of `createBoxPlot` (not `id`), and `false` puts a colour or summary down.
+ */

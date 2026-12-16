@@ -5,6 +5,7 @@ import test from "node:test";
 import { chart } from "../../src/index.js";
 import { buildPublicOptionInventory } from
   "../support/scenarios/coverage-inventory.js";
+import { roleEntry, ROLE_WORDS } from "../../src/actions/charts/roleWords.js";
 
 const actionCards = JSON.parse(readFileSync(
   new URL("../../knowledge/action-cards.json", import.meta.url),
@@ -274,7 +275,49 @@ function directAction(program, action) {
   return undefined;
 }
 
+// A shared role word names a role the kind has under its own word, so its scale
+// path is witnessed by the own-word recipe restated in the shared word: each own
+// word is tried, and the library refuses a word that does not name that role.
+function roleWordScaleWitness(action, path, type) {
+  const entry = roleEntry(action);
+  const [word, ...rest] = path.split(".");
+  if (entry === undefined || !ROLE_WORDS.includes(word) || entry.own.includes(word)) return undefined;
+  const errors = [];
+  for (const own of [...new Set([...entry.own, ...(entry.measures ?? []), "x", "y", "category", "value"])]) {
+    if (own === word || !ROLE_WORDS.concat(entry.measures ?? []).includes(own)) continue;
+    const previousObserver = observeRecipe;
+    let receiver, input;
+    observeRecipe = (target, method, args) => {
+      previousObserver?.(target, method, args);
+      if (method === action) { receiver = target; input = args; }
+    };
+    try { buildScaleWitness(action, [own, ...rest].join("."), type); }
+    catch (error) { errors.push(`${own}: ${error.message}`); continue; }
+    finally { observeRecipe = previousObserver; }
+    if (input === undefined || !Object.hasOwn(input, own)) continue;
+    const { [own]: role, ...others } = input;
+    try {
+      const restated = { ...others, [word]: role };
+      const program = receiver[action](restated);
+      if (Object.values(program.resolvedScales).some(scale => scale.type === type)) {
+        observeRecipe?.(receiver, action, restated);
+        return program;
+      }
+    } catch (error) { errors.push(`${own} as ${word}: ${error.message}`); }
+  }
+  throw new Error(`No own-word witness restates ${action}.${path}=${type}: ${errors.join("; ")}`);
+}
+
+function densityAxisScale(path, type) {
+  // A density plot's xScale or yScale names its value scale or its density
+  // scale by densityChannel; the value axis is the one every type reaches.
+  const axis = path.slice(0, path.indexOf("."));
+  return { densityChannel: axis === "xScale" ? "y" : "x", [axis]: positionScale(type) };
+}
+
 function buildScaleWitness(action, path, type) {
+  const restated = roleWordScaleWitness(action, path, type);
+  if (restated !== undefined) return restated;
   if (path.startsWith("otherwise.")) {
     // Trace arguments summarize arrays; reuse the observed public input so
     // discretized color and size ranges remain actual encoder payloads.
@@ -358,6 +401,7 @@ function buildScaleWitness(action, path, type) {
     case "encodeHistogram":
       return source().createBarMark().encodeHistogram({
         field: "value",
+        ...histogramOrientation(path, type),
         ...(path === "xScale.type"
           ? { xScale: positionScale(type) }
           : { yScale: positionScale(type) })
@@ -369,6 +413,7 @@ function buildScaleWitness(action, path, type) {
           ? { valueScale: positionScale(type) }
           : path === "densityScale.type"
             ? { densityScale: positionScale(type) }
+            : /^[xy]Scale\.type$/.test(path) ? densityAxisScale(path, type)
             : {
                 groupBy: "category",
                 placement: { type: "category", scale: { type } }
@@ -379,6 +424,9 @@ function buildScaleWitness(action, path, type) {
         ? source().createAreaMark().encodeDensity({ field: "value" }).editDensity({
             valueScale: positionScale(type)
           })
+        : /^[xy]Scale\.type$/.test(path)
+          ? source().createAreaMark().encodeDensity({ field: "value", densityChannel: densityAxisScale(path, type).densityChannel })
+            .editDensity(densityAxisScale(path, type))
         : source().createAreaMark().encodeDensity({ field: "value" }).editDensity({
             groupBy: "category",
             placement: { type: "category", scale: { type } }
@@ -433,6 +481,20 @@ function buildScaleWitness(action, path, type) {
       return action === "createPyramidPlot"
         ? source().createPyramidPlot({ ...options, ...patch })
         : source().createPyramidPlot(options).editPyramidPlot(patch);
+    }
+    case "createTablePlot":
+    case "editTablePlot": {
+      const options = { columns: ["x", "y"] }, patch = { color: colorChannel(type) };
+      return action === "createTablePlot" ? source().createTablePlot({ ...options, ...patch }) : source().createTablePlot(options).editTablePlot(patch);
+    }
+    case "createTrailPlot":
+    case "editTrailPlot": {
+      const options = { x: "x", y: "y", width: 8, groupBy: "x", guides: false };
+      const polar = path.startsWith("theta.") || path.startsWith("radius.");
+      const initial = polar ? { theta: "x", radius: "y", width: 8, groupBy: "x", guides: false } : options;
+      const patch = path === "color.scale.type" ? { color: colorChannel(type) }
+        : { [path.split(".")[0]]: positionChannel(type, path.startsWith("y.") || path.startsWith("radius.") ? "y" : "x") };
+      return action === "createTrailPlot" ? source().createTrailPlot({ ...initial, ...patch }) : source().createTrailPlot(initial).editTrailPlot(patch);
     }
     case "createWaterfallPlot":
     case "editWaterfallPlot": {
@@ -521,6 +583,7 @@ function buildScaleWitness(action, path, type) {
           ? positionChannel(type)
           : "value",
         ...(action === "createLollipopPlot" && type === "log" ? { baseline: 1 } : {}),
+        ...(path.startsWith("color.") ? { color: { field: "category", scale: colorScale(type) } } : {}),
         guides: false
       });
     case "createDumbbellPlot":
@@ -534,9 +597,15 @@ function buildScaleWitness(action, path, type) {
         end: path.startsWith("end.")
           ? positionChannel(type, "y")
           : "y",
+        ...(path.startsWith("color.") ? { color: { field: "category", scale: colorScale(type) } } : {}),
         guides: false
       });
     case "editEndpointPlot":
+      if (path.startsWith("color.")) {
+        return source()
+          .createDotPlot({ category: "category", value: "value", guides: false })
+          .editEndpointPlot({ color: { field: "category", scale: colorScale(type) } });
+      }
       if (path.startsWith("category.") || path.startsWith("value.")) {
         return source()
           .createDotPlot({ category: "category", value: "value", guides: false })
@@ -651,6 +720,21 @@ function buildScaleWitness(action, path, type) {
           : "value",
         guides: false
       });
+    case "editRadarPlot": {
+      // The radar editor takes createRadarPlot's options: each path is stated on a plain long radar.
+      const radar = radarSource().createRadarPlot({ category: "category", value: "value", guides: false });
+      if (path === "color.scale.type") {
+        return radar.editRadarPlot({ color: {
+          field: type === "ordinal" ? "series" : "colorValue",
+          fieldType: type === "ordinal" ? "nominal" : "quantitative",
+          scale: colorScale(type)
+        } });
+      }
+      if (path === "strokeDash.scale.type") return radar.editRadarPlot({ strokeDash: { field: "series", scale: { type } } });
+      return radar.editRadarPlot(path.startsWith("category.")
+        ? { category: { field: "category", fieldType: "nominal", scale: { type } } }
+        : { value: { field: "value", fieldType: "quantitative", scale: positionScale(type) } });
+    }
     case "createRugPlot":
       return path.startsWith("x.")
         ? source().createRugPlot({
@@ -773,6 +857,7 @@ function buildScaleWitness(action, path, type) {
       return source().createDensityPlot({ field: "value", guides: false,
         ...(path === "color.scale.type" ? { groupBy: "category", color: colorChannel(type) }
           : path === "valueScale.type" ? { valueScale: positionScale(type) }
+            : /^[xy]Scale\.type$/.test(path) ? densityAxisScale(path, type)
             : { densityScale: positionScale(type) }) });
     case "createRosePlot":
     case "createRadialBarPlot":
@@ -789,6 +874,7 @@ function buildScaleWitness(action, path, type) {
     case "createHistogram":
       return source().createHistogram({
         field: "value",
+        ...histogramOrientation(path, type),
         ...(path === "color.scale.type"
           ? { color: colorChannel(type) }
           : path === "xScale.type"
@@ -852,7 +938,8 @@ function buildScaleWitness(action, path, type) {
       const box = source().createBoxPlot({
         x: positionChannel("band"), y: positionChannel("linear"), guides: false
       });
-      return box.editBoxPlot(distributionPositions(path, type));
+      // The per-kind editor takes its create action's options, colour included.
+      return box.editBoxPlot(path === "color.scale.type" ? distributionColorOptions(type) : distributionPositions(path, type));
     }
     case "createGradientPlot":
       return source().createGradientPlot({
@@ -864,7 +951,7 @@ function buildScaleWitness(action, path, type) {
       const gradient = source().createGradientPlot({
         x: positionChannel("band"), y: positionChannel("linear"), guides: false
       });
-      return gradient.editGradientPlot(distributionPositions(path, type));
+      return gradient.editGradientPlot(path === "color.scale.type" ? distributionColorOptions(type) : distributionPositions(path, type));
     }
     case "createViolinPlot":
       return source().createViolinPlot({
@@ -879,7 +966,9 @@ function buildScaleWitness(action, path, type) {
     case "editViolinPlot":
       return source()
         .createViolinPlot({ x: "category", y: "value", guides: false })
-        .editViolinPlot(distributionPositions(path, type));
+        .editViolinPlot(path === "color.scale.type"
+          ? { x: positionChannel("band"), y: positionChannel("linear"), color: colorChannel(type) }
+          : distributionPositions(path, type));
     case "createParallelCoordinates":
       return source().createParallelCoordinates({
         dimensions: [
@@ -894,6 +983,13 @@ function buildScaleWitness(action, path, type) {
     default:
       throw new Error(`Missing nested-scale witness builder for ${action}.${path}.`);
   }
+}
+
+// A histogram counts from zero along one position and bins along the other.
+// A y scale type that cannot hold a zero-anchored count is witnessed on the
+// binned y of a horizontal histogram.
+function histogramOrientation(path, type) {
+  return path === "yScale.type" && type === "log" ? { orientation: "horizontal" } : {};
 }
 
 function compositionScaleWitness(option, type, inventory) {
@@ -917,7 +1013,11 @@ function compositionScaleWitness(option, type, inventory) {
         return base.createLayerPlot({ id:"comparison", source:"basis",
           plot:{ action:candidate.action, options:{ ...options, ...(data ? {data} : {}), guides:false } } });
       }
-      const dataset = captured.program.semanticSpec.datasets.find(dataset => dataset.id === (data ?? captured.program.context.currentData));
+      // The current data names a derived dataset by its owner; the owner record holds its current revision.
+      const named = data ?? captured.program.context.currentData;
+      const current = Object.values(captured.program.materializationConfigs.data ?? {})
+        .flatMap(owners => Object.entries(owners ?? {})).find(([owner]) => owner === named)?.[1].current ?? named;
+      const dataset = captured.program.semanticSpec.datasets.find(dataset => dataset.id === current);
       const base = source().createScatterPlot({ id: "basis", x: "x", y: "y", guides: false })
         .createData({ id: "adjacent-input", values: dataset.values });
       return base.createAdjacentPlot({ id: "comparison", source: "basis", share: {},
@@ -938,10 +1038,17 @@ test("derives only role-reachable nested scale type paths", async () => {
   const conditional = scaleTypes.filter(option => option.path.startsWith("otherwise."));
   assert.deepEqual(conditional.map(option => option.action).sort(), ["encodeColor", "encodeOpacity", "encodeR", "encodeShape", "encodeSize", "encodeStroke", "encodeStrokeDash", "encodeStrokeWidth", "encodeTheta", "encodeX", "encodeXOffset", "encodeY", "encodeYOffset"].sort());
   for (const option of conditional) assert.deepEqual(option.values, options.get(`option-path:${option.action}.${option.path.slice("otherwise.".length)}`).values);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).length, 166);
-  assert.equal(scaleTypes.filter(option => option.action === "createAdjacentPlot").length, 22);
-  assert.equal(scaleTypes.filter(option => option.action === "createLayerPlot").length, 22);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).reduce((sum, option) => sum + option.values.length, 0), 793);
+  // Derived, not pinned: every plain path starts at an option its action's card
+  // declares, and a composition reaches exactly the paths its plot constructors have.
+  const cards = new Map(actionCards.cards.map(card => [card.name, new Set((card.options ?? []).map(option => option.name))]));
+  const plain = scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option));
+  assert.ok(plain.length > 0);
+  assert.deepEqual(plain.filter(option => !cards.get(option.action)?.has(option.path.split(".")[0])).map(option => option.id), []);
+  const constructed = [...new Set(plain.filter(option => /^create(?:.*Plot|Histogram|Heatmap|ParallelCoordinates)$/.test(option.action))
+    .map(option => `plot.options.${option.path}`))].sort();
+  for (const composition of ["createAdjacentPlot", "createLayerPlot"]) {
+    assert.deepEqual(scaleTypes.filter(option => option.action === composition).map(option => option.path).sort(), constructed, composition);
+  }
   for (const action of ["createWaterfallPlot", "editWaterfallPlot"]) {
     assert.deepEqual(options.get(`option-path:${action}.yScale.type`).values,
       ["string:linear", "string:pow", "string:sqrt", "string:symlog"]);

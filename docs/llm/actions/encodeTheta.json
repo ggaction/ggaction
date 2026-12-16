@@ -102,7 +102,7 @@
     {
       "name": "field",
       "required": false,
-      "type": "string"
+      "type": "string | undefined"
     },
     {
       "name": "datum",
@@ -134,6 +134,11 @@
     "encodeTheta({ target?, scale?, coordinate?, conditions?, otherwise?, field?, datum?, aggregate? })"
   ],
   "snippet": "program.encodeTheta({ field: \"category\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": position mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createArcMark)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodetheta"
 }

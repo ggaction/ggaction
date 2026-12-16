@@ -7,7 +7,7 @@ title: Scale Options
 
 {% include chart-example.html id="density" lead=true %}
 
-Scales map semantic field or datum values into concrete positions and
+Scales turn data values into positions, colors, sizes, and other
 appearance values. Encodings create compatible scales automatically; use
 `editScale` when the inferred mapping needs a documented revision.
 
@@ -46,7 +46,7 @@ Existing scales can be changed with `editScale`:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -59,7 +59,7 @@ editing. It is mutually exclusive with `range`:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -72,12 +72,12 @@ not require knowing the generated scale ID:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .editXScale({ domain: [0, 100], nice: true })
   .editYScale({ zero: false })
   .editColorScale({ palette: "set2" })
@@ -91,20 +91,20 @@ The complete focused family and declared selectors are generated below.
 
 | Focused editor | Selectors | Role and API layer |
 | --- | --- | --- |
-| [`editXScale`](../reference/actions/charts-data.md#editxscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editYScale`](../reference/actions/charts-data.md#edityscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editXOffsetScale`](../reference/actions/charts-data.md#editxoffsetscale) | `target` (required) | H2 · user-facing |
-| [`editYOffsetScale`](../reference/actions/charts-data.md#edityoffsetscale) | `target` (required) | H2 · user-facing |
-| [`editParallelScale`](../reference/actions/charts-data.md#editparallelscale) | `target` (required), `dimension` (required) | H2 · user-facing |
-| [`editThetaScale`](../reference/actions/charts-data.md#editthetascale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editRScale`](../reference/actions/charts-data.md#editrscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editColorScale`](../reference/actions/charts-data.md#editcolorscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeScale`](../reference/actions/charts-data.md#editstrokescale) | `target` (required) | H2 · user-facing |
-| [`editSizeScale`](../reference/actions/charts-data.md#editsizescale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editOpacityScale`](../reference/actions/charts-data.md#editopacityscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editShapeScale`](../reference/actions/charts-data.md#editshapescale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeWidthScale`](../reference/actions/charts-data.md#editstrokewidthscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeDashScale`](../reference/actions/charts-data.md#editstrokedashscale) | `id` (optional), `target` (optional) | H2 · user-facing |
+| [`editXScale`](../reference/actions/charts-data.md#editxscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editYScale`](../reference/actions/charts-data.md#edityscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editXOffsetScale`](../reference/actions/charts-data.md#editxoffsetscale) | `target` (required) | H3 · user-facing |
+| [`editYOffsetScale`](../reference/actions/charts-data.md#edityoffsetscale) | `target` (required) | H3 · user-facing |
+| [`editParallelScale`](../reference/actions/charts-data.md#editparallelscale) | `target` (required), `dimension` (required) | H3 · user-facing |
+| [`editThetaScale`](../reference/actions/charts-data.md#editthetascale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editRScale`](../reference/actions/charts-data.md#editrscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editColorScale`](../reference/actions/charts-data.md#editcolorscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeScale`](../reference/actions/charts-data.md#editstrokescale) | `target` (required) | H3 · user-facing |
+| [`editSizeScale`](../reference/actions/charts-data.md#editsizescale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editOpacityScale`](../reference/actions/charts-data.md#editopacityscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editShapeScale`](../reference/actions/charts-data.md#editshapescale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeWidthScale`](../reference/actions/charts-data.md#editstrokewidthscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeDashScale`](../reference/actions/charts-data.md#editstrokedashscale) | `id` (optional), `target` (optional) | H3 · user-facing |
 
 <!-- focused-scale-editors:end -->
 
@@ -126,7 +126,7 @@ panels have independent ranges.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -198,7 +198,7 @@ type vocabulary:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -233,7 +233,7 @@ scales can change atomically between `linear`, `log`, `pow`, `sqrt`, and
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -248,12 +248,12 @@ A point scale exposes zero bandwidth and accepts `padding` and `align`.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "country",
   fieldType: "nominal",
   scale: { type: "band", paddingInner: 0.2, paddingOuter: 0.1 }
@@ -271,7 +271,7 @@ Use the Full-only removal action to delete an unattached named scale:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 

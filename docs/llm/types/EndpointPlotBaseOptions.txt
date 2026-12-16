@@ -1,5 +1,5 @@
 type EndpointPlotBaseOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -8,3 +8,4 @@ type EndpointPlotBaseOptions = {
   summary?: EndpointPlotSummary;
   guides?: false | CartesianSeparateGuideOptions;
 };
+/** `createDotPlot` options, in its own words or in the shared role words. */

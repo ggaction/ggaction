@@ -64,7 +64,12 @@ export interface PreparedTextMetrics {
   readonly [preparedTextMetricsBrand]: true; readonly kind: "text-metrics";
   readonly request: Readonly<{ id: string; fonts: readonly string[] }>;
 }
-export interface TextMetricsRequest { id: string; fonts: readonly string[]; }
+export interface TextMetricsRequest {
+  id: string;
+  fonts: readonly string[];
+  /** Prepare bounded wrap queries for current Cartesian axis labels. Reprepare after changing their text, font, or bound font resource. Default: false. */
+  axisLabelReflow?: boolean;
+}
 export interface FontResource {
   readonly kind: "font"; readonly id: string; readonly revision: number; readonly algorithmVersion: "1";
   readonly ownership: { readonly mode: "authored" }; readonly inputs: readonly never[];
@@ -133,11 +138,14 @@ export type GraphicType =
   | "canvas"
   | "collection"
   | "circle"
+  | "circle-batch"
+  | "path-batch"
   | "rect"
   | "line"
   | "text"
   | "path"
-  | "image";
+  | "image"
+  | "weighted-blend";
 export type ImageMimeType = "image/png" | "image/jpeg" | "image/webp" | "image/svg+xml";
 export interface ConcreteImage {
   readonly contentHash: string;
@@ -330,7 +338,19 @@ export type ScaleType =
   | "threshold";
 export type StackMode = "zero" | "normalize" | null;
 export type YStackMode = StackMode | "center";
-export type CompositionAlign = "start" | "center" | "end";
+/**
+ * The words each `missing` policy reads as one: a value an action does not
+ * take is read as its neighbour that it does (`skip`, `drop`, `drop-row`,
+ * `omit` and a path's `break` leave a missing value out; `null` and `empty`
+ * keep its place empty).
+ */
+export type MissingDropWord = "skip" | "drop" | "drop-row" | "omit" | "break";
+export type MissingKeepWord = "null" | "empty";
+/** The sides of an alignment, each under both its names. */
+export type AlignStartWord = "left" | "start";
+export type AlignCenterWord = "center" | "middle";
+export type AlignEndWord = "right" | "end";
+export type CompositionAlign = "start" | "center" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;
 export interface CompositionPadding {
   top?: number;
   right?: number;
@@ -345,6 +365,8 @@ export interface ScopedActionTarget { childPath: readonly string[]; id?: string;
 export type ActionTargetList = readonly [string | ScopedActionTarget, ...(string | ScopedActionTarget)[]];
 /** Full authoring can apply one native action atomically to named resources or views. */
 export type TargetedOptions<T> = T | (T extends unknown ? Omit<T, "target"> & { target: ScopedActionTarget | ActionTargetList } : never);
+/** The options of an action that takes none of its own: only a scoped `target` naming the views it applies to. */
+export type ScopedTargetOptions = TargetedOptions<{ target?: never }>;
 export interface CompositionShares {
   x?: boolean; y?: boolean; color?: boolean; stroke?: boolean; size?: boolean; shape?: boolean;
   opacity?: boolean; strokeWidth?: boolean; strokeDash?: boolean;
@@ -380,7 +402,8 @@ export interface ReplaceCompositionChildOptions {
   program: ChartProgram;
 }
 export interface InsertCompositionChildOptions {
-  id: string;
+  /** The slot id. Omitted, the slot takes the id of the one plot the program holds. */
+  id?: string;
   program: ChartProgram;
   before?: string;
   after?: string;
@@ -405,9 +428,9 @@ export type AdjacentPlotSpecification = (
   | { action: "createStripPlot"; options?: AdjacentConstructorOptions<CreateStripPlotOptions> }
   | { action: "createBeeswarmPlot"; options?: AdjacentConstructorOptions<CreateBeeswarmPlotOptions> }
   | { action: "createRaincloudPlot"; options?: AdjacentConstructorOptions<CreateRaincloudPlotOptions> }
-  | { action: "createBoxPlot"; options?: AdjacentConstructorOptions<BoxPlotOptions> }
-  | { action: "createGradientPlot"; options?: AdjacentConstructorOptions<GradientPlotOptions> }
-  | { action: "createViolinPlot"; options?: AdjacentConstructorOptions<ViolinPlotOptions> }
+  | { action: "createBoxPlot"; options?: AdjacentConstructorOptions<CreateBoxPlotOptions> }
+  | { action: "createGradientPlot"; options?: AdjacentConstructorOptions<CreateGradientPlotOptions> }
+  | { action: "createViolinPlot"; options?: AdjacentConstructorOptions<CreateViolinPlotOptions> }
   | { action: "createDensityPlot"; options?: AdjacentConstructorOptions<CreateDensityPlotOptions> }
   | { action: "createHorizonPlot"; options?: AdjacentConstructorOptions<CreateHorizonPlotOptions> }
   | { action: "createHistogram"; options?: AdjacentConstructorOptions<CreateHistogramOptions> }
@@ -534,6 +557,11 @@ export interface RepeatChartsOptions {
   /** Share the existing top margin rather than adding title/header reservations. Requires plot spacing. */
   topLane?: FacetTopLaneMode;
 }
+/**
+ * `removeFacet()` takes no options. On a facet, grid or repeat it returns the one chart the
+ * composition draws; on a concatenation, each facet view; on any other chart it changes nothing.
+ */
+export type RemoveFacetOptions = Record<string, never>;
 export type EditFacetSourceOptions =
   | { program: ChartProgram; action?: never }
   | { program?: never; action: { method: string; options?: Readonly<Record<string, unknown>> } };
@@ -554,7 +582,7 @@ export interface EditFacetHeadersOptions {
   fontFamily?: string;
   fontWeight?: string | number;
   color?: string;
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** Content follows concrete mark bounds with plot spacing; plot preserves existing placement. */
   anchor?: "plot" | "content" | "view";
   role?: FacetHeaderRole;
@@ -572,7 +600,7 @@ export type FacetHeadersOptions = Omit<EditFacetHeadersOptions, "role" | "side" 
 };
 export type FacetHeaderRole = "all" | "row" | "column";
 export type FacetHeaderSide = "top" | "bottom" | "left" | "right";
-export type FacetHeaderAlign = "start" | "center" | "end";
+export type FacetHeaderAlign = "start" | "center" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;
 export interface ConcatCompositionSpec {
   readonly legends?: "local" | "collect";
   readonly id: string;
@@ -649,6 +677,14 @@ export interface DensityPlacementSplit {
   field: string;
   domain?: readonly [unknown, unknown];
 }
+/**
+ * One more field the densities of each category are taken by. Each value has
+ * its own density; an `encodeXOffset`/`encodeYOffset` of the same field on the
+ * category axis stands each in its slot of the band (a violin plot's series).
+ */
+export interface DensityPlacementSeries {
+  field: string;
+}
 export interface BaselineDensityPlacement {
   type: "baseline";
 }
@@ -656,6 +692,7 @@ export interface CategoryDensityPlacement {
   type: "category";
   side?: DensityPlacementSide;
   width?: DensityPlacementWidth;
+  series?: DensityPlacementSeries;
   split?: DensityPlacementSplit;
   scale?: NonPointBandPositionScaleOptions;
 }
@@ -687,8 +724,32 @@ export type ExpressionFilterOptions = {
   predicate?: never;
   range?: never;
 };
-export type FilterDataOptions = { id: string; source?: string } & (
+/**
+ * A condition on a field written in the words of a selector of drawn items
+ * (filterMarks, highlightMarks). Every action that takes a condition reads
+ * these and the row-filter words (`oneOf`, `noneOf`, `range`, `predicate`) alike.
+ */
+export type SelectorConditionWords = {
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  oneOf?: never; noneOf?: never; predicate?: never; range?: never;
+};
+/** A condition written in row-filter words, read by filterMarks and highlightMarks as their selector. */
+export type FilterConditionWords = { field?: string; op?: never } & FilterModeOptions;
+/**
+ * Without `id` the filtered rows are named from their source
+ * (`<source>Filtered`). `target` names a plot drawn from the source, which is
+ * then drawn from the filtered rows.
+ */
+export type FilterDataOptions = { id?: string; source?: string; target?: string } & (
   | ({ field: string; nulls?: "include" | "exclude"; where?: never } & FilterModeOptions)
+  | ({ field: string; nulls?: "include" | "exclude"; where?: never } & SelectorConditionWords)
   | ExpressionFilterOptions
 );
 export type DatasetScalar = string | number | boolean | null;
@@ -756,7 +817,7 @@ export type DatasetRegressionTransform = {
       confidence?: never;
       interval?: never;
     }
-) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "drop" };
+) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "drop" | MissingDropWord };
 export interface DatasetDensityTransform {
   type: "density";
   field: string;
@@ -767,7 +828,7 @@ export interface DatasetDensityTransform {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
   as: readonly [string, string];
   resolve: "shared";
   placement?: {
@@ -779,6 +840,7 @@ export interface DatasetDensityTransform {
       readonly band: number;
       readonly resolve: DensityWidthResolution;
     };
+    readonly series?: { readonly field: string };
     readonly split?: {
       readonly field: string;
       readonly domain?: readonly [unknown, unknown];
@@ -796,6 +858,7 @@ export interface DatasetDensityTransform {
         readonly bandwidth?: never;
         readonly bandwidths: readonly {
           readonly group?: unknown;
+          readonly series?: unknown;
           readonly split?: unknown;
           readonly bandwidth: number;
         }[];
@@ -803,7 +866,7 @@ export interface DatasetDensityTransform {
   );
 }
 export type HorizonResolution = "shared" | "independent";
-export type HorizonMissingPolicy = "break" | "error";
+export type HorizonMissingPolicy = "break" | "error" | MissingDropWord;
 export type HorizonOverflowPolicy = "clip" | "error";
 export interface HorizonOutputFields {
   readonly x: string;
@@ -855,7 +918,7 @@ export type DatasetIntervalTransform = {
   field: string;
   groupBy: readonly string[];
   as: DatasetIntervalOutputFields;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
 } & (
   | {
       center: "mean";
@@ -913,7 +976,7 @@ export type WindowOperation =
       as: string;
       frame: WindowFrame;
       minPeriods?: number;
-      missing?: "error" | "skip";
+      missing?: "error" | "skip" | MissingDropWord;
     };
 export interface DatasetWindowSort {
   readonly field: string;
@@ -950,7 +1013,7 @@ export type DatasetWindowOperation =
             };
           };
       readonly minPeriods: number;
-      readonly missing: "error" | "skip";
+      readonly missing: "error" | "skip" | MissingDropWord;
     };
 export interface DatasetWindowTransform {
   readonly type: "window";
@@ -989,7 +1052,7 @@ export interface DatasetECDFTransform {
   readonly field: string;
   readonly groupBy: readonly string[];
   readonly weight?: string;
-  readonly missing: "drop" | "error";
+  readonly missing: "drop" | "error" | MissingDropWord;
   readonly as: Readonly<ECDFOutputFields>;
   readonly resolved?: {
     readonly groups: readonly DatasetECDFResolvedGroup[];
@@ -1006,7 +1069,7 @@ export type TimeUnit =
   | "week"
   | "weekday";
 type DatasetTimeUnitTransformBase = {
-  readonly missing?: "error" | "null";
+  readonly missing?: "error" | "null" | MissingKeepWord;
   readonly type: "timeUnit";
   readonly field: string;
   readonly temporalUnit?: TemporalInputUnit;
@@ -1089,7 +1152,7 @@ export interface DatasetBinTransform {
   readonly includeEmpty: boolean;
   readonly members: boolean;
   readonly weight?: StatisticalWeight;
-  readonly missing?: "error" | "drop";
+  readonly missing?: "error" | "drop" | MissingDropWord;
   readonly as: {
     readonly lower: string;
     readonly upper: string;
@@ -1361,6 +1424,10 @@ export type RequestedDatasetTransform = RequestedTransform<Exclude<
   DatasetTransform,
   DatasetHorizonTransform | DatasetStatisticalReferenceTransform
 >>;
+/**
+ * What happens to datasets derived from the edited one. Default "recompute":
+ * they follow the edit. "reject" refuses the edit while any dataset depends on it.
+ */
 export type DerivedDataDependents = "reject" | "recompute";
 export interface EditDerivedDataOptions {
   target: string;
@@ -1378,8 +1445,8 @@ export interface DatasetSummaryTransform {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
-  empty?: "null" | "identity";
+  missing?: "error" | "drop" | MissingDropWord;
+  empty?: "null" | "identity" | "omit";
 }
 export interface SummaryAggregateOptions {
   op: AggregateOperation | { op: "ciLower" | "ciUpper"; method: BootstrapMeanIntervalMethod; level?: number };
@@ -1393,8 +1460,14 @@ export interface SummaryDataOptions {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
-  empty?: "null" | "identity";
+  missing?: "error" | "drop" | MissingDropWord;
+  /**
+   * What a group whose statistic is undefined becomes: a row without that
+   * value (the default), a row with the statistic's identity ("identity",
+   * with "null" naming the default), or no row at all ("omit": a mark that
+   * reads the summary then draws only the groups the statistic defines).
+   */
+  empty?: "null" | "identity" | "omit";
 }
 export interface SortedDataOptions {
   id: string;
@@ -1402,7 +1475,8 @@ export interface SortedDataOptions {
   sortBy: readonly [SortKey, ...SortKey[]];
 }
 export interface EditSortedDataOptions {
-  target: string;
+  /** Optional when the chart has one standalone sorted dataset. */
+  target?: string;
   sortBy: readonly [SortKey, ...SortKey[]];
   dependents?: DerivedDataDependents;
 }
@@ -1485,8 +1559,14 @@ export type FilterMarksOptions = {
   recompute?: boolean;
   /** Graph plots select node items; the default induced view preserves topology and layout. */
   target?: string;
+  /**
+   * How a filter joins the mark's earlier filters. Omitted: it replaces the
+   * earlier filter on the same field, channel or property and composes (AND)
+   * with filters on the others. "replace" drops every earlier filter;
+   * "compose" keeps them all.
+   */
   mode?: "replace" | "compose";
-} & MarkSelector;
+} & (MarkSelector | FilterConditionWords);
 /** Hide categorical final items independently of an existing user filter. */
 export interface MarkVisibilityOptions {
   target?: string;
@@ -1501,7 +1581,32 @@ export interface RemoveMarkVisibilityOptions { target?: string; }
 export interface RemoveMarkFilterOptions {
   target?: string;
 }
+/**
+ * The condition is `select`, a stored `selection`, or written flat in the
+ * selector words (`field`, `op`, `value`, ...) or the row-filter words
+ * (`oneOf`, `noneOf`, `range`, `predicate`) that filterMarks and filterData read.
+ */
 export interface HighlightMarksOptions {
+  field?: string;
+  channel?: string;
+  property?: string;
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range" | "min" | "max";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  count?: number;
+  groupBy?: string | readonly string[];
+  ties?: "first" | "all";
+  grain?: "item" | "stack";
+  items?: readonly string[];
+  oneOf?: readonly [DatasetScalar, ...DatasetScalar[]];
+  noneOf?: readonly [DatasetScalar];
+  range?: FilterRange;
+  predicate?: FilterComparison;
   fontSize?: number;
   id?: string;
   target?: string;
@@ -1525,7 +1630,8 @@ export type ColorLayout =
   | "group"
   | "overlay"
   | "diverging"
-  | "center";
+  | "center"
+  | "wiggle";
 export type ScalarAggregateOperation =
   | "count" | "sum" | "mean" | "median" | "min" | "max"
   | "distinct" | "valid" | "missing"
@@ -1540,7 +1646,9 @@ export interface BootstrapMeanIntervalMethod {
 }
 export type MeanConfidenceIntervalMethod = ConfidenceIntervalMethod | BootstrapMeanIntervalMethod;
 export type ParameterizedAggregateOperation =
+  /** `probability` is the documented name; `p` is read as the same value. */
   | { op: "quantile"; probability: number }
+  | { op: "quantile"; p: number }
   | {
       op: "first" | "last";
       orderBy: string;
@@ -1554,6 +1662,62 @@ export type ParameterizedAggregateOperation =
 export type AggregateOperation =
   | ScalarAggregateOperation
   | ParameterizedAggregateOperation;
+
+// ---------------------------------------------------------------------------
+// Role words: one vocabulary for the roles of every complete-plot action.
+//
+// Every `create*Plot` action (and `createHistogram`, `createHeatmap`) reads the
+// same words and shapes for the roles it has, beside the words of its own:
+// `category` (the discrete field the marks stand on), `value` (the measured
+// field: a name, `{ field }`, or `{ field, aggregate }` on a kind that takes a
+// summary), `aggregate` (also `summary`: the summary per category, beside the
+// value), `color` (also `groupBy`, `split`: the series), `x` and `y`, `theta`
+// and `radius`, `orientation` and `data`. A role a kind does not have is
+// refused with `reason: "no-such-role"`, its roles in `candidates` and, where
+// a sibling action has the role, that action in `use`. `editPlot` reads the
+// same words.
+
+/** The discrete field the marks stand on. A field of another type is read as its values. */
+export type PlotCategoryRole = string | { field: string; fieldType?: "nominal" | "ordinal" };
+/** A measured field, named as a string or as `{ field }`. */
+export type PlotMeasureRole = string | { field: string };
+/** A measured field, or `{ field, aggregate }`: the summary drawn per category. */
+export type PlotSummarizedMeasureRole<Operation = AggregateOperation> = string | { field: string; aggregate?: Operation };
+/** `"vertical"`: the category runs along x and the value up y; `"horizontal"` turns it. */
+export type PlotOrientationRole = "vertical" | "horizontal";
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+/**
+ * A create action's options in its own words, or the same request with the
+ * options named in `Replaced` stated in the shared role words `Words`.
+ */
+export type WithRoleWords<Own, Replaced extends PropertyKey, Words> =
+  // Each form refuses the other's words, so a mistake inside one form is
+  // reported where it is, not as a mismatch with the other form.
+  | (Own & { [Word in Exclude<KeysOfUnion<Words>, KeysOfUnion<Own>>]?: never })
+  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, KeysOfUnion<Words>>]?: never })
+  // Some roles in the action's own words and others in the shared ones: each
+  // form with the other's words beside it.
+  | (Own & MixedRoleWords<Words, KeysOfUnion<Own>>)
+  | (DistributiveOmit<Own, Replaced> & Words & MixedRoleOwn<Own, Replaced>);
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+type MixedRoleOwn<Own, Replaced extends PropertyKey> =
+  Own extends unknown ? Partial<Pick<Own, Extract<keyof Own, Replaced>>> : never;
+type MixedRoleWords<Words, OwnKeys extends PropertyKey> =
+  Words extends unknown ? Partial<Omit<Words, OwnKeys>> : never;
+/** A category and a value, standing vertical unless `orientation` turns them. */
+export type CategoryValueRoleWords<Value = PlotMeasureRole> = {
+  category: PlotCategoryRole;
+  value: Value;
+  orientation?: PlotOrientationRole;
+};
+/** The summary per category, beside the value; `aggregate` and `summary` are one word. */
+export type PlotSummaryRoleWords<Operation = AggregateOperation> = { aggregate?: Operation; summary?: Operation };
+/** A series field, named as a string or as `{ field }`; `false` asks for none. */
+export type PlotSeriesRole = string | { field: string } | false;
+/** The series under the words of other kinds. */
+export type PlotSeriesRoleWords<Words extends "color" | "groupBy" | "split"> = {
+  [Word in Words]?: PlotSeriesRole;
+};
 /** HCL modes borrow a chromatic endpoint's hue across an exact RGB-neutral endpoint. */
 export type ContinuousColorInterpolation =
   | "rgb"
@@ -1644,7 +1808,51 @@ export interface TraceNode {
   readonly op: string;
   readonly description: string;
   readonly args: Readonly<Record<string, unknown>>;
+  /** On a request written without `target`: the mark or plot the request acted on. */
+  readonly resolved?: Readonly<{ target: string }>;
+  /** The steps the action took. Empty on a request that restated a recorded one (a plot revised or switched): its steps are not history. */
   readonly children: readonly TraceNode[];
+}
+
+/** The roles a plot answers to, as its record keeps them between revisions. */
+export interface PlotRecordRoles {
+  readonly along?: Readonly<{ field: string; fieldType?: string }>;
+  readonly value?: Readonly<{ field: string; aggregate?: unknown }>;
+  readonly series?: Readonly<{ field: string }>;
+  readonly orientation?: "vertical" | "horizontal";
+}
+
+/**
+ * What a complete-plot action recorded on the plot it created
+ * (`materializationConfigs.plots[ownerId]`): the request it was created with,
+ * as later revisions left it. Read it through `listPlots` or
+ * `getPlotComposition(...).plot` from `ggaction/inspection`.
+ */
+export interface PlotRecord {
+  /** The create action the plot is built with now (switchMark changes it). */
+  readonly action: string;
+  /** The request: the options of `action`, every revision merged in. */
+  readonly options: Readonly<Record<string, unknown>>;
+  /** How many datasets the action derived between its source and the marks. */
+  readonly depth: number;
+  /** Scales the action created for the plot. */
+  readonly scales: readonly string[];
+  /** Graphics the action drew on the Canvas for the plot alone. */
+  readonly graphics?: readonly string[];
+  /** Roles carried between kinds that the current request cannot spell. */
+  readonly roles?: PlotRecordRoles;
+  /** Set once a position was bound directly with an encoder the request cannot state. */
+  readonly reencoded?: true;
+  /** The summary dataset the plot made for itself. */
+  readonly summaryId?: string;
+  /** Grid sides the author asked for that the plot's kind does not draw. */
+  readonly askedGrid?: Readonly<Record<string, unknown>>;
+}
+
+/** Stored materialization state. `plots` holds one record per created plot. */
+export interface MaterializationConfigs {
+  readonly plots?: Readonly<Record<string, PlotRecord>>;
+  readonly [key: string]: unknown;
 }
 
 /** Typed keys distinguish strings, numbers, bigint, boolean and Date epochs. */
@@ -1791,9 +1999,15 @@ export type GraphSearchOptions = { readonly mode?: "exact"; readonly algorithm?:
   { readonly mode: "approximate"; readonly algorithm?: "projection-forest"; readonly seed: number; readonly trees?: number;
     readonly projections?: 1; readonly leafSize?: number; readonly searchLeaves?: number; readonly fallback?: "error" | "exact"; readonly minRecall?: number };
 export interface GraphFeaturePolicy { readonly missing?: "error" | "omit-node"; readonly zeroVector?: "error" | "zero-similarity"; }
+export interface GraphInferenceExecution {
+  readonly policy: "bounded-inference@1";
+  readonly maxWork: number;
+  readonly maxBytes: number;
+}
 export interface InferredGraphSource {
   readonly nodeKey: GraphKeyField; readonly ruleId: string; readonly attributes?: readonly string[];
   readonly maxNodes?: number; readonly maxEdges?: number;
+  readonly execution?: GraphInferenceExecution;
 }
 export type GraphMetricDefinition =
   { readonly metric: "euclidean" | "manhattan" | "cosine"; readonly features: readonly string[]; readonly preprocess?: "none" | "standardize" | "minmax" } |
@@ -1813,11 +2027,21 @@ export type GraphStructuralDefinition = InferredGraphSource & { readonly feature
 export type InferredGraphDefinition = GraphNeighborDefinition | GraphMetricMstDefinition | GraphCandidateMstDefinition | GraphStructuralDefinition;
 export type CreateInferredGraphDataOptions = { readonly id: string; readonly data?: string } & (
   (GraphNeighborDefinition | GraphMetricMstDefinition | GraphStructuralDefinition) & { readonly candidateGraph?: never } |
-  GraphCandidateMstDefinition & { readonly candidateGraph: string });
+  GraphCandidateMstDefinition & { readonly candidateGraph: string }) & { readonly prepared?: never; readonly requestToken?: never };
 export interface EditInferredGraphDataOptions {
+  readonly prepared?: never; readonly requestToken?: never;
   readonly target?: string; readonly data?: string; readonly candidateGraph?: string | null;
   readonly definition?: Partial<InferredGraphDefinition>;
 }
+declare const preparedInferredGraph: unique symbol;
+/** Opaque result bound to the exact Full receiver, action kind and request token. */
+export interface PreparedInferredGraphData {
+  readonly [preparedInferredGraph]: true; readonly kind: "graph-inference-preparation";
+  readonly request: { readonly kind: "create" | "edit"; readonly id: string }; readonly inputHash: string;
+}
+export type ApplyInferredGraphOptions = { readonly prepared: PreparedInferredGraphData; readonly requestToken: string } & {
+  readonly [K in "id" | "data" | "candidateGraph" | "nodeKey" | "ruleId" | "rule" | "features" | "metric" | "preprocess" | "attributes" | "options" | "maxNodes" | "maxEdges" | "execution" | "target" | "definition"]?: never;
+};
 export interface GraphInferenceDiagnostics {
   readonly options: Readonly<Record<string, unknown>>;
   readonly preparation?: { readonly metric: GraphMetric; readonly preprocess: "none" | "standardize" | "minmax";
@@ -1872,22 +2096,38 @@ export interface GraphLabelsOptions extends GraphLabelPaint {
 }
 export interface GraphPlotOptions {
   id?: string; layout?: string; routes?: string | false; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /**
+   * Draw from rows of edges instead of a layout: the edge rows (`data`) and
+   * the fields naming each edge's `source` and `target` node; laid out on a
+   * circle filling the plot area.
+   */
+  data?: string; source?: string; target?: string; edgeKey?: string; weight?: string; directed?: boolean;
   nodes?: GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey })[] };
   edges?: GraphEdgePaint; labels?: false | GraphLabelsOptions;
+  /** Explicit concrete graphic capacity from 1 to 100,000; omitted keeps the default 10,000. */
+  maxItems?: number;
 }
-export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id"> { target?: string; }
+export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id" | "data" | "source" | "target" | "edgeKey" | "weight" | "directed"> { target?: string; }
 export type EdgeRouteMethod = "hierarchical" | "force-directed" | "density" | "edge-path";
 export interface EdgeRouteLimits {
   readonly maxNodes?: number; readonly maxEdges?: number; readonly maxCandidatePairs?: number; readonly maxSamples?: number;
 }
-export interface EdgeRouteCommonOptions { readonly zeroLength?: "point"; readonly limits?: EdgeRouteLimits; }
-export interface HierarchicalEdgeRouteOptions extends EdgeRouteCommonOptions {
+export interface EdgeRouteExecution {
+  readonly policy: "bounded-route@1";
+  readonly maxWork: number; readonly maxCandidatePairs: number; readonly maxSamples: number;
+  readonly maxBufferBytes: number; readonly maxBytes: number;
+}
+export type EdgeRouteCommonOptions = { readonly zeroLength?: "point" } & (
+  { readonly execution?: never; readonly limits?: EdgeRouteLimits }
+  | { readonly execution: EdgeRouteExecution; readonly limits?: Pick<EdgeRouteLimits, "maxNodes" | "maxEdges"> }
+);
+export type HierarchicalEdgeRouteOptions = EdgeRouteCommonOptions & {
   readonly hierarchy?: string; readonly hierarchyLayout?: string;
   readonly mapping: readonly { readonly nodeKey: RowKey; readonly hierarchyKey: RowKeyScalar }[];
   readonly strength?: number; readonly tolerance?: number; readonly maxSubdivisions?: number;
 }
-export interface ForceDirectedEdgeRouteOptions extends EdgeRouteCommonOptions { readonly compatibilityThreshold?: number; }
-export interface EdgePathRouteOptions extends EdgeRouteCommonOptions { readonly exponent?: number; readonly maxStretch?: number; }
+export type ForceDirectedEdgeRouteOptions = EdgeRouteCommonOptions & { readonly compatibilityThreshold?: number; };
+export type EdgePathRouteOptions = EdgeRouteCommonOptions & { readonly exponent?: number; readonly maxStretch?: number; };
 export type EdgeRouteDefinition =
   { readonly method: "hierarchical"; readonly options: HierarchicalEdgeRouteOptions }
   | { readonly method: "force-directed"; readonly options?: ForceDirectedEdgeRouteOptions }
@@ -1907,6 +2147,19 @@ export interface PreparedGraphEdgeRoutes {
   readonly request: { readonly kind: "create" | "edit"; readonly id: string }; readonly inputHash: string;
 }
 export interface ApplyGraphEdgeRoutesOptions { readonly prepared: PreparedGraphEdgeRoutes; readonly requestToken: string; }
+/** A native route update action with its own affected-route resolution. */
+export type ResolvedNativeRouteAction = "editLayout" | "editGraphData" | "editFlowData" | "editHierarchyData" | "editInferredGraphData" | "reviseData" | "editDerivedData" | "editParameter" | "editCanvas" | "fitCanvas" | "navigateProjection" | "applyDataUpdate" | "filterMarks" | "removeMarkFilter" | "editComputedData" | "editFilteredData" | "editFlattenData" | "editLookupData" | "editFoldData" | "editSummaryData" | "editBinData" | "editTimeUnitData" | "editWindowData" | "editDensityData" | "editStackData" | "editRegressionData" | "editSortedData" | "editIntervalData" | "editECDFData" | "editNormalizedData" | "editCompleteData" | "editPivotData" | "editImputedData" | "editBin2DData" | "editRegressionStatisticsData";
+/** Any other public action: it is replayed, and its routes are the bounded routes its jobs reach. */
+export type DiscoveredNativeRouteAction = Exclude<{ [K in keyof ChartProgram]: ChartProgram[K] extends (options: never) => ChartProgram ? K : never }[keyof ChartProgram] & string,
+  ResolvedNativeRouteAction | "bundleGraphEdges" | "editEdgeRoute" | "applyGraphEdgeRoutesUpdate">;
+declare const preparedGraphEdgeRoutesUpdate: unique symbol;
+/** An authentic native resource update, bound to its exact completed Full receiver. */
+export interface PreparedGraphEdgeRoutesUpdate {
+  readonly [preparedGraphEdgeRoutesUpdate]: true; readonly kind: "edge-route-preparation";
+  readonly request: { readonly kind: "update"; readonly action: ResolvedNativeRouteAction | DiscoveredNativeRouteAction; readonly args: Readonly<Record<string, unknown>> };
+  readonly inputHashes: readonly string[];
+}
+export interface ApplyGraphEdgeRoutesUpdateOptions { readonly prepared: PreparedGraphEdgeRoutesUpdate; readonly requestToken: string; }
 export interface EdgeRoutePoint { readonly x: number; readonly y: number; }
 export interface EdgeRouteVector {
   readonly edgeKey: string; readonly sourceKey: string; readonly targetKey: string;
@@ -1927,6 +2180,13 @@ export interface EdgeRouteResource {
   readonly result: EdgeRouteResult & { readonly inputHash: string; readonly resultHash: string;
     readonly viewport: null | { readonly x: number; readonly y: number; readonly width: number; readonly height: number } };
   readonly provenance: { readonly origin: "inferred"; readonly sourceRows: readonly InputRowRef[] };
+}
+export interface EdgeRouteResourceV2 extends Omit<EdgeRouteResource, "algorithmVersion" | "options" | "result"> {
+  readonly algorithmVersion: "2";
+  readonly options: { readonly method: EdgeRouteMethod; readonly coordinateSpace: "world" | "screen";
+    readonly options: Readonly<Record<string, unknown>> & { readonly execution: EdgeRouteExecution;
+      readonly limits: Readonly<Required<Pick<EdgeRouteLimits, "maxNodes" | "maxEdges">>> } };
+  readonly result: EdgeRouteResource["result"] & { readonly diagnostics: EdgeRouteResult["diagnostics"] & { readonly peakBufferBytes: number } };
 }
 export interface GraphPin { readonly key: RowKey; readonly fx: number; readonly fy: number; }
 export interface GraphLayoutLimits { readonly maxNodes?: number; readonly maxEdges?: number; }
@@ -1983,7 +2243,7 @@ export interface FlowResource extends Omit<ObservedGraphResource, "options" | "r
 /** Layout dimensions are independent of Canvas size; marks fit the stored bounds uniformly. */
 export interface FlowLayoutOptions extends GraphLayoutLimits {
   readonly width?: number; readonly height?: number; readonly nodeWidth?: number; readonly nodePadding?: number;
-  readonly align?: "left" | "right" | "center" | "justify";
+  readonly align?: "left" | "right" | "center" | "justify" | AlignStartWord | AlignCenterWord | AlignEndWord;
   readonly order?: "input" | "barycentric" | readonly RowKey[];
   readonly iterations?: number; readonly laneGap?: number; readonly orientation?: "horizontal" | "vertical";
 }
@@ -2030,7 +2290,7 @@ export interface EditFlowLinksOptions extends Omit<FlowLinksOptions, "id"> { rea
 /** Grid coordinates are sample centers. Values are row-major; null excludes adjoining cells. */
 export interface CalendarDayOptions {
   readonly start: string; readonly end: string; readonly timeZone: string;
-  readonly weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6; readonly missing: "empty" | "omit";
+  readonly weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6; readonly missing: "empty" | "omit" | MissingDropWord | MissingKeepWord;
 }
 export type CalendarDefinition = CalendarDayOptions & { readonly date: string } &
   ({ readonly aggregate: "count"; readonly value?: never }
@@ -2069,6 +2329,76 @@ export interface CalendarLabelPaint {
   readonly outline?: MarkOutline | false; readonly shadow?: MarkShadow | false;
 }
 export type CalendarLabelRole = "month" | "weekday" | "week" | "year";
+/** A filled ribbon whose width is measured in logical screen pixels per source sample. */
+/** A Table preserves source rows; sorting and rowLimit affect only cell presentation. */
+export interface TableCellPaint {
+  readonly fill?: FillPaint; readonly stroke?: string; readonly strokeWidth?: number; readonly opacity?: number;
+  readonly outline?: MarkOutline | false; readonly shadow?: MarkShadow | false;
+}
+export interface TableLabelPaint {
+  readonly fill?: FillPaint; readonly fontFamily?: string; readonly fontSize?: number; readonly fontWeight?: string | number;
+  readonly outline?: MarkOutline | false; readonly shadow?: MarkShadow | false;
+}
+export interface TableBandPaint { readonly fill?: FillPaint; readonly color?: FillPaint; readonly fontWeight?: string | number; }
+export type TableSparklinePaint = Pick<TableCellPaint, "stroke" | "strokeWidth" | "opacity" | "outline" | "shadow">;
+export interface TableFooterOptions {
+  readonly op: ScalarAggregateOperation; readonly missing?: "drop" | "error" | MissingDropWord; readonly empty?: "null" | "identity"; readonly format?: string;
+}
+export type TableSparklineCell = {
+  readonly type: "sparkline"; readonly x: string; readonly y: string;
+  readonly xDomain?: readonly [number, number]; readonly curve?: CurveInterpolation;
+  readonly tension?: number; readonly missing?: "error" | "break" | MissingDropWord;
+} & ({ readonly xType?: "quantitative"; readonly temporalUnit?: never } |
+  { readonly xType: "temporal"; readonly temporalUnit?: "year" | "timestamp" }) &
+  ({ readonly resolveY?: "shared"; readonly yDomain?: readonly [number, number] } |
+   { readonly resolveY: "independent"; readonly yDomain?: never });
+export type TableColumn = string | {
+  readonly key?: RowKey; readonly field: string; readonly label?: string; readonly format?: string; readonly missingText?: string;
+  readonly width?: number | "auto"; readonly align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord; readonly wrap?: false | "word" | "character";
+} & ({ readonly cell?: "text" | "bar" | { readonly type: "text" } | { readonly type: "bar"; readonly domain?: readonly [number, number] };
+       readonly footer?: false | ScalarAggregateOperation | TableFooterOptions } |
+     { readonly cell: TableSparklineCell; readonly footer?: false | "count" | (Omit<TableFooterOptions, "op"> & { readonly op: "count" }) });
+export interface CreateTablePlotOptions {
+  readonly id?: string; readonly data?: string; readonly coordinate?: string; readonly columns: readonly TableColumn[];
+  readonly sortBy?: readonly SortKey[] | false; readonly rowLimit?: number | false;
+  readonly rowHeight?: number; readonly padding?: number; readonly header?: boolean; readonly clip?: boolean;
+  readonly cells?: TableCellPaint; readonly labels?: TableLabelPaint; readonly headerStyle?: TableBandPaint; readonly footerStyle?: TableBandPaint;
+  readonly bars?: TableCellPaint; readonly sparklines?: TableSparklinePaint; readonly color?: false | PyramidColor;
+}
+export type EditTablePlotOptions = { readonly target?: string } & Partial<Omit<CreateTablePlotOptions, "id">>;
+
+export interface TrailBodyPaint {
+  readonly fill?: FillPaint; readonly stroke?: string; readonly strokeWidth?: number;
+  readonly opacity?: number; readonly outline?: MarkOutline | false; readonly shadow?: MarkShadow | false;
+}
+export type TrailPosition = string | ({ readonly field: string } & (
+  | { readonly fieldType?: "quantitative"; readonly scale?: NonPointQuantitativePositionScaleOptions; readonly temporalUnit?: never }
+  | { readonly fieldType: "temporal"; readonly scale?: NonPointTemporalPositionScaleOptions; readonly temporalUnit?: TemporalInputUnit }
+  | { readonly fieldType: "nominal" | "ordinal"; readonly scale?: NonPointCategoricalPositionScaleOptions; readonly temporalUnit?: never }
+));
+export interface TrailPlotOptions {
+  readonly id?: string; readonly data?: string; readonly coordinate?: string;
+  /** A nonnegative finite pixel width or the name of a field containing one width per sample. */
+  readonly width: number | string;
+  readonly groupBy?: string | readonly string[] | false;
+  readonly missing?: "error" | "break" | MissingDropWord;
+  readonly closed?: boolean; readonly lineJoin?: "miter" | "bevel" | "round";
+  readonly lineCap?: "butt" | "square" | "round"; readonly miterLimit?: number;
+  readonly fillRule?: "nonzero" | "evenodd"; readonly body?: TrailBodyPaint;
+  readonly color?: false | OHLCColor; readonly clip?: boolean; readonly blend?: BlendMode;
+}
+/** `createTrailPlot` options, in its own words or in the shared role words. */
+export type CreateTrailPlotOptions = WithRoleWords<CreateTrailPlotOwnOptions & PlotSeriesRoleWords<"split">, "y" | "theta" | "radius", { readonly value: PlotMeasureRole }>;
+export type CreateTrailPlotOwnOptions = TrailPlotOptions & (
+  | { readonly x: TrailPosition; readonly y: TrailPosition; readonly theta?: never; readonly radius?: never;
+      readonly order?: string | { readonly field: string; readonly order?: "ascending" | "descending" } | false;
+      readonly curve?: CurveInterpolation; readonly tension?: number; readonly guides?: false | ColorGuides }
+  | { readonly theta: PolarThetaChannel; readonly radius: PolarRadiusChannel; readonly x?: never; readonly y?: never;
+      readonly order?: never; readonly curve?: "linear"; readonly tension?: never; readonly guides?: false | PolarPathGuideOptions }
+);
+type TrailPatch<T> = T extends unknown ? Partial<Omit<T, "id">> : never;
+export type EditTrailPlotOptions = { readonly target?: string } & TrailPatch<CreateTrailPlotOwnOptions>;
+
 export interface WaterfallBarPaint {
   readonly positiveFill?: FillPaint; readonly negativeFill?: FillPaint; readonly totalFill?: FillPaint; readonly subtotalFill?: FillPaint;
   readonly stroke?: string; readonly strokeWidth?: number; readonly opacity?: number;
@@ -2079,13 +2409,17 @@ export interface WaterfallLabelPaint extends CalendarLabelPaint { readonly conte
 export type WaterfallX = string | { readonly field: string; readonly fieldType?: "nominal" | "ordinal"; readonly scale?: NonPointCategoricalPositionScaleOptions };
 export type WaterfallColor = OHLCColor;
 export type WaterfallWidth = { readonly band: number; readonly pixels?: never } | { readonly pixels: number; readonly band?: never };
-export interface CreateWaterfallPlotOptions {
+/** `createWaterfallPlot` options, in its own words or in the shared role words. */
+export type CreateWaterfallPlotOptions = WithRoleWords<CreateWaterfallPlotOwnOptions, "x" | "value", { readonly category?: PlotCategoryRole; readonly y?: PlotMeasureRole }
+  & ({ readonly category: PlotCategoryRole } | { readonly x: CreateWaterfallPlotOwnOptions["x"] })
+  & ({ readonly y: PlotMeasureRole } | { readonly value: string })>;
+export interface CreateWaterfallPlotOwnOptions {
   readonly id?: string; readonly data?: string; readonly coordinate?: string; readonly x: WaterfallX;
   readonly role: string; readonly value: string; readonly reset?: string | false; readonly yScale?: NonPointZeroSupportingPositionScaleOptions;
   readonly width?: WaterfallWidth; readonly bars?: WaterfallBarPaint; readonly connectors?: false | WaterfallConnectorPaint; readonly labels?: false | WaterfallLabelPaint;
   readonly color?: false | WaterfallColor; readonly clip?: boolean; readonly guides?: false | ColorGuides;
 }
-export type EditWaterfallPlotOptions = { readonly target?: string } & Partial<Omit<CreateWaterfallPlotOptions, "id">>;
+export type EditWaterfallPlotOptions = { readonly target?: string } & Partial<Omit<CreateWaterfallPlotOwnOptions, "id">>;
 export interface OHLCBodyPaint {
   readonly upFill?: FillPaint; readonly downFill?: FillPaint; readonly stroke?: string; readonly strokeWidth?: number; readonly opacity?: number;
   readonly outline?: MarkOutline | false; readonly shadow?: MarkShadow | false;
@@ -2100,14 +2434,16 @@ export type OHLCColor = string | { readonly field: string; readonly fieldType?: 
   | { readonly field: string; readonly fieldType: "quantitative"; readonly scale?: ContinuousColorScaleOptions | DiscretizedColorScaleOptions; readonly palette?: Palette }
   | { readonly field: string; readonly fieldType: "temporal"; readonly scale?: Omit<ContinuousColorScaleOptions, "midpoint" | "type" | "base" | "exponent" | "constant"> & { midpoint?: "auto"; type?: "sequential" }; readonly palette?: Palette };
 export type OHLCWidth = BarWidthOptions extends infer T ? T extends unknown ? Omit<T, "target"> : never : never;
-export interface CreateOHLCPlotOptions {
+/** `createOHLCPlot` options, in its own words or in the shared role words. */
+export type CreateOHLCPlotOptions = WithRoleWords<CreateOHLCPlotOwnOptions, "x", { readonly category: PlotCategoryRole }>;
+export interface CreateOHLCPlotOwnOptions {
   readonly id?: string; readonly data?: string; readonly coordinate?: string; readonly x: OHLCX;
   readonly low: string; readonly high: string; readonly open: string; readonly close: string; readonly yScale?: NonPointQuantitativePositionScaleOptions;
   readonly invalid?: "error" | "omit-row"; readonly doji?: "line" | "none"; readonly width?: OHLCWidth;
   readonly body?: OHLCBodyPaint; readonly stem?: OHLCStemPaint; readonly labels?: false | OHLCLabelPaint;
   readonly color?: false | OHLCColor; readonly clip?: boolean; readonly guides?: false | ColorGuides;
 }
-export type EditOHLCPlotOptions = { readonly target?: string } & Partial<Omit<CreateOHLCPlotOptions, "id">>;
+export type EditOHLCPlotOptions = { readonly target?: string } & Partial<Omit<CreateOHLCPlotOwnOptions, "id">>;
 export interface PyramidStagePaint {
   readonly fill?: FillPaint; readonly stroke?: string; readonly strokeWidth?: number; readonly opacity?: number;
   readonly outline?: MarkOutline | false; readonly shadow?: MarkShadow | false;
@@ -2121,19 +2457,30 @@ export type PyramidLayoutOptions = { readonly orientation?: "down" | "up" | "rig
   readonly percentBase?: "first" | "total" | "previous"; } &
   ({ readonly encoding?: "width"; readonly lastStage?: "flat" | "point"; readonly taperRatio?: never; }
   | { readonly encoding: "area"; readonly taperRatio?: number; readonly lastStage?: never; });
-export type CreatePyramidPlotOptions = PyramidLayoutOptions & {
+/** `createPyramidPlot` options, in its own words or in the shared role words. */
+export type CreatePyramidPlotOptions = WithRoleWords<CreatePyramidPlotOwnOptions, "stage", { readonly category: PlotCategoryRole }>;
+export type CreatePyramidPlotOwnOptions = PyramidLayoutOptions & {
   readonly id?: string; readonly data?: string; readonly coordinate?: string; readonly stage: string; readonly value: string;
   readonly stages?: PyramidStagePaint; readonly labels?: false | PyramidLabelPaint; readonly color?: false | PyramidColor; readonly clip?: boolean;
 };
-export type EditPyramidPlotOptions = { readonly target?: string } & Partial<Omit<CreatePyramidPlotOptions, "id" | "encoding" | "lastStage" | "taperRatio">> &
+export type EditPyramidPlotOptions = { readonly target?: string } & Partial<Omit<CreatePyramidPlotOwnOptions, "id" | "encoding" | "lastStage" | "taperRatio">> &
   { readonly encoding?: "width" | "area"; readonly lastStage?: "flat" | "point"; readonly taperRatio?: number; };
 export interface CalendarPlotOptions {
   readonly id?: string; readonly layout?: string; readonly coordinate?: string; readonly clip?: boolean;
   readonly color?: false | ContinuousColorScaleOptions | DiscretizedColorScaleOptions;
   readonly cells?: CalendarCellPaint; readonly monthBoundary?: false | CalendarBoundaryPaint;
   readonly labels?: false | Readonly<Partial<Record<CalendarLabelRole, false | CalendarLabelPaint>>>;
+  /**
+   * Draw from rows instead of a layout: the date field, an optional value
+   * (summed per day; without one each day counts its rows) and the calendar
+   * options createCalendarLayout takes, which default to the rows' first to
+   * last date in UTC weeks from Sunday.
+   */
+  readonly data?: string; readonly date?: string; readonly value?: string; readonly start?: string; readonly end?: string;
+  readonly timeZone?: string; readonly weekStartsOn?: number; readonly aggregate?: "count" | "sum" | "mean" | "median" | "min" | "max";
+  readonly missing?: "empty" | "omit" | MissingDropWord | MissingKeepWord;
 }
-export interface EditCalendarPlotOptions extends Omit<CalendarPlotOptions, "id"> { readonly target?: string; }
+export interface EditCalendarPlotOptions extends Omit<CalendarPlotOptions, "id" | "data" | "date" | "value" | "start" | "end" | "timeZone" | "weekStartsOn" | "aggregate" | "missing"> { readonly target?: string; }
 export type GeometryJSONValue = null | boolean | number | string | readonly GeometryJSONValue[] | { readonly [key: string]: GeometryJSONValue };
 export type GeometryPosition = readonly [number, number, ...number[]];
 export type GeographicGeometry = Readonly<Record<string, unknown>> & (
@@ -2164,20 +2511,27 @@ export interface TopoJSONInput extends Readonly<Record<string, unknown>> {
 export interface GeometryLimits { readonly maxFeatures?: number; readonly maxPositions?: number; readonly maxArcs?: number; readonly maxValues?: number; readonly maxDepth?: number; }
 export type GeometryFeatureKey = string | readonly string[];
 export type CreateGeometryDataOptions = {
-  readonly id: string; readonly coordinateKind: "geographic" | "planar";
+  readonly id: string;
   /** An own field or exact own-property path, such as "id" or ["properties", "code"]. Omission allocates persisted generated keys. */
   readonly featureKey?: GeometryFeatureKey; readonly limits?: GeometryLimits;
-} & ({ readonly format: "geojson"; readonly values: GeoJSONInput; readonly topoObject?: never }
+} & ({ readonly coordinateKind: "geographic";
+  /** Source ring convention. Omission preserves right-hand; retained coordinates are never reversed. */
+  readonly polygonWinding?: "right-hand" | "left-hand" }
+  | { readonly coordinateKind: "planar"; readonly polygonWinding?: never })
+  & ({ readonly format: "geojson"; readonly values: GeoJSONInput; readonly topoObject?: never }
   | { readonly format: "topojson"; readonly values: TopoJSONInput; readonly topoObject?: string });
 export interface EditGeometryDataOptions {
   readonly target?: string; readonly values?: GeoJSONInput | TopoJSONInput;
   readonly coordinateKind?: "geographic" | "planar"; readonly topoObject?: string; readonly limits?: GeometryLimits;
+  /** Geographic sources only; edits preserve unspecified source convention. */
+  readonly polygonWinding?: "right-hand" | "left-hand";
 }
 export interface GeometrySourceResource {
   readonly kind: "geometry"; readonly id: string; readonly revision: number; readonly algorithmVersion: "1";
   readonly ownership: { readonly mode: "authored" }; readonly inputs: readonly [];
   readonly options: { readonly method: "geo"; readonly format: "geojson" | "topojson"; readonly coordinateKind: "geographic" | "planar";
-    readonly featureKey?: readonly string[]; readonly topoObject?: string; readonly limits: Required<GeometryLimits> };
+    readonly featureKey?: readonly string[]; readonly topoObject?: string; readonly limits: Required<GeometryLimits>;
+    readonly polygonWinding?: "right-hand" | "left-hand" };
   readonly result: {
     readonly features: readonly { readonly id?: string | number; readonly properties: Readonly<Record<string, GeometryJSONValue>> | null;
       readonly geometry: GeographicGeometry | null; readonly sourcePath: readonly (string | number)[]; readonly drawable: boolean }[];
@@ -2192,6 +2546,31 @@ export interface GeometrySourceResource {
 }
 export type ProjectionType = "mercator" | "equirectangular" | "equal-earth" | "natural-earth" | "orthographic" | "stereographic" | "gnomonic"
   | "azimuthal-equal-area" | "azimuthal-equidistant" | "conic-equal-area" | "conic-conformal" | "conic-equidistant" | "transverse-mercator" | "albers-usa" | "identity";
+export interface CreateGeoRouteDataOptions {
+  readonly id: string;
+  /** Exact retained edge-route resource; no route or dataset inference. */
+  readonly routes: string;
+  /** Geographic requires world route anchors; planar uses identity projection coordinates. */
+  readonly coordinateKind: "geographic" | "planar";
+}
+export interface EditGeoRouteDataOptions {
+  readonly target?: string; readonly routes?: string; readonly coordinateKind?: "geographic" | "planar";
+}
+export interface GeoRouteResource {
+  readonly kind: "geometry"; readonly id: string; readonly revision: number; readonly algorithmVersion: "1";
+  readonly ownership: { readonly mode: "authored" };
+  readonly inputs: readonly [{ readonly kind: "edge-route"; readonly id: string; readonly revision: number }];
+  readonly options: { readonly method: "geo-routes"; readonly coordinateKind: "geographic" | "planar" };
+  readonly result: {
+    readonly features: readonly { readonly properties: { readonly edgeKey: string };
+      readonly geometry: { readonly type: "LineString"; readonly coordinates: readonly GeometryPosition[] };
+      readonly sourcePath: readonly ["routes", number]; readonly drawable: true }[];
+    readonly identity: GeometrySourceResource["result"]["identity"];
+    readonly coordinateKind: "geographic" | "planar";
+    readonly diagnostics: GeometrySourceResource["result"]["diagnostics"];
+  };
+  readonly provenance: { readonly origin: "inferred"; readonly sourceRows: readonly InputRowRef[] };
+}
 export interface GeoJoinKeyOptions {
   /** Exact own field or nonempty own-property path. Null and absent keys never match. */
   readonly geometryKey: GeometryFeatureKey;
@@ -2276,6 +2655,18 @@ type ProjectionEditFittedOptions<Parameters = ProjectionParameters> = Parameters
 /** Type changes start from the new type defaults. Explicit scale/translation edits detach a previous fit. */
 export type EditProjectionOptions = { readonly target?: string } & ((Partial<ProjectionParameters> & { readonly fit?: never })
   | ProjectionEditFittedOptions);
+export interface ProjectionViewport { readonly x: number; readonly y: number; readonly width: number; readonly height: number; }
+/** Logical CSS pixels; zoom and pinch require an explicit positive scale interval. */
+export type GeoCameraOperation =
+  | { readonly type: "pan"; readonly deltaPx: readonly [number, number] }
+  | { readonly type: "zoom"; readonly anchorPx: readonly [number, number]; readonly factor: number; readonly scaleExtent: readonly [number, number] }
+  | { readonly type: "pinch"; readonly fromPx: readonly [readonly [number, number], readonly [number, number]]; readonly toPx: readonly [readonly [number, number], readonly [number, number]]; readonly scaleExtent: readonly [number, number] }
+  | { readonly type: "rotate"; readonly rotateDeg: readonly [number, number] | readonly [number, number, number] }
+  | { readonly type: "reset"; readonly initial: ProjectionParameters }
+  | { readonly type: "fit"; readonly fit: ProjectionFitOptions }
+  | { readonly type: "resize"; readonly canvas: { readonly width?: number; readonly height?: number; readonly plot?: false | { readonly width: number; readonly height: number } }; readonly scaling: "preserve" | "fit" };
+/** Native projection edits; reset restores explicit view parameters, without restoring a prior fit policy. */
+export interface NavigateProjectionOptions { readonly target?: string; readonly operation: GeoCameraOperation; }
 export interface ProjectionResource {
   readonly kind: "projection"; readonly id: string; readonly revision: number; readonly algorithmVersion: "1";
   readonly ownership: { readonly mode: "authored" }; readonly inputs: readonly { readonly kind: "geometry"; readonly id: string; readonly revision: number }[];
@@ -2284,12 +2675,21 @@ export interface ProjectionResource {
   readonly result: { readonly scalePx?: number; readonly translatePx?: readonly [number, number]; readonly bounds?: readonly [number, number, number, number] | null };
   readonly provenance: { readonly origin: "authored"; readonly sourceRows: readonly [] };
 }
+/** Field color is authored through encodeColor; point area through encodeSize.
+ * Direct fill/stroke/radius edits reject conflicting active field mappings. */
 export interface GeoMarkStyleOptions {
   readonly fill?: FillPaint; readonly stroke?: string; readonly strokeWidth?: number; readonly opacity?: number;
   readonly clip?: boolean; readonly lineCap?: "butt" | "round" | "square"; readonly lineJoin?: "miter" | "round" | "bevel";
   readonly miterLimit?: number; readonly outline?: MarkOutline | false; readonly shadow?: MarkShadow | false; readonly blend?: BlendMode;
 }
+/** Per-mark projected output budget. Each explicit value is an integer from 1 through 200000.
+ * Omitted fields use 10000 projected points and 30000 commands; omission on edit retains the binding. */
+export interface GeoMarkCapacity {
+  readonly maxProjectedPoints?: number;
+  readonly maxPathCommands?: number;
+}
 export interface GeoSourceMarkOptions extends GeoMarkStyleOptions {
+  readonly capacity?: GeoMarkCapacity;
   readonly id?: string; readonly coordinate?: string; readonly geometry?: string;
   readonly interpolation?: "source-segment" | "great-circle";
   /** Explicit false removes a previous hint. */
@@ -2302,6 +2702,7 @@ export type GeoPointMarkOptions = GeoSourceMarkOptions & (
 );
 export interface GeoLineMarkOptions extends Omit<GeoSourceMarkOptions, "fill"> { readonly fill?: "none"; }
 export interface GraticuleOptions extends Omit<GeoMarkStyleOptions, "fill"> {
+  readonly capacity?: GeoMarkCapacity;
   readonly id?: string; readonly coordinate?: string; readonly fill?: "none";
   readonly stepDeg?: readonly [number, number];
   readonly extentDeg?: readonly [readonly [number, number], readonly [number, number]];
@@ -2312,11 +2713,23 @@ type GeoEditOptions<Options> = Options extends unknown ? Omit<Options, "id"> & {
 export type EditGeoPointMarkOptions = GeoEditOptions<GeoPointMarkOptions>;
 export type EditGeoLineMarkOptions = Omit<GeoLineMarkOptions, "id"> & { readonly target?: string };
 export type EditGraticuleOptions = Omit<GraticuleOptions, "id"> & { readonly target?: string };
-export type GeoMarkBinding = {
+export type GeoAnnotationAnchor = { readonly type: "position"; readonly position: readonly [number, number] }
+  | { readonly type: "feature"; readonly geometry?: string; readonly key: RowKey; readonly level?: string };
+export interface GeoAnnotationOptions extends Omit<TextMarkOptions, "data" | "source" | "missing" | "text" | "inheritColor"> {
+  readonly coordinate?: string; readonly anchor: GeoAnnotationAnchor; readonly text: string;
+}
+export type EditGeoAnnotationOptions = Partial<Omit<GeoAnnotationOptions, "id">> & { readonly target?: string };
+export type GeoAnnotationBinding = { readonly mode: "annotation"; readonly text: string } & (
+  | { readonly anchor: { readonly type: "position"; readonly position: readonly [number, number] }; readonly geometry?: never }
+  | { readonly anchor: { readonly type: "feature"; readonly key: RowKey; readonly level?: string };
+      readonly geometry: { readonly kind: "geometry"; readonly id: string; readonly revision: number } });
+
+export type GeoMarkBinding = GeoAnnotationBinding | {
   readonly mode: "shape" | "point" | "line";
+  readonly capacity?: Required<GeoMarkCapacity>;
   readonly geometry: { readonly kind: "geometry"; readonly id: string; readonly revision: number };
   readonly interpolation: "source-segment" | "great-circle"; readonly routeHint?: readonly [number, number]; readonly radiusDeg?: number;
-} | { readonly mode: "graticule"; readonly graticule: Required<Pick<GraticuleOptions, "stepDeg" | "extentDeg" | "precisionDeg">> };
+} | { readonly mode: "graticule"; readonly capacity?: Required<GeoMarkCapacity>; readonly graticule: Required<Pick<GraticuleOptions, "stepDeg" | "extentDeg" | "precisionDeg">> };
 export interface ContourGridFrame {
   readonly origin: readonly [number, number]; readonly dx: number; readonly dy: number;
   readonly width: number; readonly height: number;
@@ -2399,7 +2812,6 @@ export type EditLayoutOptions = { target?: string } & (
   { node?: never; order?: HierarchyOrder; options?: Partial<HierarchyTreeOptions> | Partial<HierarchyTreemapOptions> | { maxNodes?: number } }
   | { node?: never; order?: never; options: Partial<GraphFixedOptions> | GraphCircularOptions | GraphForceOptions | FlowLayoutOptions | CalendarLayoutPatch }
   | { node: GraphPosition; order?: never; options?: never });
-export interface RemoveStoredResourceOptions { kind: StoredResourceKind; id: string; cascade?: boolean; }
 export interface HierarchyNode {
   readonly key: string; readonly parentKey: string | null; readonly childrenKeys: readonly string[]; readonly depth: number;
   readonly ownValue: number; readonly totalValue: number; readonly residual: number; readonly sourceRows: readonly number[]; readonly synthetic?: true;
@@ -2434,15 +2846,19 @@ export interface HierarchyLabelsOptions extends HierarchyLabelPaint {
 }
 export interface TreePlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and an optional value; the tree fills the plot area. */
+  data?: string; category?: string | readonly string[]; value?: string;
   nodes?: HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] };
   links?: false | { stroke?: string; strokeWidth?: number; opacity?: number; shadow?: MarkShadow | false }; labels?: false | HierarchyLabelsOptions;
 }
-export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id"> { target?: string; }
+export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id" | "data" | "category" | "value"> { target?: string; }
 export interface TreemapPlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and the value that sizes a cell. */
+  data?: string; category?: string | readonly string[]; value?: string;
   cells?: HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] }; labels?: false | HierarchyLabelsOptions;
 }
-export interface EditTreemapPlotOptions extends Omit<TreemapPlotOptions, "id"> { target?: string; }
+export interface EditTreemapPlotOptions extends Omit<TreemapPlotOptions, "id" | "data" | "category" | "value"> { target?: string; }
 
 export interface PartitionPlotOptions {
   id?: string; layout?: string; coordinate?: string; focus?: HierarchyNodeTarget | null;
@@ -2510,12 +2926,18 @@ export interface SourceSchemaField {
   storageType: Exclude<DatasetStorageType, "unknown" | "mixed">;
   nullable?: boolean;
   optional?: boolean;
+  /** How the field is shown: axis and legend titles and tooltips read it where nothing is authored. */
+  title?: string;
+  /** How its values are shown ("$,.0f", ".1%", "%Y-%m-%d"): "auto" axis, legend and tooltip labels read it. */
+  format?: string;
 }
 export interface SourceSchemaInput {
   fields: readonly SourceSchemaField[];
 }
 
 export interface SemanticLayer {
+  /** Explicit local Canvas logical-pixel anchor for rowless Text. */
+  readonly annotationAnchor?: { readonly space: "screen"; readonly x: number; readonly y: number };
   readonly id: string;
   readonly image?: ImageRef;
   readonly alt?: string;
@@ -2534,11 +2956,11 @@ export interface SemanticLayer {
   readonly data?: string;
   readonly source?: string;
   readonly coordinate?: string;
-  readonly mark?: Readonly<{ type?: string; missing?: "error" | "break" | "skip"; blend?: "multiply" | "screen" | "difference"; [key: string]: unknown }>;
+  readonly mark?: Readonly<{ type?: string; missing?: "error" | "break" | "skip" | MissingDropWord; blend?: "multiply" | "screen" | "difference"; [key: string]: unknown }>;
   readonly layout?: Readonly<{ mode?: ColorLayout }>;
   readonly derivedBindings?: Readonly<{ plotAnchor?: Readonly<{ x?: number; y?: number }>; plotSnapshot?: Readonly<{ x?: string; y?: string }>; regression?: Readonly<{ mode: "follow"; roles: readonly ["data", "x", "y"] }>;
     overlay?: Readonly<{ source: string; basis: "visibleItems"; mode: "follow"; series: "source" | "total";
-      missing: "break" | "connect"; orderBy?: "x" | "y"; inheritColor: boolean }> }>;
+      missing: "break" | "connect" | MissingDropWord; orderBy?: "x" | "y"; inheritColor: boolean }> }>;
   readonly encoding?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   readonly conditionals?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   readonly [key: string]: unknown;
@@ -2566,13 +2988,15 @@ export type CreateOverlayOptions = {
   source?: string;
   basis?: "visibleItems";
   series?: "source" | "total";
-  missing?: "break" | "connect";
+  missing?: "break" | "connect" | MissingDropWord;
   orderBy?: "x" | "y";
 } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
   { type: "point"; point?: OverlayPointAppearance; line?: never });
 export type EditOverlayOptions = { target?: string } & ({ follow: false; source?: never;
-  series?: never; missing?: never; orderBy?: never } | { follow?: true; source?: string;
-  series?: "source" | "total"; missing?: "break" | "connect"; orderBy?: "x" | "y" });
+  series?: never; missing?: never; orderBy?: never; type?: never; line?: never; point?: never } |
+  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "break" | "connect" | MissingDropWord;
+    orderBy?: "x" | "y" } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
+    { type?: "point"; point?: OverlayPointAppearance; line?: never })));
 
 export interface SemanticScale {
   readonly id: string;
@@ -2600,7 +3024,7 @@ export interface SemanticGeoCoordinate {
 export type SemanticCoordinate = SemanticNativeCoordinate | SemanticGeoCoordinate;
 
 export interface SemanticSpec {
-  readonly resources: readonly (PersistentSelectionResource | ParameterResource | DataSourceResource | ImageResource | HierarchyResource | HierarchyLayoutResource | GraphResource | GraphLayoutResource | FontResource | FlowResource | FlowLayoutResource | ContourResource | GeometrySourceResource | GeoJoinResource | GeoLODResource | CalendarLayoutResource | EdgeRouteResource | ProjectionResource)[];
+  readonly resources: readonly (PersistentSelectionResource | ParameterResource | DataSourceResource | ImageResource | HierarchyResource | HierarchyLayoutResource | GraphResource | GraphLayoutResource | FontResource | FlowResource | FlowLayoutResource | ContourResource | GeometrySourceResource | GeoRouteResource | GeoJoinResource | GeoLODResource | CalendarLayoutResource | EdgeRouteResource | EdgeRouteResourceV2 | ProjectionResource)[];
   readonly datasets: readonly SemanticDataset[];
   readonly layers: readonly SemanticLayer[];
   readonly scales: readonly SemanticScale[];
@@ -2609,7 +3033,7 @@ export interface SemanticSpec {
   readonly title: Readonly<Record<string, unknown>>;
 }
 
-export type GraphicLineageRef = {
+export type GraphicLineageRef = { readonly kind: "screen" } | {
   readonly data: string; readonly logicalDataId: string; readonly revision: number; readonly rowKeys: readonly string[];
 } | { readonly kind: "resource"; readonly resource: { readonly kind: StoredResourceKind; readonly id: string; readonly revision: number } };
 
@@ -2636,7 +3060,63 @@ export interface GraphicClipPath {
 }
 export type GraphicClip = GraphicClipRect | GraphicClipPath;
 
+/** One fully materialized primitive in a flat linear-light weighted blend. */
+export interface GraphicBlendSource {
+  readonly weight: number;
+  readonly type: Exclude<GraphicType, "canvas" | "collection" | "weighted-blend" | "circle-batch" | "path-batch">;
+  readonly properties: Readonly<Record<string, unknown>>;
+  readonly offset: readonly [number, number];
+  /** Source viewport and further clips use the group's local coordinate frame. */
+  readonly clip: GraphicClipRect;
+  readonly clips: readonly GraphicClip[];
+}
+export interface GraphicWeightedBlendProperties {
+  /** Two through 64 sources; finite non-negative weights sum to one. */
+  readonly sources: readonly [GraphicBlendSource, GraphicBlendSource, ...GraphicBlendSource[]];
+  readonly opacity?: number;
+  readonly blend?: BlendMode;
+}
+
+/** Shared concrete circle paint; geometry is stored in the three columns. */
+export interface GraphicCircleAppearance {
+  readonly fill?: string | LinearGradientPaint | Required<RadialGradientPaint> |
+    (Required<Omit<PatternPaint, "coordinateSpace">> & { readonly origin: LinearGradientPoint });
+  readonly outline?: Readonly<MarkOutline>;
+  readonly stroke?: string;
+  readonly strokeWidth?: number;
+  readonly lineCap?: "butt" | "round" | "square";
+  readonly lineJoin?: "miter" | "round" | "bevel";
+  readonly miterLimit?: number;
+  readonly opacity?: number;
+  readonly blend?: BlendMode;
+  readonly shadow?: Readonly<Required<MarkShadow>>;
+}
+export interface GraphicCircleBatchProperties {
+  /** Dense equal-length finite arrays, each with 1..10000 entries. */
+  readonly x: readonly number[];
+  readonly y: readonly number[];
+  /** Non-negative radii; each row is painted as an individual circle. */
+  readonly radius: readonly number[];
+  readonly appearance: GraphicCircleAppearance;
+}
+/** Shared concrete path paint; each row's outline is stored in the coordinate columns. */
+export interface GraphicPathAppearance extends GraphicCircleAppearance {
+  readonly strokeDash?: readonly number[];
+  readonly fillRule?: PathFillRule;
+}
+export interface GraphicPathBatchProperties {
+  /** Dense equal-length finite point coordinates, 1..1000000 points. */
+  readonly x: readonly number[];
+  readonly y: readonly number[];
+  /** First point of each row, starting at 0 and increasing; 1..10000 rows of at least two points. */
+  readonly starts: readonly number[];
+  /** Each row is drawn as one M/L subpath, closed with Z when true. */
+  readonly closed: boolean;
+  readonly appearance: GraphicPathAppearance;
+}
+
 export interface GraphicObject {
+  /** Path properties may declare maxCommands (integer 1..200000; omitted 30000). Clips keep their own limit. */
   /** Optional named non-Canvas owner clip in its unchanged parent frame. */
   readonly clip?: GraphicClip;
   readonly type: GraphicType;
@@ -2656,7 +3136,8 @@ export interface ResponsiveCanvasOptions {
 }
 export interface ResponsiveLabelOptions {
   /** The declared fallback order. Defaults to wrap, skip, rotate. */
-  sequence?: readonly ["wrap", "skip", "rotate"];
+  /** The fallback steps; all three, tried as wrap, skip, rotate in whatever order they are written. */
+  sequence?: readonly ("wrap" | "skip" | "rotate")[];
   /** Maximum physical lines per retained label; never truncates text. Defaults to 2. */
   maxLines?: number;
   /** Retain source indices 0, stride, 2*stride. Defaults to 2. */
@@ -2665,14 +3146,24 @@ export interface ResponsiveLabelOptions {
   rotationCandidates?: readonly RotationInput[];
 }
 export interface CanvasOptions {
+  /**
+   * Outer width of the whole figure. A facet, grid or repeat keeps its chart's width as the
+   * whole figure and shares it among the cells; a width asked of a composition is its whole figure.
+   */
   width?: number;
+  /** Outer height of the whole figure, with the same meaning as `width`. */
   height?: number;
   background?: string;
-  margin?: number | Partial<Record<"top" | "right" | "bottom" | "left", number>>;
+  margin?: number | "auto" | Partial<Record<"top" | "right" | "bottom" | "left", number | "auto">>;
   /** Preserve outer dimensions and authored margins while reserving guide lanes. False disables. */
   responsive?: false | ResponsiveCanvasOptions;
   /** Exact inner dimensions with automatic outer guide margins; false disables this mode. */
   plot?: { width: number; height: number } | false;
+  /**
+   * What a fixed-size Canvas does when guides do not fit its margins. "auto" (default) keeps the
+   * outer size and takes the space from the plot; "strict" keeps the margins exact and rejects the edit.
+   */
+  layout?: "auto" | "strict";
   /** Optional inner plot outline. Defaults off; an object replaces the complete style on edit. */
   plotBorder?: false | {
     /** Non-empty color string. Defaults to #ddd. */
@@ -2685,23 +3176,47 @@ export interface CanvasOptions {
 }
 
 export interface FitCanvasOptions {
-  /** Exact inner plot mode: distribute spare outer space around visible content. */
-  align?: "preserve" | "center";
+  /**
+   * `"center"` centres the plot. Around an exact inner plot the spare outer
+   * space is shared out evenly; on a Canvas of a fixed size opposite margins
+   * are made equal, each the larger of the two its guides need.
+   */
+  align?: "preserve" | "center" | AlignCenterWord;
   /** Minimum fitted margin on every Canvas edge. Defaults to 0. */
   padding?: number;
   /** Required final plot width. Defaults to 160. */
   minPlotWidth?: number;
   /** Required final plot height. Defaults to 120. */
   minPlotHeight?: number;
-  /** Maximum binary-search probes per edge. Defaults to 32; maximum 64. */
+  /**
+   * Maximum probes of the fit. A fit is solved from measured extents in two or
+   * three probes; only a refusal that measures nothing falls back to a search
+   * on the quarter-pixel grid, where this is the limit per edge. Defaults to
+   * 32; maximum 64.
+   */
   iterationLimit?: number;
-  /** Reject an unsatisfied fit or preserve it with a structured overflow result. */
+  /**
+   * Reject an unsatisfied fit or preserve it with a structured overflow result.
+   * The stored result's `status` is `"fit"`, `"overflow"`, or `"unfitted"`: a
+   * side whose present margin does not hold the guides exactly is left as it
+   * is and listed in `unfitted` with the layout's message and reason.
+   */
   overflow?: "error" | "report";
 }
 
 export type XAxisPosition = "bottom" | "top";
 export type YAxisPosition = "left" | "right";
-export type RotationUnit = "radians" | "degrees";
+/**
+ * One unit rule for every rotation option: a bare number is radians, and
+ * `{ value, unit }` states the unit (`"deg"` and `"rad"` are short spellings).
+ * A bare number past one full turn is refused with the degrees form to write.
+ */
+export type RotationUnit = "radians" | "degrees" | "rad" | "deg";
+/**
+ * Gives a guide offset back to the layout: the guide stands where it does
+ * when no offset is stated. Accepted by every guide offset an edit can set.
+ */
+export type GuideOffsetReset = "auto";
 export type RotationInput = number | { value: number; unit: RotationUnit };
 type ValueFormatDigit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 type ValueFormatPrecision = ValueFormatDigit | 10 | 11 | 12 | `0${ValueFormatDigit}`;
@@ -2730,7 +3245,7 @@ export interface CartesianAxisTickStyleOptions extends AxisTickStyleOptions {
   /** Typed raw-value overrides. Empty arrays and auto clear only the map. */
   strokeDashMap?: CartesianGuideDashMap | "auto";
   /** Signed logical pixels along the axis: positive right for x, down for y. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
 }
 export type CartesianGuideDashMap = ReadonlyArray<Readonly<{
   value: AxisValue;
@@ -2738,8 +3253,8 @@ export type CartesianGuideDashMap = ReadonlyArray<Readonly<{
 }>>;
 export interface AxisLabelStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
-  offset?: number;
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
+  offset?: number | GuideOffsetReset;
   format?: AxisFormat;
   color?: string;
   fontSize?: number;
@@ -2751,10 +3266,10 @@ export type CartesianAxisLabelColorMap = ReadonlyArray<Readonly<{
   color: string;
 }>>;
 export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
-  /** Opt-in measured fallback; requires responsive Canvas mode. False removes the policy. */
-  responsive?: false | ResponsiveLabelOptions;
+  /** Opt-in measured fallback on any Canvas; true is the default, false removes it. */
+  responsive?: boolean | "auto" | ResponsiveLabelOptions;
   /** Local text alignment before rotation; omitted edits retain existing intent. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Typed raw-tick color overrides; missing entries use color. Auto removes the map. */
   colorMap?: CartesianAxisLabelColorMap | "auto";
   /** Keep unrotated label bounds inside the mapped axis span; defaults to false. */
@@ -2762,14 +3277,18 @@ export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
   /** Only flush mapped ticks within this non-negative distance of a range edge. Auto restores all-label containment. */
   flushThreshold?: number | "auto";
   /** Signed displacement from the mapped tick position, independent of outward offset. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
 }
 export interface AxisLabelLayoutOptions {
-  /** Legacy numbers are radians; structured values make radians or degrees explicit. */
+  /** A bare number is radians (at most one full turn); `{ value, unit }` states radians or degrees. */
   rotation?: RotationInput;
   /** Wrap each label to this measured width; false removes an existing wrap policy. */
   maxWidth?: number | false;
-  /** Both modes keep grapheme clusters intact; hard breaks preserve line spacing. */
+  /**
+   * Both modes keep grapheme clusters intact; hard breaks preserve line spacing.
+   * Without `maxWidth`, each label wraps at the room it has along the axis: its
+   * band, or the gap to its neighbour.
+   */
   wrap?: "word" | "character";
   lineHeight?: number;
   /** Defaults to error; allow stores an intentional label-label overlap policy. */
@@ -2787,13 +3306,13 @@ export interface AxisTicksAndLabelsOptions<P extends string> {
   ticks?: CartesianAxisTickStyleOptions;
   labels?: CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions;
 }
-export type AxisTitleOffset = number | Readonly<{ from: "labels"; gap: number }>;
+export type AxisTitleOffset = number | Readonly<{ from: "labels"; gap: number }> | GuideOffsetReset;
 export interface AxisTitleOptions<P extends string> {
   /** Axis resource identity; omission prefers canonical, then a unique named owner. */
   target?: string;
   /** Signed logical pixels: positive right for x, down for y, independent of scale reversal. */
-  alongOffset?: number;
-  align?: "left" | "center" | "right";
+  alongOffset?: number | GuideOffsetReset;
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Defaults to error; allow permits only this title to intersect its own axis labels. */
   overlap?: "error" | "allow";
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
@@ -2816,13 +3335,14 @@ export interface CompleteAxisOptions<P extends string> {
   /** Omission retains the canonical x/y identity. */
   id?: string;
   /** Non-negative outward displacement of the complete axis frame in logical pixels. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   scale?: string;
   coordinate?: string;
   position?: P;
   line?: false | AxisLineStyleOptions;
   ticksAndLabels?: false | Omit<AxisTicksAndLabelsOptions<P>, "scale" | "position" | "target">;
-  title?: false | Omit<AxisTitleOptions<P>, "scale" | "position" | "target">;
+  /** A string is the title's words, as `{ text }`. */
+  title?: false | string | Omit<AxisTitleOptions<P>, "scale" | "position" | "target">;
 }
 export type NamedCompleteAxis<P extends string> = CompleteAxisOptions<P> & { id: string };
 export interface CreateAxesOptions {
@@ -2864,7 +3384,7 @@ export type ParallelAxisTicksOptions = AxisTickStyleOptions & ParallelAxisTickSe
 export type ParallelAxisLabelsOptions = AxisLabelStyleOptions & DisplayLabelOptions & ParallelAxisTickSelection;
 export interface ParallelAxisTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   text?: string;
   offset?: number;
   color?: string;
@@ -2923,7 +3443,7 @@ export interface ThetaTicksAndLabelsOptions
 }
 export interface PolarTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   text?: string;
   offset?: number;
   color?: string;
@@ -2955,7 +3475,7 @@ export type CreateRadialAxisTitleOptions = RadialTitleOptions & PolarGuideResour
 export interface CompletePolarAxisOptions extends Omit<PolarGuideResourceOptions, "angle"> {
   line?: false | AxisLineStyleOptions;
   ticksAndLabels?: false | PolarTicksAndLabelsOptions;
-  title?: false | PolarTitleOptions;
+  title?: false | string | PolarTitleOptions;
 }
 export interface CompleteThetaAxisOptions
   extends Omit<CompletePolarAxisOptions, "ticksAndLabels"> {
@@ -2964,7 +3484,7 @@ export interface CompleteThetaAxisOptions
 export interface CompleteRadialAxisOptions
   extends Omit<CompletePolarAxisOptions, "title"> {
   angle?: number;
-  title?: false | RadialTitleOptions;
+  title?: false | string | RadialTitleOptions;
 }
 export interface EditPolarAxisOptions {
   visible?: boolean;
@@ -2973,7 +3493,7 @@ export interface EditPolarAxisOptions {
   ticks?: false | VisibleGuide<PolarTickOptions>;
   labels?: false | VisibleGuide<PolarLabelOptions>;
   ticksAndLabels?: false | VisibleTickGroup<PolarTicksAndLabelsOptions>;
-  title?: false | VisibleGuide<PolarTitleOptions>;
+  title?: false | string | VisibleGuide<PolarTitleOptions>;
 }
 export interface EditThetaAxisOptions
   extends Omit<EditPolarAxisOptions, "angle" | "labels" | "ticksAndLabels"> {
@@ -2982,7 +3502,7 @@ export interface EditThetaAxisOptions
 }
 export interface EditRadialAxisOptions
   extends Omit<EditPolarAxisOptions, "title"> {
-  title?: false | VisibleGuide<RadialTitleOptions>;
+  title?: false | string | VisibleGuide<RadialTitleOptions>;
 }
 
 export interface GridDirectionOptions {
@@ -3474,7 +3994,12 @@ export type EditStrokeDashScaleOptions = FocusedScaleSelection &
   Omit<WithoutScaleId<DashScaleOptions>, "unknown"> & { unknown?: DashStyle | DashPattern | undefined };
 
 interface PositionEncodingBase {
-  field: string;
+  /**
+   * Optional once the channel is encoded: options said alone keep the encoded
+   * field. An unstated `fieldType` is read from the field's values (numbers
+   * measure, date text is temporal off a band, other text names categories).
+   */
+  field?: string;
   target?: string;
   coordinate?: string;
   bin?:
@@ -3556,8 +4081,11 @@ export type ThetaEncodingOptions = {
   scale?: ThetaScaleOptions;
   coordinate?: string;
 } & (
-  /** Arc quantitative fields are sector weights; categorical fields support count or sum. */
-  | { field: string; datum?: never; aggregate?: "count" | "sum"; weight?: string }
+  /**
+   * Arc quantitative fields are sector weights; categorical fields support count or sum.
+   * `field` is optional once theta is encoded: the encoded field is kept.
+   */
+  | { field?: string; datum?: never; aggregate?: "count" | "sum"; weight?: string }
   /** Constant polar angles are supported by Point marks. */
   | { field?: never; datum: unknown; aggregate?: never; weight?: never }
 ) & (
@@ -3577,7 +4105,8 @@ export type RadialEncodingOptions = {
   fieldType?: "quantitative";
   coordinate?: string;
 } & (
-  | { field: string; datum?: never; mapping?: false; aggregate?: never; scale?: RadiusScaleOptions }
+  /** `field` is optional once the radius is encoded: the encoded field is kept. */
+  | { field?: string; datum?: never; mapping?: false; aggregate?: never; scale?: RadiusScaleOptions }
   /** Constant polar distances are supported by Point marks. */
   | { field?: never; datum: number; mapping?: never; aggregate?: never; scale?: RadiusScaleOptions }
   | { field: string; mapping?: never; aggregate: "sum"; scale?: RadiusScaleOptions }
@@ -3624,7 +4153,10 @@ export type DatumPositionEncodingOptions =
       }
     );
 
-/** Constant primary position accepted by Rule, Rect, Area, Point, Tick, and independent Text policies. */
+/**
+ * Constant primary position accepted by Rule, Rect, Area, Point, Tick, and independent Text policies.
+ * A Rule field may omit `fieldType` when its values agree on one type.
+ */
 export type RulePositionEncodingOptions = DatumPositionEncodingOptions;
 
 type TemporalBindingBranch =
@@ -3643,7 +4175,7 @@ export type SecondaryPositionEncodingOptions =
   | { datum: unknown; field?: never; fieldType?: "quantitative"; target?: string; scale?: { id?: string }; coordinate?: string }
   | ({ field: string; datum?: never; target?: string; scale?: { id?: string }; coordinate?: string } & TemporalBindingBranch);
 
-type QuantitativeRangePositionEncodingOptions = {
+export type QuantitativeRangePositionEncodingOptions = {
   lower: string | { datum: number };
   upper: string | { datum: number };
   target?: string;
@@ -3653,7 +4185,7 @@ type QuantitativeRangePositionEncodingOptions = {
   scale?: NonPointQuantitativePositionScaleOptions;
 };
 
-type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
+export type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
   lower: string;
   upper: string;
   target?: string;
@@ -3664,14 +4196,26 @@ type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
 };
 
 export type HistogramEncodingOptions = {
-  field: string;
+  field?: string;
   target?: string;
   coordinate?: string;
   stack?: StackMode;
-  xScale?: NonPointQuantitativePositionScaleOptions;
-  yScale?: NonPointZeroSupportingPositionScaleOptions;
   weight?: StatisticalWeight;
 } & (
+  /** Vertical bars bin `field` along x and count on y; horizontal bars bin along y and count on x.
+   * `xScale` and `yScale` keep their channels: the binned position's scale may be logarithmic,
+   * the count's starts at zero. */
+  | {
+      orientation?: "vertical";
+      xScale?: NonPointQuantitativePositionScaleOptions;
+      yScale?: NonPointZeroSupportingPositionScaleOptions;
+    }
+  | {
+      orientation: "horizontal";
+      xScale?: NonPointZeroSupportingPositionScaleOptions;
+      yScale?: NonPointQuantitativePositionScaleOptions;
+    }
+) & (
   | { maxBins?: number; binStep?: never; binBoundaries?: never }
   | { maxBins?: never; binStep: number; binBoundaries?: never }
   | {
@@ -3703,8 +4247,9 @@ export interface DensityDataOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
-  as?: readonly [string, string];
+  missing?: "error" | "drop" | MissingDropWord;
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
 }
 
 type DensityEncodingBase = Omit<DensityDataOptions, "id" | "groupBy"> & {
@@ -3712,8 +4257,13 @@ type DensityEncodingBase = Omit<DensityDataOptions, "id" | "groupBy"> & {
   target?: string;
   densityChannel?: "x" | "y";
   coordinate?: string;
-  valueScale?: NonPointQuantitativePositionScaleOptions;
+  valueScale?: NonPointQuantitativePositionScaleOptions;  /** The scale of x or y in every plot's words: the value or density scale, by densityChannel. Not with valueScale/densityScale. */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
 };
+
+/** A density plot's x or y scale: its value scale or its density scale, by densityChannel. */
+export type DensityAxisScale = NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions;
 
 export type DensityEncodingOptions = DensityEncodingBase & (
   | {
@@ -3799,7 +4349,7 @@ export interface IntervalDataOptions {
   extent?: IntervalExtent;
   method?: MeanConfidenceIntervalMethod;
   level?: number;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
   as?: IntervalOutputFields;
 }
 
@@ -3818,13 +4368,13 @@ export interface ECDFDataOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "drop" | "error";
+  missing?: "drop" | "error" | MissingDropWord;
   as?: ECDFOutputFields;
 }
 
 type TimeUnitDataBaseOptions = {
   /** Preserve null or absent inputs as null buckets; defaults to strict errors. */
-  missing?: "error" | "null";
+  missing?: "error" | "null" | MissingKeepWord;
   id: string;
   source?: string;
   field: string;
@@ -3875,7 +4425,7 @@ export type BinDataOptions = {
   includeEmpty?: boolean;
   members?: boolean;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
   as?: BinDataOutputFields;
 } & BinDataMode;
 
@@ -3887,7 +4437,8 @@ export interface FlattenDataOptions {
   id: string;
   source?: string;
   fields: readonly string[];
-  as?: readonly string[];
+  /** One output name per field, as a list in field order or by field: { [field]: name }. */
+  as?: readonly string[] | Readonly<Record<string, string>>;
 }
 export interface LookupDataOptions {
   id: string;
@@ -4024,11 +4575,13 @@ type FocusedDerivedDataPatch<T> = T extends unknown
   ? Partial<Omit<T, "id" | "source">>
   : never;
 type FocusedDerivedDataEdit<T> = {
-  target: string;
+  /** Optional when the chart has one standalone dataset of this editor's kind. */
+  target?: string;
   dependents?: DerivedDataDependents;
 } & FocusedDerivedDataPatch<T>;
 type FocusedWeightedDerivedDataEdit<T, Weight> = {
-  target: string;
+  /** Optional when the chart has one standalone dataset of this editor's kind. */
+  target?: string;
   dependents?: DerivedDataDependents;
 } & (T extends unknown
   ? Omit<FocusedDerivedDataPatch<T>, "weight"> & { weight?: Weight | false }
@@ -4047,11 +4600,12 @@ type FilterModePatch =
   | { oneOf?: never; noneOf?: never; predicate?: never; range?: never };
 export type EditFilteredDataOptions = (FilterModePatch & {
   where?: never;
-  target: string;
+  /** Optional when the chart has one standalone filtered dataset. */
+  target?: string;
   field?: string;
   nulls?: "include" | "exclude" | false;
   dependents?: DerivedDataDependents;
-}) | (ExpressionFilterOptions & { target: string; dependents?: DerivedDataDependents });
+}) | (ExpressionFilterOptions & { target?: string; dependents?: DerivedDataDependents });
 export type EditFlattenDataOptions = FocusedDerivedDataEdit<FlattenDataOptions>;
 export type EditLookupDataOptions = FocusedDerivedDataEdit<LookupDataOptions>;
 export type EditPivotDataOptions = FocusedDerivedDataEdit<PivotDataOptions>;
@@ -4197,14 +4751,22 @@ export interface BoxPlotSummaryFields {
 
 type BoxPlotWidth = { band?: number; pixels?: never } | { band?: never; pixels: number };
 
+/** `createBoxPlot` options, in its own words or in the shared role words. */
+export type CreateBoxPlotOptions = WithRoleWords<BoxPlotOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
 export interface BoxPlotOptions {
   summary?: BoxPlotSummaryFields;
   id?: string;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   coordinate?: string;
+  /**
+   * A field other than the category is the plot's series: one box per
+   * category and series value, side by side in the category band, with its
+   * legend when the plot shows guides. The category itself, or a constant,
+   * only paints the boxes.
+   */
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";
@@ -4226,6 +4788,7 @@ export interface BoxPlotOptions {
     strokeWidth?: number;
   };
   outlier?: StrokeStyleDetails & {
+    fill?: string;
     shape?: PointShape;
     radius?: number;
     opacity?: number;
@@ -4233,12 +4796,17 @@ export interface BoxPlotOptions {
   guides?: false | BoxPlotGuideOptions;
 }
 
-export interface EditBoxPlotOptions {
+/**
+ * `editBoxPlot` is `editPlot` under the box plot's name: it takes the options
+ * of `createBoxPlot` (not `id`), and `false` puts a colour or summary down.
+ */
+export interface EditBoxPlotOptions extends Omit<Partial<BoxPlotOptions>, "id" | "summary" | "color" | "target" | "data" | "x" | "y" | "whisker" | "width" | "outliers" | "box" | "median" | "outlier"> {
+  color?: BoxPlotOptions["color"] | false;
   summary?: BoxPlotSummaryFields | false;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   whisker?: BoxPlotWhisker;
   width?: BoxPlotWidth;
   outliers?: boolean;
@@ -4254,6 +4822,7 @@ export interface EditBoxPlotOptions {
     strokeWidth?: number;
   };
   outlier?: StrokeStyleDetails & {
+    fill?: string;
     shape?: PointShape;
     radius?: number;
     opacity?: number;
@@ -4281,12 +4850,14 @@ export interface GradientPlotCenterOptions extends StrokeStyleDetails {
   strokeWidth?: number;
 }
 
+/** `createGradientPlot` options, in its own words or in the shared role words. */
+export type CreateGradientPlotOptions = WithRoleWords<GradientPlotOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
 export interface GradientPlotOptions {
   id?: string;
   target?: string;
   data?: string;
-  x?: GradientPlotPositionChannel;
-  y?: GradientPlotPositionChannel;
+  x?: string | GradientPlotPositionChannel;
+  y?: string | GradientPlotPositionChannel;
   coordinate?: string;
   color?: BasicColorChannel | { value: string };
   density?: GradientPlotDensityOptions;
@@ -4346,6 +4917,8 @@ export interface ViolinPlotAreaOptions extends StrokeStyleDetails {
   curve?: CurveInterpolation;
 }
 
+/** `createViolinPlot` options, in its own words or in the shared role words. */
+export type CreateViolinPlotOptions = WithRoleWords<ViolinPlotOptions & PlotSeriesRoleWords<"groupBy">, "x" | "y", CategoryValueRoleWords>;
 export interface ViolinPlotOptions {
   id?: string;
   data?: string;
@@ -4353,13 +4926,20 @@ export interface ViolinPlotOptions {
   x: ViolinPlotPositionChannel;
   y: ViolinPlotPositionChannel;
   split?: ViolinPlotSplitOptions;
+  /**
+   * The category or the split field paints the violins; any other field is
+   * the plot's series: one violin per category and series value, side by
+   * side in the category band.
+   */
   color?: ViolinPlotColorOptions;
   density?: ViolinPlotDensityOptions;
   area?: ViolinPlotAreaOptions;
   guides?: false | CartesianCategoricalGuideOptions;
 }
 
-export interface EditViolinPlotOptions {
+/** `editViolinPlot` is `editPlot` under the violin plot's name: the options of `createViolinPlot` (not `id`). */
+export interface EditViolinPlotOptions extends Omit<Partial<ViolinPlotOptions>, "id" | "target" | "data" | "x" | "y" | "split" | "density" | "color"> {
+  color?: ViolinPlotOptions["color"] | false;
   target?: string;
   data?: string;
   x?: ViolinPlotPositionChannel;
@@ -4370,11 +4950,13 @@ export interface EditViolinPlotOptions {
   };
 }
 
-export interface EditGradientPlotOptions {
+/** `editGradientPlot` is `editPlot` under the gradient plot's name: the options of `createGradientPlot` (not `id`). */
+export interface EditGradientPlotOptions extends Omit<Partial<GradientPlotOptions>, "id" | "target" | "data" | "x" | "y" | "density" | "width" | "gradient" | "center" | "color"> {
+  color?: GradientPlotOptions["color"] | false;
   target?: string;
   data?: string;
-  x?: GradientPlotPositionChannel;
-  y?: GradientPlotPositionChannel;
+  x?: string | GradientPlotPositionChannel;
+  y?: string | GradientPlotPositionChannel;
   density?: GradientPlotDensityOptions;
   width?: { band?: number };
   gradient?: GradientPlotAppearanceOptions;
@@ -4507,7 +5089,7 @@ type HistogramCategoricalColorChannel =
       fieldType?: "nominal" | "ordinal";
       scale?: NonPointCategoricalColorScaleOptions;
       palette?: Palette;
-      layout?: Exclude<ColorLayout, "center">;
+      layout?: Exclude<ColorLayout, "center" | "wiggle">;
     };
 type LineCategoricalColorChannel<Scale = NonPointCategoricalColorScaleOptions> =
   | string
@@ -4534,7 +5116,7 @@ type BarCategoricalColorChannel =
       fieldType?: "nominal" | "ordinal";
       scale?: NonPointCategoricalColorScaleOptions;
       palette?: Palette;
-      layout?: Exclude<ColorLayout, "center">;
+      layout?: Exclude<ColorLayout, "center" | "wiggle">;
     };
 type BarColorChannel =
   | BarCategoricalColorChannel
@@ -4571,7 +5153,7 @@ type NonCartesianStrokeDashChannel = BasicStrokeDashChannel extends infer T
   ? T extends { field: string } ? Omit<T, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> } : T
   : never;
 
-export type ParallelMissingPolicy = "break" | "drop-row" | "error";
+export type ParallelMissingPolicy = "break" | "drop-row" | "error" | MissingDropWord;
 export type ParallelDimension = string | ({
   field: string;
   title?: string;
@@ -4615,9 +5197,11 @@ export interface CreateParallelCoordinatesOptions {
   guides?: false | ParallelGuideOptions;
 }
 
-export interface CreateScatterPlotOptions {
+/** `createScatterPlot` options, in its own words or in the shared role words. */
+export type CreateScatterPlotOptions = WithRoleWords<CreateScatterPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "y", { value: PlotMeasureRole }>;
+export interface CreateScatterPlotOwnOptions {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4628,6 +5212,8 @@ export interface CreateScatterPlotOptions {
   size?: BasicSizeChannel;
   shape?: BasicShapeChannel;
   point?: StrokeStyleDetails & {
+    /** Point raw and concrete item capacity; default 50000, maximum 100000. */
+    maxItems?: number;
     clip?: boolean;
     radius?: number;
     shape?: PointShape;
@@ -4659,7 +5245,10 @@ type IntervalPlotBaseOptions = {
   errorBar?: IntervalPlotErrorBarOptions;
   guides?: false | CartesianSeparateGuideOptions;
 };
-export type CreateIntervalPlotOptions = IntervalPlotBaseOptions & (
+/** `createIntervalPlot` options, in its own words or in the shared role words. */
+export type CreateIntervalPlotOptions = WithRoleWords<CreateIntervalPlotOwnOptions & PlotSeriesRoleWords<"split">, "x" | "y",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole<"mean" | "median">> & PlotSummaryRoleWords<"mean" | "median">>;
+export type CreateIntervalPlotOwnOptions = IntervalPlotBaseOptions & (
   | {
       x: string | ErrorBarPositionChannel;
       y: string | ErrorBarIntervalChannel;
@@ -4690,10 +5279,14 @@ type RegressionPlotBaseOptions = {
 type RegressionPlotStatisticalOptions<T> = T extends unknown
   ? Omit<T, "target" | "x" | "y">
   : never;
-export type CreateRegressionPlotOptions = RegressionPlotBaseOptions &
+/** `createRegressionPlot` options, in its own words or in the shared role words. */
+export type CreateRegressionPlotOptions = WithRoleWords<CreateRegressionPlotOwnOptions & PlotSeriesRoleWords<"split">, "y", { value: PlotMeasureRole }>;
+export type CreateRegressionPlotOwnOptions = RegressionPlotBaseOptions &
   RegressionPlotStatisticalOptions<RegressionOptions>;
 
 export type EndpointPlotSummary = false | "mean" | "median" | "sum" | "min" | "max";
+/** A dot or lollipop position in role words: the category, or the value (with its summary). */
+export type EndpointPositionRole = EndpointCategoryChannel | PlotSummarizedMeasureRole;
 export type EndpointCategoryChannel = string | {
   field: string;
   fieldType?: "nominal" | "ordinal";
@@ -4703,6 +5296,8 @@ export type EndpointValueChannel = string | {
   field: string;
   fieldType?: "quantitative";
   scale?: NonPointQuantitativePositionScaleOptions;
+  /** The summary taken per category, stated the way a position channel states it. The same request as `summary`. */
+  aggregate?: Exclude<EndpointPlotSummary, false>;
 };
 export type EndpointLabelOptions = Omit<
   TextMarkOptions,
@@ -4714,8 +5309,14 @@ export type EndpointLabelOptions = Omit<
   | { field?: string; value?: never }
   | { field?: never; value: unknown }
 );
+/** A field that separates each category's summary into one mark per value, coloured by it. */
+export type EndpointSeriesChannel = string | {
+  field: string;
+  fieldType?: "nominal" | "ordinal";
+  scale?: CategoricalColorScaleOptions;
+};
 type EndpointPlotBaseOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4724,19 +5325,30 @@ type EndpointPlotBaseOptions = {
   summary?: EndpointPlotSummary;
   guides?: false | CartesianSeparateGuideOptions;
 };
-export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
+/** `createDotPlot` options, in its own words or in the shared role words. */
+export type CreateDotPlotOptions = WithRoleWords<CreateDotPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split"> & { aggregate?: EndpointPlotSummary }, "category" | "value",
+  { x: EndpointPositionRole; y: EndpointPositionRole }>;
+export interface CreateDotPlotOwnOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   point?: CreateScatterPlotOptions["point"];
   labels?: false | EndpointLabelOptions;
 }
-export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
+/** `createLollipopPlot` options, in its own words or in the shared role words. */
+export type CreateLollipopPlotOptions = WithRoleWords<CreateLollipopPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split"> & { aggregate?: EndpointPlotSummary }, "category" | "value",
+  { x: EndpointPositionRole; y: EndpointPositionRole }>;
+export interface CreateLollipopPlotOwnOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   baseline?: number;
   point?: CreateScatterPlotOptions["point"];
   stem?: RuleStyleOptions & { clip?: boolean };
   labels?: false | EndpointLabelOptions;
 }
-export interface CreateDumbbellPlotOptions extends EndpointPlotBaseOptions {
+/** `createDumbbellPlot` options, in its own words or in the shared role words. */
+export type CreateDumbbellPlotOptions = WithRoleWords<CreateDumbbellPlotOwnOptions & { aggregate?: EndpointPlotSummary }, "category",
+  { x: EndpointCategoryChannel; y?: never } | { y: EndpointCategoryChannel; x?: never }>;
+export interface CreateDumbbellPlotOwnOptions extends EndpointPlotBaseOptions {
   start: EndpointValueChannel;
   end: EndpointValueChannel;
   startPoint?: CreateScatterPlotOptions["point"];
@@ -4744,22 +5356,34 @@ export interface CreateDumbbellPlotOptions extends EndpointPlotBaseOptions {
   connector?: RuleStyleOptions & { clip?: boolean };
   labels?: false | (EndpointLabelOptions & { endpoint?: "start" | "end" | "both" });
 }
+/**
+ * `editEndpointPlot` is `editPlot` under the endpoint plots' name: the options
+ * of the plot's create action (`createDotPlot`, `createLollipopPlot` or
+ * `createDumbbellPlot`, not `id`); an option the plot's kind does not take is
+ * refused typed (`invalid-option`). The roles and guides are typed here; the
+ * kind's appearance options (`point`, `stem`, `connector`, `labels`) are
+ * accepted as `editPlot` accepts them.
+ */
 export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
-  CreateDumbbellPlotOptions,
-  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
+  CreateDumbbellPlotOwnOptions,
+  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing" | "guides"
 >> & {
   value?: EndpointValueChannel;
+  color?: EndpointSeriesChannel | false;
   baseline?: number;
 };
 
-export interface CreateECDFPlotOptions {
+/** `createECDFPlot` options, in its own words or in the shared role words. */
+export type CreateECDFPlotOptions = WithRoleWords<CreateECDFPlotOwnOptions & PlotSeriesRoleWords<"split"> & { category?: PlotSeriesRole }, "field",
+  { value: PlotMeasureRole; x?: never } | { x: PlotMeasureRole; value?: never }>;
+export interface CreateECDFPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "drop" | "error";
+  missing?: "drop" | "error" | MissingDropWord;
   as?: ECDFOutputFields;
   color?: string | LineCategoricalColorChannel;
   line?: StrokeStyleDetails & { clip?: boolean; strokeWidth?: number; stroke?: string; opacity?: number };
@@ -4767,12 +5391,12 @@ export interface CreateECDFPlotOptions {
   guides?: false | CartesianPathGuideOptions;
 }
 export type EditECDFPlotOptions = { target?: string } & Partial<Pick<
-  CreateECDFPlotOptions,
-  "data" | "coordinate" | "field" | "missing" | "as"
+  CreateECDFPlotOwnOptions,
+  "data" | "coordinate" | "field" | "missing" | "as" | "line" | "labels" | "guides"
 >> & {
-  groupBy?: CreateECDFPlotOptions["groupBy"] | false;
+  groupBy?: CreateECDFPlotOwnOptions["groupBy"] | false;
   weight?: string | false;
-  color?: CreateECDFPlotOptions["color"] | false;
+  color?: CreateECDFPlotOwnOptions["color"] | false;
 };
 
 export type PolarThetaChannel = string | ({ field: string; scale?: ThetaScaleOptions } & (
@@ -4804,7 +5428,10 @@ export type PolarPathGuideOptions = Omit<PolarChartGuideOptions, "legend"> & {
 export type PolarPointGuideOptions = Omit<PolarChartGuideOptions, "legend"> & {
   legend?: false | PolarPointLegendOptions;
 };
-export interface CreatePolarScatterPlotOptions {
+/** `createPolarScatterPlot` options, in its own words or in the shared role words. */
+export type CreatePolarScatterPlotOptions = WithRoleWords<CreatePolarScatterPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "theta" | "radius",
+  { category: PlotCategoryRole; value: PlotMeasureRole } | { theta: PolarThetaChannel; value: PlotMeasureRole }>;
+export interface CreatePolarScatterPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4816,7 +5443,10 @@ export interface CreatePolarScatterPlotOptions {
   point?: Omit<NonNullable<CreateScatterPlotOptions["point"]>, "clip">;
   guides?: false | PolarPointGuideOptions;
 }
-export interface CreatePolarLinePlotOptions {
+/** `createPolarLinePlot` options, in its own words or in the shared role words. */
+export type CreatePolarLinePlotOptions = WithRoleWords<CreatePolarLinePlotOwnOptions & PlotSeriesRoleWords<"split">, "theta" | "radius",
+  { category: PlotCategoryRole; value: PlotMeasureRole } | { theta: PolarThetaChannel; value: PlotMeasureRole }>;
+export interface CreatePolarLinePlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4879,20 +5509,24 @@ export interface RadarWideOptions {
   summary?: false | "mean" | "median";
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
-  fields: readonly [string, string, string, ...string[]];
-  as?: { key?: string; value?: string };
+  fields: readonly [string, string, ...string[]];
+  /** Output fields by role; a [key, value] list is read in that order. */
+  as?: { key?: string; value?: string } | readonly [string, string];
 }
-export type CreateRadarPlotOptions = {
+/** `createRadarPlot` options, in its own words or in the shared role words. */
+export type CreateRadarPlotOptions = WithRoleWords<CreateRadarPlotOwnOptions & PlotSeriesRoleWords<"split"> & PlotSummaryRoleWords, "category" | "value",
+  { theta: RadarCategoryChannel; radius: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }>;
+export type CreateRadarPlotOwnOptions = {
   id?: string;
   data?: string;
   coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
+  /** The axes in order, or a direction that sorts them by name. */
   order?: readonly [
     RadarCategoryValue,
     RadarCategoryValue,
-    RadarCategoryValue,
     ...RadarCategoryValue[]
-  ];
+  ] | "ascending" | "descending";
   color?: LineCategoricalColorChannel;
   strokeDash?: NonCartesianStrokeDashChannel;
   line?: Omit<NonNullable<CreateLinePlotOptions["line"]>, "clip" | "missing" | "closed" | "curve" | "tension"> & {
@@ -4901,13 +5535,17 @@ export type CreateRadarPlotOptions = {
   };
   guides?: false | RadarGuideOptions;
 } & (
-  | { category: RadarCategoryChannel; value: PolarRadiusChannel; wide?: never }
+  | { category: RadarCategoryChannel; value: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }
   | { wide: RadarWideOptions; category?: never; value?: never }
 );
-export interface EditRadarPlotOptions {
-  target?: string;
-  wide: { fields: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
-}
+/**
+ * `editRadarPlot` is `editPlot` under the radar's name: the options of
+ * `createRadarPlot` (not `id`). `wide` revises the dimensions: unstated parts
+ * (fields, summary, normalize) stay as they were.
+ */
+export type EditRadarPlotOptions = { target?: string } & Omit<Partial<CreateRadarPlotOwnOptions>, "id" | "wide"> & {
+  wide?: { fields?: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
+};
 export type RugMeasureChannel = string | (
   | {
       field: string;
@@ -4942,7 +5580,10 @@ export type RugGuideOptions = Omit<CartesianGuideOptions, "axes" | "legend" | "g
   grid?: false | ContinuousCartesianGridOptions;
   legend?: false;
 };
-export type CreateRugPlotOptions = {
+/** `createRugPlot` options, in its own words or in the shared role words. */
+export type CreateRugPlotOptions = WithRoleWords<CreateRugPlotOwnOptions, "x" | "y" | "edge",
+  { value: RugMeasureChannel; orientation?: PlotOrientationRole; edge?: "top" | "bottom" | "left" | "right" }>;
+export type CreateRugPlotOwnOptions = {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4968,8 +5609,10 @@ export interface StripBandJitterOptions {
   key?: string;
 }
 export type StripJitterOptions = StripPixelJitterOptions | StripBandJitterOptions;
-export type CreateStripPlotOptions = {
-  missing?: "error" | "skip";
+/** `createStripPlot` options, in its own words or in the shared role words. */
+export type CreateStripPlotOptions = WithRoleWords<CreateStripPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
+export type CreateStripPlotOwnOptions = {
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4977,6 +5620,7 @@ export type CreateStripPlotOptions = {
   size?: BasicSizeChannel;
   shape?: BasicShapeChannel;
   point?: StrokeStyleDetails & {
+    maxItems?: number;
     clip?: boolean;
     radius?: number;
     shape?: PointShape;
@@ -4997,8 +5641,10 @@ export interface BeeswarmPackingOptions {
   key?: string;
   overflow?: "error" | "overlap";
 }
-export type CreateBeeswarmPlotOptions = {
-  missing?: "error" | "skip";
+/** `createBeeswarmPlot` options, in its own words or in the shared role words. */
+export type CreateBeeswarmPlotOptions = WithRoleWords<CreateBeeswarmPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
+export type CreateBeeswarmPlotOwnOptions = {
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5006,6 +5652,7 @@ export type CreateBeeswarmPlotOptions = {
   size?: BasicSizeChannel;
   shape?: BasicShapeChannel;
   point?: StrokeStyleDetails & {
+    maxItems?: number;
     clip?: boolean;
     radius?: number;
     shape?: PointShape;
@@ -5073,8 +5720,13 @@ export type RaincloudValueChannel = string | {
   scale?: NonPointQuantitativePositionScaleOptions;
 };
 export type RaincloudColorChannel = LineCategoricalColorChannel | { value: string };
-export interface CreateRaincloudPlotOptions {
-  missing?: "error" | "skip";
+/** A raincloud position in role words: the category or the value. */
+export type RaincloudPositionRole = RaincloudCategoryChannel | RaincloudValueChannel;
+/** `createRaincloudPlot` options, in its own words or in the shared role words. */
+export type CreateRaincloudPlotOptions = WithRoleWords<CreateRaincloudPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "category" | "value",
+  { x: RaincloudPositionRole; y: RaincloudPositionRole }>;
+export interface CreateRaincloudPlotOwnOptions {
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5089,9 +5741,10 @@ export interface CreateRaincloudPlotOptions {
   guides?: false | CartesianCategoricalPointGuideOptions;
 }
 export interface EditRaincloudPlotOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   target?: string;
   data?: string;
+  coordinate?: string;
   category?: RaincloudCategoryChannel;
   value?: RaincloudValueChannel;
   orientation?: "vertical" | "horizontal";
@@ -5100,6 +5753,7 @@ export interface EditRaincloudPlotOptions {
   summary?: false | RaincloudSummaryOptions;
   points?: false | RaincloudPointsOptions;
   color?: false | RaincloudColorChannel;
+  guides?: false | CartesianCategoricalPointGuideOptions;
 }
 
 export type GroupEncodingOptions = { target?: string; fieldType?: "nominal" } & (
@@ -5108,30 +5762,43 @@ export type GroupEncodingOptions = { target?: string; fieldType?: "nominal" } & 
 );
 
 export interface SeriesLayoutOptions { target?: string; mode: ColorLayout; }
-export interface BasicSeriesLayoutOptions { target?: string; mode: Exclude<ColorLayout, "center">; }
+export interface BasicSeriesLayoutOptions { target?: string; mode: Exclude<ColorLayout, "center" | "wiggle">; }
 export type AreaPlotIndependentChannel = string | ({ field: string } & (
   | { fieldType: "nominal" | "ordinal"; scale?: NonPointCategoricalPositionScaleOptions }
   | { fieldType?: "quantitative"; scale?: NonPointQuantitativePositionScaleOptions }
   | { fieldType: "temporal"; temporalUnit?: TemporalInputUnit; scale?: NonPointTemporalPositionScaleOptions }
 ));
-export type AreaPlotMeasureChannel = string | { field: string; scale?: NonPointQuantitativePositionScaleOptions }
+/** A measure stated with `aggregate` is drawn from its rows summarized per position and series first. */
+export type AreaPlotMeasureChannel = string | { field: string; aggregate?: AggregateOperation; scale?: NonPointQuantitativePositionScaleOptions }
   | ({ scale?: NonPointQuantitativePositionScaleOptions } & (
     | { lower: string; upper: string | { datum: number } }
     | { lower: { datum: number }; upper: string }
   ));
-export type CreateAreaPlotOptions = {
+/** `createAreaPlot` options, in its own words or in the shared role words. */
+export type CreateAreaPlotOptions = WithRoleWords<CreateAreaPlotOwnOptions & PlotSeriesRoleWords<"split">, "x" | "y" | "valueChannel",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;
+export type CreateAreaPlotOwnOptions = {
   id?: string; data?: string; coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
-  layout?: Exclude<ColorLayout, "group">; missing?: "error" | "break";
+  missing?: PathMissingPolicy;
   color?: string | { field: string; fieldType?: "nominal" | "ordinal"; scale?: NonPointCategoricalColorScaleOptions; palette?: Palette };
   area?: StrokeStyleDetails & { clip?: boolean; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation };
   guides?: false | (Omit<DensityPlotGuideOptions, "grid"> & { grid?: false | CartesianGridOptions });
-} & (
+} & (({ layout?: Exclude<ColorLayout, "group" | "wiggle"> } & (
   | { valueChannel?: "y"; x: AreaPlotIndependentChannel; y: Exclude<AreaPlotMeasureChannel, { lower: unknown }>; baseline?: number }
   | { valueChannel?: "y"; x: AreaPlotIndependentChannel; y: Extract<AreaPlotMeasureChannel, { lower: unknown }>; baseline?: never }
   | { valueChannel: "x"; x: Exclude<AreaPlotMeasureChannel, { lower: unknown }>; y: AreaPlotIndependentChannel; baseline?: number }
   | { valueChannel: "x"; x: Extract<AreaPlotMeasureChannel, { lower: unknown }>; y: AreaPlotIndependentChannel; baseline?: never }
-);
+)) | {
+  layout: "wiggle"; valueChannel?: "y";
+  x: Exclude<AreaPlotIndependentChannel, { fieldType: "nominal" | "ordinal" }>;
+  y: string | { field: string; scale?: NonPointZeroSupportingPositionScaleOptions }
+    | ({ scale?: NonPointZeroSupportingPositionScaleOptions } & (
+      | { lower: string; upper: { datum: 0 } }
+      | { lower: { datum: 0 }; upper: string }
+    ));
+  baseline?: 0;
+});
 
 interface LinePlotCommonOptions {
   id?: string;
@@ -5139,10 +5806,12 @@ interface LinePlotCommonOptions {
   coordinate?: string;
   color?: LineCategoricalColorChannel<CategoricalColorScaleOptions>;
   groupBy?: string | readonly [string, ...string[]];
-  strokeDash?: BasicStrokeDashChannel;
+  strokeDash?: BasicStrokeDashChannel | string;
+  /** Rows with a missing position: left out and the line breaks there (default where positions allow), or refused. */
+  missing?: PathMissingPolicy;
   line?: StrokeStyleDetails & {
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     strokeWidth?: number;
     curve?: CurveInterpolation;
     tension?: number;
@@ -5157,7 +5826,10 @@ type LinePlotGuides<Continuous extends "horizontal" | "vertical"> = Omit<CPathGu
   });
   legend?: false | (Omit<PathLegendOptions, "order"> & { order?: LegendValueOrder | { channel: Continuous extends "horizontal" ? "x" : "y"; values?: never } });
 };
-export type CreateLinePlotOptions = LinePlotCommonOptions & (
+/** `createLinePlot` options, in its own words or in the shared role words. */
+export type CreateLinePlotOptions = WithRoleWords<CreateLinePlotOwnOptions & PlotSeriesRoleWords<"split">, "x" | "y",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;
+export type CreateLinePlotOwnOptions = LinePlotCommonOptions & (
   | { x: LineXPositionChannel; y: Exclude<LineYPositionChannel, { fieldType: "nominal" | "ordinal" }>; guides?: false | LinePlotGuides<"horizontal"> }
   | { x: string | { field: string; fieldType?: "quantitative"; aggregate?: AggregateOperation; scale?: NonPointQuantitativePositionScaleOptions };
       y: Extract<LineYPositionChannel, { fieldType: "nominal" | "ordinal" }>; guides?: false | LinePlotGuides<"vertical"> }
@@ -5193,9 +5865,60 @@ type BarRangeOppositePositionChannel = string | {
   aggregate?: never;
   stack?: never;
 };
-export type CreateBarPlotOptions = {
+export type SwitchCategoryMarkOptions = {
+  target?: string;
+  fill?: FillPaint;
+} & (
+  | { to: "point"; radius?: number }
+  | { to: "bar"; radius?: never }
+  /** Any other kind is redrawn as `switchMark({ to })` redraws it. */
+  | { to: Exclude<PlotKind, "point" | "bar">; radius?: number }
+);
+/** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */
+export type PlotKind =
+  | "bar" | "line" | "area" | "point" | "dot" | "lollipop" | "pie" | "rose" | "radialBar"
+  | "histogram" | "density" | "ecdf" | "box" | "violin" | "gradient" | "strip" | "beeswarm"
+  | "raincloud" | "regression" | "heatmap"
+  | "scatter" | "points" | "bars" | "lines";
+/**
+ * Any option of the create action that made the plot, restated. An object
+ * option keeps the keys the change does not name; `undefined` withdraws an
+ * option. `orientation` turns any plot that has two.
+ *
+ * `category`, `value` and `aggregate` (or `summary`) name the plot's roles on
+ * every kind, whatever its own create action calls them: on a bar plot they
+ * are written as its `x` and `y`. A statistic is an operation, a parameter
+ * object such as `{ op: "quantile", probability: 0.9 }`, or `false` for none
+ * where the kind draws its values unsummarized; one the kind cannot draw is
+ * refused with `reason: "statistic-unsupported"`.
+ */
+export type EditPlotOptions = {
+  target?: string;
+  orientation?: "vertical" | "horizontal";
+  category?: unknown;
+  value?: unknown;
+  aggregate?: AggregateOperation | false;
+  summary?: AggregateOperation | false;
+  [option: string]: unknown;
+};
+/** `to` and any option of the new kind's create action, given in the same call. */
+export type SwitchMarkOptions = {
+  target?: string;
+  to: PlotKind;
+  orientation?: "vertical" | "horizontal";
+  /**
+   * Options of the new kind's create action, and the role words every kind
+   * understands (`category`, `value`, `aggregate`) read in the new kind's
+   * terms. `color: false` hands the plot over without its series.
+   */
+  [option: string]: unknown;
+};
+/** `createBarPlot` options, in its own words or in the shared role words. */
+export type CreateBarPlotOptions = WithRoleWords<CreateBarPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;
+export type CreateBarPlotOwnOptions = {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5216,7 +5939,10 @@ export type CreateBarPlotOptions = {
   | { x: BarRangeOppositePositionChannel; y: BarRangePositionChannel }
 );
 
-export type CreateHistogramOptions = BasicHistogramEncoding & {
+/** `createHistogram` options, in its own words or in the shared role words. */
+export type CreateHistogramOptions = WithRoleWords<CreateHistogramOwnOptions & PlotSeriesRoleWords<"groupBy" | "split"> & { category?: PlotSeriesRole }, "field",
+  { value: PlotMeasureRole; x?: never } | { x: PlotMeasureRole; value?: never }>;
+export type CreateHistogramOwnOptions = BasicHistogramEncoding & {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5240,7 +5966,9 @@ export type HorizonPlotGuideOptions = {
   grid?: false | { vertical?: boolean | ContinuousGridDirectionOptions; horizontal?: false };
   legend?: false;
 };
-export interface CreateHorizonPlotOptions {
+/** `createHorizonPlot` options, in its own words or in the shared role words. */
+export type CreateHorizonPlotOptions = WithRoleWords<CreateHorizonPlotOwnOptions & PlotSeriesRoleWords<"split">, "y", { value: PlotMeasureRole }>;
+export interface CreateHorizonPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5263,7 +5991,10 @@ export type DensityPlotGuideOptions = Omit<CCategoricalGuides, "legend" | "grid"
   grid?: false | ContinuousCartesianGridOptions;
   legend?: false | DensityPlotLegendOptions;
 };
-export interface CreateDensityPlotOptions {
+/** `createDensityPlot` options, in its own words or in the shared role words. */
+export type CreateDensityPlotOptions = WithRoleWords<CreateDensityPlotOwnOptions & PlotSeriesRoleWords<"split"> & { category?: PlotSeriesRole }, "field",
+  ({ value: PlotMeasureRole } | { x: PlotMeasureRole } | { y: PlotMeasureRole }) & { orientation?: PlotOrientationRole }>;
+export interface CreateDensityPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5275,10 +6006,14 @@ export interface CreateDensityPlotOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  as?: readonly [string, string];
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   densityScale?: NonPointZeroSupportingPositionScaleOptions;
+  /** The scale of x or y in every plot's words: the value or density scale, by densityChannel. Not with valueScale/densityScale. */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";
@@ -5315,7 +6050,17 @@ export type PieRadiusChannel = string | {
   scale?: RadiusScaleOptions;
 } & ({ field: string; aggregate?: "sum" } | { field?: never; aggregate: "count" });
 
-export type CreatePiePlotOptions = {
+/**
+ * What each sector measures: counted rows, or the sum of a field. `value` may
+ * state the sum the way a position channel does, `{ field, aggregate: "sum" }`.
+ */
+export type PartOfWholeMeasure =
+  | { value?: never | { aggregate: "count" }; aggregate?: "count" }
+  | { value: string | { field: string; aggregate?: "sum" }; aggregate?: "sum" };
+/** `createPiePlot` options, in its own words or in the shared role words. */
+export type CreatePiePlotOptions = WithRoleWords<CreatePiePlotOwnOptions & { summary?: "count" | "sum" }, "value",
+  { theta: PlotSummarizedMeasureRole<"sum"> }>;
+export type CreatePiePlotOwnOptions = {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5324,18 +6069,22 @@ export type CreatePiePlotOptions = {
   radius?: PieRadiusChannel;
   arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
   guides?: false | { axes?: false; grid?: false; legend?: false | PieLegendOptions };
-} & ({ value?: never; aggregate?: "count" } | { value: string; aggregate?: "sum" });
+} & PartOfWholeMeasure;
 
 export type MeasuredRadialGuideOptions = {
   axes?: false | CategoricalPolarAxesOptions;
   grid?: false | CategoricalPolarGridOptions;
   legend?: false | PieLegendOptions;
 };
-export type CreateRosePlotOptions = Omit<CreatePiePlotOptions, "guides" | "arc" | "aggregate" | "value" | "radius"> & {
+/** `createRosePlot` options, in its own words or in the shared role words. */
+export type CreateRosePlotOptions = WithRoleWords<CreateRosePlotOwnOptions & { summary?: "count" | "sum" }, "category" | "value",
+  { theta: PieCategory; radius?: PlotSummarizedMeasureRole<"sum"> }>;
+export type CreateRosePlotOwnOptions = Omit<CreatePiePlotOwnOptions, "guides" | "arc" | "aggregate" | "value" | "radius"> & {
   radiusScale?: MeasuredRadiusScaleOptions;
   arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: 0; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
   guides?: false | MeasuredRadialGuideOptions;
-} & ({ value?: never; aggregate?: "count" } | { value: string; aggregate?: "sum" });
+} & PartOfWholeMeasure;
+/** `createRadialBarPlot` options: the rose plot's, in its own words or in the shared role words. */
 export type CreateRadialBarPlotOptions = CreateRosePlotOptions;
 
 export interface HeatmapBaseOptions {
@@ -5363,7 +6112,10 @@ export interface PreGriddedHeatmapOptions extends HeatmapBaseOptions {
   x: HeatmapCategoryPositionChannel;
   y: HeatmapCategoryPositionChannel;
   bin?: never;
-  color?: RectColorChannel;
+  /** Rows with a missing value: left out (`"skip"`, the default when some are) or refused (`"error"`). */
+  missing?: MissingPolicy;
+  /** A colour stated with `aggregate` is drawn from its rows summarized per cell first. */
+  color?: RectColorChannel | { field: string; fieldType?: "quantitative"; aggregate: AggregateOperation };
 }
 
 export interface BinnedHeatmapPositionChannel {
@@ -5381,6 +6133,8 @@ export interface BinnedHeatmapColorOptions {
 
 export interface HeatmapBinOptions {
   bins?: number | Bin2DCounts;
+  /** The bin count as a histogram names it: read as `bins`. */
+  maxBins?: number | Bin2DCounts;
   extent?: Bin2DExtent;
   assignment?: "edges" | "step";
   includeEmpty?: boolean;
@@ -5393,7 +6147,10 @@ export interface BinnedHeatmapOptions extends HeatmapBaseOptions {
   color?: BinnedHeatmapColorOptions;
 }
 
-export type CreateHeatmapOptions =
+/** `createHeatmap` options, in its own words or in the shared role words. */
+export type CreateHeatmapOptions = WithRoleWords<CreateHeatmapOwnOptions & PlotSummaryRoleWords, "x" | "color",
+  ({ category: PlotCategoryRole; x?: never } | { x: HeatmapCategoryPositionChannel }) & { value: PlotSummarizedMeasureRole; color?: never }>;
+export type CreateHeatmapOwnOptions =
   | PreGriddedHeatmapOptions
   | BinnedHeatmapOptions;
 
@@ -5497,6 +6254,9 @@ export interface EditDensityOptions {
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   placement?: DensityPlacement;
+  /** The scale of x or y in every plot's words: the value scale (the density scale is edited with edit<Ch>Scale). */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
 }
 
 export interface OffsetScaleOptions {
@@ -5524,6 +6284,8 @@ export interface YOffsetEncodingOptions extends OffsetEncodingOptions {}
 
 export type TextFormat = ValueFormat;
 
+/** Source-owned Text also accepts Full geographic feature/graticule marks without a dataset.
+ * Geographic anchors use the source centroid; field/value text, native styles and label layout retain their existing contracts. */
 export interface TextMarkOptions extends StrokeStyleDetails {
   blend?: BlendMode;
   shadow?: MarkShadow | false;
@@ -5539,14 +6301,14 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   /** Explicit source mark. Mutually exclusive with data; may be incomplete. */
   source?: string;
   text?: unknown;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;
   fontSize?: number;
   fontFamily?: string;
   fontWeight?: string | number;
-  align?: "left" | "right" | "center" | "start" | "end";
+  align?: "left" | "right" | "center" | "start" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
   rotation?: RotationInput;
   dx?: number;
@@ -5615,7 +6377,7 @@ export interface RectMarkOptions extends RectStyleDetails {
   clip?: boolean;
   id?: string;
   data?: string;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;
@@ -5679,8 +6441,12 @@ type AnnotationBaseOptions = Omit<TextMarkOptions, "id" | "data" | "source" | "t
 };
 
 type AnnotationAnchor =
+  | { anchor?: never; space: "screen"; x: number; y: number; source?: never; data?: never;
+      coordinate?: never; select?: never; selection?: never; }
   | {
       anchor: "plot-center";
+      select?: never;
+      selection?: never;
       x?: never;
       y?: never;
       space?: never;
@@ -5690,7 +6456,7 @@ type AnnotationAnchor =
       data?: string;
       coordinate?: string;
     }
-  | {
+  | ({
       anchor?: never;
       x?: never;
       y?: never;
@@ -5698,9 +6464,11 @@ type AnnotationAnchor =
       source?: string;
       data?: never;
       coordinate?: never;
-    }
+    } & MarkLabelSelectionOptions)
   | {
       anchor?: never;
+      select?: never;
+      selection?: never;
       x: unknown;
       y: unknown;
       space?: "data";
@@ -5712,6 +6480,8 @@ type AnnotationAnchor =
       anchor?: never;
       x: number;
       y: number;
+      select?: never;
+      selection?: never;
       space: "plot";
       source?: never;
       data?: string;
@@ -5719,6 +6489,19 @@ type AnnotationAnchor =
     };
 
 export type CreateAnnotationOptions = AnnotationBaseOptions & AnnotationAnchor;
+
+/** Existing Text or attached labels; preserves stored anchor bindings. Full-only. */
+export type EditAnnotationOptions = Omit<TextMarkOptions, "id" | "data" | "source" | "text" | "missing"> & {
+  target?: string;
+  text?: unknown;
+  /** Without text, reformat the current constant content. */
+  format?: TextFormat;
+  /** Replace one existing independent Cartesian datum using its current scale and field type. */
+  x?: unknown;
+  y?: unknown;
+  placement?: MarkLabelPlacement | "auto";
+  layout?: false | Omit<LabelLayoutOptions, "target">;
+} & ((MarkLabelSelectionOptions & { all?: never }) | { all: true; select?: never; selection?: never });
 
 type TextPlotPositionChannel =
   | string
@@ -5728,7 +6511,9 @@ type TextPlotPositionChannel =
       NonPointCategoricalPositionScaleOptions>)
   | WithoutEncodingTarget<Extract<DatumPositionEncodingOptions, { datum: unknown }>> & { coordinate?: never };
 
-export interface CreateTextPlotOptions {
+/** `createTextPlot` options, in its own words or in the shared role words. */
+export type CreateTextPlotOptions = WithRoleWords<CreateTextPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
+export interface CreateTextPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5945,12 +6730,15 @@ type ReferenceBinding<DataValue, PlotValue> =
        source?: never; temporalUnit?: never } & ReferenceAxis<PlotValue>);
 
 export type ReferenceStatistic =
-  | { readonly op: "mean" | "median" | "min" | "max"; readonly p?: never }
-  | { readonly op: "quantile"; readonly p: number };
+  | { readonly op: "mean" | "median" | "min" | "max"; readonly p?: never; readonly probability?: never }
+  /** `probability` is the documented name; `p` is read as the same value. */
+  | { readonly op: "quantile"; readonly p: number; readonly probability?: never }
+  | { readonly op: "quantile"; readonly probability: number; readonly p?: never };
 type DynamicReferenceBinding = {
   readonly id?: string;
-  readonly source: string;
-  readonly axis: "x" | "y";
+  /** Default: the current mark, and the one axis it measures along. */
+  readonly source?: string;
+  readonly axis?: "x" | "y";
   /** Distribution/endpoint measurement axes and quantitative Horizon X use original bound observations, retaining multiplicity. Horizon folded Y is unsupported. */
   readonly population?: "boundData" | "visibleItems";
   readonly field?: string;
@@ -6163,7 +6951,7 @@ export type RegressionDataOptions = {
   x: string;
   y: string;
   groupBy?: string;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
 } & RegressionParameterOptions;
 
 export interface DatasetRegressionStatisticsTransform {
@@ -6183,10 +6971,20 @@ type RegressionCommonOptions = {
   target?: string;
   x?: string;
   y?: string;
-  groupBy?: string | false;
+  /**
+   * One fit per value of this field, or `false` for one fit of all points. Omitted or `true`, the
+   * grouping is the series of the points (the field they are colored or shaped by), and a regression
+   * that follows its points regroups when their series changes. Only `true` stands for the series:
+   * every string is a field name.
+   */
+  groupBy?: string | boolean;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
+  /**
+   * `"follow"` refits when the points' data, x or y change; `"fixed"` keeps what it was fitted to.
+   * Default `"follow"` when both x and y are read from the points, `"fixed"` when either is stated.
+   */
   sourceBinding?: "fixed" | "follow";
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
 };
 
 export type RegressionOptions = RegressionCommonOptions & (
@@ -6210,7 +7008,12 @@ export interface EditRegressionOptions {
   data?: string;
   x?: string;
   y?: string;
-  groupBy?: string | false;
+  /**
+   * A field or `false` names the grouping, and it then stays as named. `true` hands it back to the
+   * points: the regression is grouped by their series now and, while it follows them, whenever
+   * their series changes.
+   */
+  groupBy?: string | boolean;
   method?: RegressionMethod;
   degree?: number;
   span?: number;
@@ -6219,11 +7022,20 @@ export interface EditRegressionOptions {
   level?: number;
   confidence?: number;
   interval?: RegressionInterval | false;
-  missing?: "error" | "drop";
+  missing?: "error" | "drop" | MissingDropWord;
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
+  /** Naming `data`, `x` or `y` without it makes the regression `"fixed"` to what was named. */
   sourceBinding?: "fixed" | "follow";
+}
+
+export interface RemoveRegressionOptions {
+  /**
+   * The points the regression was fitted to, or its band or line. Optional when one mark has a
+   * regression, or when the current mark has one or is part of one.
+   */
+  target?: string;
 }
 
 export interface RemoveAxisOptions {
@@ -6247,13 +7059,30 @@ export interface RemoveLegendOptions {
   suppress?: boolean;
 }
 
+/** A row with a missing value: `"skip"` (default; `"drop"` is the same word) leaves it out, `"error"` refuses it. */
+export type MissingPolicy = "skip" | "error" | "drop" | MissingDropWord;
+/** A path leaves the row out and breaks there: `"skip"` is stored as `"break"`. */
+export type PathMissingPolicy = MissingPolicy | "break";
+
 export interface RemoveMarkOptions {
   target?: string;
 }
 
+/** Selects one note of the remover's kind; omission removes the one made last, or the only one. */
+export interface RemoveChartNoteOptions {
+  target?: string;
+}
+
+/** Guide kinds to remove. No option removes every kind; a kind named `true` selects only the kinds named so. */
+export interface RemoveGuidesOptions {
+  axes?: boolean;
+  grid?: boolean;
+  legend?: boolean;
+}
+
 export interface LegendTextOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Gap after the occupied sample slot: categorical color/interval default 8; series 10; size/width 12.
    * Categorical slots include all recipe strokes and mapped shape extents.
    * Size retains a minimum 32px slot. Width includes the widest line stroke.
@@ -6269,7 +7098,7 @@ export interface LegendTextOptions {
 
 export interface LegendTitleStyleOptions {
   /** Align a top title inside its measured content block; omission keeps native layout defaults. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   color?: string;
   fontSize?: number;
   fontFamily?: string;
@@ -6321,11 +7150,11 @@ export type LegendOrder = LegendValueOrder |
 export interface LegendOptions {
   /** Positive sample window height. Clips point-bearing glyphs without changing mapped area. */
   clipHeight?: number;
-  /** Combine size/shape, continuous color/size, or interval color/stroke + size + ordinal shape samples. Omission retains separate blocks. */
+  /** Combine size/shape, continuous color/size, or interval color/stroke + size + ordinal shape samples. Omission retains separate blocks. On createLegend, existing blocks of these channels are combined (or separated) as by editLegend. */
   combine?: "separate" | "size-shape" | "color-size" | "color-size-shape";
   /** Continuous color only. Omission creates the existing gradient; symbols samples the same scale without changing marks. */
   representation?: "gradient" | "symbols";
-  /** Categorical, interval, size, or stroke-width layout. Defaults to edge; legacy-bottom is categorical and requires bottom position. */
+  /** Categorical, interval, size, or stroke-width layout: `"edge"`. `"legacy-bottom"` is read so that programs saved with it load; it is not a layout for new charts (categorical, bottom position only). */
   layout?: "edge" | "legacy-bottom";
   /** Categorical and ordinal-size display limit; omitted or false shows every item. */
   overflow?: false | { maxItems: number; summary?: "ellipsis-count"; summarySymbol?: "first-hidden" };
@@ -6338,10 +7167,10 @@ export interface LegendOptions {
   position?: "right" | "left" | "bottom" | "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
   /** Arrange every legend block owned by the selected target. Item direction and columns remain independent. */
   blockLayout?: "row" | "column" | "wrap";
-  /** Occupied group top-left relative to the plot. Cannot be supplied with position, align, offset, or alongOffset in the same call. */
+  /** Occupied group top-left relative to the plot. Cannot be supplied with position, align, offset, or alongOffset in the same call. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Gradient orientation is independent of position; auto is gradient-only. Categorical sides require vertical. */
   direction?: "horizontal" | "vertical";
   /** Categorical legends accept a positive column count on every supported position. */
@@ -6394,8 +7223,10 @@ export interface LegendBlockSymbolPatch {
 export interface EditLegendBlockOptions {
   /** Reset only the sample window with auto. */
   clipHeight?: number | "auto";
-  target: string;
-  channel: LegendChannel;
+  /** The legend's target mark; may be left out when the chart has one legend. */
+  target?: string;
+  /** The block's channel; may be left out when the legend has one block. */
+  channel?: LegendChannel;
   /** Block-local anchor; inherit removes only this override. */
   position?: "right" | "left" | "bottom" | "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right" | "inherit";
   title?: string;
@@ -6410,7 +7241,7 @@ export interface EditLegendBlockOptions {
 }
 
 export interface LegendTitleStyleEditOptions extends Omit<LegendTitleStyleOptions, "align"> {
-  align?: "left" | "center" | "right" | "auto";
+  align?: "left" | "center" | "right" | "auto" | AlignStartWord | AlignCenterWord | AlignEndWord;
 }
 
 export interface LegendLabelEditStyle extends LegendTextOptions { visible?: boolean; }
@@ -6447,20 +7278,20 @@ export interface EditLegendLayoutOptions {
   layout?: "edge" | "legacy-bottom";
   /** Outside right/left: complete legend stack top aligns with the plot top, including borders and excluding chart titles. */
   position?: "right" | "left" | "bottom" | "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right" | "inherit";
-  /** Opt into whole-target legend group layout; a requested row never wraps. */
+  /** Opt into whole-target legend group layout; a requested row never wraps. Not with `channel`. */
   blockLayout?: "row" | "column" | "wrap";
-  /** Move the complete occupied group top-left to plot-relative logical pixels. A later position clears this anchor. */
+  /** Move the complete occupied group top-left to plot-relative logical pixels. A later position clears this anchor. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Gradient orientation is independent of position; auto is gradient-only. Categorical sides require vertical. */
   direction?: "horizontal" | "vertical" | "auto";
   /** Categorical legends accept a positive column count on every supported position. */
   columns?: number;
   /** Signed logical pixels along the edge: right for top/bottom and in-plot corners, down for left/right. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   /** Single top/bottom edge: gap from the plot to the nearest occupied legend edge. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   /** bottom is gradient-only; left retains the existing categorical/opacity rules. */
   titlePosition?: "top" | "left" | "bottom";
   /** Explicit spacing override; vertical creation defaults to 18 logical pixels. */
@@ -6519,18 +7350,19 @@ export interface EditAxisOptions<P extends string> {
   underlay?: boolean;
   target?: string;
   /** Omitted edits preserve the frame; zero restores the plot-edge frame. */
-  offset?: number;
+  offset?: number | GuideOffsetReset;
   position?: P;
   line?: false | VisibleGuide<AxisLineStyleOptions>;
   ticks?: false | VisibleGuide<Omit<AxisTickOptions<P>, "scale" | "position" | "target">>;
   labels?: false | VisibleGuide<Omit<AxisLabelOptions<P>, "scale" | "position" | "target">>;
   ticksAndLabels?: false | VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<P>, "scale" | "position" | "target">>;
-  title?: false | VisibleGuide<Omit<AxisTitleOptions<P>, "scale" | "position" | "target">>;
+  /** A string is the title's words, as `{ text }`. */
+  title?: false | string | VisibleGuide<Omit<AxisTitleOptions<P>, "scale" | "position" | "target">>;
 }
 
 export interface TitleTextStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   fontStyle?: "normal" | "italic";
   color?: string;
   fontSize?: number;
@@ -6552,7 +7384,8 @@ export interface RemovePathOrderOptions {
 export type CategoryValue = string | number | boolean;
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "min" | "max";
+  /** `"count"` counts each category's rows, as `by: "count"` does. */
+  aggregate: "sum" | "mean" | "median" | "min" | "max" | "count";
 };
 export type CategoryOrder =
   | {
@@ -6567,11 +7400,17 @@ export type CategoryOrder =
     };
 export type OrderCategoriesOptions = {
   target?: string;
-  channel: "x" | "y" | "theta";
-} & CategoryOrder;
+  /** Optional when the target mark has one categorical position. */
+  channel?: "x" | "y" | "theta";
+} & (
+  | CategoryOrder
+  /** Neither `values` nor `by`, or `by: "value"`: order by the summary the plot draws for each category. */
+  | { values?: never; by?: "value"; direction?: "ascending" | "descending" }
+);
 export interface RemoveCategoryOrderOptions {
   target?: string;
-  channel: "x" | "y" | "theta";
+  /** Optional when the target mark has one category order assignment. */
+  channel?: "x" | "y" | "theta";
 }
 
 export interface TitleOptions {
@@ -6580,10 +7419,10 @@ export interface TitleOptions {
   /** Multiline subtitle with at least one non-empty hard line. */
   subtitle?: string;
   position?: "top" | "bottom" | "left" | "right";
-  align?: "left" | "center" | "right";
-  offset?: number;
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
+  offset?: number | GuideOffsetReset;
   /** Signed logical-pixel shift along the selected edge; defaults to zero. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   gap?: number;
   maxWidth?: number;
   /** Both modes keep grapheme clusters intact; hard breaks preserve line spacing. */
@@ -6601,7 +7440,18 @@ export interface EditTitleOptions
   subtitle?: string | false;
 }
 
-export interface ChartProgram extends RegisteredExtensionActions {}
+/**
+ * Composition from a program: the hconcat and vconcat functions with this
+ * program first. They are not actions of the program (the composition is a
+ * new program whose trace starts at the composition), so they sit outside
+ * the action class.
+ */
+export interface ChartProgram extends RegisteredExtensionActions {
+  /** `hconcat({ programs: [this, ...others], ...options })`: this program first, then the others, left to right. */
+  hconcat(...entries: readonly [...CompositionProgramEntry[], Omit<CompositionOptions, "programs">] | readonly CompositionProgramEntry[]): ChartProgram;
+  /** `vconcat({ programs: [this, ...others], ...options })`: this program first, then the others, top to bottom. */
+  vconcat(...entries: readonly [...CompositionProgramEntry[], Omit<CompositionOptions, "programs">] | readonly CompositionProgramEntry[]): ChartProgram;
+}
 
 type StoredCell<T> = T extends (...args: never[]) => unknown ? never
   : T extends readonly (infer Value)[] ? readonly StoredCell<Value>[]
@@ -6623,8 +7473,10 @@ export type ReviseDataOptions<Row extends object> = ({ keys?: never; rowMap?: re
   | { keys: readonly RowKey[]; rowMap?: never }) & {
   values: readonly (Row extends readonly unknown[] ? never : Row & StoredCell<Row>)[];
   schema?: SourceSchemaInput;
-  source: string;
-  id: string;
+  /** The data to revise. Omitted, it is the one source the chart's marks read. An earlier revision's id means its current revision. */
+  source?: string;
+  /** The id of the new revision. Omitted, it is generated from the source's first id ("sales" → "sales2"). */
+  id?: string;
 };
 
 export class ChartProgram {
@@ -6632,7 +7484,13 @@ export class ChartProgram {
   readonly semanticSpec: SemanticSpec;
   readonly graphicSpec: GraphicSpec;
   readonly resolvedScales: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
-  readonly materializationConfigs: Readonly<Record<string, unknown>>;
+  readonly materializationConfigs: MaterializationConfigs;
+  /** `materializationConfigs.marks`: each mark's drawn appearance, by mark id. */
+  readonly markConfigs: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  /** `materializationConfigs.guides`: the axis, grid and legend settings. */
+  readonly guideConfigs: Readonly<Record<string, unknown>>;
+  /** `materializationConfigs.title`: the chart title's settings, when it has one. */
+  readonly titleConfig: Readonly<Record<string, unknown>> | undefined;
   readonly children: Readonly<Record<string, ChartProgram>>;
   readonly compositionSpec?: CompositionSpec;
   readonly context: Readonly<Record<string, unknown>>;
@@ -6640,12 +7498,16 @@ export class ChartProgram {
   readonly actionStack: readonly unknown[];
 
   createCanvas(options?: TargetedOptions<CanvasOptions>): ChartProgram;
+  /**
+   * Revises the Canvas, or creates it when the chart has none. An outer
+   * `width`/`height` replaces a stored exact `plot` size.
+   */
   editCanvas(options: TargetedOptions<CanvasOptions>): ChartProgram;
   fitCanvas(options?: TargetedOptions<FitCanvasOptions>): ChartProgram;
   applyTextMetrics(options: ApplyTextMetricsOptions): ChartProgram;
-  removeTextMetrics(): ChartProgram;
+  removeTextMetrics(options?: ScopedTargetOptions): ChartProgram;
   applyTheme(options: TargetedOptions<ApplyThemeOptions>): ChartProgram;
-  removeTheme(): ChartProgram;
+  removeTheme(options?: ScopedTargetOptions): ChartProgram;
   createData<Row extends object>(options: CreateDataOptions<Row>): ChartProgram;
   applyDataUpdate(options: ApplyDataUpdateOptions): ChartProgram;
   reviseData<Row extends object>(options: TargetedOptions<ReviseDataOptions<Row>>): ChartProgram;
@@ -6686,6 +7548,7 @@ export class ChartProgram {
   editGraphPlot(options: TargetedOptions<EditGraphPlotOptions>): ChartProgram;
   bundleGraphEdges(options: TargetedOptions<BundleGraphEdgesOptions> | ApplyGraphEdgeRoutesOptions): ChartProgram;
   editEdgeRoute(options: TargetedOptions<EditEdgeRouteOptions> | ApplyGraphEdgeRoutesOptions): ChartProgram;
+  applyGraphEdgeRoutesUpdate(options: ApplyGraphEdgeRoutesUpdateOptions): ChartProgram;
   editTreePlot(options: TargetedOptions<EditTreePlotOptions>): ChartProgram;
   createPartitionPlot(options?: TargetedOptions<PartitionPlotOptions>): ChartProgram;
   editPartitionPlot(options: TargetedOptions<EditPartitionPlotOptions>): ChartProgram;
@@ -6693,6 +7556,10 @@ export class ChartProgram {
   editTreemapPlot(options: TargetedOptions<EditTreemapPlotOptions>): ChartProgram;
   createParameter(options: TargetedOptions<CreateParameterOptions>): ChartProgram;
   createCalendarLayout(options: TargetedOptions<CreateCalendarLayoutOptions>): ChartProgram;
+  createTablePlot(options: TargetedOptions<CreateTablePlotOptions>): ChartProgram;
+  editTablePlot(options: TargetedOptions<EditTablePlotOptions>): ChartProgram;
+  createTrailPlot(options: TargetedOptions<CreateTrailPlotOptions>): ChartProgram;
+  editTrailPlot(options: TargetedOptions<EditTrailPlotOptions>): ChartProgram;
   createWaterfallPlot(options: TargetedOptions<CreateWaterfallPlotOptions>): ChartProgram;
   editWaterfallPlot(options: TargetedOptions<EditWaterfallPlotOptions>): ChartProgram;
   createOHLCPlot(options: TargetedOptions<CreateOHLCPlotOptions>): ChartProgram;
@@ -6704,11 +7571,14 @@ export class ChartProgram {
   createGeometryData(options: TargetedOptions<CreateGeometryDataOptions>): ChartProgram;
   createProjection(options: TargetedOptions<CreateProjectionOptions>): ChartProgram;
   editProjection(options: TargetedOptions<EditProjectionOptions>): ChartProgram;
+  navigateProjection(options: TargetedOptions<NavigateProjectionOptions>): ChartProgram;
   editGeometryData(options: TargetedOptions<EditGeometryDataOptions>): ChartProgram;
 
   /** Join geographic features to a materialized table without changing feature identity or source properties. */
   createGeoLODData(options: TargetedOptions<CreateGeoLODDataOptions>): ChartProgram;
   editGeoLODData(options: TargetedOptions<EditGeoLODDataOptions>): ChartProgram;
+  createGeoRouteData(options: TargetedOptions<CreateGeoRouteDataOptions>): ChartProgram;
+  editGeoRouteData(options: TargetedOptions<EditGeoRouteDataOptions>): ChartProgram;
   createGeoJoinData(options: TargetedOptions<CreateGeoJoinDataOptions>): ChartProgram;
   /** Edit join inputs or keys and refresh every dependent projection and mark atomically. */
   editGeoJoinData(options: TargetedOptions<EditGeoJoinDataOptions>): ChartProgram;
@@ -6723,6 +7593,8 @@ export class ChartProgram {
   editGeoLineMark(options: TargetedOptions<EditGeoLineMarkOptions>): ChartProgram;
   createGraticule(options?: TargetedOptions<GraticuleOptions>): ChartProgram;
   editGraticule(options: TargetedOptions<EditGraticuleOptions>): ChartProgram;
+  createGeoAnnotation(options: TargetedOptions<GeoAnnotationOptions>): ChartProgram;
+  editGeoAnnotation(options: TargetedOptions<EditGeoAnnotationOptions>): ChartProgram;
   createContourMark(options?: TargetedOptions<ContourMarkOptions>): ChartProgram;
   editContourMark(options: TargetedOptions<EditContourMarkOptions>): ChartProgram;
   createFlowData(options: CreateFlowDataOptions): ChartProgram;
@@ -6733,8 +7605,8 @@ export class ChartProgram {
   createFlowLinks(options?: TargetedOptions<FlowLinksOptions>): ChartProgram;
   editFlowLinks(options: TargetedOptions<EditFlowLinksOptions>): ChartProgram;
   createGraphData(options: CreateGraphDataOptions): ChartProgram;
-  createInferredGraphData(options: CreateInferredGraphDataOptions): ChartProgram;
-  editInferredGraphData(options: TargetedOptions<EditInferredGraphDataOptions>): ChartProgram;
+  createInferredGraphData(options: CreateInferredGraphDataOptions | ApplyInferredGraphOptions): ChartProgram;
+  editInferredGraphData(options: TargetedOptions<EditInferredGraphDataOptions> | ApplyInferredGraphOptions): ChartProgram;
   editGraphData(options: TargetedOptions<EditGraphDataOptions>): ChartProgram;
   layoutGraph(options: TargetedOptions<LayoutGraphOptions>): ChartProgram;
   editParameter(options: TargetedOptions<EditParameterOptions>): ChartProgram;
@@ -6775,14 +7647,15 @@ export class ChartProgram {
   editImputedData(options: TargetedOptions<EditImputedDataOptions>): ChartProgram;
   editBin2DData(options: TargetedOptions<EditBin2DDataOptions>): ChartProgram;
 
-  /** One point layer accepts at most 50,000 selected rows, before missing-value filtering. */
+  /** Point capacity defaults to 50,000 raw and concrete items; explicit maxItems supports up to 100,000. */
   createPointMark(options?: TargetedOptions<StrokeStyleDetails & {
+    maxItems?: number | undefined;
     blend?: BlendMode;
   shadow?: MarkShadow | false;
     clip?: boolean;
     id?: string;
     data?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     shape?: PointShape;
     fill?: FillPaint;
     outline?: MarkOutline | false;
@@ -6791,11 +7664,12 @@ export class ChartProgram {
     strokeWidth?: number;
   }>): ChartProgram;
   editPointMark(options: TargetedOptions<StrokeStyleDetails & {
+    maxItems?: number | undefined;
     blend?: BlendMode;
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     shape?: PointShape;
     fill?: FillPaint;
     outline?: MarkOutline | false;
@@ -6809,7 +7683,7 @@ export class ChartProgram {
     clip?: boolean;
     id?: string;
     data?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     length?: number;
     stroke?: string;
     strokeWidth?: number;
@@ -6820,7 +7694,7 @@ export class ChartProgram {
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     length?: number;
     stroke?: string;
     strokeWidth?: number;
@@ -6834,7 +7708,7 @@ export class ChartProgram {
     blend?: BlendMode;
   shadow?: MarkShadow | false;
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     id?: string;
     data?: string;
     strokeWidth?: number;
@@ -6848,7 +7722,7 @@ export class ChartProgram {
     blend?: BlendMode;
   shadow?: MarkShadow | false;
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     target?: string;
     strokeWidth?: number;
     curve?: CurveInterpolation;
@@ -6864,7 +7738,7 @@ export class ChartProgram {
     id?: string;
     data?: string;
     orientation?: "vertical" | "horizontal";
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     fill?: FillPaint;
     outline?: MarkOutline | false;
     opacity?: number;
@@ -6876,7 +7750,7 @@ export class ChartProgram {
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     fill?: FillPaint;
     outline?: MarkOutline | false;
     opacity?: number;
@@ -6895,7 +7769,7 @@ export class ChartProgram {
     stroke?: string;
     strokeWidth?: number;
     curve?: CurveInterpolation;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
   }>): ChartProgram;
   createArcMark(options?: TargetedOptions<StrokeStyleDetails & {
     blend?: BlendMode;
@@ -6924,8 +7798,8 @@ export class ChartProgram {
   }>): ChartProgram;
   createRectMark(options?: TargetedOptions<RectMarkOptions>): ChartProgram;
   editRectMark(options: TargetedOptions<EditRectMarkOptions>): ChartProgram;
-  createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
-  editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+  createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" | MissingDropWord } & RuleStyleOptions>): ChartProgram;
+  editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" | MissingDropWord } & RuleStyleOptions>): ChartProgram;
   createTextMark(options?: TargetedOptions<TextMarkOptions>): ChartProgram;
   createTextPlot(options: TargetedOptions<CreateTextPlotOptions>): ChartProgram;
   createMarkLabels(options?: TargetedOptions<CreateMarkLabelsOptions>): ChartProgram;
@@ -6933,6 +7807,7 @@ export class ChartProgram {
   editMarkLabelPlacement(options: TargetedOptions<EditMarkLabelPlacementOptions>): ChartProgram;
   removeMarkLabels(options: TargetedOptions<RemoveMarkLabelsOptions>): ChartProgram;
   createAnnotation(options: TargetedOptions<CreateAnnotationOptions>): ChartProgram;
+  editAnnotation(options: TargetedOptions<EditAnnotationOptions>): ChartProgram;
   createStatisticalReference(options: TargetedOptions<CreateStatisticalReferenceOptions>): ChartProgram;
   createOverlay(options?: TargetedOptions<CreateOverlayOptions>): ChartProgram;
   createLayerPlot(options: TargetedOptions<CreateLayerPlotOptions>): ChartProgram;
@@ -6941,6 +7816,14 @@ export class ChartProgram {
   editOverlay(options: TargetedOptions<EditOverlayOptions>): ChartProgram;
   createReferenceLine(options: TargetedOptions<CreateReferenceLineOptions>): ChartProgram;
   createReferenceBand(options: TargetedOptions<CreateReferenceBandOptions>): ChartProgram;
+  /** Remove a reference line. A chart that has none is returned unchanged. */
+  removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove a reference band. A chart that has none is returned unchanged. */
+  removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove a statistical reference with its summary data. A chart that has none is returned unchanged. */
+  removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove an annotation. A chart that has none is returned unchanged. */
+  removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
   editTextMark(options: TargetedOptions<EditTextMarkOptions>): ChartProgram;
   layoutLabels(options?: TargetedOptions<LabelLayoutOptions>): ChartProgram;
   removeLabelLayout(options?: TargetedOptions<RemoveLabelLayoutOptions>): ChartProgram;
@@ -6955,7 +7838,7 @@ export class ChartProgram {
     stroke?: string | false;
     strokeWidth?: number;
     curve?: CurveInterpolation;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
   }>): ChartProgram;
 
   encodeX(options: TargetedOptions<PositionEncodingOptions | DatumPositionEncodingOptions | ConditionalEncodingOptions<PositionEncodingOptions | DatumPositionEncodingOptions>>): ChartProgram;
@@ -6963,8 +7846,10 @@ export class ChartProgram {
   encodeTheta(options: TargetedOptions<ThetaEncodingOptions | ConditionalEncodingOptions<ThetaEncodingOptions>>): ChartProgram;
   encodeR(options: TargetedOptions<RadialEncodingOptions | ConditionalEncodingOptions<RadialEncodingOptions>>): ChartProgram;
   encodeX2(options: TargetedOptions<SecondaryPositionEncodingOptions | ConditionalEncodingOptions<SecondaryPositionEncodingOptions>>): ChartProgram;
+  /** Color also accepts ordinary or conditional Full Geo shape/point/line feature fields. */
   encodeColor(options: TargetedOptions<ColorEncodingOptions | ConditionalEncodingOptions<ColorEncodingOptions>>): ChartProgram;
   encodeStrokeDash(options: TargetedOptions<StrokeDashEncodingOptions | ConditionalEncodingOptions<StrokeDashEncodingOptions>>): ChartProgram;
+  /** Size also accepts ordinary or conditional Full Geo point feature fields, in CSS-pixel area; radiusDeg is incompatible. */
   encodeSize(options: TargetedOptions<SizeEncodingOptions | ConditionalEncodingOptions<SizeEncodingOptions>>): ChartProgram;
   encodeShape(options: TargetedOptions<ShapeEncodingOptions | ConditionalEncodingOptions<ShapeEncodingOptions>>): ChartProgram;
   encodeAngle(options: TargetedOptions<AngleEncodingOptions | ConditionalEncodingOptions<AngleEncodingOptions>>): ChartProgram;
@@ -6980,10 +7865,15 @@ export class ChartProgram {
   encodeGroup(options: TargetedOptions<GroupEncodingOptions>): ChartProgram;
   layoutSeries(options: TargetedOptions<SeriesLayoutOptions>): ChartProgram;
   encodePathOrder(options: TargetedOptions<PathOrderEncodingOptions>): ChartProgram;
-  orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
+  orderCategories(options?: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
   encodeParallelCoordinates(options: TargetedOptions<ParallelCoordinatesEncodingOptions>): ChartProgram;
   removePathOrder(options?: TargetedOptions<RemovePathOrderOptions>): ChartProgram;
-  removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+  removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+  /**
+   * Removes one encoding. A channel the mark does not encode leaves the chart
+   * unchanged. "radius" also removes a Point's constant radius when no mark
+   * encodes a polar radius.
+   */
   removeEncoding(options: TargetedOptions<{
     target?: string;
     channel:
@@ -7006,16 +7896,17 @@ export class ChartProgram {
 
   createRegression(options?: TargetedOptions<RegressionOptions>): ChartProgram;
   editRegression(options: TargetedOptions<EditRegressionOptions>): ChartProgram;
+  removeRegression(options?: TargetedOptions<RemoveRegressionOptions>): ChartProgram;
   createErrorBar(options?: TargetedOptions<ErrorBarOptions>): ChartProgram;
   editErrorBar(options: TargetedOptions<EditErrorBarOptions>): ChartProgram;
   createErrorBand(options?: TargetedOptions<ErrorBandOptions>): ChartProgram;
   editErrorBand(options: TargetedOptions<EditErrorBandOptions>): ChartProgram;
   editErrorBandBoundary(options: TargetedOptions<EditErrorBandBoundaryOptions>): ChartProgram;
-  createBoxPlot(options?: TargetedOptions<BoxPlotOptions>): ChartProgram;
+  createBoxPlot(options?: TargetedOptions<CreateBoxPlotOptions>): ChartProgram;
   editBoxPlot(options: TargetedOptions<EditBoxPlotOptions>): ChartProgram;
-  createGradientPlot(options?: TargetedOptions<GradientPlotOptions>): ChartProgram;
+  createGradientPlot(options?: TargetedOptions<CreateGradientPlotOptions>): ChartProgram;
   editGradientPlot(options: TargetedOptions<EditGradientPlotOptions>): ChartProgram;
-  createViolinPlot(options: TargetedOptions<ViolinPlotOptions>): ChartProgram;
+  createViolinPlot(options: TargetedOptions<CreateViolinPlotOptions>): ChartProgram;
   editViolinPlot(options: TargetedOptions<EditViolinPlotOptions>): ChartProgram;
   createScatterPlot(options: TargetedOptions<CreateScatterPlotOptions>): ChartProgram;
   createIntervalPlot(options: TargetedOptions<CreateIntervalPlotOptions>): ChartProgram;
@@ -7037,6 +7928,9 @@ export class ChartProgram {
   createRaincloudPlot(options: TargetedOptions<CreateRaincloudPlotOptions>): ChartProgram;
   editRaincloudPlot(options: TargetedOptions<EditRaincloudPlotOptions>): ChartProgram;
   createAreaPlot(options: TargetedOptions<CreateAreaPlotOptions>): ChartProgram;
+  switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
+  editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
+  switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
   createBarPlot(options: TargetedOptions<CreateBarPlotOptions>): ChartProgram;
   createHistogram(options: TargetedOptions<CreateHistogramOptions>): ChartProgram;
   createPiePlot(options: TargetedOptions<CreatePiePlotOptions>): ChartProgram;
@@ -7084,6 +7978,10 @@ export class ChartProgram {
   editYAxisTicks(options?: TargetedOptions<Omit<AxisTickOptions<YAxisPosition>, "scale">>): ChartProgram;
   createXAxisLabels(options?: TargetedOptions<AxisLabelOptions<XAxisPosition>>): ChartProgram;
   createYAxisLabels(options?: TargetedOptions<AxisLabelOptions<YAxisPosition>>): ChartProgram;
+  /**
+   * Each focused axis editor (line, ticks, labels, title; x, y, theta, radial) creates its
+   * component from the same options when the axis does not have it yet.
+   */
   editXAxisLabels(options?: TargetedOptions<Omit<AxisLabelOptions<XAxisPosition>, "scale">>): ChartProgram;
   editYAxisLabels(options?: TargetedOptions<Omit<AxisLabelOptions<YAxisPosition>, "scale">>): ChartProgram;
   createXAxisTicksAndLabels(options?: TargetedOptions<AxisTicksAndLabelsOptions<XAxisPosition>>): ChartProgram;
@@ -7094,10 +7992,15 @@ export class ChartProgram {
   createYAxisTitle(options?: TargetedOptions<AxisTitleOptions<YAxisPosition>>): ChartProgram;
   editXAxisTitle(options?: TargetedOptions<Omit<AxisTitleOptions<XAxisPosition>, "scale">>): ChartProgram;
   editYAxisTitle(options?: TargetedOptions<Omit<AxisTitleOptions<YAxisPosition>, "scale">>): ChartProgram;
+  /**
+   * Edit, create or remove the named components of one axis. A named component that is missing
+   * is created; `false` for one that is not there changes nothing.
+   */
   editXAxis(options: TargetedOptions<EditAxisOptions<XAxisPosition>>): ChartProgram;
   editYAxis(options: TargetedOptions<EditAxisOptions<YAxisPosition>>): ChartProgram;
   editThetaAxis(options: TargetedOptions<EditThetaAxisOptions>): ChartProgram;
   editRadialAxis(options: TargetedOptions<EditRadialAxisOptions>): ChartProgram;
+  /** Remove one axis. An axis that is not there leaves the program unchanged. */
   removeXAxis(options?: TargetedOptions<RemoveAxisOptions>): ChartProgram;
   removeYAxis(options?: TargetedOptions<RemoveAxisOptions>): ChartProgram;
   removeThetaAxis(options?: TargetedOptions<Omit<RemoveAxisOptions, "target">>): ChartProgram;
@@ -7107,14 +8010,24 @@ export class ChartProgram {
   createVerticalGrid(options?: TargetedOptions<GridDirectionOptions>): ChartProgram;
   createThetaGrid(options?: TargetedOptions<PolarGridOptions>): ChartProgram;
   createRadialGrid(options?: TargetedOptions<PolarGridOptions>): ChartProgram;
+  /** Edit one grid direction, creating it from the same options when it is missing. */
   editHorizontalGrid(options: TargetedOptions<EditGridOptions>): ChartProgram;
   editVerticalGrid(options: TargetedOptions<EditGridOptions>): ChartProgram;
   editThetaGrid(options: TargetedOptions<EditPolarGridOptions>): ChartProgram;
   editRadialGrid(options: TargetedOptions<EditPolarGridOptions>): ChartProgram;
   editGrid(options: TargetedOptions<EditGridDirectionsOptions>): ChartProgram;
+  /** Remove the selected grid directions that exist; a direction without a grid is skipped. */
   removeGrid(options?: TargetedOptions<RemoveGridOptions>): ChartProgram;
   /** Combined categorical and size legends support all four edges and plot corners with layout "edge". */
+  /**
+   * Creates legend blocks. A block whose channels cover an existing block of
+   * the same mark replaces that block and keeps the settings it was given.
+   */
   createLegend(options?: TargetedOptions<LegendOptions>): ChartProgram;
+  /**
+   * Edit a legend. A mark without one gets it first, placed by the placement options given here,
+   * so `editLegend({ position: "bottom" })` equals `createLegend({ position: "bottom" })`.
+   */
   editLegend(options: TargetedOptions<EditLegendOptions>): ChartProgram;
   editLegendBlock(options: TargetedOptions<EditLegendBlockOptions>): ChartProgram;
   editLegendLayout(options: TargetedOptions<EditLegendLayoutOptions>): ChartProgram;
@@ -7122,13 +8035,22 @@ export class ChartProgram {
   editLegendTitle(options: TargetedOptions<EditLegendTitleOptions>): ChartProgram;
   editLegendSymbols(options: TargetedOptions<EditLegendSymbolsOptions>): ChartProgram;
   editLegendBorder(options: TargetedOptions<EditLegendBorderOptions>): ChartProgram;
+  /** Remove a legend. Without `target` or `channels`, a chart that has none is returned unchanged. */
   removeLegend(options?: TargetedOptions<RemoveLegendOptions>): ChartProgram;
   createGuides(options?: TargetedOptions<CreateGuidesOptions>): ChartProgram;
+  /** Remove every axis the chart shows; they stay removed through editPlot and switchMark. */
+  removeAxes(options?: TargetedOptions<{}>): ChartProgram;
+  /** Remove axes, grid and legends; they stay removed through editPlot and switchMark until createGuides. */
+  removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;
   /** Omit target for one overall unit/facet/concat title; childPath targets one view. */
   createTitle(options: TargetedOptions<TitleOptions>): ChartProgram;
-  /** Edit the selected view title, or the overall composition title when target is omitted. */
+  /**
+   * Edit the selected view title, or the overall composition title when target is omitted.
+   * A chart without a title gets one from the same options; that needs `text`.
+   */
   editTitle(options: TargetedOptions<EditTitleOptions>): ChartProgram;
-  removeTitle(): ChartProgram;
+  /** Remove the chart title. A chart without one is returned unchanged. */
+  removeTitle(options?: ScopedTargetOptions): ChartProgram;
 
   createCoordinate(options?: TargetedOptions<CreateCoordinateOptions>): ChartProgram;
   editCoordinate(options: TargetedOptions<EditCoordinateOptions>): ChartProgram;
@@ -7161,6 +8083,9 @@ export class ChartProgram {
   createRegressionLine(options: TargetedOptions<CreateRegressionLineOptions>): ChartProgram;
   editRegressionLine(options: TargetedOptions<StrokeStyleDetails & {
     target?: string;
+    /** The line's colour; `color` is read as the same word. */
+    stroke?: string;
+    color?: string;
     strokeWidth?: number;
     curve?: CurveInterpolation;
   }>): ChartProgram;
@@ -7174,6 +8099,7 @@ export class ChartProgram {
   facetGrid(options: TargetedOptions<FacetGridOptions>): ChartProgram;
   repeatCharts(options: TargetedOptions<RepeatChartsOptions>): ChartProgram;
   editFacetSource(options: TargetedOptions<EditFacetSourceOptions>): ChartProgram;
+  removeFacet(options?: RemoveFacetOptions): ChartProgram;
   editFacetScales(options: TargetedOptions<FacetScaleResolutions>): ChartProgram;
   editFacetGuides(options: TargetedOptions<FacetGuideOptions>): ChartProgram;
   editFacetHeaders(options: TargetedOptions<EditFacetHeadersOptions>): ChartProgram;

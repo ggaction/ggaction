@@ -23,8 +23,9 @@
   body와 label은 같은 logical item key를 가지며 highlight 시 label stroke는 body stroke와 분리한다.
 - 라벨은 4px inset의 stage 내부 직사각형에 공통 word/grapheme wrapping으로 배치한다. 전체 줄 높이는
   fontSize+(줄 수−1)×1.2×fontSize다. 내부에 들어가지 않으면 down/up은 stage 오른쪽, left/right는
-  stage 아래의 같은 진행 구간 내 viewport 빈 lane을 사용한다. 양쪽 모두 부족하면 명시 오류다.
-  Canvas/값/geometry를 자동 확대·수정하지 않으며 label의 Text.lines와 anchor만 저장한다.
+  stage 아래의 같은 진행 구간 내 viewport 빈 lane을 사용한다. 양쪽 모두 부족하면 `reason: "guide-space"` 오류다.
+  기본 Canvas에서는 이 오류로 Canvas가 커지고(CORE.md "Space refusals on a default Canvas"), `layout: "strict"`와
+  exact-inner `plot`에서만 거부한다. 값/geometry는 수정하지 않으며 label의 Text.lines와 anchor만 저장한다.
   `labels:false`는 측정과 배치를 생략한다. 공통 formatter의 원문 text와 resolved lines는 구분한다.
   exact font profile은 wrapping 중 필요한 모든 query를 준비해야 하며 누락 측정·줄 높이 오류는
   create/edit의 첫 state-changing child 전에 거부한다. Canvas 크기·fontSize 또는 labels:false로 해결한다.
@@ -39,12 +40,14 @@
 
 ### Formal values — `createPyramidPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createPyramidPlot(options: TargetedOptions<CreatePyramidPlotOptions>): ChartProgram`.
 - Planned: 추가 값 없음.
 - Proposed (NOT IMPLEMENTED): 자동 단계 정렬 또는 implicit percent denominator.
 
 ### Value coverage — `createPyramidPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: 수치·경계·immutable lifecycle, 독립 primitive, Canvas/SVG/PNG/PDF 및 browser 1×/2×, source-free package 소비자를 같은 공개 호출로 검증한다.
 - Evidence: `test/unit/pyramid-plot.test.js`, `test/unit/grammar/pyramid-layout.test.js`, `test/charts/pyramid/public.test.js`, `test/charts/pyramid/renderer.render.js`, `test/browser/pyramid.browser.js`, `test/charts/mark-shadows/resource-consumers.render.js`, `scripts/consumers/fixtures/node/pyramid-plots.mjs`.
 

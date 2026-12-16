@@ -29,11 +29,13 @@
     "H3"
   ],
   "wraps": [
-    "createGraphics",
-    "editSemantic"
+    "editSemantic",
+    "editGraphics",
+    "createGraphics"
   ],
   "editableVia": [
-    "editLegend"
+    "editLegend",
+    "removeLegend"
   ],
   "supports": {
     "entryPoints": [
@@ -213,7 +215,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "columns",
@@ -265,6 +267,11 @@
     "editLegend({ target?, visible?, itemsOffset?, labels?, clipHeight?, rowPadding?, titlePadding?, channel? })"
   ],
   "snippet": "program.editLegend({ channels: [\"color\", \"size\"], count: 3 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editLegend found no legend to edit and could not make one.",
+      "fix": "Call details.use (encodeColor)."
+    }
+  ],
   "route": "/reference/actions/guides/#editlegend"
 }

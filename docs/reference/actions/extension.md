@@ -6,11 +6,11 @@ description: Edit semantic and concrete graphics through extension primitives.
 
 # Extension Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `editSemantic`
 
-**API layer:** primitive. **Authoring roles:** H4.
+**API layer:** primitive.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -28,8 +28,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `property` | Required | `string` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `remove` | Optional / branch-dependent | `boolean \| undefined` |
+| `value` | Required in some forms | `unknown` |
+| `remove` | Required in some forms | `boolean \| undefined` |
 
 </details>
 
@@ -39,7 +39,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `createGraphics`
 
-**API layer:** primitive. **Authoring roles:** H4.
+**API layer:** primitive.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -58,10 +58,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `id` | Required | `string` |
 | `type` | Required | `GraphicType` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `parent` | Optional / branch-dependent | `string \| undefined` |
-| `before` | Optional / branch-dependent | `string \| undefined` |
-| `after` | Optional / branch-dependent | `string \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `parent` | Optional | `string \| undefined` |
+| `before` | Optional | `string \| undefined` |
+| `after` | Optional | `string \| undefined` |
 
 </details>
 
@@ -71,7 +71,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `editGraphics`
 
-**API layer:** primitive. **Authoring roles:** H4.
+**API layer:** primitive.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -89,9 +89,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required | `string \| readonly string[]` |
-| `property` | Optional / branch-dependent | `string \| undefined` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `remove` | Optional / branch-dependent | `boolean \| undefined` |
+| `property` | Required in some forms | `string \| undefined` |
+| `value` | Required in some forms | `unknown` |
+| `remove` | Required in some forms | `boolean \| undefined` |
 
 </details>
 

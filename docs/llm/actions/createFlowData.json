@@ -136,6 +136,15 @@
     "createFlowData({ id, nodes, edges, nodeKey, source, target, value, edgeKey? })"
   ],
   "snippet": "program.createFlowData({ id: \"flow\", nodes: \"nodes\", edges: \"edges\", nodeKey: \"name\", source: \"from\", target: \"to\", value: \"amount\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Flow graph id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createFlowData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, nodes, edges, nodeKey, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createflowdata"
 }

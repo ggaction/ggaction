@@ -26,7 +26,7 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editScale"
@@ -150,6 +150,11 @@
     "editThetaScale({ id?, target?, type?, domain?, range?, nice?, zero?, clamp? })"
   ],
   "snippet": "program.editThetaScale({ reverse: true })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editThetaScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editthetascale"
 }

@@ -6,11 +6,11 @@ description: Map fields and constants to position, grouping, color, shape, size,
 
 # Encoding Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `encodeX`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -27,18 +27,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<PositionEncodingOptions \| DatumPositionEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<PositionEncodingOptions \| DatumPositionEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
-| `datum` | Optional / branch-dependent | `unknown` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `scale` | Optional / branch-dependent | `NonPointCategoricalPositionScaleOptions \| NonPointQuantitativePositionScaleOptions \| undefined` |
-| `bin` | Optional / branch-dependent | `{ maxBins?: number \| undefined; step?: undefined; boundaries?: undefined; } \| { maxBins?: undefined; step: number; boundaries?: undefined; } \| { maxBins?: undefined; step?: undefined; boundaries: readonly [...]; } \| undefined` |
-| `stack` | Optional / branch-dependent | `StackMode \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<PositionEncodingOptions \| DatumPositionEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<PositionEncodingOptions \| DatumPositionEncodingOptions>["otherwise"]` |
+| `field` | Required in some forms | `string \| undefined` |
+| `datum` | Required in some forms | `unknown` |
+| `coordinate` | Optional | `string \| undefined` |
+| `fieldType` | Required in some forms | `"quantitative" \| undefined` |
+| `scale` | Optional | `NonPointCategoricalPositionScaleOptions \| NonPointQuantitativePositionScaleOptions \| undefined` |
+| `bin` | Optional | `{ maxBins?: number \| undefined; step?: undefined; boundaries?: undefined; } \| { maxBins?: undefined; step: number; boundaries?: undefined; } \| { maxBins?: undefined; step?: undefined; boundaries: readonly [number, number, ...number[]]; } \| undefined` |
+| `stack` | Optional | `StackMode \| undefined` |
+| `aggregate` | Required in some forms | `AggregateOperation` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 
 </details>
 
@@ -53,7 +53,7 @@ encodeX({ target?, conditions: [{ when, value }], otherwise })
 Create or compatibly replace an x encoding for the supported mark/type pairs in
 the matrix above. Rects accept a discrete x band or the primary x edge of a
 complete x/x2 range. Bars accept binned x, vertical categories, or a horizontal
-aggregate measure. Rules, Rects, and independent Text accept exactly one field or datum. Datum positions infer
+aggregate or count measure opposite a binned y. Rules, Rects, and independent Text accept exactly one field or datum. Datum positions infer
 finite numbers as quantitative and other supported scalars as nominal; field
 rules require an explicit field type. All-constant independent Text materializes
 once; any field-bound x, y, or text encoding selects row grain.
@@ -65,7 +65,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeY`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -82,24 +82,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<YPositionEncodingOptions \| DatumPositionEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<YPositionEncodingOptions \| DatumPositionEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
-| `datum` | Optional / branch-dependent | `unknown` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `scale` | Optional / branch-dependent | `NonPointCategoricalPositionScaleOptions \| NonPointQuantitativePositionScaleOptions \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation` |
-| `stack` | Optional / branch-dependent | `YStackMode \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<YPositionEncodingOptions \| DatumPositionEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<YPositionEncodingOptions \| DatumPositionEncodingOptions>["otherwise"]` |
+| `field` | Required in some forms | `string \| undefined` |
+| `datum` | Required in some forms | `unknown` |
+| `coordinate` | Optional | `string \| undefined` |
+| `fieldType` | Required in some forms | `"quantitative" \| undefined` |
+| `scale` | Optional | `NonPointCategoricalPositionScaleOptions \| NonPointQuantitativePositionScaleOptions \| undefined` |
+| `aggregate` | Required in some forms | `AggregateOperation` |
+| `stack` | Optional | `YStackMode \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-encodeY({ field?, target?, fieldType?, aggregate?, stack?, coordinate?, scale? })
+encodeY({ field?, target?, fieldType?, aggregate?, stack?, coordinate?, bin?, scale? })
 encodeY({ datum, target?, fieldType?, coordinate?, scale? }) // rule, rect, area, independent text
 encodeY({ target?, conditions: [{ when, value }], otherwise })
 ```
@@ -107,10 +107,11 @@ encodeY({ target?, conditions: [{ when, value }], otherwise })
 Create or compatibly replace a y encoding. With bar marks, a quantitative y
 measure plus ordinal/temporal x produces vertical bars; ordinal/temporal y plus
 a quantitative aggregate x produces horizontal bars. Orientation is inferred
-from the complete pair and is not stored separately. Bar stack accepts
+from the complete pair and is not stored separately. A binned quantitative y
+plus a count or aggregate x produces a horizontal histogram. Bar stack accepts
 `"zero"`, `"normalize"`, or `null`.
 Aggregate values may be scalar names or parameterized quantile
-and ordered first/last objects. A complete histogram x/y pair materializes concrete rects.
+and ordered first/last objects. A complete histogram pair, binned on either position, materializes concrete rects.
 Rects accept a discrete y band or the primary y edge of a complete y/y2 range.
 Rules, Rects, and independent Text use the same datum inference as x. Attached
 source-owned Text continues to reject direct position replacement.
@@ -122,7 +123,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeX2`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -139,15 +140,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<SecondaryPositionEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<SecondaryPositionEncodingOptions>["otherwise"]` |
-| `datum` | Optional / branch-dependent | `unknown` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `scale` | Optional / branch-dependent | `{ id?: string \| undefined; } \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<SecondaryPositionEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<SecondaryPositionEncodingOptions>["otherwise"]` |
+| `datum` | Required in some forms | `unknown` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Required in some forms | `"quantitative" \| undefined` |
+| `scale` | Optional | `{ id?: string \| undefined; } \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 
 </details>
 
@@ -171,7 +172,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeColor`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -188,17 +189,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<ColorEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<ColorEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `string` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"quantitative"` |
-| `scale` | Optional / branch-dependent | `ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
-| `palette` | Optional / branch-dependent | `Palette \| undefined` |
-| `layout` | Optional / branch-dependent | `ColorLayout \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<ColorEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<ColorEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `string` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Required in some forms | `"quantitative"` |
+| `scale` | Optional | `ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
+| `palette` | Optional | `Palette \| undefined` |
+| `layout` | Optional | `ColorLayout \| undefined` |
+| `aggregate` | Optional | `AggregateOperation \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 
 </details>
 
@@ -274,7 +275,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeStrokeDash`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -291,13 +292,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<StrokeDashEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<StrokeDashEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
-| `value` | Optional / branch-dependent | `DashPattern \| DashStyle` |
-| `fieldType` | Optional / branch-dependent | `"nominal" \| "ordinal" \| undefined` |
-| `scale` | Optional / branch-dependent | `DashScaleOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<StrokeDashEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<StrokeDashEncodingOptions>["otherwise"]` |
+| `field` | Required in some forms | `string` |
+| `value` | Required in some forms | `DashPattern \| DashStyle` |
+| `fieldType` | Optional | `"nominal" \| "ordinal" \| undefined` |
+| `scale` | Optional | `DashScaleOptions \| undefined` |
 
 </details>
 
@@ -323,7 +324,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeStroke`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -340,14 +341,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<StrokeEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<StrokeEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `string` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"nominal" \| "ordinal" \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
-| `scale` | Optional / branch-dependent | `CategoricalColorScaleOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<StrokeEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<StrokeEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `string` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Required in some forms | `"nominal" \| "ordinal" \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
+| `scale` | Optional | `CategoricalColorScaleOptions \| undefined` |
 
 </details>
 
@@ -371,7 +372,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeStrokeWidth`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -388,13 +389,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<StrokeWidthEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<StrokeWidthEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `number` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `scale` | Optional / branch-dependent | `(Omit<ScaleFields<"base" \| "clamp" \| "constant" \| "exponent" \| "id" \| "reverse" \| "zero"> & { domain?: "auto" \| readonly [number, number] \| undefined; range?: "auto" \| readonly [...] \| undefined; } & { ...; }, "nice"> & { ...; }) \| (Omit<...> & { ...; }) \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<StrokeWidthEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<StrokeWidthEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `number` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Optional | `"quantitative" \| undefined` |
+| `scale` | Optional | `(Omit<ScaleFields<"base" \| "clamp" \| "constant" \| "exponent" \| "id" \| "reverse" \| "zero"> & { domain?: "auto" \| readonly [number, number] \| undefined; range?: "auto" \| readonly [number, number] \| undefined; } & { type?: "linear" \| undefined; nice?: boolean \| LinearNiceCountOptions \| undefined; }, "nice"> & { nice?: boolean \| undefined; }) \| (Omit<ScaleFields<"base" \| "clamp" \| "constant" \| "exponent" \| "id" \| "reverse" \| "zero"> & { domain?: "auto" \| readonly [number, number] \| undefined; range?: "auto" \| readonly [number, number] \| undefined; } & { type: "log" \| "pow" \| "sqrt" \| "symlog"; nice?: boolean \| undefined; }, "nice"> & { nice?: boolean \| undefined; }) \| undefined` |
 
 </details>
 
@@ -417,7 +418,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeSize`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -434,13 +435,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<SizeEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<SizeEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `number` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `scale` | Optional / branch-dependent | `SizeScaleOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<SizeEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<SizeEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `number` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Required in some forms | `"quantitative" \| undefined` |
+| `scale` | Optional | `SizeScaleOptions \| undefined` |
 
 </details>
 
@@ -461,7 +462,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeShape`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -478,13 +479,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<ShapeEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<ShapeEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `PointShape` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"nominal" \| undefined` |
-| `scale` | Optional / branch-dependent | `ShapeScaleOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<ShapeEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<ShapeEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `PointShape` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Optional | `"nominal" \| undefined` |
+| `scale` | Optional | `ShapeScaleOptions \| undefined` |
 
 </details>
 
@@ -504,7 +505,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeAngle`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -521,12 +522,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<AngleEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<AngleEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `number` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<AngleEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<AngleEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `number` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Optional | `"quantitative" \| undefined` |
 
 </details>
 
@@ -548,7 +549,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeOpacity`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -565,13 +566,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<OpacityEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<OpacityEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `number` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `scale` | Optional / branch-dependent | `OpacityScaleOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<OpacityEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<OpacityEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `number` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Optional | `"quantitative" \| undefined` |
+| `scale` | Optional | `OpacityScaleOptions \| undefined` |
 
 </details>
 
@@ -595,7 +596,7 @@ Ordered conditional branches use the same payload contract, with required otherw
 
 ## `encodeRadius`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -612,10 +613,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<{ value: number }>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<{ value: number }>["otherwise"]` |
-| `value` | Optional / branch-dependent | `number` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<{ value: number }>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<{ value: number }>["otherwise"]` |
+| `value` | Required in some forms | `number` |
 
 </details>
 
@@ -634,7 +635,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeTheta`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -651,17 +652,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<ThetaEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<ThetaEncodingOptions>["otherwise"]` |
-| `scale` | Optional / branch-dependent | `ThetaScaleOptions \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string` |
-| `datum` | Optional / branch-dependent | `unknown` |
-| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `weight` | Optional / branch-dependent | `string \| undefined` |
-| `fieldType` | Optional / branch-dependent | `"nominal" \| "ordinal" \| "quantitative" \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<ThetaEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<ThetaEncodingOptions>["otherwise"]` |
+| `scale` | Optional | `ThetaScaleOptions \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `datum` | Required in some forms | `unknown` |
+| `aggregate` | Optional | `"count" \| "sum" \| undefined` |
+| `weight` | Optional | `string \| undefined` |
+| `fieldType` | Required in some forms | `"nominal" \| "ordinal" \| "quantitative" \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 
 </details>
 
@@ -688,7 +689,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeR`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -705,16 +706,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<RadialEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<RadialEncodingOptions>["otherwise"]` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string` |
-| `datum` | Optional / branch-dependent | `number` |
-| `mapping` | Optional / branch-dependent | `false \| undefined` |
-| `aggregate` | Optional / branch-dependent | `"sum"` |
-| `scale` | Optional / branch-dependent | `RadiusScaleOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<RadialEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<RadialEncodingOptions>["otherwise"]` |
+| `fieldType` | Optional | `"quantitative" \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `field` | Required in some forms | `string \| undefined` |
+| `datum` | Required in some forms | `number` |
+| `mapping` | Optional | `false \| undefined` |
+| `aggregate` | Required in some forms | `"sum"` |
+| `scale` | Optional | `RadiusScaleOptions \| undefined` |
 
 </details>
 
@@ -744,7 +745,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodePointRadius`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -761,10 +762,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<{ value: number }>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<{ value: number }>["otherwise"]` |
-| `value` | Optional / branch-dependent | `number` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<{ value: number }>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<{ value: number }>["otherwise"]` |
+| `value` | Required in some forms | `number` |
 
 </details>
 
@@ -786,7 +787,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `removePointRadius`
 
-**API layer:** user-facing. **Authoring roles:** H2, H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -803,7 +804,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -820,7 +821,7 @@ Semantic Polar radial position is unchanged.
 
 ## `encodeXOffset`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -837,14 +838,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<XOffsetEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<XOffsetEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"nominal" \| "ordinal" \| undefined` |
-| `scale` | Optional / branch-dependent | `OffsetScaleOptions \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<XOffsetEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<XOffsetEncodingOptions>["otherwise"]` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Optional | `"nominal" \| "ordinal" \| undefined` |
+| `scale` | Optional | `OffsetScaleOptions \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
 
 </details>
 
@@ -869,7 +870,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeYOffset`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -886,14 +887,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<YOffsetEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<YOffsetEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"nominal" \| "ordinal" \| undefined` |
-| `scale` | Optional / branch-dependent | `OffsetScaleOptions \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<YOffsetEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<YOffsetEncodingOptions>["otherwise"]` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Optional | `"nominal" \| "ordinal" \| undefined` |
+| `scale` | Optional | `OffsetScaleOptions \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
 
 </details>
 
@@ -918,7 +919,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeY2`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -935,15 +936,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<SecondaryPositionEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<SecondaryPositionEncodingOptions>["otherwise"]` |
-| `datum` | Optional / branch-dependent | `unknown` |
-| `field` | Optional / branch-dependent | `string` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `scale` | Optional / branch-dependent | `{ id?: string \| undefined; } \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<SecondaryPositionEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<SecondaryPositionEncodingOptions>["otherwise"]` |
+| `datum` | Required in some forms | `unknown` |
+| `field` | Required in some forms | `string` |
+| `fieldType` | Required in some forms | `"quantitative" \| undefined` |
+| `scale` | Optional | `{ id?: string \| undefined; } \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 
 </details>
 
@@ -967,7 +968,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeYRange`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -986,11 +987,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `lower` | Required | `string \| { datum: number; }` |
 | `upper` | Required | `string \| { datum: number; }` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| "temporal" \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
-| `scale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointTemporalPositionScaleOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `fieldType` | Required in some forms | `"quantitative" \| "temporal" \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
+| `scale` | Optional | `NonPointQuantitativePositionScaleOptions \| NonPointTemporalPositionScaleOptions \| undefined` |
 
 </details>
 
@@ -1006,7 +1007,7 @@ Atomically compose area or ranged-bar `encodeY` and `encodeY2`. Area bounds acce
 
 ## `encodeXRange`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1025,11 +1026,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `lower` | Required | `string \| { datum: number; }` |
 | `upper` | Required | `string \| { datum: number; }` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| "temporal" \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
-| `scale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointTemporalPositionScaleOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `fieldType` | Required in some forms | `"quantitative" \| "temporal" \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
+| `scale` | Optional | `NonPointQuantitativePositionScaleOptions \| NonPointTemporalPositionScaleOptions \| undefined` |
 
 </details>
 
@@ -1045,7 +1046,7 @@ Atomically compose area or ranged-bar `encodeX` and `encodeX2`. Area bounds acce
 
 ## `encodeGroup`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1062,10 +1063,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `fieldType` | Optional / branch-dependent | `"nominal" \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `fields` | Optional / branch-dependent | `readonly [string, ...string[]] \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `fieldType` | Optional | `"nominal" \| undefined` |
+| `field` | Required in some forms | `string \| undefined` |
+| `fields` | Required in some forms | `readonly [string, ...string[]] \| undefined` |
 
 </details>
 
@@ -1086,7 +1087,7 @@ Statistical and stacked-layout groups remain owned by their existing actions.
 
 ## `encodePathOrder`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1103,10 +1104,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `field` | Required | `string` |
-| `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
-| `order` | Optional / branch-dependent | `"ascending" \| "descending" \| undefined` |
+| `fieldType` | Optional | `"quantitative" \| undefined` |
+| `order` | Optional | `"ascending" \| "descending" \| undefined` |
 
 </details>
 
@@ -1124,7 +1125,7 @@ Ties preserve source-row order, and no scale or guide is created.
 
 ## `encodeParallelCoordinates`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1141,11 +1142,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `dimensions` | Required | `readonly [ParallelDimension, ParallelDimension, ...ParallelDimension[]]` |
-| `key` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `ParallelMissingPolicy \| undefined` |
+| `key` | Optional | `string \| undefined` |
+| `missing` | Optional | `ParallelMissingPolicy \| undefined` |
 
 </details>
 
@@ -1162,7 +1163,7 @@ The default missing policy is `"break"`.
 
 ## `removePathOrder`
 
-**API layer:** user-facing. **Authoring roles:** H2, H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1179,7 +1180,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -1195,12 +1196,12 @@ position ordering. [Series encodings](../../api/series-encodings.md)
 
 ## `orderCategories`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
+orderCategories(options?: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`OrderCategoriesOptions`](./../types.md#type-ordercategoriesoptions).
@@ -1212,11 +1213,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Required | `"theta" \| "x" \| "y"` |
-| `values` | Optional / branch-dependent | `readonly CategoryValue[] \| undefined` |
-| `by` | Optional / branch-dependent | `"category" \| "count" \| CategoryOrderSummary \| undefined` |
-| `direction` | Optional / branch-dependent | `"ascending" \| "descending" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"theta" \| "x" \| "y" \| undefined` |
+| `values` | Required in some forms | `readonly CategoryValue[] \| undefined` |
+| `by` | Required in some forms | `"category" \| "count" \| "value" \| CategoryOrderSummary \| undefined` |
+| `direction` | Optional | `"ascending" \| "descending" \| undefined` |
 
 </details>
 
@@ -1230,17 +1231,19 @@ orderCategories({ target?, channel, by, direction? })
 Assign explicit or computed semantic order to a nominal/ordinal Cartesian x/y or
 Polar theta position. Omitted explicit values and computed ties preserve source
 first-appearance order. The scale, connected marks, axis, and selection-item
-order are updated together. [Category ordering](../../api/position/category-ordering.md)
+order are updated together. On summarized dot plots, counts and input-field
+aggregates use the observations, while ordering by a displayed output field
+uses the summary. [Category ordering](../../api/position/category-ordering.md)
 
 
 ## `removeCategoryOrder`
 
-**API layer:** user-facing. **Authoring roles:** H2, H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveCategoryOrderOptions`](./../types.md#type-removecategoryorderoptions).
@@ -1252,8 +1255,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Required | `"theta" \| "x" \| "y"` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"theta" \| "x" \| "y" \| undefined` |
 
 </details>
 
@@ -1269,7 +1272,7 @@ first-appearance order. [Category ordering](../../api/position/category-ordering
 
 ## `removeEncoding`
 
-**API layer:** user-facing. **Authoring roles:** H2, H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1286,7 +1289,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `channel` | Required | `"angle" \| "color" \| "dx" \| "dy" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "text" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
 
 </details>
@@ -1305,7 +1308,7 @@ retained; incomplete marks remain empty until later encoding completion.
 
 ## `encodeText`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1322,14 +1325,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<TextEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<TextEncodingOptions>["otherwise"]` |
-| `format` | Optional / branch-dependent | `ValueFormat \| undefined` |
-| `field` | Optional / branch-dependent | `string` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `content` | Optional / branch-dependent | `"category" \| "value"` |
-| `normalizeBy` | Optional / branch-dependent | `"category" \| "source" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<TextEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<TextEncodingOptions>["otherwise"]` |
+| `format` | Optional | `ValueFormat \| undefined` |
+| `field` | Required in some forms | `string` |
+| `value` | Required in some forms | `unknown` |
+| `content` | Required in some forms | `"category" \| "value"` |
+| `normalizeBy` | Optional | `"category" \| "source" \| undefined` |
 
 </details>
 
@@ -1351,9 +1354,9 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeDx`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
 ```typescript
 encodeDx(options: TargetedOptions<TextOffsetEncodingOptions | ConditionalEncodingOptions<TextOffsetEncodingOptions>>): ChartProgram;
@@ -1368,11 +1371,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<TextOffsetEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<TextOffsetEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `number` |
-| `field` | Optional / branch-dependent | `string` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<TextOffsetEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<TextOffsetEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `number` |
+| `field` | Required in some forms | `string` |
 
 </details>
 
@@ -1397,9 +1400,9 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeDy`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
 ```typescript
 encodeDy(options: TargetedOptions<TextOffsetEncodingOptions | ConditionalEncodingOptions<TextOffsetEncodingOptions>>): ChartProgram;
@@ -1414,11 +1417,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<TextOffsetEncodingOptions>["conditions"]` |
-| `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<TextOffsetEncodingOptions>["otherwise"]` |
-| `value` | Optional / branch-dependent | `number` |
-| `field` | Optional / branch-dependent | `string` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `conditions` | Required in some forms | `ConditionalEncodingOptions<TextOffsetEncodingOptions>["conditions"]` |
+| `otherwise` | Required in some forms | `ConditionalEncodingOptions<TextOffsetEncodingOptions>["otherwise"]` |
+| `value` | Required in some forms | `number` |
+| `field` | Required in some forms | `string` |
 
 </details>
 
@@ -1441,7 +1444,7 @@ See [Conditional encodings](../../api/encodings.md#choose-appearance-with-condit
 
 ## `encodeHistogram`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1458,16 +1461,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `field` | Required | `string` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `stack` | Optional / branch-dependent | `StackMode \| undefined` |
-| `xScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| undefined` |
-| `yScale` | Optional / branch-dependent | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
-| `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
-| `maxBins` | Optional / branch-dependent | `number \| undefined` |
-| `binStep` | Optional / branch-dependent | `number \| undefined` |
-| `binBoundaries` | Optional / branch-dependent | `readonly [number, number, ...number[]] \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `stack` | Optional | `StackMode \| undefined` |
+| `weight` | Optional | `StatisticalWeight \| undefined` |
+| `orientation` | Required in some forms | `"horizontal" \| "vertical" \| undefined` |
+| `xScale` | Optional | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `yScale` | Optional | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `maxBins` | Optional | `number \| undefined` |
+| `binStep` | Required in some forms | `number \| undefined` |
+| `binBoundaries` | Required in some forms | `readonly [number, number, ...number[]] \| undefined` |
 
 </details>
 
@@ -1475,13 +1479,14 @@ The following call patterns are abbreviated examples; the declaration above owns
 
 ```javascript
 encodeHistogram({
-  field, target?, coordinate?, maxBins?, binStep?, binBoundaries?,
+  field, target?, coordinate?, orientation?, maxBins?, binStep?, binBoundaries?,
   stack?, xScale?, yScale?
 })
 ```
 
-Compose binned bar `encodeX` and count `encodeY` as one atomic
-histogram action. Choose at most one of `maxBins`, `binStep`, and
+Compose a binned bar position and its count as one atomic histogram action:
+`encodeX` then `encodeY` by default, `encodeY` then `encodeX` for
+`orientation: "horizontal"`. Choose at most one of `maxBins`, `binStep`, and
 `binBoundaries`. `maxBins` defaults to `10`; `stack` defaults to `"zero"`.
 Use `stack: "normalize"` for a unit-height partition.
 [Encodings](../../api/encodings.md)
@@ -1494,7 +1499,7 @@ remain unchanged.
 
 ## `encodeDensity`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1511,23 +1516,25 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `source` | Optional / branch-dependent | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
-| `bandwidth` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `extent` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `steps` | Optional / branch-dependent | `number \| undefined` |
-| `kernel` | Optional / branch-dependent | `DensityKernel \| undefined` |
-| `normalization` | Optional / branch-dependent | `DensityNormalization \| undefined` |
-| `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
-| `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `as` | Optional / branch-dependent | `readonly [string, string] \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `densityChannel` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `valueScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| undefined` |
-| `placement` | Optional / branch-dependent | `BaselineDensityPlacement \| CategoryDensityPlacement \| undefined` |
-| `densityScale` | Optional / branch-dependent | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `bandwidth` | Optional | `number \| "auto" \| undefined` |
+| `extent` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `steps` | Optional | `number \| undefined` |
+| `kernel` | Optional | `DensityKernel \| undefined` |
+| `normalization` | Optional | `DensityNormalization \| undefined` |
+| `weight` | Optional | `StatisticalWeight \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
+| `groupBy` | Optional | `string \| false \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `densityChannel` | Optional | `"x" \| "y" \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
+| `xScale` | Optional | `DensityAxisScale \| undefined` |
+| `yScale` | Optional | `DensityAxisScale \| undefined` |
+| `placement` | Required in some forms | `BaselineDensityPlacement \| CategoryDensityPlacement \| undefined` |
+| `densityScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
 
 </details>
 
@@ -1549,7 +1556,7 @@ Pass `densityChannel: "x"` for a horizontal orientation.
 
 ## `editDensity`
 
-**API layer:** user-facing. **Authoring roles:** H2, H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1566,19 +1573,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
-| `bandwidth` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `extent` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `steps` | Optional / branch-dependent | `number \| undefined` |
-| `kernel` | Optional / branch-dependent | `DensityKernel \| undefined` |
-| `normalization` | Optional / branch-dependent | `DensityNormalization \| undefined` |
-| `weight` | Optional / branch-dependent | `false \| StatisticalWeight \| undefined` |
-| `densityChannel` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
-| `valueScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| undefined` |
-| `placement` | Optional / branch-dependent | `DensityPlacement \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| false \| undefined` |
+| `bandwidth` | Optional | `number \| "auto" \| undefined` |
+| `extent` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `steps` | Optional | `number \| undefined` |
+| `kernel` | Optional | `DensityKernel \| undefined` |
+| `normalization` | Optional | `DensityNormalization \| undefined` |
+| `weight` | Optional | `false \| StatisticalWeight \| undefined` |
+| `densityChannel` | Optional | `"x" \| "y" \| undefined` |
+| `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
+| `placement` | Optional | `DensityPlacement \| undefined` |
+| `xScale` | Optional | `DensityAxisScale \| undefined` |
+| `yScale` | Optional | `DensityAxisScale \| undefined` |
 
 </details>
 
@@ -1600,7 +1609,7 @@ fields, density channel, coordinate, and position scale IDs are preserved.
 
 ## `encodeHorizon`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1617,18 +1626,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `string \| HorizonXEncoding \| undefined` |
-| `y` | Optional / branch-dependent | `string \| HorizonYEncoding \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
-| `bands` | Optional / branch-dependent | `number \| undefined` |
-| `baseline` | Optional / branch-dependent | `number \| undefined` |
-| `extent` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `resolve` | Optional / branch-dependent | `HorizonResolution \| undefined` |
-| `missing` | Optional / branch-dependent | `HorizonMissingPolicy \| undefined` |
-| `overflow` | Optional / branch-dependent | `HorizonOverflowPolicy \| undefined` |
-| `palette` | Optional / branch-dependent | `HorizonPaletteOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `x` | Optional | `string \| HorizonXEncoding \| undefined` |
+| `y` | Optional | `string \| HorizonYEncoding \| undefined` |
+| `groupBy` | Optional | `string \| false \| undefined` |
+| `bands` | Optional | `number \| undefined` |
+| `baseline` | Optional | `number \| undefined` |
+| `extent` | Optional | `number \| "auto" \| undefined` |
+| `resolve` | Optional | `HorizonResolution \| undefined` |
+| `missing` | Optional | `HorizonMissingPolicy \| undefined` |
+| `overflow` | Optional | `HorizonOverflowPolicy \| undefined` |
+| `palette` | Optional | `HorizonPaletteOptions \| undefined` |
 
 </details>
 
@@ -1649,7 +1658,7 @@ chart. Compatible target, source, and fields are inferred when unambiguous.
 
 ## `editHorizon`
 
-**API layer:** user-facing. **Authoring roles:** H2, H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1666,18 +1675,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `string \| HorizonXEncoding \| undefined` |
-| `y` | Optional / branch-dependent | `string \| HorizonYEncoding \| undefined` |
-| `bands` | Optional / branch-dependent | `number \| undefined` |
-| `baseline` | Optional / branch-dependent | `number \| undefined` |
-| `extent` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `resolve` | Optional / branch-dependent | `HorizonResolution \| undefined` |
-| `missing` | Optional / branch-dependent | `HorizonMissingPolicy \| undefined` |
-| `overflow` | Optional / branch-dependent | `HorizonOverflowPolicy \| undefined` |
-| `palette` | Optional / branch-dependent | `HorizonPaletteOptions \| undefined` |
+| `groupBy` | Optional | `string \| false \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `x` | Optional | `string \| HorizonXEncoding \| undefined` |
+| `y` | Optional | `string \| HorizonYEncoding \| undefined` |
+| `bands` | Optional | `number \| undefined` |
+| `baseline` | Optional | `number \| undefined` |
+| `extent` | Optional | `number \| "auto" \| undefined` |
+| `resolve` | Optional | `HorizonResolution \| undefined` |
+| `missing` | Optional | `HorizonMissingPolicy \| undefined` |
+| `overflow` | Optional | `HorizonOverflowPolicy \| undefined` |
+| `palette` | Optional | `HorizonPaletteOptions \| undefined` |
 
 </details>
 
@@ -1698,7 +1707,7 @@ removes grouping.
 
 ## `encodeBarWidth`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1715,10 +1724,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `band` | Optional / branch-dependent | `number \| undefined` |
-| `pixels` | Optional / branch-dependent | `number \| undefined` |
-| `interval` | Optional / branch-dependent | `{ unit: "day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "year"; insetStart?: number \| undefined; insetEnd?: number \| undefined; } \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `band` | Optional | `number \| undefined` |
+| `pixels` | Required in some forms | `number \| undefined` |
+| `interval` | Required in some forms | `{ unit: "day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "year"; insetStart?: number \| undefined; insetEnd?: number \| undefined; } \| undefined` |
 
 </details>
 
@@ -1741,7 +1750,7 @@ both cases. Switching width modes also refreshes shared marks and axis guides.
 
 ## `layoutSeries`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1758,7 +1767,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `mode` | Required | `ColorLayout` |
 
 </details>

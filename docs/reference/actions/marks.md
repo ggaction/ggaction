@@ -6,19 +6,19 @@ description: Create, edit, jitter, and remove semantic chart marks.
 
 # Mark Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `createPointMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createPointMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: "error" | "skip"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+createPointMark(options?: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`PointShape`](./../types.md#type-pointshape) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy) · [`PointShape`](./../types.md#type-pointshape) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -27,46 +27,47 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `shape` | Optional / branch-dependent | `PointShape \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `FilledMarkStroke \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `maxItems` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `shape` | Optional | `PointShape \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `FilledMarkStroke \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-createPointMark({ blend?, shadow?, clip?, id?, data?, missing?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth? } = {})
+createPointMark({ blend?, shadow?, clip?, id?, data?, maxItems?, missing?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth? } = {})
 ```
 
 Create a point mark using fourteen named shapes or polygons with area/radius normalization.
-`stroke: false` disables the outline and its width at creation. [Marks](../../api/marks.md)
+`stroke: false` disables the outline and its width at creation. Point `maxItems` defaults to 50,000 and accepts explicit values through 100,000. [Marks](../../api/marks.md)
 
 
 ## `createTickMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createTickMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: "error" | "skip"; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
+createTickMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: MissingPolicy; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -75,20 +76,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -104,9 +105,9 @@ Length defaults to `14`; stroke width defaults to `2`. [Marks](../../api/marks.m
 
 ## `createStatisticalReference`
 
-**API layer:** user-facing. **Authoring roles:** H1, H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
 ```typescript
 createStatisticalReference(options: TargetedOptions<CreateStatisticalReferenceOptions>): ChartProgram;
@@ -121,32 +122,32 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Required | `string` |
-| `axis` | Required | `"x" \| "y"` |
-| `population` | Optional / branch-dependent | `"boundData" \| "visibleItems" \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| false \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `statistics` | Optional / branch-dependent | `readonly [ReferenceStatistic, ReferenceStatistic] \| undefined` |
-| `statistic` | Optional / branch-dependent | `ReferenceStatistic \| undefined` |
-| `cornerRadius` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopLeft` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomLeft` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `DashPattern \| DashStyle \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `axis` | Optional | `"x" \| "y" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| false \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `statistics` | Required in some forms | `readonly [ReferenceStatistic, ReferenceStatistic] \| undefined` |
+| `statistic` | Optional | `ReferenceStatistic \| undefined` |
+| `cornerRadius` | Optional | `number \| undefined` |
+| `cornerRadiusTopLeft` | Optional | `number \| undefined` |
+| `cornerRadiusTopRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomLeft` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `strokeDash` | Optional | `DashPattern \| DashStyle \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -182,7 +183,7 @@ replay, editing, facet and removal behavior. Literal reference coordinates are n
 
 ## `createReferenceLine`
 
-**API layer:** user-facing. **Authoring roles:** H1, H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -199,29 +200,29 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `unknown` |
-| `y` | Optional / branch-dependent | `unknown` |
-| `space` | Optional / branch-dependent | `"data" \| "plot" \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `DashPattern \| DashStyle \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `axis` | Optional / branch-dependent | `"x" \| "y"` |
-| `population` | Optional / branch-dependent | `"boundData" \| "visibleItems" \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| undefined` |
-| `statistic` | Optional / branch-dependent | `ReferenceStatistic` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `x` | Required in some forms | `unknown` |
+| `y` | Required in some forms | `unknown` |
+| `space` | Required in some forms | `"data" \| "plot" \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `DashPattern \| DashStyle \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `axis` | Optional | `"x" \| "y" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| undefined` |
+| `statistic` | Required in some forms | `ReferenceStatistic` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -251,7 +252,7 @@ The shared scale still drives both marks. Add text with `createMarkLabels({ sour
 
 ## `createReferenceBand`
 
-**API layer:** user-facing. **Authoring roles:** H1, H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -268,36 +269,36 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
-| `y` | Optional / branch-dependent | `readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
-| `space` | Optional / branch-dependent | `"data" \| "plot" \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadius` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopLeft` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomLeft` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| false \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `axis` | Optional / branch-dependent | `"x" \| "y"` |
-| `population` | Optional / branch-dependent | `"boundData" \| "visibleItems" \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| undefined` |
-| `statistics` | Optional / branch-dependent | `readonly [ReferenceStatistic, ReferenceStatistic]` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `x` | Required in some forms | `readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
+| `y` | Required in some forms | `readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
+| `space` | Required in some forms | `"data" \| "plot" \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `cornerRadius` | Optional | `number \| undefined` |
+| `cornerRadiusTopLeft` | Optional | `number \| undefined` |
+| `cornerRadiusTopRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomLeft` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| false \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `axis` | Optional | `"x" \| "y" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| undefined` |
+| `statistics` | Required in some forms | `readonly [ReferenceStatistic, ReferenceStatistic]` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -320,7 +321,7 @@ is needed. Both reference facades are available in the full entry point.
 
 ## `createMarkLabels`
 
-**API layer:** user-facing. **Authoring roles:** H1, H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -337,39 +338,39 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `blockAlign` | Optional / branch-dependent | `"first" \| "middle" \| undefined` |
-| `inheritColor` | Optional / branch-dependent | `"fill" \| "stroke" \| false \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
-| `baseline` | Optional / branch-dependent | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `dx` | Optional / branch-dependent | `number \| undefined` |
-| `dy` | Optional / branch-dependent | `number \| undefined` |
-| `layout` | Optional / branch-dependent | `false \| Omit<LabelLayoutOptions, "target"> \| undefined` |
-| `placement` | Optional / branch-dependent | `MarkLabelPlacement \| undefined` |
-| `format` | Optional / branch-dependent | `ValueFormat \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `content` | Optional / branch-dependent | `"category" \| "share" \| "value" \| undefined` |
-| `normalizeBy` | Optional / branch-dependent | `"category" \| "source" \| undefined` |
-| `select` | Optional / branch-dependent | `MarkSelector \| undefined` |
-| `selection` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `blockAlign` | Optional | `"first" \| "middle" \| undefined` |
+| `inheritColor` | Optional | `"fill" \| "stroke" \| false \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `dx` | Optional | `number \| undefined` |
+| `dy` | Optional | `number \| undefined` |
+| `layout` | Optional | `false \| Omit<LabelLayoutOptions, "target"> \| undefined` |
+| `placement` | Optional | `MarkLabelPlacement \| undefined` |
+| `format` | Optional | `ValueFormat \| undefined` |
+| `field` | Required in some forms | `string \| undefined` |
+| `value` | Required in some forms | `unknown` |
+| `content` | Required in some forms | `"category" \| "share" \| "value" \| undefined` |
+| `normalizeBy` | Optional | `"category" \| "source" \| undefined` |
+| `select` | Required in some forms | `MarkSelector \| undefined` |
+| `selection` | Required in some forms | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -393,9 +394,9 @@ keeps its percentage of the complete source.
 
 ## `editMarkLabelSelection`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editMarkLabelSelection(options: TargetedOptions<EditMarkLabelSelectionOptions>): ChartProgram;
@@ -411,9 +412,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
-| `select` | Optional / branch-dependent | `MarkSelector \| undefined` |
-| `selection` | Optional / branch-dependent | `string \| undefined` |
-| `all` | Optional / branch-dependent | `true \| undefined` |
+| `select` | Required in some forms | `MarkSelector \| undefined` |
+| `selection` | Required in some forms | `string \| undefined` |
+| `all` | Required in some forms | `true \| undefined` |
 
 </details>
 
@@ -435,9 +436,9 @@ rebound with this action or removed.
 
 ## `editMarkLabelPlacement`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editMarkLabelPlacement(options: TargetedOptions<EditMarkLabelPlacementOptions>): ChartProgram;
@@ -479,9 +480,9 @@ Pass `"auto"` to restore the legacy source anchor and remove the owned placement
 
 ## `removeMarkLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 removeMarkLabels(options: TargetedOptions<RemoveMarkLabelsOptions>): ChartProgram;
@@ -496,8 +497,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `source` | Required in some forms | `string \| undefined` |
 
 </details>
 
@@ -519,7 +520,7 @@ to use `removeMark`.
 
 ## `createAnnotation`
 
-**API layer:** user-facing. **Authoring roles:** H1, H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -536,54 +537,58 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `blockAlign` | Optional / branch-dependent | `"first" \| "middle" \| undefined` |
-| `inheritColor` | Optional / branch-dependent | `"fill" \| "stroke" \| false \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
-| `baseline` | Optional / branch-dependent | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `dx` | Optional / branch-dependent | `number \| undefined` |
-| `dy` | Optional / branch-dependent | `number \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `blockAlign` | Optional | `"first" \| "middle" \| undefined` |
+| `inheritColor` | Optional | `"fill" \| "stroke" \| false \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `dx` | Optional | `number \| undefined` |
+| `dy` | Optional | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
 | `text` | Required | `unknown` |
-| `format` | Optional / branch-dependent | `ValueFormat \| undefined` |
-| `layout` | Optional / branch-dependent | `false \| Omit<LabelLayoutOptions, "target"> \| undefined` |
-| `anchor` | Optional / branch-dependent | `"plot-center" \| undefined` |
-| `x` | Optional / branch-dependent | `unknown` |
-| `y` | Optional / branch-dependent | `unknown` |
-| `space` | Optional / branch-dependent | `"data" \| "plot" \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `format` | Optional | `ValueFormat \| undefined` |
+| `layout` | Optional | `false \| Omit<LabelLayoutOptions, "target"> \| undefined` |
+| `anchor` | Required in some forms | `"plot-center" \| undefined` |
+| `space` | Required in some forms | `"data" \| "plot" \| "screen" \| undefined` |
+| `x` | Required in some forms | `unknown` |
+| `y` | Required in some forms | `unknown` |
+| `source` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `select` | Required in some forms | `MarkSelector \| undefined` |
+| `selection` | Required in some forms | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-createAnnotation({ clip?, id?, text, anchor?, format?, source?, x?, y?, space?, data?, coordinate?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout? })
+createAnnotation({ clip?, id?, text, anchor?, format?, source?, select?, selection?, x?, y?, space?, data?, coordinate?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout? })
 ```
 
 Create anchored text. Omit x/y/space for a
 final-item mark anchor; `source` selects the mark, otherwise current/unique mark
-inference applies. Provide both x and y for a data anchor; `source` selects one
+inference applies. A mark anchor can use inline `select` or a named `selection` belonging to the same source; both retain final-item grain, and empty membership stays empty. Coordinate anchors reject these options. Provide both x and y for a data anchor; `source` selects one
 complete Cartesian layer whose data, coordinate, scales, field types, and temporal
 units are reused. The annotation participates in automatic domains without becoming
 a source-owned label.
+
+With `space: "screen"`, x and y are finite logical pixels from the local Canvas top-left, increasing right/down. This branch needs no data, scale or coordinate. It rejects source/data/coordinate/membership and keeps its position across resize, margin, data and scale changes. Nested charts apply their existing child transform. `clip:true` clips to the local Canvas. Edit x/y with `editAnnotation`; field encodings and source placement do not apply.
 
 With `space: "plot"`, x and y are finite fractions in `[0,1]`, where x=0 is left
 and y=0 is bottom. Existing `data` is explicit or inferred, and `coordinate` is
@@ -598,14 +603,89 @@ can accompany polar and parallel-coordinate charts, including facets. Keep the
 note in its Cartesian plot frame by omitting the chart's polar/parallel coordinate.
 
 Omit `layout` or pass `false` to retain the exact anchor. A layout object accepts
-`layoutLabels` options except `target`. Later changes use `encodeText`, `encodeX/Y`,
+`layoutLabels` options except `target`. Later changes use `editAnnotation`, `encodeText`, `encodeX/Y`,
 `editTextMark`, `layoutLabels`, `removeLabelLayout`, `editScale`, and `removeMark`.
 [Text marks](../../api/marks/text.md#createannotationoptions)
 
 
+## `editAnnotation`
+
+**API layer:** user-facing.
+
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
+
+```typescript
+editAnnotation(options: TargetedOptions<EditAnnotationOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`EditAnnotationOptions`](./../types.md#type-editannotationoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `blockAlign` | Optional | `"first" \| "middle" \| undefined` |
+| `inheritColor` | Optional | `"fill" \| "stroke" \| false \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `dx` | Optional | `number \| undefined` |
+| `dy` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `text` | Optional | `unknown` |
+| `format` | Optional | `ValueFormat \| undefined` |
+| `x` | Optional | `unknown` |
+| `y` | Optional | `unknown` |
+| `placement` | Optional | `"auto" \| MarkLabelPlacement \| undefined` |
+| `layout` | Optional | `false \| Omit<LabelLayoutOptions, "target"> \| undefined` |
+| `all` | Required in some forms | `true \| undefined` |
+| `select` | Required in some forms | `MarkSelector \| undefined` |
+| `selection` | Required in some forms | `string \| undefined` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+editAnnotation({ target?, text?, format?, x?, y?, placement?, layout?, select?, selection?, all?, blend?, shadow?, clip?, fill?, outline?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, lineHeight?, blockAlign?, inheritColor?, lineCap?, lineJoin?, miterLimit? })
+```
+
+Edit existing Text or attached labels in one atomic change. Available in Full. Choose `target` explicitly,
+otherwise the current Text or one unique Text is used. An empty edit, ambiguous target or invalid child option rejects
+without changing the program or its trace.
+
+`x` and `y` replace existing independent Cartesian constant datums using the same scales, field types and temporal
+units. Existing screen anchors instead use finite local Canvas logical pixels. Supply either or both. Source-owned labels and field-driven or conditional positions reject this patch.
+`text` supplies constant content; `format` alone reformats existing constant content. Style options follow
+`editTextMark`. An encoded dx/dy channel must be edited through its encoding action instead.
+
+For attached labels, exactly one of `select`, `selection`, or `all:true` replaces membership through `editMarkLabelSelection`. Independent annotations reject membership edits. Named selection and source revisions keep their native replay and removal rules.
+
+`placement` uses `editMarkLabelPlacement`; `"auto"` restores its ordinary source anchor. A `layout` object uses
+`layoutLabels`, and `false` removes collision layout. These edits retain source ownership, selection, replay and
+removal behavior. The action also accepts ordinary Text layers; no separate annotation registry is required.
+[Text marks](../../api/marks/text.md#editannotationoptions)
+
+
 ## `createTextMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -622,32 +702,32 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `blockAlign` | Optional / branch-dependent | `"first" \| "middle" \| undefined` |
-| `inheritColor` | Optional / branch-dependent | `"fill" \| "stroke" \| false \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `text` | Optional / branch-dependent | `unknown` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
-| `baseline` | Optional / branch-dependent | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `dx` | Optional / branch-dependent | `number \| undefined` |
-| `dy` | Optional / branch-dependent | `number \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `blockAlign` | Optional | `"first" \| "middle" \| undefined` |
+| `inheritColor` | Optional | `"fill" \| "stroke" \| false \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `text` | Optional | `unknown` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `dx` | Optional | `number \| undefined` |
+| `dy` | Optional | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -670,7 +750,10 @@ Attached labels accept `inheritColor: "fill" | "stroke" | false` to follow sourc
 Explicit fill overrides inheritance. Inheritance adds no color scale or duplicate legend.
 `rotation` accepts a finite legacy number in radians or an explicit
 `{ value, unit: "degrees" | "radians" }` object; both normalize to concrete
-radians. `createMarkLabels`, `createAnnotation`, and `editTextMark` share this
+radians. A bare number is radians in every rotation
+option and may not exceed one full turn: a larger one is rejected
+(`reason: "rotation-unit"`) with the degrees form to write. `"deg"` and `"rad"`
+are short spellings of the units. `createMarkLabels`, `createAnnotation`, and `editTextMark` share this
 input contract. Newlines split text into resolved lines; `lineHeight` sets pixel spacing
 (default `1.2 * fontSize`). `blockAlign: "first"` anchors the first line; `"middle"`
 centers the entire block vertically. Empty internal lines are retained.
@@ -679,7 +762,7 @@ centers the entire block vertically. Empty internal lines are retained.
 
 ## `editTextMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -696,29 +779,29 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `textOverrides` | Optional / branch-dependent | `"auto" \| readonly TextOverride[] \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `blockAlign` | Optional / branch-dependent | `"first" \| "middle" \| undefined` |
-| `inheritColor` | Optional / branch-dependent | `"fill" \| "stroke" \| false \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
-| `baseline` | Optional / branch-dependent | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `dx` | Optional / branch-dependent | `number \| undefined` |
-| `dy` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `textOverrides` | Optional | `"auto" \| readonly TextOverride[] \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `blockAlign` | Optional | `"first" \| "middle" \| undefined` |
+| `inheritColor` | Optional | `"fill" \| "stroke" \| false \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `dx` | Optional | `number \| undefined` |
+| `dy` | Optional | `number \| undefined` |
 
 </details>
 
@@ -734,7 +817,7 @@ source or position. [Text marks](../../api/marks/text.md)
 
 ## `layoutLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -751,12 +834,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `axis` | Optional / branch-dependent | `LabelLayoutAxis \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `maxDisplacement` | Optional / branch-dependent | `number \| undefined` |
-| `bounds` | Optional / branch-dependent | `LabelLayoutBounds \| undefined` |
-| `leader` | Optional / branch-dependent | `false \| LabelLeaderOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `axis` | Optional | `LabelLayoutAxis \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `maxDisplacement` | Optional | `number \| undefined` |
+| `bounds` | Optional | `LabelLayoutBounds \| undefined` |
+| `leader` | Optional | `false \| LabelLeaderOptions \| undefined` |
 
 </details>
 
@@ -775,7 +858,7 @@ warning summary. [Text marks](../../api/marks/text.md)
 
 ## `removeLabelLayout`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -792,7 +875,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -812,7 +895,7 @@ semantic base positions. [Text marks](../../api/marks/text.md)
 | Action | Supported marks | Field types | Important modes |
 | --- | --- | --- | --- |
 | `encodeX` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or bin |
-| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count |
+| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin |
 | `encodeX2` / `encodeY2` | area, ranged bar, rect, rule | area/ranged bar/rect/rule: matching primary | secondary field; rule, area, and rect also accept datum |
 | `encodeTheta` | point, line, arc | point/line: quantitative, temporal, ordinal, nominal; arc: quantitative, ordinal, nominal | arc maps direct quantitative values, category counts, or category-weighted sums to proportional sectors |
 | `encodeR` | point, line, arc | point/line/arc: quantitative | radial position; arc combines it with a categorical theta band |
@@ -830,15 +913,15 @@ binding clears it. Domains and tick values are already normalized timestamps.
 
 ## `editPointMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editPointMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+editPointMark(options: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`PointShape`](./../types.md#type-pointshape) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy) · [`PointShape`](./../types.md#type-pointshape) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -847,44 +930,46 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `shape` | Optional / branch-dependent | `PointShape \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `FilledMarkStroke \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `maxItems` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `shape` | Optional | `PointShape \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `FilledMarkStroke \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-editPointMark({ blend?, shadow?, clip?, target?, missing?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth? })
+editPointMark({ blend?, shadow?, clip?, target?, maxItems?, missing?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth? })
 ```
 
-Change constant point shape, fill, opacity, or outline appearance and rematerialize its concrete items.
+Change point shape, appearance, or `maxItems` capacity and rematerialize its concrete items.
+Explicit `maxItems: undefined` restores the 50,000 default after raw/item preflight.
 `stroke: false` disables the outline and its width. [Marks](../../api/marks.md)
 
 
 ## `editTickMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editTickMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
+editTickMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -893,18 +978,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
 
 </details>
 
@@ -920,7 +1005,7 @@ position, and other assignments. [Marks](../../api/marks.md)
 
 ## `jitterPoints`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -937,11 +1022,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `channel` | Required | `"both" \| "x" \| "y"` |
 | `maxOffset` | Required | `JitterMaxOffset` |
-| `seed` | Optional / branch-dependent | `string \| number \| undefined` |
-| `key` | Optional / branch-dependent | `string \| undefined` |
+| `seed` | Optional | `string \| number \| undefined` |
+| `key` | Optional | `string \| undefined` |
 
 </details>
 
@@ -959,7 +1044,7 @@ replaces the previous policy from the semantic base positions. [Point marks](../
 
 ## `removeJitter`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -976,7 +1061,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -992,7 +1077,7 @@ directly from its semantic encodings. [Point marks](../../api/marks/point.md)
 
 ## `packPoints`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1009,12 +1094,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `channel` | Required | `"x" \| "y"` |
-| `maxOffset` | Optional / branch-dependent | `PointPackingMaxOffset \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `key` | Optional / branch-dependent | `string \| undefined` |
-| `overflow` | Optional / branch-dependent | `"error" \| "overlap" \| undefined` |
+| `maxOffset` | Optional | `PointPackingMaxOffset \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `key` | Optional | `string \| undefined` |
+| `overflow` | Optional | `"error" \| "overlap" \| undefined` |
 
 </details>
 
@@ -1032,7 +1117,7 @@ fails atomically; `"overlap"` records unresolved best-effort placements.
 
 ## `removePointPacking`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1049,7 +1134,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -1065,7 +1150,7 @@ positions. [Point marks](../../api/marks/point.md)
 
 ## `removeMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1082,7 +1167,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -1096,17 +1181,17 @@ Remove one stable mark owner and its owned state while preserving source data
 and independently shared resources. [Marks](../../api/marks.md)
 
 
-## `createLineMark`
+## `removeReferenceLine`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
 ```typescript
-createLineMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: "error" | "break"; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
+removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveChartNoteOptions`](./../types.md#type-removechartnoteoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1115,22 +1200,130 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
-| `tension` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `closed` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBand, removeStatisticalReference, removeAnnotation](./marks.md#removereferenceline-removereferenceband-removestatisticalreference-removeannotation).
+
+
+
+## `removeReferenceBand`
+
+**API layer:** user-facing.
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveChartNoteOptions`](./../types.md#type-removechartnoteoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBand, removeStatisticalReference, removeAnnotation](./marks.md#removereferenceline-removereferenceband-removestatisticalreference-removeannotation).
+
+
+
+## `removeStatisticalReference`
+
+**API layer:** user-facing.
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveChartNoteOptions`](./../types.md#type-removechartnoteoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBand, removeStatisticalReference, removeAnnotation](./marks.md#removereferenceline-removereferenceband-removestatisticalreference-removeannotation).
+
+
+
+## `removeAnnotation`
+
+**API layer:** user-facing.
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveChartNoteOptions`](./../types.md#type-removechartnoteoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBand, removeStatisticalReference, removeAnnotation](./marks.md#removereferenceline-removereferenceband-removestatisticalreference-removeannotation).
+
+
+
+## `createLineMark`
+
+**API layer:** user-facing.
+
+**Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+createLineMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: PathMissingPolicy; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`PathMissingPolicy`](./../types.md#type-pathmissingpolicy) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `missing` | Optional | `PathMissingPolicy \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `curve` | Optional | `CurveInterpolation \| undefined` |
+| `tension` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `closed` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1154,15 +1347,15 @@ strict. Each run is a path and selection item; curves restart at each gap.
 
 ## `editLineMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editLineMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: "error" | "break"; target?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
+editLineMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: PathMissingPolicy; target?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`PathMissingPolicy`](./../types.md#type-pathmissingpolicy) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1171,20 +1364,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
-| `tension` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `closed` | Optional / branch-dependent | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `missing` | Optional | `PathMissingPolicy \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `curve` | Optional | `CurveInterpolation \| undefined` |
+| `tension` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `closed` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -1200,15 +1393,15 @@ concrete path commands without changing field encodings. [Marks](../../api/marks
 
 ## `createBarMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createBarMark(options?: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; orientation?: "vertical" | "horizontal"; missing?: "error" | "skip"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+createBarMark(options?: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; orientation?: "vertical" | "horizontal"; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RectStyleDetails`](./../types.md#type-rectstyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RectStyleDetails`](./../types.md#type-rectstyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1217,27 +1410,27 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadius` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopLeft` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomLeft` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `FilledMarkStroke \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `cornerRadius` | Optional | `number \| undefined` |
+| `cornerRadiusTopLeft` | Optional | `number \| undefined` |
+| `cornerRadiusTopRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomLeft` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `FilledMarkStroke \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1258,15 +1451,15 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 
 ## `editBarMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RectStyleDetails`](./../types.md#type-rectstyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RectStyleDetails`](./../types.md#type-rectstyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1275,24 +1468,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadius` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopLeft` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomLeft` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `FilledMarkStroke \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `cornerRadius` | Optional | `number \| undefined` |
+| `cornerRadiusTopLeft` | Optional | `number \| undefined` |
+| `cornerRadiusTopRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomLeft` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `FilledMarkStroke \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1319,15 +1512,15 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 
 ## `createAreaMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createAreaMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation; missing?: "error" | "break"; }>): ChartProgram;
+createAreaMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`CurveInterpolation`](./../types.md#type-curveinterpolation) · [`PathMissingPolicy`](./../types.md#type-pathmissingpolicy).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1336,22 +1529,22 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `curve` | Optional | `CurveInterpolation \| undefined` |
+| `missing` | Optional | `PathMissingPolicy \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1371,12 +1564,12 @@ Area `missing` defaults to `"error"`. `"break"` splits null/undefined measured e
 
 ## `createRuleMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RuleStyleOptions`](./../types.md#type-rulestyleoptions).
@@ -1388,20 +1581,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `DashPattern \| DashStyle \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `clip` | Optional | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `DashPattern \| DashStyle \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1417,12 +1610,12 @@ Create a semantic rule mark and empty line collection. The first omitted ID is
 
 ## `editRuleMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RuleStyleOptions`](./../types.md#type-rulestyleoptions).
@@ -1434,18 +1627,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `DashPattern \| DashStyle \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `DashPattern \| DashStyle \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1462,15 +1655,15 @@ accepts the same styles. [Rule marks](../../api/marks/rule.md)
 
 ## `editAreaMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: "error" | "break"; }>): ChartProgram;
+editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`CurveInterpolation`](./../types.md#type-curveinterpolation) · [`PathMissingPolicy`](./../types.md#type-pathmissingpolicy).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1479,20 +1672,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| false \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| false \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `curve` | Optional | `CurveInterpolation \| undefined` |
+| `missing` | Optional | `PathMissingPolicy \| undefined` |
 
 </details>
 
@@ -1508,7 +1701,7 @@ Edit constant area appearance. `stroke: false` removes an existing outline.
 
 ## `createArcMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1525,21 +1718,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `innerRadius` | Optional / branch-dependent | `ArcInnerRadius \| undefined` |
-| `padAngle` | Optional / branch-dependent | `number \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `innerRadius` | Optional | `ArcInnerRadius \| undefined` |
+| `padAngle` | Optional | `number \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1557,7 +1750,7 @@ radial sectors. [Marks](../../api/marks/line-area.md#arc-marks)
 
 ## `editArcMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1574,19 +1767,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `innerRadius` | Optional / branch-dependent | `ArcInnerRadius \| undefined` |
-| `padAngle` | Optional / branch-dependent | `number \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| false \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `innerRadius` | Optional | `ArcInnerRadius \| undefined` |
+| `padAngle` | Optional | `number \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| false \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1603,7 +1796,7 @@ Edit arc geometry or appearance and rematerialize complete sector paths.
 
 ## `createRectMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1620,26 +1813,26 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| false \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadius` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopLeft` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomLeft` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| false \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `cornerRadius` | Optional | `number \| undefined` |
+| `cornerRadiusTopLeft` | Optional | `number \| undefined` |
+| `cornerRadiusTopRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomLeft` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1662,7 +1855,7 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 
 ## `editRectMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1679,24 +1872,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadius` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopLeft` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusTopRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomRight` | Optional / branch-dependent | `number \| undefined` |
-| `cornerRadiusBottomLeft` | Optional / branch-dependent | `number \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| false \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `cornerRadius` | Optional | `number \| undefined` |
+| `cornerRadiusTopLeft` | Optional | `number \| undefined` |
+| `cornerRadiusTopRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomRight` | Optional | `number \| undefined` |
+| `cornerRadiusBottomLeft` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `missing` | Optional | `MissingPolicy \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| false \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1718,9 +1911,9 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 
 ## `createOverlay`
 
-**API layer:** user-facing. **Authoring roles:** H1, H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
 ```typescript
 createOverlay(options?: TargetedOptions<CreateOverlayOptions>): ChartProgram;
@@ -1735,16 +1928,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `basis` | Optional / branch-dependent | `"visibleItems" \| undefined` |
-| `series` | Optional / branch-dependent | `"source" \| "total" \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "connect" \| undefined` |
-| `orderBy` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
-| `type` | Optional / branch-dependent | `"line" \| "point" \| undefined` |
-| `line` | Optional / branch-dependent | `OverlayLineAppearance \| undefined` |
-| `point` | Optional / branch-dependent | `OverlayPointAppearance \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `basis` | Optional | `"visibleItems" \| undefined` |
+| `series` | Optional | `"source" \| "total" \| undefined` |
+| `missing` | Optional | `"break" \| "connect" \| "drop" \| "drop-row" \| "omit" \| "skip" \| undefined` |
+| `orderBy` | Optional | `"x" \| "y" \| undefined` |
+| `type` | Required in some forms | `"line" \| "point" \| undefined` |
+| `line` | Optional | `OverlayLineAppearance \| undefined` |
+| `point` | Optional | `OverlayPointAppearance \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1759,9 +1952,9 @@ Add a line or point layer that follows a source mark's visible results. Bar over
 
 ## `editOverlay`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
 ```typescript
 editOverlay(options: TargetedOptions<EditOverlayOptions>): ChartProgram;
@@ -1776,12 +1969,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `follow` | Optional / branch-dependent | `boolean \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `series` | Optional / branch-dependent | `"source" \| "total" \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "connect" \| undefined` |
-| `orderBy` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `follow` | Required in some forms | `boolean \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `series` | Optional | `"source" \| "total" \| undefined` |
+| `missing` | Optional | `"break" \| "connect" \| "drop" \| "drop-row" \| "omit" \| "skip" \| undefined` |
+| `orderBy` | Optional | `"x" \| "y" \| undefined` |
+| `type` | Optional | `"line" \| "point" \| undefined` |
+| `line` | Optional | `OverlayLineAppearance \| undefined` |
+| `point` | Optional | `OverlayPointAppearance \| undefined` |
 
 </details>
 
@@ -1796,9 +1992,9 @@ Change an overlay's dependency or gap policy. `follow: false` freezes current re
 
 ## `createImageMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createImageMark(options?: TargetedOptions<CreateImageMarkOptions>): ChartProgram;
@@ -1813,16 +2009,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `image` | Optional / branch-dependent | `string \| undefined` |
-| `viewport` | Optional / branch-dependent | `"auto" \| { x: number; y: number; width: number; height: number; } \| undefined` |
-| `fit` | Optional / branch-dependent | `"contain" \| "cover" \| "fill" \| undefined` |
-| `align` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `alt` | Optional / branch-dependent | `string \| undefined` |
-| `clip` | Optional / branch-dependent | `false \| GraphicClip \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `image` | Optional | `string \| undefined` |
+| `viewport` | Optional | `"auto" \| { x: number; y: number; width: number; height: number; } \| undefined` |
+| `fit` | Optional | `"contain" \| "cover" \| "fill" \| undefined` |
+| `align` | Optional | `readonly [number, number] \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `alt` | Optional | `string \| undefined` |
+| `clip` | Optional | `false \| GraphicClip \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1840,9 +2036,9 @@ four renderer tests.
 
 ## `editImageMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editImageMark(options: TargetedOptions<EditImageMarkOptions>): ChartProgram;
@@ -1857,15 +2053,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `image` | Optional / branch-dependent | `string \| undefined` |
-| `viewport` | Optional / branch-dependent | `"auto" \| { x: number; y: number; width: number; height: number; } \| undefined` |
-| `fit` | Optional / branch-dependent | `"contain" \| "cover" \| "fill" \| undefined` |
-| `align` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `alt` | Optional / branch-dependent | `string \| undefined` |
-| `clip` | Optional / branch-dependent | `false \| GraphicClip \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `image` | Optional | `string \| undefined` |
+| `viewport` | Optional | `"auto" \| { x: number; y: number; width: number; height: number; } \| undefined` |
+| `fit` | Optional | `"contain" \| "cover" \| "fill" \| undefined` |
+| `align` | Optional | `readonly [number, number] \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `alt` | Optional | `string \| undefined` |
+| `clip` | Optional | `false \| GraphicClip \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
 
 </details>
 
@@ -1881,9 +2077,9 @@ to the plot. Explicit geometry adds clipping to the always-clipped viewport.
 
 ## `createFlowNodes`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createFlowNodes(options?: TargetedOptions<FlowNodesOptions>): ChartProgram;
@@ -1898,13 +2094,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `nodes` | Optional / branch-dependent | `(FlowBodyPaint & { readonly overrides?: readonly (FlowBodyPaint & { readonly key: RowKey; })[] \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| FlowLabelsOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `nodes` | Optional | `(FlowBodyPaint & { readonly overrides?: readonly (FlowBodyPaint & { readonly key: RowKey; })[] \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| FlowLabelsOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1920,9 +2116,9 @@ Create flow node rectangles and optional labels from a stored layout. Full only.
 
 ## `editFlowNodes`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editFlowNodes(options: TargetedOptions<EditFlowNodesOptions>): ChartProgram;
@@ -1937,12 +2133,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `nodes` | Optional / branch-dependent | `(FlowBodyPaint & { readonly overrides?: readonly (FlowBodyPaint & { readonly key: RowKey; })[] \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| FlowLabelsOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `nodes` | Optional | `(FlowBodyPaint & { readonly overrides?: readonly (FlowBodyPaint & { readonly key: RowKey; })[] \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| FlowLabelsOptions \| undefined` |
 
 </details>
 
@@ -1958,9 +2154,9 @@ Edit flow node styling, labels or layout binding. Full only.
 
 ## `createFlowLinks`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createFlowLinks(options?: TargetedOptions<FlowLinksOptions>): ChartProgram;
@@ -1975,12 +2171,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `links` | Optional / branch-dependent | `(FlowBodyPaint & { readonly overrides?: readonly (FlowBodyPaint & { readonly key: RowKey; })[] \| undefined; }) \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `links` | Optional | `(FlowBodyPaint & { readonly overrides?: readonly (FlowBodyPaint & { readonly key: RowKey; })[] \| undefined; }) \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1996,9 +2192,9 @@ Create closed flow ribbons from a stored layout. Full only.
 
 ## `editFlowLinks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editFlowLinks(options: TargetedOptions<EditFlowLinksOptions>): ChartProgram;
@@ -2013,11 +2209,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `links` | Optional / branch-dependent | `(FlowBodyPaint & { readonly overrides?: readonly (FlowBodyPaint & { readonly key: RowKey; })[] \| undefined; }) \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `links` | Optional | `(FlowBodyPaint & { readonly overrides?: readonly (FlowBodyPaint & { readonly key: RowKey; })[] \| undefined; }) \| undefined` |
 
 </details>
 
@@ -2033,9 +2229,9 @@ Edit flow ribbon styling or layout binding. Full only.
 
 ## `createContourMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createContourMark(options?: TargetedOptions<ContourMarkOptions>): ChartProgram;
@@ -2050,21 +2246,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `mode` | Optional / branch-dependent | `"filled" \| "line" \| undefined` |
-| `x` | Optional / branch-dependent | `QuantitativePositionScaleOptions \| undefined` |
-| `y` | Optional / branch-dependent | `QuantitativePositionScaleOptions \| undefined` |
-| `color` | Optional / branch-dependent | `false \| ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `mode` | Optional | `"filled" \| "line" \| undefined` |
+| `x` | Optional | `QuantitativePositionScaleOptions \| undefined` |
+| `y` | Optional | `QuantitativePositionScaleOptions \| undefined` |
+| `color` | Optional | `false \| ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2079,9 +2275,9 @@ Draw stored contour level boundaries or filled bands with shared position and co
 
 ## `editContourMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editContourMark(options: TargetedOptions<EditContourMarkOptions>): ChartProgram;
@@ -2096,20 +2292,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `mode` | Optional / branch-dependent | `"filled" \| "line" \| undefined` |
-| `x` | Optional / branch-dependent | `QuantitativePositionScaleOptions \| undefined` |
-| `y` | Optional / branch-dependent | `QuantitativePositionScaleOptions \| undefined` |
-| `color` | Optional / branch-dependent | `false \| ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `mode` | Optional | `"filled" \| "line" \| undefined` |
+| `x` | Optional | `QuantitativePositionScaleOptions \| undefined` |
+| `y` | Optional | `QuantitativePositionScaleOptions \| undefined` |
+| `color` | Optional | `false \| ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -2124,9 +2320,9 @@ Edit contour geometry bindings, mappings and appearance while retaining item ide
 
 ## `createCalendarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createCalendarPlot(options?: TargetedOptions<CalendarPlotOptions>): ChartProgram;
@@ -2141,15 +2337,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `color` | Optional / branch-dependent | `false \| ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
-| `cells` | Optional / branch-dependent | `CalendarCellPaint \| undefined` |
-| `monthBoundary` | Optional / branch-dependent | `false \| CalendarBoundaryPaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| Readonly<Partial<Record<CalendarLabelRole, false \| CalendarLabelPaint>>> \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `color` | Optional | `false \| ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
+| `cells` | Optional | `CalendarCellPaint \| undefined` |
+| `monthBoundary` | Optional | `false \| CalendarBoundaryPaint \| undefined` |
+| `labels` | Optional | `false \| Readonly<Partial<Record<CalendarLabelRole, false \| CalendarLabelPaint>>> \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `date` | Optional | `string \| undefined` |
+| `value` | Optional | `string \| undefined` |
+| `start` | Optional | `string \| undefined` |
+| `end` | Optional | `string \| undefined` |
+| `timeZone` | Optional | `string \| undefined` |
+| `weekStartsOn` | Optional | `number \| undefined` |
+| `aggregate` | Optional | `"count" \| "max" \| "mean" \| "median" \| "min" \| "sum" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "empty" \| "null" \| "omit" \| "skip" \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2164,9 +2369,9 @@ Draw a stored calendar layout with explicit day, month and label roles. See [Cal
 
 ## `editCalendarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editCalendarPlot(options: TargetedOptions<EditCalendarPlotOptions>): ChartProgram;
@@ -2181,14 +2386,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `color` | Optional / branch-dependent | `false \| ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
-| `cells` | Optional / branch-dependent | `CalendarCellPaint \| undefined` |
-| `monthBoundary` | Optional / branch-dependent | `false \| CalendarBoundaryPaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| Readonly<Partial<Record<CalendarLabelRole, false \| CalendarLabelPaint>>> \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `color` | Optional | `false \| ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined` |
+| `cells` | Optional | `CalendarCellPaint \| undefined` |
+| `monthBoundary` | Optional | `false \| CalendarBoundaryPaint \| undefined` |
+| `labels` | Optional | `false \| Readonly<Partial<Record<CalendarLabelRole, false \| CalendarLabelPaint>>> \| undefined` |
 
 </details>
 
@@ -2203,9 +2408,9 @@ Edit a calendar plot while preserving day identities and source lineage. See [Ca
 
 ## `createGeoShapeMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGeoShapeMark(options?: TargetedOptions<GeoShapeMarkOptions>): ChartProgram;
@@ -2220,31 +2425,32 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `radiusPx` | Optional / branch-dependent | `number \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `interpolation` | Optional / branch-dependent | `"great-circle" \| "source-segment" \| undefined` |
-| `routeHint` | Optional / branch-dependent | `false \| readonly [number, number] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `radiusPx` | Optional | `number \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `capacity` | Optional | `GeoMarkCapacity \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `interpolation` | Optional | `"great-circle" \| "source-segment" \| undefined` |
+| `routeHint` | Optional | `false \| readonly [number, number] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-createGeoShapeMark({id?, coordinate?, geometry?, interpolation?, routeHint?})
+createGeoShapeMark({id?, coordinate?, geometry?, interpolation?, routeHint?, radiusPx?, capacity?, ...style})
 ```
 
 Create projected geographic GeoShapeMark geometry with native style. See [Geometry and projections](../../api/geometry.md#creategeoshapemark).
@@ -2252,9 +2458,9 @@ Create projected geographic GeoShapeMark geometry with native style. See [Geomet
 
 ## `editGeoShapeMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGeoShapeMark(options: TargetedOptions<EditGeoShapeMarkOptions>): ChartProgram;
@@ -2269,30 +2475,31 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `interpolation` | Optional / branch-dependent | `"great-circle" \| "source-segment" \| undefined` |
-| `routeHint` | Optional / branch-dependent | `false \| readonly [number, number] \| undefined` |
-| `radiusPx` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `capacity` | Optional | `GeoMarkCapacity \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `interpolation` | Optional | `"great-circle" \| "source-segment" \| undefined` |
+| `routeHint` | Optional | `false \| readonly [number, number] \| undefined` |
+| `radiusPx` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-editGeoShapeMark({target?, coordinate?, geometry?, interpolation?, routeHint?})
+editGeoShapeMark({target?, coordinate?, geometry?, interpolation?, routeHint?, radiusPx?, capacity?, ...style})
 ```
 
 Edit projected geographic GeoShapeMark geometry with native style. See [Geometry and projections](../../api/geometry.md#editgeoshapemark).
@@ -2300,9 +2507,9 @@ Edit projected geographic GeoShapeMark geometry with native style. See [Geometry
 
 ## `createGeoPointMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGeoPointMark(options?: TargetedOptions<GeoPointMarkOptions>): ChartProgram;
@@ -2317,32 +2524,33 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `interpolation` | Optional / branch-dependent | `"great-circle" \| "source-segment" \| undefined` |
-| `routeHint` | Optional / branch-dependent | `false \| readonly [number, number] \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `radiusPx` | Optional / branch-dependent | `number \| undefined` |
-| `radiusDeg` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `capacity` | Optional | `GeoMarkCapacity \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `interpolation` | Optional | `"great-circle" \| "source-segment" \| undefined` |
+| `routeHint` | Optional | `false \| readonly [number, number] \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `radiusPx` | Optional | `number \| undefined` |
+| `radiusDeg` | Required in some forms | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-createGeoPointMark({id?, coordinate?, geometry?, interpolation?, routeHint?})
+createGeoPointMark({id?, coordinate?, geometry?, interpolation?, routeHint?, radiusPx?, radiusDeg?, capacity?, ...style})
 ```
 
 Create projected geographic GeoPointMark geometry with native style. See [Geometry and projections](../../api/geometry.md#creategeopointmark).
@@ -2350,9 +2558,9 @@ Create projected geographic GeoPointMark geometry with native style. See [Geomet
 
 ## `editGeoPointMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGeoPointMark(options: TargetedOptions<EditGeoPointMarkOptions>): ChartProgram;
@@ -2367,31 +2575,32 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `interpolation` | Optional / branch-dependent | `"great-circle" \| "source-segment" \| undefined` |
-| `routeHint` | Optional / branch-dependent | `false \| readonly [number, number] \| undefined` |
-| `radiusPx` | Optional / branch-dependent | `number \| undefined` |
-| `radiusDeg` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `capacity` | Optional | `GeoMarkCapacity \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `interpolation` | Optional | `"great-circle" \| "source-segment" \| undefined` |
+| `routeHint` | Optional | `false \| readonly [number, number] \| undefined` |
+| `radiusPx` | Optional | `number \| undefined` |
+| `radiusDeg` | Required in some forms | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-editGeoPointMark({target?, coordinate?, geometry?, interpolation?, routeHint?})
+editGeoPointMark({target?, coordinate?, geometry?, interpolation?, routeHint?, radiusPx?, radiusDeg?, capacity?, ...style})
 ```
 
 Edit projected geographic GeoPointMark geometry with native style. See [Geometry and projections](../../api/geometry.md#editgeopointmark).
@@ -2399,9 +2608,9 @@ Edit projected geographic GeoPointMark geometry with native style. See [Geometry
 
 ## `createGeoLineMark`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGeoLineMark(options?: TargetedOptions<GeoLineMarkOptions>): ChartProgram;
@@ -2416,30 +2625,31 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `fill` | Optional / branch-dependent | `"none" \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `interpolation` | Optional / branch-dependent | `"great-circle" \| "source-segment" \| undefined` |
-| `routeHint` | Optional / branch-dependent | `false \| readonly [number, number] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `fill` | Optional | `"none" \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `capacity` | Optional | `GeoMarkCapacity \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `interpolation` | Optional | `"great-circle" \| "source-segment" \| undefined` |
+| `routeHint` | Optional | `false \| readonly [number, number] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-createGeoLineMark({id?, coordinate?, geometry?, interpolation?, routeHint?})
+createGeoLineMark({id?, coordinate?, geometry?, interpolation?, routeHint?, capacity?, ...style})
 ```
 
 Create projected geographic GeoLineMark geometry with native style. See [Geometry and projections](../../api/geometry.md#creategeolinemark).
@@ -2447,9 +2657,9 @@ Create projected geographic GeoLineMark geometry with native style. See [Geometr
 
 ## `editGeoLineMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGeoLineMark(options: TargetedOptions<EditGeoLineMarkOptions>): ChartProgram;
@@ -2464,39 +2674,149 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `interpolation` | Optional / branch-dependent | `"great-circle" \| "source-segment" \| undefined` |
-| `routeHint` | Optional / branch-dependent | `false \| readonly [number, number] \| undefined` |
-| `fill` | Optional / branch-dependent | `"none" \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `capacity` | Optional | `GeoMarkCapacity \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `interpolation` | Optional | `"great-circle" \| "source-segment" \| undefined` |
+| `routeHint` | Optional | `false \| readonly [number, number] \| undefined` |
+| `fill` | Optional | `"none" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-editGeoLineMark({target?, coordinate?, geometry?, interpolation?, routeHint?})
+editGeoLineMark({target?, coordinate?, geometry?, interpolation?, routeHint?, capacity?, ...style})
 ```
 
 Edit projected geographic GeoLineMark geometry with native style. See [Geometry and projections](../../api/geometry.md#editgeolinemark).
 
 
+## `createGeoAnnotation`
+
+**API layer:** user-facing.
+
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
+
+```typescript
+createGeoAnnotation(options: TargetedOptions<GeoAnnotationOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`GeoAnnotationOptions`](./../types.md#type-geoannotationoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `coordinate` | Optional | `string \| undefined` |
+| `anchor` | Required | `GeoAnnotationAnchor` |
+| `text` | Required | `string` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `blockAlign` | Optional | `"first" \| "middle" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `dx` | Optional | `number \| undefined` |
+| `dy` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```js
+createGeoAnnotation({ id?, coordinate?, anchor, text, ...textStyle })
+```
+
+Attach native Text to a semantic geographic position or original feature centroid. See [Geometry and projections](../../api/geometry.md#creategeoannotation).
+
+
+## `editGeoAnnotation`
+
+**API layer:** user-facing.
+
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
+
+```typescript
+editGeoAnnotation(options: TargetedOptions<EditGeoAnnotationOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`EditGeoAnnotationOptions`](./../types.md#type-editgeoannotationoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `anchor` | Optional | `GeoAnnotationAnchor \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `blockAlign` | Optional | `"first" \| "middle" \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `dx` | Optional | `number \| undefined` |
+| `dy` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```js
+editGeoAnnotation({ target?, coordinate?, anchor?, text?, ...textStyle })
+```
+
+Edit the annotation while preserving omitted intent, original feature identity and native Text styles. See [Geometry and projections](../../api/geometry.md#editgeoannotation).
+
+
 ## `createGraticule`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGraticule(options?: TargetedOptions<GraticuleOptions>): ChartProgram;
@@ -2511,30 +2831,31 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `fill` | Optional / branch-dependent | `"none" \| undefined` |
-| `stepDeg` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `extentDeg` | Optional / branch-dependent | `readonly [readonly [number, number], readonly [number, number]] \| undefined` |
-| `precisionDeg` | Optional / branch-dependent | `number \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `capacity` | Optional | `GeoMarkCapacity \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `fill` | Optional | `"none" \| undefined` |
+| `stepDeg` | Optional | `readonly [number, number] \| undefined` |
+| `extentDeg` | Optional | `readonly [readonly [number, number], readonly [number, number]] \| undefined` |
+| `precisionDeg` | Optional | `number \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-createGraticule({id?, coordinate?, stepDeg?, extentDeg?, precisionDeg?})
+createGraticule({id?, coordinate?, stepDeg?, extentDeg?, precisionDeg?, capacity?, ...style})
 ```
 
 Create projected geographic Graticule geometry with native style. See [Geometry and projections](../../api/geometry.md#creategraticule).
@@ -2542,9 +2863,9 @@ Create projected geographic Graticule geometry with native style. See [Geometry 
 
 ## `editGraticule`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGraticule(options: TargetedOptions<EditGraticuleOptions>): ChartProgram;
@@ -2559,29 +2880,30 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
-| `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
-| `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
-| `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `fill` | Optional / branch-dependent | `"none" \| undefined` |
-| `stepDeg` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `extentDeg` | Optional / branch-dependent | `readonly [readonly [number, number], readonly [number, number]] \| undefined` |
-| `precisionDeg` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `outline` | Optional | `false \| MarkOutline \| undefined` |
+| `shadow` | Optional | `false \| MarkShadow \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `capacity` | Optional | `GeoMarkCapacity \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `fill` | Optional | `"none" \| undefined` |
+| `stepDeg` | Optional | `readonly [number, number] \| undefined` |
+| `extentDeg` | Optional | `readonly [readonly [number, number], readonly [number, number]] \| undefined` |
+| `precisionDeg` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-editGraticule({target?, coordinate?, stepDeg?, extentDeg?, precisionDeg?})
+editGraticule({target?, coordinate?, stepDeg?, extentDeg?, precisionDeg?, capacity?, ...style})
 ```
 
 Edit projected geographic Graticule geometry with native style. See [Geometry and projections](../../api/geometry.md#editgraticule).
@@ -2589,9 +2911,9 @@ Edit projected geographic Graticule geometry with native style. See [Geometry an
 
 ## `createPyramidPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createPyramidPlot(options: TargetedOptions<CreatePyramidPlotOptions>): ChartProgram;
@@ -2606,22 +2928,23 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `orientation` | Optional / branch-dependent | `"down" \| "left" \| "right" \| "up" \| undefined` |
-| `gap` | Optional / branch-dependent | `number \| undefined` |
-| `percentBase` | Optional / branch-dependent | `"first" \| "previous" \| "total" \| undefined` |
-| `encoding` | Optional / branch-dependent | `"area" \| "width" \| undefined` |
-| `lastStage` | Optional / branch-dependent | `"flat" \| "point" \| undefined` |
-| `taperRatio` | Optional / branch-dependent | `number \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `orientation` | Optional | `"down" \| "left" \| "right" \| "up" \| undefined` |
+| `gap` | Optional | `number \| undefined` |
+| `percentBase` | Optional | `"first" \| "previous" \| "total" \| undefined` |
+| `encoding` | Required in some forms | `"area" \| "width" \| undefined` |
+| `lastStage` | Optional | `"flat" \| "point" \| undefined` |
+| `taperRatio` | Optional | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `stage` | Required | `string` |
 | `value` | Required | `string` |
-| `stages` | Optional / branch-dependent | `PyramidStagePaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| PyramidLabelPaint \| undefined` |
-| `color` | Optional / branch-dependent | `false \| PyramidColor \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `stages` | Optional | `PyramidStagePaint \| undefined` |
+| `labels` | Optional | `false \| PyramidLabelPaint \| undefined` |
+| `color` | Optional | `false \| PyramidColor \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2636,9 +2959,9 @@ Draw ordered stages with explicit width or area meaning. See [Pyramid plots](../
 
 ## `editPyramidPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editPyramidPlot(options: TargetedOptions<EditPyramidPlotOptions>): ChartProgram;
@@ -2653,21 +2976,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `orientation` | Optional / branch-dependent | `"down" \| "left" \| "right" \| "up" \| undefined` |
-| `gap` | Optional / branch-dependent | `number \| undefined` |
-| `percentBase` | Optional / branch-dependent | `"first" \| "previous" \| "total" \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `stage` | Optional / branch-dependent | `string \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
-| `stages` | Optional / branch-dependent | `PyramidStagePaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| PyramidLabelPaint \| undefined` |
-| `color` | Optional / branch-dependent | `false \| PyramidColor \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `encoding` | Optional / branch-dependent | `"area" \| "width" \| undefined` |
-| `lastStage` | Optional / branch-dependent | `"flat" \| "point" \| undefined` |
-| `taperRatio` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `orientation` | Optional | `"down" \| "left" \| "right" \| "up" \| undefined` |
+| `gap` | Optional | `number \| undefined` |
+| `percentBase` | Optional | `"first" \| "previous" \| "total" \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `stage` | Optional | `string \| undefined` |
+| `value` | Optional | `string \| undefined` |
+| `stages` | Optional | `PyramidStagePaint \| undefined` |
+| `labels` | Optional | `false \| PyramidLabelPaint \| undefined` |
+| `color` | Optional | `false \| PyramidColor \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `encoding` | Optional | `"area" \| "width" \| undefined` |
+| `lastStage` | Optional | `"flat" \| "point" \| undefined` |
+| `taperRatio` | Optional | `number \| undefined` |
 
 </details>
 
@@ -2682,9 +3005,9 @@ Edit a Pyramid while preserving typed row identities and source order. See [Pyra
 
 ## `createOHLCPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createOHLCPlot(options: TargetedOptions<CreateOHLCPlotOptions>): ChartProgram;
@@ -2699,25 +3022,26 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `x` | Required | `OHLCX` |
 | `low` | Required | `string` |
 | `high` | Required | `string` |
 | `open` | Required | `string` |
 | `close` | Required | `string` |
-| `yScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| undefined` |
-| `invalid` | Optional / branch-dependent | `"error" \| "omit-row" \| undefined` |
-| `doji` | Optional / branch-dependent | `"line" \| "none" \| undefined` |
-| `width` | Optional / branch-dependent | `Omit<{ target?: string \| undefined; } & { band?: number \| undefined; pixels?: undefined; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels: number; interval?: undefined; }, "target"> \| Omit<...> \| undefined` |
-| `body` | Optional / branch-dependent | `OHLCBodyPaint \| undefined` |
-| `stem` | Optional / branch-dependent | `OHLCStemPaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| OHLCLabelPaint \| undefined` |
-| `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `yScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
+| `invalid` | Optional | `"error" \| "omit-row" \| undefined` |
+| `doji` | Optional | `"line" \| "none" \| undefined` |
+| `width` | Optional | `Omit<{ target?: string \| undefined; } & { band?: number \| undefined; pixels?: undefined; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels: number; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels?: undefined; interval: { unit: "day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "year"; insetStart?: number \| undefined; insetEnd?: number \| undefined; }; }, "target"> \| undefined` |
+| `body` | Optional | `OHLCBodyPaint \| undefined` |
+| `stem` | Optional | `OHLCStemPaint \| undefined` |
+| `labels` | Optional | `false \| OHLCLabelPaint \| undefined` |
+| `color` | Optional | `false \| OHLCColor \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `guides` | Optional | `false \| ColorGuides \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2732,9 +3056,9 @@ Draw explicit open, high, low and close roles as one row-owned item. See [OHLC p
 
 ## `editOHLCPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editOHLCPlot(options: TargetedOptions<EditOHLCPlotOptions>): ChartProgram;
@@ -2749,24 +3073,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `OHLCX \| undefined` |
-| `low` | Optional / branch-dependent | `string \| undefined` |
-| `high` | Optional / branch-dependent | `string \| undefined` |
-| `open` | Optional / branch-dependent | `string \| undefined` |
-| `close` | Optional / branch-dependent | `string \| undefined` |
-| `yScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| undefined` |
-| `invalid` | Optional / branch-dependent | `"error" \| "omit-row" \| undefined` |
-| `doji` | Optional / branch-dependent | `"line" \| "none" \| undefined` |
-| `width` | Optional / branch-dependent | `Omit<{ target?: string \| undefined; } & { band?: number \| undefined; pixels?: undefined; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels: number; interval?: undefined; }, "target"> \| Omit<...> \| undefined` |
-| `body` | Optional / branch-dependent | `OHLCBodyPaint \| undefined` |
-| `stem` | Optional / branch-dependent | `OHLCStemPaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| OHLCLabelPaint \| undefined` |
-| `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `x` | Optional | `OHLCX \| undefined` |
+| `low` | Optional | `string \| undefined` |
+| `high` | Optional | `string \| undefined` |
+| `open` | Optional | `string \| undefined` |
+| `close` | Optional | `string \| undefined` |
+| `yScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
+| `invalid` | Optional | `"error" \| "omit-row" \| undefined` |
+| `doji` | Optional | `"line" \| "none" \| undefined` |
+| `width` | Optional | `Omit<{ target?: string \| undefined; } & { band?: number \| undefined; pixels?: undefined; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels: number; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels?: undefined; interval: { unit: "day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "year"; insetStart?: number \| undefined; insetEnd?: number \| undefined; }; }, "target"> \| undefined` |
+| `body` | Optional | `OHLCBodyPaint \| undefined` |
+| `stem` | Optional | `OHLCStemPaint \| undefined` |
+| `labels` | Optional | `false \| OHLCLabelPaint \| undefined` |
+| `color` | Optional | `false \| OHLCColor \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `guides` | Optional | `false \| ColorGuides \| undefined` |
 
 </details>
 
@@ -2781,9 +3105,9 @@ Edit prices and styles while preserving typed row identities. See [OHLC plots](.
 
 ## `createWaterfallPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createWaterfallPlot(options: TargetedOptions<CreateWaterfallPlotOptions>): ChartProgram;
@@ -2798,22 +3122,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `x` | Required | `WaterfallX` |
 | `role` | Required | `string` |
 | `value` | Required | `string` |
-| `reset` | Optional / branch-dependent | `string \| false \| undefined` |
-| `yScale` | Optional / branch-dependent | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
-| `width` | Optional / branch-dependent | `WaterfallWidth \| undefined` |
-| `bars` | Optional / branch-dependent | `WaterfallBarPaint \| undefined` |
-| `connectors` | Optional / branch-dependent | `false \| WaterfallConnectorPaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| WaterfallLabelPaint \| undefined` |
-| `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `reset` | Optional | `string \| false \| undefined` |
+| `yScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `width` | Optional | `WaterfallWidth \| undefined` |
+| `bars` | Optional | `WaterfallBarPaint \| undefined` |
+| `connectors` | Optional | `false \| WaterfallConnectorPaint \| undefined` |
+| `labels` | Optional | `false \| WaterfallLabelPaint \| undefined` |
+| `color` | Optional | `false \| OHLCColor \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `guides` | Optional | `false \| ColorGuides \| undefined` |
+| `category` | Optional | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; } \| (string & { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; }) \| ({ field: string; fieldType?: "nominal" \| "ordinal" \| undefined; } & string) \| undefined` |
+| `y` | Optional | `string \| { field: string; } \| (string & { field: string; }) \| ({ field: string; } & string) \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2828,9 +3154,9 @@ Draw ordered contributions, explicit totals and subtotals. See [Waterfall plots]
 
 ## `editWaterfallPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editWaterfallPlot(options: TargetedOptions<EditWaterfallPlotOptions>): ChartProgram;
@@ -2845,21 +3171,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `WaterfallX \| undefined` |
-| `role` | Optional / branch-dependent | `string \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
-| `reset` | Optional / branch-dependent | `string \| false \| undefined` |
-| `yScale` | Optional / branch-dependent | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
-| `width` | Optional / branch-dependent | `WaterfallWidth \| undefined` |
-| `bars` | Optional / branch-dependent | `WaterfallBarPaint \| undefined` |
-| `connectors` | Optional / branch-dependent | `false \| WaterfallConnectorPaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| WaterfallLabelPaint \| undefined` |
-| `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `x` | Optional | `WaterfallX \| undefined` |
+| `role` | Optional | `string \| undefined` |
+| `value` | Optional | `string \| undefined` |
+| `reset` | Optional | `string \| false \| undefined` |
+| `yScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `width` | Optional | `WaterfallWidth \| undefined` |
+| `bars` | Optional | `WaterfallBarPaint \| undefined` |
+| `connectors` | Optional | `false \| WaterfallConnectorPaint \| undefined` |
+| `labels` | Optional | `false \| WaterfallLabelPaint \| undefined` |
+| `color` | Optional | `false \| OHLCColor \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `guides` | Optional | `false \| ColorGuides \| undefined` |
 
 </details>
 
@@ -2871,6 +3197,228 @@ editWaterfallPlot({ target?, data?, coordinate?, x?, role?, value?, reset?, ySca
 
 Edit contribution meaning and appearance with stable stage identities. See [Waterfall plots](../../api/waterfall.md).
 
+
+## `createTrailPlot`
+
+**API layer:** user-facing.
+
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
+
+```typescript
+createTrailPlot(options: TargetedOptions<CreateTrailPlotOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`CreateTrailPlotOptions`](./../types.md#type-createtrailplotoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `width` | Required | `string \| number` |
+| `groupBy` | Optional | `string \| false \| readonly string[] \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `closed` | Optional | `boolean \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `fillRule` | Optional | `"evenodd" \| "nonzero" \| undefined` |
+| `body` | Optional | `TrailBodyPaint \| undefined` |
+| `color` | Optional | `false \| OHLCColor \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `x` | Required in some forms | `TrailPosition \| undefined` |
+| `y` | Required in some forms | `TrailPosition \| undefined` |
+| `theta` | Required in some forms | `PolarThetaChannel \| undefined` |
+| `radius` | Required in some forms | `PolarRadiusChannel \| undefined` |
+| `order` | Optional | `string \| false \| { readonly field: string; readonly order?: "ascending" \| "descending" \| undefined; } \| undefined` |
+| `curve` | Optional | `CurveInterpolation \| undefined` |
+| `tension` | Optional | `number \| undefined` |
+| `guides` | Optional | `false \| ColorGuides \| PolarPathGuideOptions \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```js
+createTrailPlot({ id?, data?, coordinate?, x?, y?, theta?, radius?, width, groupBy?, order?, missing?, curve?, tension?, lineJoin?, lineCap?, miterLimit?, fillRule?, closed?, body?, color?, clip?, blend?, guides? })
+```
+
+Draw a filled ribbon with an explicit screen width at each sample. Choose Cartesian x/y or Polar theta/radius. See [Trail plots](../../api/trail.md).
+
+
+## `editTrailPlot`
+
+**API layer:** user-facing.
+
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
+
+```typescript
+editTrailPlot(options: TargetedOptions<EditTrailPlotOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`EditTrailPlotOptions`](./../types.md#type-edittrailplotoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `width` | Optional | `string \| number \| undefined` |
+| `groupBy` | Optional | `string \| false \| readonly string[] \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `closed` | Optional | `boolean \| undefined` |
+| `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
+| `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
+| `miterLimit` | Optional | `number \| undefined` |
+| `fillRule` | Optional | `"evenodd" \| "nonzero" \| undefined` |
+| `body` | Optional | `TrailBodyPaint \| undefined` |
+| `color` | Optional | `false \| OHLCColor \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `blend` | Optional | `BlendMode \| undefined` |
+| `x` | Optional | `TrailPosition \| undefined` |
+| `y` | Optional | `TrailPosition \| undefined` |
+| `theta` | Optional | `PolarThetaChannel \| undefined` |
+| `radius` | Optional | `PolarRadiusChannel \| undefined` |
+| `order` | Optional | `string \| false \| { readonly field: string; readonly order?: "ascending" \| "descending" \| undefined; } \| undefined` |
+| `curve` | Optional | `CurveInterpolation \| undefined` |
+| `tension` | Optional | `number \| undefined` |
+| `guides` | Optional | `false \| ColorGuides \| PolarPathGuideOptions \| undefined` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```js
+editTrailPlot({ target?, data?, coordinate?, x?, y?, theta?, radius?, width?, groupBy?, order?, missing?, curve?, tension?, lineJoin?, lineCap?, miterLimit?, fillRule?, closed?, body?, color?, clip?, blend?, guides? })
+```
+
+Patch native series meaning and appearance while preserving typed logical identity. See [Trail plots](../../api/trail.md).
+
+
+## `createTablePlot`
+
+**API layer:** user-facing.
+
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
+
+```typescript
+createTablePlot(options: TargetedOptions<CreateTablePlotOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`CreateTablePlotOptions`](./../types.md#type-createtableplotoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `columns` | Required | `readonly TableColumn[]` |
+| `sortBy` | Optional | `false \| readonly SortKey[] \| undefined` |
+| `rowLimit` | Optional | `number \| false \| undefined` |
+| `rowHeight` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `header` | Optional | `boolean \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `cells` | Optional | `TableCellPaint \| undefined` |
+| `labels` | Optional | `TableLabelPaint \| undefined` |
+| `headerStyle` | Optional | `TableBandPaint \| undefined` |
+| `footerStyle` | Optional | `TableBandPaint \| undefined` |
+| `bars` | Optional | `TableCellPaint \| undefined` |
+| `sparklines` | Optional | `TableSparklinePaint \| undefined` |
+| `color` | Optional | `false \| PyramidColor \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```js
+createTablePlot({ id?, data?, coordinate?, columns, sortBy?, rowLimit?, rowHeight?, padding?, header?, cells?, labels?, headerStyle?, footerStyle?, bars?, sparklines?, color?, clip? })
+```
+
+Draw keyed cells with text, bars, sparklines and explicit whole-source footer summaries. Full only. See [Table plots](../../api/table.md).
+
+
+## `editTablePlot`
+
+**API layer:** user-facing.
+
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
+
+```typescript
+editTablePlot(options: TargetedOptions<EditTablePlotOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`EditTablePlotOptions`](./../types.md#type-edittableplotoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `columns` | Optional | `readonly TableColumn[] \| undefined` |
+| `sortBy` | Optional | `false \| readonly SortKey[] \| undefined` |
+| `rowLimit` | Optional | `number \| false \| undefined` |
+| `rowHeight` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `header` | Optional | `boolean \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `cells` | Optional | `TableCellPaint \| undefined` |
+| `labels` | Optional | `TableLabelPaint \| undefined` |
+| `headerStyle` | Optional | `TableBandPaint \| undefined` |
+| `footerStyle` | Optional | `TableBandPaint \| undefined` |
+| `bars` | Optional | `TableCellPaint \| undefined` |
+| `sparklines` | Optional | `TableSparklinePaint \| undefined` |
+| `color` | Optional | `false \| PyramidColor \| undefined` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```js
+editTablePlot({ target?, data?, coordinate?, columns?, sortBy?, rowLimit?, rowHeight?, padding?, header?, cells?, labels?, headerStyle?, footerStyle?, bars?, sparklines?, color?, clip? })
+```
+
+Patch table meaning and appearance while preserving typed row and column identities. See [Table plots](../../api/table.md).
+
+
+## `removeReferenceLine`, `removeReferenceBand`, `removeStatisticalReference`, `removeAnnotation`
+
+```javascript
+removeReferenceLine({ target? })
+removeReferenceBand({ target? })
+removeStatisticalReference({ target? })
+removeAnnotation({ target? })
+```
+
+Remove one note of the kind the matching create action made, through
+`removeMark`. Without `target` the note made last, or the only one, is removed;
+a chart that has none, or a `target` of another kind, is returned unchanged.
+[Marks](../../api/marks.md)
 
 ## Related
 

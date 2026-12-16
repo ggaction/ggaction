@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 0, y: 0 }),
@@ -184,7 +185,7 @@ test("validates create/edit options, targets, and resource identity", () => {
     () => created.createTickMark({ id: "ticks" }),
     /already exists/
   );
-  assert.throws(() => created.editTickMark({}), /requires length/);
+  assertLeavesChartUnchanged(created, () => created.editTickMark({}), "an edit that states nothing changes nothing");
   assert.throws(
     () => created.editTickMark({ target: "missing", length: 10 }),
     /Unknown tick mark/

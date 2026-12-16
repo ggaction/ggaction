@@ -1,0 +1,2 @@
+export type PlotSummaryRoleWords<Operation = AggregateOperation> = { aggregate?: Operation; summary?: Operation };
+/** A series field, named as a string or as `{ field }`; `false` asks for none. */

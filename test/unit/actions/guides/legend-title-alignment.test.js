@@ -8,6 +8,7 @@ import {renderToSVG} from "../../../../src/renderers/svg.js";
 import {render} from "../../../../src/renderers/canvas/index.js";
 import {createMockCanvasContext, findCanvasCalls} from "../../../support/canvas.js";
 import {resolveConcreteGraphicBounds} from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const values=[{x:1,y:2,group:"Alpha",amount:1},{x:2,y:3,group:"Longer category",amount:4}];
 function source(kind, factory=chart){
@@ -38,7 +39,7 @@ test("every top-title family aligns within its original content span on all edge
       const bodyId=Object.keys(base.graphicSpec.objects).find(k=>/(Legend|Gradient|Interval)/.test(k)&&!/(Title|Background)$/.test(k));
       const dx=bounds(p,bodyId).left-bounds(base,bodyId).left, expected={left:span.left+dx,right:span.right+dx};
       assert.equal(g.textAlign,align,kind+position);
-      assert.ok(Math.abs(g.x-(align==="left"?expected.left:align==="right"?expected.right:(expected.left+expected.right)/2))<1e-9,JSON.stringify({kind,position,align,x:g.x,span}));
+      assertClose(g.x, (align==="left"?expected.left:align==="right"?expected.right:(expected.left+expected.right)/2), { tolerance: 1e-9, message: JSON.stringify({kind,position,align,x:g.x,span}) });
       assert.ok(b.left>=expected.left-1e-9&&b.right<=expected.right+1e-9);
       assert.deepEqual(p.editLegendTitle({align:"auto"}).graphicSpec,base.graphicSpec,kind+position);
       assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec,p.graphicSpec);
@@ -86,7 +87,8 @@ test("inline alignment conflicts and invalid creation/edit values fail atomicall
   }
   for(const kind of kinds)for(const align of["auto","start",null,false,0,undefined]){
     const b=source(kind);assert.throws(()=>b.createLegend({titleStyle:{align}}),/align/);
-    if(align!=="auto"){const p=b.createLegend(),before=serializeProgram(p);assert.throws(()=>p.editLegendTitle({align}),/align/);assert.equal(serializeProgram(p),before);}
+    // A value read in the action's own words is no refusal: "start" is "left", null resets.
+    if(align!=="auto"&&align!=="start"&&align!==null){const p=b.createLegend(),before=serializeProgram(p);assert.throws(()=>p.editLegendTitle({align}),/align/);assert.equal(serializeProgram(p),before);}
   }
 });
 
@@ -137,7 +139,7 @@ test("local edge overrides use one resolved title anchor and alignment across re
       if(["top","bottom"].includes(position)){
         const body=union(Object.keys(p.graphicSpec.objects)
           .filter(k=>/(Legend|Gradient|Interval)/.test(k)&&!/(Title|Background)$/.test(k)).map(k=>bounds(p,k)));
-        assert.ok(Math.abs(g.properties.x-(body.left+body.right)/2)<1e-9,kind+position);
+        assertClose(g.properties.x, (body.left+body.right)/2, { tolerance: 1e-9, message: kind+position });
         assert.match(renderToSVG(p),/text-anchor="middle"[^>]*>Heading<\/text>/);
       }
       assert.deepEqual(p.rematerializeLegend().graphicSpec,p.graphicSpec);

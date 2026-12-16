@@ -1,0 +1,6 @@
+export type CategoryValueRoleWords<Value = PlotMeasureRole> = {
+  category: PlotCategoryRole;
+  value: Value;
+  orientation?: PlotOrientationRole;
+};
+/** The summary per category, beside the value; `aggregate` and `summary` are one word. */

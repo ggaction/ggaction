@@ -15,7 +15,7 @@ Canvas contains concrete snapshots of its named children.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -40,7 +40,14 @@ const dashboard = vconcat({
 ```
 
 This is a composition fragment: `scatterplot`, `barChart`, and `trendChart`
-must each be a complete program with one materialized Canvas. See the
+must each be a complete program with one materialized Canvas.
+
+A program composes from itself too: `scatterplot.hconcat(barChart, { gap: 20 })`
+is `hconcat({ programs: [scatterplot, barChart], gap: 20 })`, and so is the
+standalone `hconcat(scatterplot, barChart, { gap: 20 })`; `vconcat` reads the
+same way. The other programs are arguments, entries such as
+`{ id: "detail", program: barChart }` included, and a trailing object without
+`program` carries the composition options. See the
 [runnable repository example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/program-composition)
 for complete child construction and Browser Canvas rendering.
 
@@ -65,7 +72,30 @@ the deterministic slot name `view-1`, `view-2`, and so on. Use
 
 ## Automatic and explicit child sizes
 
-The parent Canvas size is inferred from child dimensions, gap, and padding.
+A Canvas size is the size of the whole figure. A concatenation draws several
+charts, so its parent Canvas size is inferred from child dimensions, gap, and
+padding. A facet, grid or repeat draws one chart several times, so that chart's
+Canvas size (stated or the default 640 × 400) is the whole figure and the cells
+share it; an exact `plot` size states each cell instead
+([Facets](./composition/facets.md#the-canvas-size-is-the-whole-figure)).
+`editCanvas({ width, height })` on any composition asks for the composed size:
+the room the composition adds stays and the views share the rest in
+the proportions they have (a facet shares it among its columns and rows). The
+asked size is kept, so a later title, legend, header or layout edit takes its
+room from the views instead of growing the figure. A view keeps its share
+while it can be drawn in it: its plot gives way to its guides, down to
+16 × 12 pixels, before the figure grows. When the views cannot be drawn in
+that size the composition grows only on the side they are short on, by the
+least whole pixels that draw them, and the side it can hold stays as asked;
+`inspectProgram` reports a `canvas-grown` finding. The figure never settles
+under the asked size on a side: a title, or anything else the composition
+adds, that reaches past the views adds only what it passes them by, and the
+side it does not reach past stays as asked. A view of a concatenation
+that cannot be drawn any smaller keeps its size and the other views share what
+is left. That size depends only on what is asked and what is drawn, never on
+how the figure was reached: rebuilding the same chart, revising it with the
+same rows, removing a facet and making it again, an edit followed by its
+inverse, or asking for any smaller size draws the figure at the same size.
 For `hconcat`, children whose height was omitted in `createCanvas` expand to the
 largest child height. For `vconcat`, children whose width was omitted expand to
 the largest child width. A unit child rematerializes against that resolved size.
@@ -93,7 +123,7 @@ When a nested child changes, replace it in each ancestor explicitly:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `polarRow`, `dashboard`. Resource selectors used here: `target: "detail"`; `target: "polarRow"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `polarRow`, `dashboard` from that setup. It refers to `target: "detail"`; `target: "polarRow"`.
 
 <!-- snippet-context:end -->
 
@@ -162,10 +192,21 @@ from retained concat children. Layout edits and replacement rematerialize from
 the retained child programs. Facet source, scale, and guide edits rederive stable-ID children
 from the parent-retained unit state before replacing the parent snapshot.
 Ordinary data, mark, encoding, scale, and guide
-actions apply only to unit programs and reject a composition parent. Facet
-titles, facet-header edits and existing shared-legend editors/removal are explicit parent-owned exceptions. Edit a
-child first, then replace its slot when a concat dashboard needs a changed
-chart.
+actions edit unit programs. Called on a facet they edit its unit; called on an
+`hconcat` or `vconcat` with no view named they are said to each view and land
+on every view that accepts them, so `dashboard.encodeColor({ target: "bars",
+field: "country" })` edits the view that holds `bars` and
+`dashboard.removeGrid()` edits every view. When no view accepts the call it is
+rejected with the views' reasons. Facet
+titles, facet-header edits and existing shared-legend editors/removal are explicit parent-owned exceptions.
+The trace records the call with the views it landed on, so a replay does not
+infer them again. See
+[Compositions of charts](../editing-charts.md#compositions-of-charts).
+
+Full programs also accept [explicit child targets](./composition/editing.md#target-one-view-one-mark-or-several-marks)
+for ordinary actions, to edit one view only. The [resource comparison recipe](../recipes/composition.md#pair-a-resource-view-with-an-analytical-chart)
+uses them to edit an analytical sibling's fields, scales and guides, then revise
+both child sources in one atomic action while retaining their separate identities.
 
 
 ## Path layer color
@@ -187,7 +228,23 @@ in composition order supplies its presentation; all use the shared scale domain.
 Child guide definitions remain intact, so disabling color sharing restores their
 local legends. Combined legends that also explain unshared channels (such as
 shape or size) remain local. Nested shared color guides are collected once.
-Legend reservation and parent titles are included in the final Canvas bounds.
+Legend reservation and parent titles are included in the final Canvas bounds. A top or bottom parent title wider than the composition wraps to it and the composition grows taller; a left or right parent title wraps to the composition height. Pass `maxWidth` to choose the width yourself. The composed width and height are whole pixels, rounded up.
+
+A parent title is never refused because it does not fit. A width you give with
+`maxWidth` is kept: when the title is then wider than the composition, or an
+`alongOffset` moves it past an edge, the Canvas grows on that side by what is
+missing and returns to its size once the title fits again, for example after
+`removeTitle()` or `editTitle({ alongOffset: 0 })`. A title is not wrapped
+narrower than 96 pixels; the Canvas grows instead. A negative `offset` larger
+than the gap to the Canvas edge keeps the title at that edge. The size depends
+only on the request, not on the edits that led to it.
+
+When every view is to keep its exact layout (`createCanvas({ layout: "strict" })`
+on the charts the composition is built from), the composition does not grow
+and the title is rejected instead. `getErrorDetails(error)` then reports
+`reason: "canvas-overflow"` with the pixels past each edge in `canvasOverflow`,
+and `use: "editCanvas"` (`editCanvas({ layout: "auto" })` lets the Canvas grow)
+or, for an `offset` past the edge, `optionPath: "offset"` and `use: "editTitle"`.
 
 ## Nested responsive panels
 
@@ -199,7 +256,8 @@ strokes, shared legends and a common trailing footer across ragged rows.
 
 Resize the retained unit with `editCanvas({ target: { childPath: ["panels"],
 facetSource: true }, width: 420 })`; the complete child and every ancestor
-snapshot refreshes. A composition root is not a unit Canvas resize target.
+snapshot refreshes. `editCanvas({ width, height })` on the composition itself
+sizes the whole composition and shares that size among its views.
 Unknown measurements and unsatisfied layout fail atomically. See the
 [nested panel tutorial](../tutorials/nested-responsive.md) for the complete flow.
 

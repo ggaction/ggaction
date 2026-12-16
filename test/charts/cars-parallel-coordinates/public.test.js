@@ -11,6 +11,7 @@ import { assertChartProgramsEquivalent } from
 import { createMockCanvasContext } from "../../support/canvas.js";
 import { loadCars } from "../../support/data.js";
 import { createCarsParallelPrimitiveResult } from "./primitive.program.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const cars = loadCars();
 
@@ -164,7 +165,7 @@ test("supports existing line appearance actions and rejects facade errors atomic
       fieldType: "nominal"
     });
   const before = createCarsParallelCoordinates(cars);
-  const serialized = JSON.stringify(before);
+  const serialized = stateSnapshot(before);
 
   assert.equal(
     styled.graphicSpec.objects.parallelCoordinates.items.some(
@@ -176,7 +177,7 @@ test("supports existing line appearance actions and rejects facade errors atomic
     () => before.createParallelCoordinates({ dimensions: ["A"] }),
     /explicit createparallelcoordinates id|at least two dimensions/i
   );
-  assert.equal(JSON.stringify(before), serialized);
+  assertStateUnchanged(before, serialized);
 });
 
 

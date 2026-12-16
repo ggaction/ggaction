@@ -1,4 +1,6 @@
+import { unknownCoordinate } from "../../../selectors/coordinates.js";
 import { assertAxisFrame, previewCreateAxisFrame, resolveCreateAxisBinding } from "./frame.js";
+import { axisWords } from "./words.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
 import { AXIS_RESOURCE_CHANNELS } from "../../../core/vocabulary.js";
 import { cartesianAxisOwners, axisTargetArgs, assertCartesianAxisSideAvailable } from "../../../selectors/axes.js";
@@ -95,6 +97,7 @@ function makeCreateAxis(channel) {
       description: `Create the complete ${channel}-axis.`
     },
     withGuideLayoutValidation(function (args = {}) {
+      args = axisWords(args);
       validateAxisArgs(args, operation.create);
       const axisId = validateUserId(args.id ?? channel, "Axis id");
       if (AXIS_RESOURCE_CHANNELS.includes(axisId) && axisId !== channel) {
@@ -151,7 +154,7 @@ function makeCreateAxis(channel) {
         );
 
         if (!exists) {
-          throw new Error(`Unknown coordinate "${coordinate}".`);
+          throw unknownCoordinate(this, coordinate);
         }
         const standalone = !hasConsumer;
         if (standalone && (!Object.hasOwn(args, "scale") ||

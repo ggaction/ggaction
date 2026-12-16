@@ -115,6 +115,15 @@
     "editRegressionBand({ target?, lineCap?, lineJoin?, miterLimit?, color?, opacity?, stroke?, strokeWidth? })"
   ],
   "snippet": "program.editRegressionBand({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": regression band requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createRegressionBand)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRegressionBand option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, color, opacity, stroke, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editregressionband"
 }

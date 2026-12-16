@@ -6,6 +6,7 @@ import {
 } from "../../../grammar/scales/index.js";
 import { numericExtent } from "../../../grammar/numeric.js";
 import { compositionChannel } from "../../../selectors/plotComposition.js";
+import { binnedPositionChannel, binnedPositionEncoding } from "../../../grammar/binnedPosition.js";
 
 export function resolveSeriesLayoutDomain({
   program,
@@ -44,7 +45,9 @@ export function resolveSeriesLayoutDomain({
               compositionChannel(program, directEncoding, consumer.layer.data)?.field ===
                 compositionChannel(program, layoutConsumer.encoding, layoutConsumer.layer.data)?.field) && (
             aggregate !== "count" || (directEncoding.aggregate === "count" &&
-              JSON.stringify(consumer.layer.encoding.x?.bin) === JSON.stringify(layoutConsumer.layer.encoding.x?.bin))
+              binnedPositionChannel(consumer.layer) === binnedPositionChannel(layoutConsumer.layer) &&
+              JSON.stringify(binnedPositionEncoding(consumer.layer)?.bin) ===
+                JSON.stringify(binnedPositionEncoding(layoutConsumer.layer)?.bin))
           )
         )
       );
@@ -59,12 +62,13 @@ export function resolveSeriesLayoutDomain({
     ...activeLayouts.flatMap(item => item.values),
     ...directConsumers.flatMap(item => item.values)
   ];
-  if (layout === "center" && scale.domain !== "auto") {
+  if (["center", "wiggle"].includes(layout) && scale.domain !== "auto") {
     const [minimum, maximum] = numericExtent(values);
     const [domainMinimum, domainMaximum] = numericExtent(scale.domain);
     if (domainMinimum > minimum || domainMaximum < maximum) {
       throw new Error(
-        `Center layout scale "${id}" explicit domain must contain every centered bound.`
+        layout === "center" ? `Center layout scale "${id}" explicit domain must contain every centered bound.`
+          : `Wiggle layout scale "${id}" explicit domain must contain every resolved bound.`
       );
     }
   }

@@ -1,4 +1,5 @@
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "min" | "max";
+  /** `"count"` counts each category's rows, as `by: "count"` does. */
+  aggregate: "sum" | "mean" | "median" | "min" | "max" | "count";
 };

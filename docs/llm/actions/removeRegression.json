@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 3,
+  "name": "removeRegression",
+  "layer": "user-facing",
+  "domain": "statistics",
+  "summary": "Remove a regression's fitted line, band, and fitted data and keep the points it was fitted to with their scales and guides.",
+  "signature": "removeRegression(options?: TargetedOptions<RemoveRegressionOptions>): ChartProgram;",
+  "intents": [
+    "remove regression",
+    "remove",
+    "delete",
+    "statistical layer",
+    "statistical transform",
+    "regression",
+    "fitted line and band"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing regression",
+      "statistical source and coordinate context"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H1",
+    "H3"
+  ],
+  "wraps": [
+    "editSemantic",
+    "removeMark"
+  ],
+  "editableVia": [],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing regression",
+      "statistical source and coordinate context"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    }
+  ],
+  "callPatterns": [
+    "removeRegression({ target? })"
+  ],
+  "snippet": "program.removeRegression({})",
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeRegression option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
+  "route": "/reference/actions/statistics/#removeregression"
+}

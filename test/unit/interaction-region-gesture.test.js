@@ -7,6 +7,7 @@ import { resolveStoredSelection } from "../../src/materialization/selection/stat
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { getMarkItems } from "../../src/inspection.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const program = () => chart().createCanvas({ width: 300, height: 200, margin: 0 })
   .createData({ id: "rows", keyField: "id", values: [{ id: "a", x: 50, y: 60 }, { id: "b", x: 200, y: 130 }] })
@@ -129,7 +130,7 @@ test("geometry and scheduling failures reject atomically and release preview cap
 test("bindings reject ambiguous axes, unsupported domains and competing edit owners before mounting", () => {
   const p = program();
   for (const extra of [{ axis: "angular" }, { axis: "x", channels: { y: "y" } }, { channels: { x: "y" } }, { mode: "bad" }, { type: "lasso", axis: "x" }]) assert.throws(() => create(p, extra));
-  assert.throws(() => createInteractionSession({ program: p, bindings: [{ type: "brush", target: "points", selection: "picked" }, { type: "select", target: "points", selection: "picked" }] }), /at most/);
+  assert.throws(() => createInteractionSession({ program: p, bindings: [{ type: "brush", target: "points", selection: "picked", priority: 10 }, { type: "select", target: "points", selection: "picked" }] }), /ambiguous priority/);
   assert.throws(() => create(basic().createCanvas()), /selection|owner|Full/i);
   const changed = p.encodeX({ field: "x", scale: { type: "sqrt", domain: [0, 300], range: [0, 300] } });
   assert.throws(() => create(changed), /inversion/);
@@ -158,7 +159,7 @@ test("categorical bands, reversed log and temporal intervals retain typed domain
     assert.deepEqual(phases, ["preview", "cancel", "preview", "preview", "commit", "settled"]);
     const next = session.getState().program, axis = next.semanticSpec.resources.find(resource => resource.id === "picked").options.predicate.region.x;
     assert.deepEqual(ids(next), scenario.ids); if (scenario.expected) assert.deepEqual(axis, scenario.expected);
-    else { assert.ok(Math.abs(axis.ranges[0].min - Math.sqrt(10)) < 1e-12); assert.ok(Math.abs(axis.ranges[0].max - Math.sqrt(1000)) < 1e-12); }
+    else { assertClose(axis.ranges[0].min, Math.sqrt(10), { tolerance: 1e-12 }); assertClose(axis.ranges[0].max, Math.sqrt(1000), { tolerance: 1e-12 }); }
     session.destroy();
   }
 });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function base() {
   return chart().createCanvas({ width: 1000, height: 900, margin: 250 })
@@ -13,7 +14,7 @@ function base() {
 function assertPitch(p, kind, expected) {
   const y = p.graphicSpec.objects[kind + "LegendLabels"].items.map(item => item.properties.y);
   assert.equal(y.length, 4);
-  for (let i = 1; i < y.length; i++) assert.ok(Math.abs(y[i] - y[i - 1] - expected) < 1e-9);
+  for (let i = 1; i < y.length; i++) assertClose(y[i] - y[i - 1], expected, { tolerance: 1e-9 });
 }
 
 test("vertical categorical labels reserve a conservative line height while retaining the default pitch", () => {

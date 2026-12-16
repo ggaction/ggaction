@@ -1,7 +1,7 @@
 export interface AxisLabelStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
-  offset?: number;
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
+  offset?: number | GuideOffsetReset;
   format?: AxisFormat;
   color?: string;
   fontSize?: number;

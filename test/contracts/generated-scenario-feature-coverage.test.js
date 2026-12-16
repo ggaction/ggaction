@@ -15,6 +15,8 @@ import {
 import {
   buildPublicOptionInventory,
   EXCLUDED_OPTION_PATH_SEGMENTS,
+  RESTATED_OPTION_WORDS,
+  RESTATED_VALUE_EXCLUSION,
   TRACE_OPTION_EVIDENCE_ALIASES
 } from "../support/scenarios/coverage-inventory.js";
 import { LIFECYCLE_SCENARIO_RECIPES } from "../support/scenarios/lifecycle-recipes.js";
@@ -220,17 +222,34 @@ const publicInventory = () => publicInventoryPromise ??= buildPublicOptionInvent
 test("derives a bounded public option inventory without runtime prototype paths", async () => {
   const inventory = await publicInventory();
 
-  assert.equal(inventory.counts.publicActions, 360);
-  assert.equal(inventory.counts.topLevelOptionPaths, 3495);
-  assert.equal(inventory.counts.nestedOptionPaths, 31230);
-  assert.equal(inventory.counts.optionPaths, 34725);
-  assert.equal(inventory.counts.requiredOptionPaths, 23349);
-  assert.equal(inventory.counts.excludedOptionPaths, 11376);
-  for (const action of ["createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
+  assert.equal(inventory.counts.publicActions, 382);
+  const markSwitch = inventory.optionPaths.filter(option => option.action === "switchCategoryMark" && option.topLevel);
+  assert.deepEqual(markSwitch.map(option => option.path).sort(), ["fill", "radius", "target", "to"]);
+  // switchCategoryMark redraws as switchMark does: `to` takes every plot kind switchMark takes.
+  const switchKinds = inventory.optionPaths.find(option => option.action === "switchMark" && option.topLevel && option.path === "to").values;
+  const categoryKinds = markSwitch.find(option => option.path === "to").values;
+  assert.ok(["string:bar", "string:point"].every(value => categoryKinds.includes(value)));
+  assert.deepEqual(categoryKinds.filter(value => !switchKinds.includes(value) && value !== "string:point"), []);
+  // Round 4: density x/y scales (createDensityPlot, editDensity, encodeDensity), treemap
+  // category/value/data role words, scoped targets of removeTitle/removeTheme/removeTextMetrics,
+  // schema field title/format, axis-label `responsive: true | "auto"` and canvas `margin: "auto"`.
+  assert.equal(inventory.counts.topLevelOptionPaths, 3934);
+  assert.equal(inventory.counts.nestedOptionPaths, 36762);
+  assert.equal(inventory.counts.optionPaths, 40696);
+  assert.equal(inventory.counts.requiredOptionPaths, 27104);
+  assert.equal(inventory.counts.excludedOptionPaths, 13592);
+  for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
-  for (const id of ["option-path:editLayout.node.key", "option-path:editLayout.node.x", "option-path:editLayout.node.y", "option-path:createWaterfallPlot.role", "option-path:createWaterfallPlot.value", "option-path:createGeoLODData.levels", "option-path:createGeoLODData.zoom", "option-path:editGeoLODData.zoom", "option-path:createGeoJoinData.geometryKey", "option-path:createGeoJoinData.dataKey", "option-path:editGeoJoinData.dataKey", "option-path:createGeoShapeMark.geometry", "option-path:createGeoPointMark.radiusDeg", "option-path:editGeoLineMark.routeHint", "option-path:editGraticule.extentDeg", "option-path:createCoordinate.projection", "option-path:createGeometryData.format", "option-path:createGeometryData.featureKey", "option-path:editGeometryData.limits.maxFeatures", "option-path:createProjection.type", "option-path:createProjection.fit.geometry", "option-path:createProjection.fit.width", "option-path:createProjection.fit.height", "option-path:createProjection.fit.padding", "option-path:editProjection.reflectX"]) {
+  // Explicit graph plot capacity (c13d92000) adds createGraphPlot.maxItems and editGraphPlot.maxItems.
+  for (const id of ["option-path:createGraphPlot.maxItems", "option-path:editGraphPlot.maxItems", "option-path:editLayout.node.key", "option-path:editLayout.node.x", "option-path:editLayout.node.y", "option-path:createWaterfallPlot.role", "option-path:createWaterfallPlot.value", "option-path:createGeoLODData.levels", "option-path:createGeoLODData.zoom", "option-path:editGeoLODData.zoom", "option-path:createGeoJoinData.geometryKey", "option-path:createGeoJoinData.dataKey", "option-path:editGeoJoinData.dataKey", "option-path:createGeoShapeMark.geometry", "option-path:createGeoPointMark.radiusDeg", "option-path:editGeoLineMark.routeHint", "option-path:editGraticule.extentDeg", "option-path:createCoordinate.projection", "option-path:createGeometryData.format", "option-path:createGeometryData.featureKey", "option-path:editGeometryData.limits.maxFeatures", "option-path:createProjection.type", "option-path:createProjection.fit.geometry", "option-path:createProjection.fit.width", "option-path:createProjection.fit.height", "option-path:createProjection.fit.padding", "option-path:editProjection.reflectX"]) {
     assert.ok(inventory.optionPaths.some(value => value.id === id), id);
+  }
+  for (const action of ["createGeometryData", "editGeometryData"]) {
+    const option = inventory.optionPaths.find(value => value.id === `option-path:${action}.polygonWinding`);
+    assert.equal(option?.required, true);
+    assert.equal(option?.evidence, "direct-trace");
+    assert.deepEqual(option?.values, ["string:left-hand", "string:right-hand"]);
   }
   for (const action of ["bundleGraphEdges", "editEdgeRoute", "createCalendarLayout", "createCalendarPlot", "editCalendarPlot", "createContourData", "createDensityContourData", "editContourData", "createContourMark", "editContourMark", "createFlowData", "editFlowData", "layoutFlow", "createFlowNodes", "editFlowNodes", "createFlowLinks", "editFlowLinks"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
@@ -255,12 +274,24 @@ test("derives a bounded public option inventory without runtime prototype paths"
       "option-path:createTitle.subtitleLineHeight",
       "option-path:editTitle.subtitleLineHeight"
     ]);
-  assert.equal(inventory.counts.topLevelCategoricalPaths, 1230);
-  assert.equal(inventory.counts.topLevelLiteralValues, 4372);
-  assert.equal(inventory.counts.literalFamilies, 277);
-  assert.equal(inventory.counts.pathLiteralRequirements, 16628);
-  assert.equal(inventory.counts.familyLiteralRequirements, 561);
-  assert.equal(inventory.counts.pathDiversityRequirements, 560);
+  assert.equal(inventory.counts.topLevelCategoricalPaths, 1449);
+  // A regression grouping also takes `true` for the points' series (createRegression, editRegression,
+  // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
+  assert.equal(inventory.counts.topLevelLiteralValues, 5475);
+  assert.equal(inventory.counts.literalFamilies, 292);
+  // An option's neighbour words (`missing: "omit"` where the action's own word
+  // is `skip`) are restated values, not requirements: 21780 -> 20322, the
+  // count the declarations' own words alone give.
+  assert.equal(inventory.counts.pathLiteralRequirements, 20322);
+  assert.equal(inventory.counts.restatedOptionValues, 1458);
+  // The prepared route update handle names any public action since ccfac9c8f, so
+  // its unassigned action family lists every discovered action (35 -> 378 values).
+  assert.equal(inventory.counts.familyLiteralRequirements, 994);
+  assert.equal(inventory.counts.pathDiversityRequirements, 673);
+  for (const action of ["createAreaPlot", "layoutSeries", "encodeColor"]) {
+    const path = action === "layoutSeries" ? "mode" : "layout";
+    assert.ok(inventory.optionPaths.find(option => option.action === action && option.path === path).values.includes("string:wiggle"));
+  }
   for (const action of ["createHierarchyData", "editHierarchyData", "layoutHierarchy", "editLayout", "removeResource", "createTreePlot", "editTreePlot", "createTreemapPlot", "editTreemapPlot", "createPartitionPlot", "editPartitionPlot"]) {
     const options = inventory.optionPaths.filter(option => option.action === action && option.topLevel);
     assert.ok(options.length > 0 && options.every(option => option.required && option.evidence === "direct-trace"), action);
@@ -334,10 +365,12 @@ test("derives a bounded public option inventory without runtime prototype paths"
     ...["createLegend", "editLegend", "editLegendBlock", "editLegendSymbols"].map(action => `${action}.clipHeight`),
     ...["createGuides", "editFacetGuides"].map(action => `${action}.legend.clipHeight`),
     ...["createAreaPlot", "createBarPlot", "createBeeswarmPlot", "createDensityPlot", "createDotPlot",
-      "createDumbbellPlot", "createECDFPlot", "createHeatmap", "createHistogram", "createIntervalPlot",
-      "createLinePlot", "createLollipopPlot", "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot", "createParallelCoordinates", "createPiePlot", "createPolarLinePlot",
-      "createPolarScatterPlot", "createRadarPlot", "createRadialBarPlot", "createRaincloudPlot", "createRegressionPlot",
+      "createDumbbellPlot", "createECDFPlot", "editECDFPlot", "createHeatmap", "createHistogram", "createIntervalPlot",
+      "createLinePlot", "createLollipopPlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot", "createParallelCoordinates", "createPiePlot", "createPolarLinePlot",
+      "createPolarScatterPlot", "createRadarPlot", "createRadialBarPlot", "createRaincloudPlot", "editRaincloudPlot", "createRegressionPlot",
       "createRosePlot", "createScatterPlot", "createStripPlot", "createTextPlot", "createViolinPlot",
+      // Per-kind editors that are editPlot under the kind's name take the create action's guides.
+      "editEndpointPlot", "editRadarPlot", "editViolinPlot",
       "facet", "facetGrid", "repeatCharts"].map(action => `${action}.guides.legend.clipHeight`)
   ].map(path => `option-path:${path}`).sort((a, b) => a.localeCompare(b));
   assert.deepEqual(inventory.optionPaths.filter(option => option.path === "clipHeight" ||
@@ -497,11 +530,14 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createBoxPlot.guides.axes.theta",
     "option-path:createBoxPlot.guides.grid.theta",
     "option-path:createGradientPlot.guides.legend.align",
-    "option-path:createHeatmap.color.aggregate",
     "option-path:createHeatmap.color.layout"
   ]) {
     assert.equal(optionById.has(id), false, id);
   }
+  // A heatmap's color is its summarized value role: { field, aggregate } is
+  // the one role word every summarizing create action reads.
+  assert.equal(optionById.has("option-path:createHeatmap.color.aggregate"), true,
+    "heatmap color summarizes its value role");
   assert.equal(optionById.has("option-path:createLinePlot.x.aggregate"), true,
     "numeric line positions preserve explicit aggregation");
   assert.equal(inventory.optionPaths.some(option =>
@@ -514,6 +550,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
     .filter(option => option.path.endsWith(".anchor"))
     .map(option => option.id), [
     "option-path:createMarkLabels.placement.anchor",
+    "option-path:editAnnotation.placement.anchor",
     "option-path:editMarkLabelPlacement.placement.anchor",
     "option-path:facet.headers.anchor",
     "option-path:facet.headers.column.anchor",
@@ -530,8 +567,67 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 11376 }
+    { "redacted-array": 12996, "restated-word": 36, "role-word": 560 }
   );
+  // A shared role word is read as the action's own option: the own option is
+  // required, the role word is recorded with its reason.
+  for (const [id, required, reason] of [
+    ["createBarPlot.x", true],
+    ["createBarPlot.category", false, "role-word"],
+    ["createBarPlot.aggregate.op", false, "role-word"],
+    ["createBarPlot.groupBy", false, "role-word"],
+    ["createBarPlot.orientation", true],
+    ["createDotPlot.category", true],
+    ["createDotPlot.x", false, "role-word"],
+    ["createHeatmap.color.aggregate", true],
+    ["createBarPlot.y.aggregate.probability", true],
+    ["createBarPlot.y.aggregate.p", false, "restated-word"],
+    ["createReferenceLine.statistic.p", true],
+    ["createReferenceLine.statistic.probability", false, "restated-word"]
+  ]) {
+    const option = optionById.get(`option-path:${id}`);
+    assert.equal(option?.required, required, id);
+    assert.equal(option?.exclusion?.reason, reason, id);
+  }
+  assert.equal(optionById.get("option-path:createBarPlot.y.aggregate.p").exclusion.replacement,
+    "option-path:createBarPlot.y.aggregate.probability");
+  // A `missing` or `align` value the declaration does not list as the
+  // action's own word, but names by a neighbour-word alias of a group whose
+  // own word it lists, is read as that own word: the own word owns the
+  // requirement and the restated value is recorded with its replacement.
+  const pathRequirements = new Set(inventory.pathLiteralRequirements.map(requirement => requirement.id));
+  const restated = new Map(inventory.restatedOptionValues.map(value => [value.id, value]));
+  for (const value of inventory.restatedOptionValues) {
+    assert.equal(value.reason, RESTATED_VALUE_EXCLUSION.reason, value.id);
+    assert.equal(pathRequirements.has(value.id), false, value.id);
+    assert.equal(pathRequirements.has(value.replacement), true, value.id);
+    assert.ok(["missing", "align"].includes(optionById.get(value.optionPath).path.split(".").at(-1)), value.id);
+  }
+  for (const [path, own, readAs] of [
+    // Own words left, center, right; start, middle, end are their neighbours.
+    ["createBarPlot.guides.axes.x.title.align", ["center", "left", "right"], { end: "right", middle: "center", start: "left" }],
+    // A path's own words keep break apart from skip; omit and drop-row read as skip.
+    ["createAreaPlot.missing", ["break", "drop", "error", "skip"], { "drop-row": "skip", omit: "skip" }],
+    // break and drop-row are two different behaviours here, each its own word.
+    ["createParallelCoordinates.missing", ["break", "drop-row", "error"], { drop: "drop-row", omit: "drop-row", skip: "drop-row" }],
+    // A text mark takes start and end as its own; only middle is a neighbour.
+    ["createTextMark.align", ["center", "end", "left", "right", "start"], { middle: "center" }],
+    ["fitCanvas.align", ["center", "preserve"], { middle: "center" }],
+    ["createTimeUnitData.missing", ["error", "null"], { empty: "null" }],
+    ["createCalendarPlot.missing", ["empty", "omit"], { break: "omit", drop: "omit", "drop-row": "omit", null: "empty", skip: "omit" }],
+    ["facet.headers.align", ["center", "end", "start"], { left: "start", middle: "center", right: "end" }]
+  ]) {
+    const option = optionById.get(`option-path:${path}`);
+    assert.equal(option?.required, true, path);
+    const valueId = word => `option-value:${path}=string:${word}`;
+    assert.deepEqual(option.values.filter(value => pathRequirements.has(`option-value:${path}=${value}`)),
+      own.map(word => `string:${word}`), path);
+    assert.deepEqual(Object.fromEntries(Object.entries(option.restatedValues ?? {})
+      .map(([value, ownWord]) => [value.slice("string:".length), ownWord.slice("string:".length)])), readAs, path);
+    for (const [word, ownWord] of Object.entries(readAs)) {
+      assert.equal(restated.get(valueId(word))?.replacement, valueId(ownWord), `${path}=${word}`);
+    }
+  }
   for (const id of ["createCanvas.responsive.minPlotSize.width", "editCanvas.responsive.minPlotSize.height",
     "createXAxisLabels.responsive.maxLines", "editYAxisLabels.responsive.skipStride"]) {
     assert.equal(optionById.get(`option-path:${id}`)?.required, true, id);
@@ -564,10 +660,12 @@ test("derives a bounded public option inventory without runtime prototype paths"
     option.required &&
     /(?:^|\.)(?:xScale|yScale|valueScale|densityScale|scale)\.type$/u.test(option.path)
   );
-  assert.equal(scaleTypePaths.length, 219);
-  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1050);
+  assert.equal(scaleTypePaths.length, 247);
+  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1195);
+  // A role word names no one replacement: the own option that reads it
+  // depends on the request. Every other exclusion names a required option.
   assert.equal(inventory.excludedOptionPaths.every(option =>
-    optionById.get(option.replacement)?.required === true
+    option.reason === "role-word" || optionById.get(option.replacement)?.required === true
   ), true);
   assert.equal(inventory.optionPaths.filter(option => option.required).every(option =>
     option.evidence === "direct-trace"
@@ -603,7 +701,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
         effectiveFeatures: [], renderers: ["svg"] };
     }), datasetCorpus: { datasets: [preparedRecipe, rangeRecipe].map(recipe => datasetDefinition(recipe.datasets[0])) }, ledger
   });
-  for (const id of ["action:createWaterfallPlot", "action:editWaterfallPlot", "option-path:createWaterfallPlot.role", "option-path:createWaterfallPlot.value", "option-path:editWaterfallPlot.connectors", "action:createOHLCPlot", "action:editOHLCPlot", "option-path:createOHLCPlot.low", "option-path:createOHLCPlot.high", "option-path:createOHLCPlot.open", "option-path:createOHLCPlot.close", "option-path:editOHLCPlot.doji", "action:createPyramidPlot", "action:editPyramidPlot", "option-path:createPyramidPlot.stage", "option-path:createPyramidPlot.value", "option-path:createPyramidPlot.labels", "option-path:editPyramidPlot.encoding", "action:createCalendarLayout", "action:createCalendarPlot", "action:editCalendarPlot",
+  for (const id of ["action:createTrailPlot", "action:editTrailPlot", "option-path:createTrailPlot.width", "option-path:createTrailPlot.x", "option-path:createTrailPlot.y", "option-path:editTrailPlot.width", "option-path:editTrailPlot.lineCap", "action:createWaterfallPlot", "action:editWaterfallPlot", "option-path:createWaterfallPlot.role", "option-path:createWaterfallPlot.value", "option-path:editWaterfallPlot.connectors", "action:createOHLCPlot", "action:editOHLCPlot", "option-path:createOHLCPlot.low", "option-path:createOHLCPlot.high", "option-path:createOHLCPlot.open", "option-path:createOHLCPlot.close", "option-path:editOHLCPlot.doji", "action:createPyramidPlot", "action:editPyramidPlot", "option-path:createPyramidPlot.stage", "option-path:createPyramidPlot.value", "option-path:createPyramidPlot.labels", "option-path:editPyramidPlot.encoding", "action:createCalendarLayout", "action:createCalendarPlot", "action:editCalendarPlot",
     "option-path:createCalendarLayout.date", "option-path:createCalendarLayout.aggregate", "option-path:createCalendarPlot.color", "option-path:createCalendarPlot.cells.opacity", "option-path:editCalendarPlot.monthBoundary", "action:createContourData", "action:createDensityContourData", "action:editContourData", "action:createContourMark", "action:editContourMark",
     "option-path:createContourData.grid", "option-path:createDensityContourData.estimator", "option-path:editContourData.thresholds", "option-path:createContourMark.mode", "option-path:editContourMark.opacity", "option-path:createContourMark.outline.width", "option-path:createContourMark.shadow", "option-path:editContourMark.outline", "option-path:editContourMark.shadow", "action:createFlowData", "action:editFlowData", "action:layoutFlow",
     "action:createFlowNodes", "action:editFlowNodes", "action:createFlowLinks", "action:editFlowLinks",
@@ -622,12 +720,18 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createPivotData.value", "option-path:createPivotData.op",
     "option-path:editPivotData.op", "option-path:editPivotData.groupBy",
     "option-path:filterData.where", "option-path:editFilteredData.where",
+    "action:createGeoAnnotation", "action:editGeoAnnotation", "option-path:createGeoAnnotation.anchor.type", "option-path:createGeoAnnotation.anchor.geometry", "option-path:createGeoAnnotation.anchor.key", "option-path:createGeoAnnotation.text", "option-path:editGeoAnnotation.dx",
     "action:createGeoLODData", "action:editGeoLODData", "option-path:createGeoLODData.levels", "option-path:createGeoLODData.zoom", "option-path:editGeoLODData.zoom",
     "action:createGeoShapeMark", "action:editGeoShapeMark", "action:createGeoPointMark", "action:editGeoPointMark", "action:createGeoLineMark", "action:editGeoLineMark", "action:createGraticule", "action:editGraticule", "option-path:createGeoShapeMark.geometry", "option-path:editGeoPointMark.radiusPx", "option-path:editGeoLineMark.opacity", "option-path:editGraticule.opacity",
+    "action:createGeoRouteData", "action:editGeoRouteData",
+    "option-path:createGeoRouteData.id", "option-path:createGeoRouteData.routes", "option-path:createGeoRouteData.coordinateKind",
+    "option-path:editGeoRouteData.target", "option-path:editGeoRouteData.routes", "option-path:editGeoRouteData.coordinateKind",
     "action:createGeoJoinData", "action:editGeoJoinData",
     "option-path:createGeoJoinData.geometryKey", "option-path:createGeoJoinData.dataKey", "option-path:editGeoJoinData.dataKey",
     "action:createProjection", "action:editProjection",
     "option-path:createGeometryData.format", "option-path:createGeometryData.coordinateKind",
+    "option-path:createGeometryData.polygonWinding", "option-path:editGeometryData.polygonWinding",
+    "option-value:createGeometryData.polygonWinding=string:left-hand", "option-value:editGeometryData.polygonWinding=string:right-hand",
     "option-path:createGeometryData.featureKey", "option-path:editGeometryData.limits.maxFeatures", "option-path:createProjection.type", "option-path:createProjection.fit.geometry", "option-path:createProjection.fit.width", "option-path:createProjection.fit.height", "option-path:createProjection.fit.padding", "option-path:editProjection.reflectX"]) {
     assert.equal(preparedReport.requirements.find(requirement => requirement.id === id)?.occurrences,
       1, `${id} must be observed from an executed public action`);
@@ -651,7 +755,10 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createData.values[]"), false);
   assert.equal(ledger.requirements.some(requirement => requirement.id ===
     "option-path:createDerivedData.transform[].type"), false);
-  assert.equal(ledger.requirements.length, 40904);
+  // The category switch adds one action, 29 paths, 15 path literals and one family literal.
+  // A regression grouping's `true` adds five path literals.
+  // 1458 restated neighbour values are not requirements (50266 -> 48808).
+  assert.equal(ledger.requirements.length, 48808);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [
@@ -685,6 +792,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
   });
   assert.deepEqual(EXCLUDED_OPTION_PATH_SEGMENTS, {
     resolved: "Readonly derived-transform output; it is not accepted authoring input."
+  });
+  assert.deepEqual(RESTATED_OPTION_WORDS, {
+    "aggregate.p": "probability",
+    "summary.p": "probability",
+    "statistic.probability": "p"
   });
   assert.deepEqual(TRACE_OPTION_EVIDENCE_ALIASES, {
     binBoundaries: "binBoundariesCount",

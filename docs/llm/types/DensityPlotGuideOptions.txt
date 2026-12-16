@@ -2,3 +2,4 @@ export type DensityPlotGuideOptions = Omit<CCategoricalGuides, "legend" | "grid"
   grid?: false | ContinuousCartesianGridOptions;
   legend?: false | DensityPlotLegendOptions;
 };
+/** `createDensityPlot` options, in its own words or in the shared role words. */

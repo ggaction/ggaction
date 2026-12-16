@@ -1,3 +1,5 @@
+import { hasAction } from "../../core/programActions.js";
+import { nothingStated } from "../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import {
   applyColorLegendTransition,
@@ -22,8 +24,7 @@ import {
   prepareScaleEdit,
   resolveScaleConsumerChannel
 } from "./editPolicy.js";
-import { hasExactLegendSamplingForScale } from
-  "../guides/legends/sampling.js";
+import { hasExactLegendSamplingForScale } from "../../materialization/guides/legendConfig.js";
 
 const OPTIONS = Object.freeze([
   "id", "type", "domain", "range", "emptyDomain", "nice", "zero", "clamp", "reverse",
@@ -37,8 +38,7 @@ const REQUESTED_CHANGES = Object.freeze(OPTIONS.filter(option => option !== "id"
 
 // Encoding assignment reuses the wrapped owner without exposing Full editors in Basic.
 export function editScaleForEncoding(program, args) {
-  const available = program.editScale;
-  if (typeof available === "function") return available.call(program, args);
+  if (hasAction(program, "editScale")) return program.editScale(args);
   const existing = requireSemanticScale(program, args.id);
   if (args.type !== undefined && args.type !== existing.type) {
     throw new Error("Color scale type transitions require the Full ChartProgram; use a new scale id in Basic.");
@@ -46,9 +46,22 @@ export function editScaleForEncoding(program, args) {
   return editScale.call(program, args);
 }
 
+// A channel name read as a scale id: a plot names its scales its own way
+// (an interval's mY, an ECDF's mProbability), so "y" names the one scale the
+// chart's marks place y through, as editYScale finds it untargeted. With no
+// such scale, or several, the id is refused as before, with the ids.
+function channelScale(program, channel) {
+  const ids = new Set(program.semanticSpec.layers.map(layer => layer.encoding?.[channel]?.scale).filter(id => typeof id === "string"));
+  return ids.size === 1 ? [...ids][0] : undefined;
+}
+
 function resolveScaleId(program, requested) {
   if (requested !== undefined) {
     const id = validateUserId(requested, "Scale id");
+    if (findSemanticScale(program, id) === undefined) {
+      const owned = channelScale(program, id);
+      if (owned !== undefined) return owned;
+    }
     requireSemanticScale(program, id);
     return id;
   }
@@ -91,21 +104,10 @@ function planMarkRematerialization(program, consumers) {
   ];
 }
 
-function applyScaleEdit(program, {
-  id,
-  scale,
-  channel,
-  consumers,
-  definition,
-  legendTransitions
-}) {
+// The stored definition becomes the given one, property by property. This
+// writes semantics only: the caller materializes what reads the scale.
+export function writeScaleDefinition(program, id, scale, definition) {
   let next = program;
-  for (const transition of legendTransitions) {
-    next = next.removeLegend({
-      target: transition.args.target,
-      channels: [transition.channel]
-    });
-  }
   for (const property of EDITABLE) {
     if (
       Object.hasOwn(scale, property) &&
@@ -127,6 +129,25 @@ function applyScaleEdit(program, {
       value: definition[property]
     });
   }
+  return next;
+}
+
+function applyScaleEdit(program, {
+  id,
+  scale,
+  channel,
+  consumers,
+  definition,
+  legendTransitions
+}) {
+  let next = program;
+  for (const transition of legendTransitions) {
+    next = next.removeLegend({
+      target: transition.args.target,
+      channels: [transition.channel]
+    });
+  }
+  next = writeScaleDefinition(next, id, scale, definition);
   if (consumers.length === 0) return axisScaleBindings(next, id).length === 0 ? next : next.rematerializeScale({ id });
 
   const aspectCoordinates = findDataAspectCoordinatesForScale(next, id);
@@ -165,11 +186,22 @@ export const editScale = /* @__PURE__ */ action(
   withGuideLayoutValidation(function (args = {}) {
     validateOptionObject(args, OPTIONS, "editScale");
     if (!REQUESTED_CHANGES.some(property => Object.hasOwn(args, property))) {
-      throw new Error("editScale requires at least one editable property.");
+      throw nothingStated(new Error("editScale requires at least one editable property."));
     }
     const id = resolveScaleId(this, args.id);
     const scale = requireSemanticScale(this, id);
     const consumers = findScaleConsumers(this, id);
+    if (Array.isArray(args.domain) && consumers.some(consumer => consumer.encoding.categoryOrder !== undefined)) {
+      // A listed domain states its own sequence: it replaces an earlier order rule.
+      let released = this;
+      for (const consumer of consumers) {
+        if (consumer.encoding.categoryOrder === undefined) continue;
+        released = released.editSemantic({
+          property: `layer[${consumer.layer.id}].encoding.${consumer.channel}.categoryOrder`, remove: true
+        });
+      }
+      return released.editScale(args);
+    }
     const channel = resolveScaleConsumerChannel(consumers, id);
     const definition = prepareScaleEdit(this, scale, channel, consumers, args);
 

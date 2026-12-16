@@ -26,5 +26,5 @@ test('creation and facade gradient shorthand converges with edits including roun
 test('malformed or conflicting bar gradients reject without changing their parent',()=>{
  const p=base(),before=p.graphicSpec;
  for(const fill of [{...paint(),stops:[{offset:1,color:'red'},{offset:0,color:'blue'}]},{...paint(),to:{x:0,y:1}},{...paint(),from:{x:-1,y:0}},{}])assert.throws(()=>p.editBarMark({fill}));
- assert.equal(p.graphicSpec,before);assert.throws(()=>p.encodeColor({field:'c',fieldType:'nominal'}).editBarMark({fill:paint()}),/color encoding/);
+ assert.equal(p.graphicSpec,before);assert.equal(p.encodeColor({field:'c',fieldType:'nominal'}).editBarMark({fill:paint()}).semanticSpec.layers[0].encoding.color,undefined);
 });

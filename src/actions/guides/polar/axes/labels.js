@@ -1,7 +1,11 @@
+import { scaleFieldFormat } from "../../../../selectors/datasets.js";
+import { duplicateGuide, guideBinding } from "../../singular.js";
+import { mapPolarGuideValues } from "../../../../materialization/guides/tickValues.js";
 import { materializeHardTextLines } from "../../../../materialization/textLines.js";
 import { resolveTextLines } from "../../../../core/textMetrics.js";
 import { withGuideLayoutValidation } from "../../../../materialization/guides/layout.js";
 import { axisThemeTypography, axisThemeOffset } from "../../../theme/state.js";
+import { OFFSET_RESET } from "../../offsetReset.js";
 import { action } from "../../../../core/action.js";
 import { validateNonNegativeFinite } from "../../../../core/validation.js";
 import {
@@ -11,17 +15,7 @@ import {
 import { resolvePlotGraphicPlacement } from
   "../../../../materialization/graphicHierarchy.js";
 import { assertPolarTextLayout } from "../../../../layout/labels.js";
-import {
-  formatPolarGuideValues,
-  mapPolarGuideValues,
-  normalizePolarTickMode,
-  POLAR_AXIS_DEFAULTS,
-  polarGuideNames,
-  resolvePolarFrameForProgram,
-  validatePolarLabelFormat,
-  validatePolarTextStyle,
-  validatePolarTickConfig
-} from "../resolve.js";
+import { formatPolarGuideValues, normalizePolarTickMode, POLAR_AXIS_DEFAULTS, polarGuideNames, resolvePolarFrameForProgram, validatePolarLabelFormat, validatePolarTextStyle, validatePolarTickConfig } from "../resolve.js";
 import {
   componentResources,
   labelCreateOptions,
@@ -113,11 +107,12 @@ function resolveLabelConfig(program, kind, args, resources, previous) {
     scale: resources.scale,
     coordinate: resources.coordinate,
     ...mode,
-    offset: args.offset ?? previous?.offset ?? axisThemeOffset(program.materializationConfigs.theme, "labels") ?? (kind === "theta"
+    // "auto" gives the offset back to its default (see ../../offsetReset.js).
+    offset: (args.offset === OFFSET_RESET ? undefined : args.offset ?? previous?.offset) ?? axisThemeOffset(program.materializationConfigs.theme, "labels") ?? (kind === "theta"
       ? POLAR_AXIS_DEFAULTS.labels.thetaOffset
       : POLAR_AXIS_DEFAULTS.labels.radiusOffset),
-    format: args.format ?? previous?.format ??
-      POLAR_AXIS_DEFAULTS.labels.format,
+    format: ((format) => format === "auto" || format === undefined ? scaleFieldFormat(program, resources.scale) ?? format : format)(
+      args.format ?? previous?.format ?? POLAR_AXIS_DEFAULTS.labels.format),
     color: args.color ?? previous?.color ?? POLAR_AXIS_DEFAULTS.labels.color,
     fontSize: args.fontSize ?? previous?.fontSize ?? typography.fontSize ??
       POLAR_AXIS_DEFAULTS.labels.fontSize,
@@ -162,7 +157,7 @@ function makeEditLabels(kind) {
     const previous = this.guideConfigs.axis?.[kind]?.labels;
     if (this.graphicSpec.objects[names.labels]?.type !== "text" ||
         previous === undefined) {
-      throw new Error(`${operation.edit} requires existing axis labels.`);
+      return this[operation.create](args);
     }
     const resources = {
       scale: previous.scale,
@@ -204,7 +199,7 @@ function makeCreateLabels(kind) {
     validateModeOptions(args, operation.create);
     const names = polarGuideNames(kind);
     if (this.graphicSpec.objects[names.labels] !== undefined) {
-      throw new Error(`${operation.create} requires missing axis labels.`);
+      throw duplicateGuide(`${operation.create} requires missing axis labels.`, operation.edit, guideBinding(this, "axis", kind, "labels"));
     }
     const resources = componentResources(this, kind, args, operation.create);
     const angle = resolveAngle(this, kind, args);

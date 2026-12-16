@@ -1,3 +1,4 @@
+import { assertStateUnchanged } from "../../support/program-state.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -36,7 +37,7 @@ test("applies, swaps, and removes persistent theme defaults immutably", () => {
   assert.equal(light.graphicSpec.objects.canvas.properties.background, "white");
   assert.equal(removed.graphicSpec.objects.point.items[0].properties.fill, "#4c78a8");
   assert.equal(removed.materializationConfigs.theme, undefined);
-  assert.equal(JSON.stringify(base), snapshot);
+  assertStateUnchanged(base, snapshot);
 });
 
 test("applies custom partial tokens and resets omitted tokens to the new base", () => {
@@ -371,10 +372,10 @@ test("validates theme lifecycle and keeps failures atomic", () => {
   for (const operation of [
     () => empty.applyTheme(),
     () => empty.applyTheme({ theme: "unknown" }),
-    () => empty.applyTheme({ theme: "dark", extra: true }),
-    () => empty.removeTheme()
+    () => empty.applyTheme({ theme: "dark", extra: true })
   ]) assert.throws(operation);
-  assert.equal(JSON.stringify(empty), snapshot);
+  assert.deepEqual(empty.removeTheme().graphicSpec, empty.graphicSpec, "removing a theme that is not there changes nothing");
+  assertStateUnchanged(empty, snapshot);
   assert.throws(() => empty.applyTheme({ theme: "dark" }).removeTheme({ extra: true }));
 });
 

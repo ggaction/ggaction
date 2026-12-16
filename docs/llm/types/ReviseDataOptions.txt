@@ -2,6 +2,8 @@ export type ReviseDataOptions<Row extends object> = ({ keys?: never; rowMap?: re
   | { keys: readonly RowKey[]; rowMap?: never }) & {
   values: readonly (Row extends readonly unknown[] ? never : Row & StoredCell<Row>)[];
   schema?: SourceSchemaInput;
-  source: string;
-  id: string;
+  /** The data to revise. Omitted, it is the one source the chart's marks read. An earlier revision's id means its current revision. */
+  source?: string;
+  /** The id of the new revision. Omitted, it is generated from the source's first id ("sales" → "sales2"). */
+  id?: string;
 };

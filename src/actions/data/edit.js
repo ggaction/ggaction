@@ -1,9 +1,20 @@
-import { reviseSourceDataResources } from "./resourceRevision.js";
+import { currentDataId } from "../../selectors/datasets.js";
+import { hasAction } from "../../core/programActions.js";
+import { annotateError, chartOwned, getErrorDetails, nothingStated, unresolvedResource } from "../../core/diagnostics.js";
+import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
+import { findLayer } from "../../selectors/layers.js";
+import { chartOwnedDatasets, markEditAction } from "../../selectors/markOwners.js";
+import { findRaincloudParent } from "../../selectors/raincloud.js";
+import { synchronizeBoxFilter } from "../boxPlots/components.js";
+import { synchronizeEndpointFilter } from "./filterCompanions.js";
+import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
+import { drainStages } from "../../core/stages.js";
+import { withGuideLayoutTransaction } from "../../materialization/guides/layout.js";
 import { bindFilterTransform } from "./filterBinding.js";
 import { ownRecord } from "../../core/ownData.js";
 import {resolveDatasetTransformInputs} from "./shared.js";
 import { bindComputedTransform } from "./computedBinding.js";
-import { action, closedAction } from "../../core/action.js";
+import { action, closedAction, registerRequestRefusal } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateKeys, validateWorkLimit } from "../../core/validation.js";
@@ -16,9 +27,11 @@ import {
 } from "../../grammar/transforms.js";
 import {
   findDataset,
-  hasDataset
+  nextRevisionDatasetId,
+  revisionIdParts,
+  revisionStem
 } from "../../selectors/datasets.js";
-import { withLogicalDataReplacements } from
+import { withLogicalDataReplacements, withLogicalDataReplacementsStages } from
   "../../materialization/revisionIdentity.js";
 import { derivedIdentityBase } from "../../grammar/rowLineage.js";
 import { withPreparedDatasetIdentity } from "../primitives/datasetIdentity.js";
@@ -32,29 +45,6 @@ const GENERIC_OPTIONS = Object.freeze([
   "target", "definition", "dependents"
 ]);
 const DEPENDENT_POLICIES = new Set(["reject", "recompute"]);
-const CREATOR_BY_TYPE = Object.freeze({
-  bin: "createBinData",
-  bin2d: "createBin2DData",
-  complete: "createCompleteData",
-  computed: "createComputedData",
-  density: "createDensityData",
-  ecdf: "createECDFData",
-  filter: "filterData",
-  flatten: "createFlattenData",
-  lookup:"createLookupData",
-  fold: "createFoldData",
-  pivot: "createPivotData",
-  impute: "createImputedData",
-  interval: "createIntervalData",
-  normalize: "createNormalizedData",
-  regression: "createRegressionData",
-  regressionStatistics: "createRegressionStatisticsData",
-  sort: "createSortedData",
-  stack: "createStackData",
-  summary: "createSummaryData",
-  timeUnit: "createTimeUnitData",
-  window: "createWindowData"
-});
 const REVISION_ROLE = Object.freeze({
   bin: "BinData",
   bin2d: "Bin2DData",
@@ -92,26 +82,22 @@ function ownerRecords(program, type) {
   );
 }
 
-function escapedPattern(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
+// A stale revision is read back by the rule that named it: an earlier number
+// of the name this owner's revisions carry.
 function staleOwnerRecord(program, requested, type) {
   return ownerRecords(program, type).find(record => {
     const transformType = record.dataset?.transform?.[0]?.type ?? record.family;
     const role = REVISION_ROLE[transformType];
     if (role === undefined || requested === record.current) return false;
-    return new RegExp(
-      `^${escapedPattern(record.owner)}${role}Revision\\d+$`
-    ).test(requested);
+    const parts = revisionIdParts(requested, REVISION_ROLES);
+    return parts.number > 0 && parts.name === revisionStem(record.owner, role, REVISION_ROLES);
   });
 }
 
-function topLevelCreatorRecorded(program, dataset) {
-  const creator = CREATOR_BY_TYPE[dataset.transform?.[0]?.type];
-  return creator !== undefined && program.trace.children.some(node =>
-    node.op === creator && node.args?.id === dataset.id
-  );
+function staleRevision(requested, record) {
+  return annotateError(new Error(`Derived dataset revision "${requested}" is stale.` +
+    ` Name its owner "${record.owner}" instead: it stands for the current revision.`),
+  { code: "stale-result", reason: "stale-revision", resourceId: requested, target: record.owner, candidates: [record.owner] });
 }
 
 export function resolveDerivedDataOwner(program, target, type) {
@@ -120,46 +106,50 @@ export function resolveDerivedDataOwner(program, target, type) {
     record.owner === requested || record.current === requested
   );
   if (matching.length > 1) {
-    throw new Error(`Derived dataset target "${requested}" is ambiguous.`);
+    throw annotateError(new Error(`Derived dataset target "${requested}" is ambiguous.`),
+      { code: "ambiguous-resource", resourceId: requested, candidates: matching.map(record => record.owner) });
   }
   if (matching.length === 1) {
     const record = matching[0];
     if (record.dataset === undefined) {
-      throw new Error(
+      throw annotateError(new Error(
         `Derived dataset owner "${record.owner}" has no current dataset.`
-      );
+      ), { code: "missing-resource", resourceId: record.owner });
     }
     return { ...record, lazy: false };
   }
 
   const dataset = findDataset(program, requested);
+  const stale = staleOwnerRecord(program, requested, type);
+  if (stale !== undefined) throw staleRevision(requested, stale);
   if (dataset === undefined) {
-    throw new Error(staleOwnerRecord(program, requested, type) !== undefined
-      ? `Derived dataset revision "${requested}" is stale.`
-      : `Unknown derived dataset owner "${requested}".`
-    );
-  }
-  if (staleOwnerRecord(program, requested, type) !== undefined) {
-    throw new Error(`Derived dataset revision "${requested}" is stale.`);
+    throw annotateError(new Error(`Unknown derived dataset owner "${requested}".`), {
+      code: "missing-resource", resourceId: requested,
+      candidates: ownerRecords(program, type).map(record => record.owner)
+    });
   }
   if (dataset.source === undefined || dataset.transform?.length !== 1) {
-    throw new Error(
+    throw annotateError(new Error(
       `Dataset "${requested}" is a source dataset and cannot be edited.`
-    );
+    ), { code: "incompatible-resource", reason: "source-dataset", resourceId: requested, use: "reviseData" });
+  }
+  // What a chart action made for its marks is changed through its owner,
+  // whichever data editor names it.
+  const plot = chartOwnedDatasets(program).get(dataset.id);
+  if (plot !== undefined) {
+    throw chartOwned(`Derived dataset "${requested}" is chart-owned; use its owning chart editor.`,
+      requested, plot, markEditAction(program, plot));
   }
   const currentType = dataset.transform[0].type;
   if (type !== undefined && currentType !== type) {
-    throw new Error(
+    throw annotateError(new Error(
       `Derived dataset "${requested}" is ${currentType}, not ${type}.`
-    );
+    ), { code: "incompatible-resource", reason: "transform-type", resourceId: requested, expected: type });
   }
-  if (
-    findTransformPolicy(currentType)?.editable !== true ||
-    !topLevelCreatorRecorded(program, dataset)
-  ) {
-    throw new Error(
+  if (findTransformPolicy(currentType)?.editable !== true) {
+    throw annotateError(new Error(
       `Derived dataset "${requested}" is chart-owned; use its owning chart editor.`
-    );
+    ), { code: "incompatible-resource", reason: "chart-owned", resourceId: requested });
   }
   return {
     family: currentType,
@@ -170,8 +160,10 @@ export function resolveDerivedDataOwner(program, target, type) {
   };
 }
 
+// An edit flows to the datasets derived from the one it changes; "reject"
+// is the explicit guard for a caller who wants to be stopped instead.
 export function normalizeDerivedDependentPolicy(value) {
-  const policy = value ?? "reject";
+  const policy = value ?? "recompute";
   if (!DEPENDENT_POLICIES.has(policy)) {
     throw new Error(
       'Derived data dependents must be "reject" or "recompute".'
@@ -212,14 +204,13 @@ function ownerForCurrent(program, dataset) {
   return matches[0];
 }
 
-function nextRevisionId(program, owner, role, reserved, occupied) {
-  let revision = 1;
-  const prefix = `${owner}${role}Revision`;
-  while (
-    (occupied === undefined ? hasDataset(program, `${prefix}${revision}`) : occupied.has(`${prefix}${revision}`)) ||
-    reserved.has(`${prefix}${revision}`)
-  ) revision += 1;
-  const id = `${prefix}${revision}`;
+// Every role a revision id can carry: an unowned revision is read back to the
+// name it revises with them.
+const REVISION_ROLES = Object.freeze([...Object.values(REVISION_ROLE), "DerivedData"]);
+function nextRevisionId(program, current, owner, role, reserved, occupied) {
+  const id = nextRevisionDatasetId(program, current, role, {
+    base: owner, roles: REVISION_ROLES, reserved, occupied
+  });
   reserved.add(id);
   return id;
 }
@@ -248,9 +239,8 @@ function buildRevisionPlan(
   const revisions = [];
   const replacements = new Map();
   const add = (dataset, ownerRecord, transform, requestedSource) => {
-    const owner = ownerRecord?.owner ?? dataset.id;
     const role = REVISION_ROLE[transform.type] ?? "DerivedData";
-    const id = nextRevisionId(program, owner, role, reserved);
+    const id = nextRevisionId(program, dataset.id, ownerRecord?.owner, role, reserved);
     const originalSource = requestedSource ?? dataset.source;
     const source = replacements.get(originalSource) ?? originalSource;
     const revision = {
@@ -289,10 +279,39 @@ function directLayerConsumers(program, data) {
 
 export function applyRevisionPlan(program, resolved, plan, { retain = new Set(), parameterBudget = false } = {}) {
   return withLogicalDataReplacements(plan.replacements, () =>
-    applyRevisionPlanWithIdentity(program, resolved, plan, { retain, parameterBudget }));
+    drainStages(applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain, parameterBudget })));
 }
 
-function applyRevisionPlanWithIdentity(program, resolved, plan, { retain, parameterBudget }) {
+export function* applyRevisionPlanStages(program, resolved, plan, { retain = new Set(), parameterBudget = false } = {}) {
+  return yield* withLogicalDataReplacementsStages(plan.replacements, () =>
+    applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain, parameterBudget }));
+}
+
+// A filtered plot's members (a box plot's outliers, a lollipop's stem) were
+// rebound while the plot's own records still named the datasets being
+// replaced. Bind them once more against the completed revision, so each reads
+// the revised rows and records whether its view is empty now.
+function settleFilteredPlotMembers(program, plan) {
+  let next = program;
+  for (const revision of plan.revisions) {
+    if (revision.transform?.type !== "markFilter" || revision.transform.visibility !== undefined) continue;
+    const target = revision.transform.target;
+    const config = next.markConfigs[target];
+    if (findLayer(next, target)?.data !== revision.id) continue;
+    if (config?.boxPlot?.materialized !== true && config?.endpointPlot?.roles === undefined) continue;
+    const superseded = findLayer(next, config.boxPlot?.outlierId)?.data;
+    next = synchronizeEndpointFilter(synchronizeBoxFilter(next, target, revision.id), target, revision.id);
+    const revised = [...plan.replacements.values()];
+    if (superseded !== undefined && superseded !== findLayer(next, config.boxPlot.outlierId)?.data &&
+        revised.includes(superseded) && findDataset(next, superseded)?.source !== undefined) {
+      next = next.releaseDerivedData({ id: superseded });
+    }
+    next = applyLayerDataRematerialization(next, target);
+  }
+  return next;
+}
+
+function* applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain, parameterBudget }) {
   const root = plan.revisions[0];
   const changes = resolved === undefined ? new Map() : outputFieldChanges(
     resolved.dataset.transform[0],
@@ -315,11 +334,18 @@ function applyRevisionPlanWithIdentity(program, resolved, plan, { retain, parame
       source: revision.source,
       transform: [revision.transform]
     }, identity, args => next.createDerivedData(args));
-    if (revision.transform.type === "markFilter") {
+    // A filter beneath a mark's own summary is read by the summary, not the mark.
+    if (revision.transform.type === "markFilter" && [undefined, revision.old].includes(findLayer(next, revision.transform.target)?.data)) {
       next = next.rebindLayerData({
         id: revision.transform.target,
         data: revision.source
       });
+      // A final-item filter selects among the items of its unfiltered source.
+      // The revised source must be drawn before the selection is resolved again.
+      if (findLayer(next, revision.transform.target) !== undefined && source.values?.length > 0 &&
+          findRaincloudParent(next, revision.transform.target) === undefined) {
+        next = applyLayerDataRematerialization(next, revision.transform.target);
+      }
     }
     next = next[policy.materializeOp]({ id: revision.id });
   }
@@ -350,14 +376,15 @@ function applyRevisionPlanWithIdentity(program, resolved, plan, { retain, parame
       );
     }
   }
-  next = reviseSourceDataResources(next, plan.replacements, consumers.map(consumer => consumer.id));
+  next = settleFilteredPlotMembers(next, plan);
+  next = yield* reviseSourceDataResourcesStages(next, plan.replacements, consumers.map(consumer => consumer.id));
   for (const revision of [...plan.revisions].reverse()) {
     if (retain.has(revision.old)) continue;
     next = next.releaseDerivedData({ id: revision.old });
   }
 
-  const currentData = plan.replacements.get(program.context.currentData) ??
-    program.context.currentData;
+  const currentData = plan.replacements.get(currentDataId(program)) ??
+    currentDataId(program);
   return next._withContext({ ...program.context, currentData });
 }
 
@@ -394,7 +421,7 @@ export function buildParameterRevisionPlan(program, parameterId, { sourceRevisio
       throw new Error(`Source "${source.old}" must be a materialized original dataset.`);
     }
     const id = source.id === undefined
-      ? nextRevisionId(program, source.owner, "Data", reserved, occupied)
+      ? nextRevisionId(program, source.old, source.owner, "Data", reserved, occupied)
       : validateUserId(source.id, "Source revision dataset id");
     if (source.id !== undefined) {
       if (occupied.has(id) || reserved.has(id)) throw new Error(`Dataset "${id}" already exists.`);
@@ -414,7 +441,7 @@ export function buildParameterRevisionPlan(program, parameterId, { sourceRevisio
     const matches = owners.get(dataset.id) ?? [];
     if (matches.length > 1) throw new Error(`Derived dataset "${dataset.id}" has ambiguous logical ownership.`);
     const owner = matches[0];
-    const id = nextRevisionId(program, owner?.owner ?? dataset.id,
+    const id = nextRevisionId(program, dataset.id, owner?.owner,
       REVISION_ROLE[previous.type] ?? "DerivedData", reserved, occupied);
     const transform = policy.replayTransform?.(previous) ?? previous;
     revisions.push({ old: dataset.id, id,
@@ -433,7 +460,7 @@ function sameRequested(left, right) {
 export function reviseDerivedData(program, {
   resolved,
   definition,
-  dependents = "reject",
+  dependents,
   source = resolved.dataset.source
 }) {
   const policy = normalizeDerivedDependentPolicy(dependents);
@@ -444,8 +471,10 @@ export function reviseDerivedData(program, {
     policy,
     source
   );
-  applyRevisionPlan(program, resolved, plan);
-  return applyRevisionPlan(program, resolved, plan);
+  // One layout transaction for the whole revision: the marks of a dependent
+  // are redrawn before the scales they share are, and a measured Canvas must
+  // not be solved against that intermediate state.
+  return withGuideLayoutTransaction(program, candidate => applyRevisionPlan(candidate, resolved, plan));
 }
 
 export const editDerivedData = /* @__PURE__ */ closedAction(
@@ -455,7 +484,8 @@ export const editDerivedData = /* @__PURE__ */ closedAction(
   }, GENERIC_OPTIONS,
   function (args = {}) {
     if (!Object.hasOwn(args, "target")) {
-      throw new TypeError("editDerivedData requires target.");
+      throw unresolvedResource("editDerivedData requires target.",
+        this.semanticSpec.datasets.filter(dataset => dataset.source !== undefined).map(dataset => dataset.id), { optionPath: "target" });
     }
     if (!isPlainObject(args.definition)) {
       throw new TypeError("editDerivedData definition must be a plain object.");
@@ -485,20 +515,35 @@ export const editDerivedData = /* @__PURE__ */ closedAction(
   }
 );
 
+// A focused editor names its dataset by kind: the one standalone dataset of
+// that kind is the target when none is given.
+function soleDerivedOwner(program, type, op) {
+  const owners = ownerRecords(program, type).filter(record => record.dataset !== undefined).map(record => record.owner);
+  if (owners.length === 1) return owners[0];
+  // A dataset of that kind a plot made is changed through the plot.
+  const plots = owners.length !== 0 ? [] : [...new Set([...chartOwnedDatasets(program)]
+    .filter(([id]) => findDataset(program, id)?.transform?.[0]?.type === type).map(([, owner]) => owner))];
+  const use = plots.length === 1 ? markEditAction(program, plots[0]) : undefined;
+  throw annotateError(new TypeError(owners.length === 0
+    ? `${op} requires target. This chart has no standalone ${type} dataset to edit.` +
+      (use === undefined ? "" : ` The ${type} "${plots[0]}" draws is its own: use ${use}({ target: "${plots[0]}", ... }).`)
+    : `${op} requires target. This chart has ${owners.map(id => `"${id}"`).join(", ")}: pass target.`),
+  { code: owners.length === 0 ? "missing-resource" : "ambiguous-resource", candidates: owners,
+    ...(owners.length === 0 ? {} : { optionPath: "target" }), ...(use === undefined ? {} : { use, target: plots[0] }) });
+}
+
 function focusedEditor(op, type, properties) {
   const supported = Object.freeze(["target", "dependents", ...properties]);
   return action(
     { op, description: `Partially revise one standalone ${type} dataset.` },
     function (args = {}) {
       validateKeys(args, supported, op);
-      if (!Object.hasOwn(args, "target")) {
-        throw new TypeError(`${op} requires target.`);
-      }
+      const target = Object.hasOwn(args, "target") ? args.target : soleDerivedOwner(this, type, op);
       const patch = Object.fromEntries(Object.entries(args).filter(
         ([key]) => key !== "target" && key !== "dependents"
       ));
       if (Object.keys(patch).length === 0) {
-        throw new Error(`${op} requires at least one transform option.`);
+        throw nothingStated(new Error(`${op} requires at least one transform option.`));
       }
       const undefinedKey = Object.keys(patch).find(
         key => patch[key] === undefined
@@ -508,14 +553,14 @@ function focusedEditor(op, type, properties) {
           `${op} ${undefinedKey} cannot be undefined; omission preserves it.`
         );
       }
-      const resolved = resolveDerivedDataOwner(this, args.target, type);
+      const resolved = resolveDerivedDataOwner(this, target, type);
       const definition = normalizeDatasetTransformEdit(
         resolved.dataset.transform[0],
         patch,
         resolved.owner
       );
       return this.editDerivedData({
-        target: args.target,
+        target,
         definition,
         ...(args.dependents === undefined
           ? {}
@@ -630,3 +675,18 @@ export const EDIT_DERIVED_DATA_ACTIONS = Object.freeze({
   editPivotData,
   editImputedData
 });
+
+// A plot drawn from a summary table its author made has no summary of its
+// own to change: a request for one names the table and its editor.
+function authoredSummary(source, args, error) {
+  const details = getErrorDetails(error);
+  if (details?.reason !== "no-such-role" || details.optionPath !== "aggregate" || typeof details.target !== "string" ||
+    !hasAction(source, "editSummaryData")) return undefined;
+  const dataset = findDataset(source, findLayer(source, details.target)?.data);
+  if (dataset?.transform?.[0]?.type !== "summary" || chartOwnedDatasets(source).has(dataset.id)) return undefined;
+  return annotateError(new error.constructor(`${error.message} "${details.target}" draws the summary table "${dataset.id}": ` +
+    `change what it summarizes with editSummaryData({ target: "${dataset.id}", aggregates }).`, { cause: error }),
+  { ...details, use: "editSummaryData", target: dataset.id });
+}
+registerRequestRefusal(authoredSummary);
+

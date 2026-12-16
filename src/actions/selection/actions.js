@@ -1,5 +1,7 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { applyThemePatternPalette } from "../theme/palettes.js";
 import { MARK_SELECTOR_KEYS } from "../../grammar/markSelection.js";
+import { FILTER_CONDITION_WORDS, selectorConditionWords } from "../../grammar/conditionWords.js";
 import { combineSelectionKeys, SELECTION_SET_MODES } from "../../grammar/selectionSet.js";
 import { rebindConditionalInputs, orderConditionalMarkIds } from "../../materialization/conditionalState.js";
 import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
@@ -8,12 +10,15 @@ import { highlightTargets } from "../../selectors/selectionTargets.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 import { writeSelectionState, linkSelectionOwner } from "./resources.js";
 import { action, closedAction } from "../../core/action.js";
+import { duplicateIdError, noChange, nothingThere, withGuidance } from "../../core/diagnostics.js";
+import { authoredStateNotKept } from "../../core/authoredState.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateKeys, validateWorkLimit } from "../../core/validation.js";
 import { validatePointShape } from "../../grammar/pointShapes.js";
 import { collectResourceReferences } from "../../core/resourceReferences.js";
 import { findLayer, resolveEligibleLayer } from "../../selectors/layers.js";
+import { collectGraphicSubtreeIds } from "../../grammar/schemas/graphicTree.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { transformPointHighlightChild } from "../../materialization/selection/point.js";
 import {
@@ -43,11 +48,26 @@ const NAMED_SELECTOR_KEYS = Object.freeze([...MARK_SELECTOR_KEYS, "where", "regi
 const SELECT_OPTIONS = Object.freeze(["id", "target", ...NAMED_SELECTOR_KEYS]);
 const EDIT_SELECTION_OPTIONS = Object.freeze(["selection", "mode", ...NAMED_SELECTOR_KEYS]);
 const REMOVE_SELECTION_OPTIONS = Object.freeze(["selection"]);
+// A condition is said inline (`select`), by a stored selection's id, or flat
+// in the words filterMarks and filterData read (conditionWords.js).
+const HIGHLIGHT_CONDITION_WORDS = Object.freeze([...MARK_SELECTOR_KEYS, ...FILTER_CONDITION_WORDS]);
 const HIGHLIGHT_OPTIONS = Object.freeze([
   "id", "target", "select", "selection", "color", "opacity", "fill",
   "stroke", "strokeWidth", "strokeDash", "shape", "size", "offset",
-  "dimOthers", "bringToFront", "fontSize"
+  "dimOthers", "bringToFront", "fontSize", ...HIGHLIGHT_CONDITION_WORDS
 ]);
+
+// The flat condition words of a highlight request, gathered as its `select`.
+function inlineSelect(args) {
+  const words = HIGHLIGHT_CONDITION_WORDS.filter(word => Object.hasOwn(args, word) && args[word] !== undefined);
+  if (words.length === 0) return args;
+  if (args.select !== undefined || args.selection !== undefined) {
+    throw annotateError(new Error(`highlightMarks states its condition once: ${words.join(", ")} restate ${args.select !== undefined ? "select" : "selection"}.`),
+      { code: "invalid-value", reason: "bad-value", optionPath: words[0], candidates: ["select", "selection"] });
+  }
+  const rest = Object.fromEntries(Object.entries(args).filter(([word]) => !HIGHLIGHT_CONDITION_WORDS.includes(word)));
+  return { ...rest, select: selectorConditionWords(Object.fromEntries(words.map(word => [word, args[word]]))) };
+}
 const INTERNAL_SELECTION_OPTIONS = Object.freeze(["selection", "style", "keys"]);
 const INTERNAL_DIM_OPTIONS = Object.freeze(["selection", "opacity", "keys"]);
 const INTERNAL_ORDER_OPTIONS = Object.freeze(["selection", "keys"]);
@@ -68,6 +88,33 @@ function resolveTarget(program, target, label = "mark selection") {
     label,
     predicate: layer => findSelectionPolicy(layer.mark?.type) !== undefined && (requested !== undefined || !isSourceOwnedText(layer))
   });
+}
+
+// The selection a removal is about, or the fact that the chart has none.
+function selectionToRemove(program, id) {
+  if (id === undefined && Object.keys(program.materializationConfigs.selections ?? {}).length === 0) {
+    throw nothingThere("Selection resolution requires an existing selection.");
+  }
+  return resolveStoredSelection(program, id);
+}
+
+const sameValue = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+
+// An inline highlight without an id takes its target's one default selection.
+// When that is taken, a request that says what it already says changes
+// nothing; any other is refused with the id to revise it by, because the
+// request alone does not say whether it replaces the highlight or adds one.
+function assertDefaultSelectionFree(program, target, select, restates) {
+  const id = `${target}Selection`;
+  const definition = program.materializationConfigs.selections?.[id];
+  if (definition === undefined) return;
+  const stored = program.materializationConfigs.highlights?.[id];
+  if (definition.target === target && stored !== undefined &&
+      sameValue(storedSelectionSelector(program, definition), resolveMarkSelection(program, target, select).selector) &&
+      restates(stored)) {
+    throw noChange(`Selection "${id}" already highlights these marks this way.`);
+  }
+  throw duplicateIdError(`Selection "${id}" already exists.`, id, "highlightMarks", `highlightMarks({ id: "${id}", ... })`);
 }
 
 function hasLegendSelection(program, target, selection) {
@@ -147,6 +194,84 @@ function rebuildTargetHighlights(program, target, { labels = [] } = {}) {
     : baseline.rematerializeMarkHighlights({ target, highlights });
 }
 
+// Selections and highlights belong to their target mark. An owner editor that
+// replaces the target carries them across the replacement with this pair.
+export function captureTargetSelections(program, targets) {
+  const selections = Object.entries(program.materializationConfigs.selections ?? {})
+    .filter(([, definition]) => targets.includes(definition.target))
+    .map(([id, definition]) => ({
+      id,
+      target: definition.target,
+      sourceSelection: definition.sourceSelection,
+      selector: storedSelectionSelector(program, definition)
+    }));
+  const ids = new Set(selections.map(selection => selection.id));
+  const highlights = Object.entries(program.materializationConfigs.highlights ?? {})
+    .filter(([, config]) => targets.includes(config.target) && ids.has(config.selection));
+  return { selections, highlights };
+}
+
+function carriedHighlightStyle(config, markType) {
+  if (config.markType === markType) return { style: config.style, paintSource: config.paintSource };
+  const property = highlightPaintProperty(config.markType);
+  const args = {
+    ...(config.paintSource === "explicit" && config.style[property] !== undefined
+      ? { color: config.style[property] } : {}),
+    ...(config.style.opacity === undefined ? {} : { opacity: config.style.opacity })
+  };
+  const style = requireSelectionPolicy(markType).normalizeHighlightStyle(args);
+  return { style, paintSource: requestedPaintSource(args, markType, style) };
+}
+
+export function restoreTargetSelections(program, { selections, highlights }, operation) {
+  let next = program;
+  const restored = new Set();
+  // Owners first so a component selection can link to its restored owner.
+  const ordered = [...selections].sort((left, right) =>
+    Number(left.sourceSelection !== undefined) - Number(right.sourceSelection !== undefined));
+  for (const { id, target, selector, sourceSelection } of ordered) {
+    const layer = findLayer(next, target);
+    if (layer === undefined || findSelectionPolicy(layer.mark?.type) === undefined) continue;
+    // A member of an owner's highlight selects what the owner selects, as
+    // rows of the owner's data (as highlightMarks made it): re-read from the
+    // restored owner, not from the member's own copy of the owner's request.
+    const owner = sourceSelection !== undefined && restored.has(sourceSelection)
+      ? next.materializationConfigs.selections[sourceSelection] : undefined;
+    let resolved;
+    try {
+      resolved = resolveMarkSelection(next, target, owner === undefined ? selector
+        : groupSelectionSource(next, owner.target, storedSelectionSelector(next, owner)).select);
+    } catch (error) {
+      throw authoredStateNotKept(operation, {
+        what: `selection "${id}" on "${target}"`, cause: error, target: id,
+        guidance: `Revise it with editMarkSelection or release it with removeMarkSelection({ selection: "${id}" }) before this edit.`,
+        reason: "selection-not-kept", use: "removeMarkSelection"
+      });
+    }
+    next = writeSelectionState(next, id, target, resolved.selector);
+    if (sourceSelection !== undefined && restored.has(sourceSelection)) {
+      next = linkSelectionOwner(next, id, sourceSelection);
+    }
+    restored.add(id);
+  }
+  const targets = new Set();
+  for (const [id, config] of highlights) {
+    if (!restored.has(config.selection)) continue;
+    const layer = findLayer(next, config.target);
+    next = next._withHighlightConfig(id, {
+      ...config,
+      markType: layer.mark.type,
+      ...carriedHighlightStyle(config, layer.mark.type)
+    });
+    targets.add(config.target);
+  }
+  for (const target of targets) {
+    next = rebuildTargetHighlights(next, target);
+    if (categoricalLegendKinds(next, target).length > 0) next = next.rematerializeLegendHighlights();
+  }
+  return next;
+}
+
 export function rematerializeLabelsBeforeHighlights(
   program,
   target,
@@ -192,18 +317,19 @@ function selectedKeys(args, resolved) {
 
 function selectedGraphicItems(program, resolved, keys) {
   const selected = new Set(keys);
-  const graphic = program.graphicSpec.objects[resolved.definition.target];
+  const target = resolved.definition.target;
   const keyByGraphic = new Map(resolved.items.flatMap(item =>
     item.graphicIds.map(id => [id, item.key])
   ));
-  return {
-    selected,
-    target: resolved.definition.target,
-    items: graphic.items.map(child => ({
+  const owners = collectGraphicSubtreeIds(program.graphicSpec, target).flatMap(id => {
+    const graphic = program.graphicSpec.objects[id];
+    if (!Array.isArray(graphic?.items)) return [];
+    return [{ target: id, items: graphic.items.map(child => ({
       key: keyByGraphic.get(child.id),
       child: { type: child.type ?? graphic.type, properties: child.properties, ...(child.identity === undefined ? {} : { identity: child.identity }) }
-    }))
-  };
+    })) }];
+  });
+  return { selected, target, owners, items: owners.flatMap(owner => owner.items) };
 }
 
 function editSelectedItems(
@@ -213,14 +339,15 @@ function editSelectedItems(
   transform,
   complement = false
 ) {
-  const { selected, target, items } = selectedGraphicItems(program, resolved, keys);
-  return program.editGraphics({
-    target,
-    property: "items",
-    value: items.map(item => selected.has(item.key) !== complement
+  const { selected, owners } = selectedGraphicItems(program, resolved, keys);
+  let next = program;
+  for (const { target, items } of owners) {
+    if (!items.some(item => item.key !== undefined && selected.has(item.key) !== complement)) continue;
+    next = next.editGraphics({ target, property: "items", value: items.map(item => item.key !== undefined && selected.has(item.key) !== complement
       ? { ...transform(item.child), ...(item.child.identity === undefined ? {} : { identity: item.child.identity }) }
-      : item.child)
-  });
+      : item.child) });
+  }
+  return next;
 }
 
 function applyHighlight(program, config, keys) {
@@ -301,6 +428,13 @@ export const selectMarks = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const layer = resolveTarget(this, args.target);
     const resolved = resolveMarkSelection(this, layer.id, selectorFrom(args));
+    // A selection restated as it stands changes nothing, as a restated
+    // highlight or parameter does.
+    const restated = this.materializationConfigs.selections?.[args.id ?? `${layer.id}Selection`];
+    if (restated !== undefined && restated.target === layer.id &&
+        sameValue(storedSelectionSelector(this, restated), resolved.selector)) {
+      throw noChange(`Selection "${args.id ?? `${layer.id}Selection`}" already selects these marks this way.`);
+    }
     const id = resolveSelectionCreationId(this, args.id, layer.id);
     return writeSelectionState(this, id, layer.id, resolved.selector)
       ._withContext({ currentSelection: id });
@@ -350,12 +484,12 @@ export const removeMarkHighlight = /* @__PURE__ */ closedAction(
     description: "Remove one stored highlight assignment and restore the clean mark baseline."
   }, REMOVE_SELECTION_OPTIONS,
   function (args = {}) {
-    const current = resolveStoredSelection(this, args.selection);
+    const current = selectionToRemove(this, args.selection);
     const dependent = Object.entries(
       this.materializationConfigs.highlights ?? {}
     ).filter(([, config]) => config.selection === current.id || config.groupSelection === current.id);
     if (dependent.length === 0) {
-      throw new Error(
+      throw nothingThere(
         `Selection "${current.id}" has no highlight assignment.`
       );
     }
@@ -374,7 +508,7 @@ export const removeMarkSelection = /* @__PURE__ */ closedAction(
     description: "Remove one stored selection after removing its dependent highlight."
   }, REMOVE_SELECTION_OPTIONS,
   function (args = {}) {
-    const current = resolveStoredSelection(this, args.selection);
+    const current = selectionToRemove(this, args.selection);
     const componentDependents = Object.entries(this.materializationConfigs.selections ?? {}).filter(([, definition]) => definition.sourceSelection === current.id);
     const removing = new Set([current.id, ...componentDependents.map(([id]) => id)]);
     if (this.semanticSpec.layers.some(layer => Object.values(layer.conditionals ?? {}).some(definition => definition.selectionInputs.some(input => removing.has(input.selection))))) {
@@ -550,17 +684,42 @@ export const placeSelectedMarkItemsLast = /* @__PURE__ */ closedAction(
     if (keys.length === 0 || keys.length === resolved.items.length) {
       return this;
     }
-    const { selected, target, items } = selectedGraphicItems(this, resolved, keys);
-    return this.editGraphics({
-      target,
-      property: "items",
-      value: [
-        ...items.filter(item => !selected.has(item.key)),
-        ...items.filter(item => selected.has(item.key))
-      ].map(item => item.child)
-    });
+    const { selected, target, owners } = selectedGraphicItems(this, resolved, keys);
+    let next = this;
+    const selectedOwners = new Set();
+    for (const owner of owners) {
+      if (!owner.items.some(item => selected.has(item.key))) continue;
+      selectedOwners.add(owner.target);
+      next = next.editGraphics({ target: owner.target, property: "items", value: [
+        ...owner.items.filter(item => !selected.has(item.key)), ...owner.items.filter(item => selected.has(item.key))
+      ].map(item => item.child) });
+    }
+    // A clipped cell is one existing named collection. Reorder that subtree,
+    // preserving its clip and the relative order of all unselected siblings.
+    const subtree = collectGraphicSubtreeIds(this.graphicSpec, target);
+    for (const id of [...subtree].reverse()) {
+      const children = next.graphicSpec.objects[id]?.children;
+      if (!children?.length || !children.some(child => selectedOwners.has(child))) continue;
+      selectedOwners.add(id);
+      next = next.editGraphics({ target: id, property: "children", value: [
+        ...children.filter(child => !selectedOwners.has(child)), ...children.filter(child => selectedOwners.has(child))
+      ] });
+    }
+    return next;
   }
 );
+
+// A highlight is replayed on the mark as it now is. A selection the changed
+// mark can no longer answer is named with the call that removes it.
+function storedSelectionKeys(program, selection) {
+  try {
+    return resolveStoredSelection(program, selection).keys;
+  } catch (error) {
+    throw withGuidance(error,
+      `Selection "${selection}" was made on the chart as it was: call removeMarkSelection({ selection: "${selection}" }) first, then repeat this call.`,
+      { resourceId: selection, use: "removeMarkSelection" });
+  }
+}
 
 export const rematerializeMarkHighlights = /* @__PURE__ */ closedAction(
   { op: "rematerializeMarkHighlights", description: "Reapply stored highlight assignments to one rematerialized mark." }, REMATERIALIZE_OPTIONS,
@@ -572,7 +731,7 @@ export const rematerializeMarkHighlights = /* @__PURE__ */ closedAction(
     const prepared = args.highlights.map(([id, config]) => ({
       id,
       config: normalizeStoredHighlightConfig(this, id, config),
-      keys: resolveStoredSelection(this, config.selection).keys
+      keys: storedSelectionKeys(this, config.selection)
     }));
     let next = this;
     for (const { id, config, keys } of prepared) {
@@ -616,11 +775,18 @@ function highlightSingle(args = {}) {
         if (next.materializationConfigs.selections[args.id].target !== layer.id) throw new Error("Highlight ID belongs to a different target.");
         if (next.materializationConfigs.highlights?.[args.id]) next = next.removeMarkHighlight({ selection: args.id });
         next = next.editMarkSelection({ selection: args.id, ...args.select });
-      } else next = next.selectMarks({
-        ...(args.id === undefined ? {} : { id: args.id }),
-        target: layer.id,
-        ...args.select
-      });
+      } else {
+        if (args.id === undefined) {
+          const asked = { markType: layer.mark.type, style, paintSource: requestedPaintSource(args, layer.mark.type, style), dimOthers, bringToFront };
+          assertDefaultSelectionFree(next, layer.id, args.select, stored =>
+            stored.groupSelection === undefined && Object.entries(asked).every(([key, value]) => sameValue(stored[key], value)));
+        }
+        next = next.selectMarks({
+          ...(args.id === undefined ? {} : { id: args.id }),
+          target: layer.id,
+          ...args.select
+        });
+      }
       resolved = resolveStoredSelection(next, args.id);
       resolved = { ...resolved, style };
     } else {
@@ -662,9 +828,68 @@ function highlightSingle(args = {}) {
       : next;
   }
 
+// The owner's selection as rows of its original data: what a member drawn at
+// another grain can select by.
+function groupSelectionSource(program, primaryTarget, select) {
+  const primary = resolveMarkSelection(program, primaryTarget, select);
+  const selected = new Set(primary.keys);
+  const rows = primary.items.filter(item => selected.has(item.key)).flatMap(item => item.rows);
+  // Follow the explicit primary owner ancestry; dataset array order has no meaning.
+  let source = requireDataset(program, findLayer(program, primaryTarget).data);
+  while (source.source !== undefined) source = requireDataset(program, source.source);
+  return { source, select: source
+    ? { rows: { data: source.id, indices: [...new Set(rows.filter(ref => ref.data === source.id).map(ref => ref.index))] } }
+    : select };
+}
+
+function highlightGroupMember(next, origin, args, baseId, primaryTarget, target, group) {
+  const local = { ...args, id: target === primaryTarget ? baseId : `${baseId}-${target}`, target,
+    select: target === primaryTarget ? args.select : group.select };
+  if (target !== primaryTarget && args.select.field && !['min', 'max'].includes(args.select.op)) {
+    try { resolveMarkSelection(origin, target, args.select); local.select = args.select; } catch { /* Keep the owner's source-row selection for mixed-grain components. */ }
+  }
+  // Common color/opacity propagate; shape and area are component-specific.
+  const type = findLayer(origin, target).mark.type;
+  if (type !== 'point') { delete local.size; delete local.shape; }
+  if (!['line', 'rule', 'tick'].includes(type)) delete local.strokeDash;
+  if (type === 'bar') delete local.offset;
+  if (target !== primaryTarget && ['line', 'rule', 'tick'].includes(type) && local.fill) { local.color = local.fill; delete local.fill; }
+  next = highlightSingle.call(next, local);
+  if (target !== primaryTarget && group.source) next = linkSelectionOwner(next, local.id, baseId);
+  return next._withHighlightConfig(local.id, { ...next.materializationConfigs.highlights[local.id], groupSelection: baseId });
+}
+
+/**
+ * A highlight made on a plot's owner covers what the owner owns. A member the
+ * owner gains afterwards (a box plot's outliers turned back on) joins it with
+ * the owner's request; a member the author released stays released, because
+ * only marks that did not exist before the request are considered.
+ */
+export function extendGroupHighlights(result, { source }) {
+  const highlights = result.materializationConfigs.highlights;
+  if (highlights === undefined) return result;
+  let next = result;
+  for (const [id, config] of Object.entries(highlights)) {
+    if (config.groupSelection !== id || config.groupRequest === undefined) continue;
+    const gained = highlightTargets(result, config.target).slice(1).filter(target =>
+      findLayer(source, target) === undefined &&
+      next.materializationConfigs.highlights?.[`${id}-${target}`] === undefined &&
+      next.materializationConfigs.selections?.[`${id}-${target}`] === undefined &&
+      findSelectionPolicy(findLayer(result, target)?.mark?.type) !== undefined);
+    if (gained.length === 0) continue;
+    const select = resolveStoredSelection(next, id).selector;
+    const args = { ...config.groupRequest, id, target: config.target, select };
+    const group = groupSelectionSource(next, config.target, select);
+    for (const target of gained) next = highlightGroupMember(next, next, args, id, config.target, target, group);
+  }
+  return next;
+}
+
 export const highlightMarks = /* @__PURE__ */ closedAction(
   { op: "highlightMarks", description: "Select and emphasize final visual mark items." }, HIGHLIGHT_OPTIONS,
   function (args = {}) {
+    args = inlineSelect(args);
+    if (isPlainObject(args.select)) args = { ...args, select: selectorConditionWords(args.select) };
     if (args.select === undefined && args.id === undefined) {
       const named = resolveStoredSelection(this, args.selection);
       if (highlightTargets(this, named.definition.target).length > 1) {
@@ -673,35 +898,26 @@ export const highlightMarks = /* @__PURE__ */ closedAction(
         delete args.selection;
       }
     }
+    // A highlight that names no mark highlights the mark it would resolve to,
+    // and with it the marks that mark's plot owns (regression lines and
+    // bands, a box's whiskers), as naming the plot does.
+    if (args.target === undefined && args.select !== undefined && args.id === undefined) {
+      let implicit;
+      try { implicit = resolveTarget(this, undefined, "highlight mark"); } catch { implicit = undefined; }
+      if (implicit !== undefined && highlightTargets(this, implicit.id).length > 1) args = { ...args, target: implicit.id };
+    }
     const targets = args.target === undefined ? [] : highlightTargets(this, args.target);
     if (targets.length <= 1 || args.select === undefined) return highlightSingle.call(this, { ...args, ...(targets[0] ? { target: targets[0] } : {}) });
-    const primary = resolveMarkSelection(this, targets[0], args.select);
-    const selected = new Set(primary.keys);
-    const rows = primary.items.filter(item => selected.has(item.key)).flatMap(item => item.rows);
-    // Follow the explicit primary owner ancestry; dataset array order has no meaning.
-    let source = requireDataset(this, findLayer(this, targets[0]).data);
-    while (source.source !== undefined) source = requireDataset(this, source.source);
-    const select = source ? { rows: { data: source.id, indices: [...new Set(rows.filter(ref => ref.data === source.id).map(ref => ref.index))] } } : args.select;
+    const group = groupSelectionSource(this, targets[0], args.select);
+    // The request is kept on the owner's highlight: a member the owner gains later joins it.
+    const { id: _id, target: _target, select: _select, selection: _selection, ...request } = args;
+    if (args.id === undefined) {
+      assertDefaultSelectionFree(this, targets[0], args.select, stored => sameValue(stored.groupRequest, request));
+    }
     const baseId = args.id ?? resolveSelectionCreationId(this, undefined, targets[0]);
     let next = this;
-    for (const target of targets) {
-      const local = { ...args, id: target === targets[0] ? baseId : `${baseId}-${target}`, target,
-        select: target === targets[0] ? args.select : select };
-      if (target !== targets[0] && args.select.field && !['min', 'max'].includes(args.select.op)) {
-        try { resolveMarkSelection(this, target, args.select); local.select = args.select; } catch { /* Keep the owner's source-row selection for mixed-grain components. */ }
-      }
-      // Common color/opacity propagate; shape and area are component-specific.
-      const type = findLayer(this, target).mark.type;
-      if (type !== 'point') { delete local.size; delete local.shape; }
-      if (!['line', 'rule', 'tick'].includes(type)) delete local.strokeDash;
-      if (type === 'bar') delete local.offset;
-      if (target !== targets[0] && ['line', 'rule', 'tick'].includes(type) && local.fill) { local.color = local.fill; delete local.fill; }
-      next = highlightSingle.call(next, local);
-      if (target !== targets[0] && source) {
-        next = linkSelectionOwner(next, local.id, baseId);
-      }
-      next = next._withHighlightConfig(local.id, { ...next.materializationConfigs.highlights[local.id], groupSelection: baseId });
-    }
+    for (const target of targets) next = highlightGroupMember(next, this, args, baseId, targets[0], target, group);
+    next = next._withHighlightConfig(baseId, { ...next.materializationConfigs.highlights[baseId], groupRequest: request });
     return next._withContext({ currentSelection: baseId });
   }
 );

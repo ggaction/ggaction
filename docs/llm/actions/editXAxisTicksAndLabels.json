@@ -37,7 +37,8 @@
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [
@@ -101,6 +102,11 @@
     "editXAxisTicksAndLabels({ target?, position?, count?, rounding?, values?, ticks?, labels? })"
   ],
   "snippet": "program.editXAxisTicksAndLabels({ position: \"bottom\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editXAxisTicksAndLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, position, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editxaxisticksandlabels"
 }

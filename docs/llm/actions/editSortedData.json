@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,8 +58,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "sortBy",
@@ -69,13 +69,23 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     }
   ],
   "callPatterns": [
-    "editSortedData({ target, sortBy, dependents? })"
+    "editSortedData({ sortBy, target?, dependents? })"
   ],
   "snippet": "program.editSortedData({ target: \"sorted\", sortBy: [{ field: \"value\" }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editSortedData requires target.",
+      "fix": "Call details.use (createSortedData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editSortedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, sortBy)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editsorteddata"
 }

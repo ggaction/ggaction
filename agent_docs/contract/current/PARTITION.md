@@ -14,6 +14,8 @@ Cartesian orientation is horizontal (value along x, depth along y) or vertical (
 
 `padding` defaults to `[0,0]`; a scalar applies to both sibling and depth gaps. Values are nonnegative screen pixels. Cartesian gaps inset each side by half a gap; polar angular gaps use the local band mid-radius and radial gaps use pixels. Oversized gaps yield no ink, never negative geometry. `clip:false` is default. Cells and labels use the hierarchy style owner, including shared structured FillPaint; pattern origins and text bounds are resolved before concrete graphics are written. Labels default to false; enabling `{}` uses total values. `minWidth:0` and `minArcLength:0` are nonnegative pixel thresholds. Cell overrides and label text use exact typed node targets.
 
+Partition-owned field encodings, scale bindings and axis/legend bindings are not applicable. Cell geometry comes from the stored partition layout, so general encode actions (`encodeColor`, `encodeX` and the other channels) and legend actions reject a partition layer as an unknown mark target. Cell and label paint use `cells`/`labels` styles and typed node overrides; emphasis uses the shared selection/highlight actions. Axes, legends and scale-driven marks remain available as separate composed marks and guides.
+
 ## `createPartitionPlot`
 
 - Signature: `createPartitionPlot({ id?, layout?, coordinate?, focus?, rootVisible?, prunedSelection?, orientation?, reverseU?, reverseV?, padding?, innerRadius?, outerRadius?, startAngle?, sweep?, direction?, radiusPolicy?, clip?, cells?, labels? })`.
@@ -22,12 +24,14 @@ Cartesian orientation is horizontal (value along x, depth along y) or vertical (
 
 ### Formal values — `createPartitionPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `orientation`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createPartitionPlot(options?: TargetedOptions<PartitionPlotOptions>): ChartProgram` (Full only).
 - Planned: 없음.
 - Proposed (NOT IMPLEMENTED): No additional options.
 
 ### Value coverage — `createPartitionPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: rectangular/polar intervals, orientation, focus, residual/forest/zero, labels and gaps, exact lineage, codec and primitive equivalence.
 - Evidence: `test/unit/resources/partition-plots.test.js`, `test/charts/partition-layouts/public.test.js`, `test/charts/partition-layouts/png.render.js`, `test/contracts/hierarchy-types.test.js`.
 

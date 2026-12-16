@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ year: 2000, group: "A", value: 10 }),
@@ -26,9 +27,9 @@ function errorBand() {
     .encodeColor({ target: "errorBand", field: "group" });
 }
 
-test("requires explicit color removal before a persistent constant band fill", () => {
+test("a constant band fill replaces a color encoding and persists", () => {
   const before = errorBand();
-  assert.throws(() => before.editErrorBand({ fill: "#7dd3fc" }), /conflicts with a color encoding/);
+  assert.equal(before.editErrorBand({ fill: "#7dd3fc" }).semanticSpec.layers[0].encoding.color, undefined);
   const edited = before.removeEncoding({ channel: "color" }).editErrorBand({
     fill: "#7dd3fc",
     opacity: 0.34,
@@ -77,7 +78,7 @@ test("creates and edits selected optional boundary components", () => {
 
 test("validates boundary selection and appearance atomically", () => {
   const before = errorBand();
-  assert.throws(() => before.editErrorBand({}), /requires at least one/);
+  assert.deepEqual(before.editErrorBand({}).graphicSpec, before.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(() => before.editErrorBandBoundary({ stroke: "red", boundary: "middle" }), /Unsupported/);
   assert.throws(() => before.editErrorBandBoundary({ strokeWidth: -1 }), /strokeWidth/);
   assert.throws(() => before.editErrorBandBoundary({ target: "missing", stroke: "red" }), /Unknown/);
@@ -239,12 +240,12 @@ test("rejects invalid band roles atomically", () => {
     () => before.editErrorBand({ groupBy: "year" }),
     /must differ from the independent position field/
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 test("changes interval extent alongside temporal roles and preserves grouped bounds", () => {
   const before = errorBand();
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const revised = before.editErrorBand({
     x: { field: "year", fieldType: "temporal" },
     statistics: { center: "median", extent: "iqr" }
@@ -262,5 +263,5 @@ test("changes interval extent alongside temporal roles and preserves grouped bou
     statistics: { center: "mean", extent: "ci", level: 0.9 }
   });
   assert.equal(restored.semanticSpec.datasets.at(-1).transform[0].level, 0.9);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });

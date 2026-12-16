@@ -15,10 +15,22 @@ function records(value, label) {
   return value;
 }
 
+// The policy's own refusals name the frame's bookkeeping (its bindings and
+// the scales they read): an action that says one to its caller says it in
+// the caller's words.
+const policyErrors = new WeakSet();
+
 function policyError(frame, reason, owners) {
-  return annotateError(new Error(`Cartesian frame "${frame.id}" ${reason}: ${owners.join(", ")}.`), {
+  const error = annotateError(new Error(`Cartesian frame "${frame.id}" ${reason}: ${owners.join(", ")}.`), {
     code: "invalid-value", resourceId: frame.id, candidates: owners
   });
+  policyErrors.add(error);
+  return error;
+}
+
+/** Whether `error` is a frame policy refusal, written in the frame's own bookkeeping. */
+export function isFramePolicyError(error) {
+  return policyErrors.has(error);
 }
 
 function inspectFrame(frame) {

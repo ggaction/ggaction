@@ -23,7 +23,8 @@
     "owns": [],
     "idOptions": [
       "target",
-      "data"
+      "data",
+      "coordinate"
     ]
   },
   "authoringRoles": [
@@ -31,16 +32,9 @@
     "H3"
   ],
   "wraps": [
-    "editSemantic",
-    "editXAxisTicks",
-    "editXAxisLabels",
-    "editXAxisTitle",
-    "editYAxisTicks",
-    "editYAxisLabels",
-    "editYAxisTitle",
-    "encodeStroke",
-    "encodeStrokeWidth",
-    "editGraphics"
+    "removeMark",
+    "removeScale",
+    "createGradientPlot"
   ],
   "editableVia": [
     "editGradientPlot"
@@ -64,6 +58,10 @@
     {
       "input": "data",
       "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "coordinate",
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -75,6 +73,11 @@
     "allowsEmpty": false
   },
   "options": [
+    {
+      "name": "color",
+      "required": false,
+      "type": "false | { value: string; } | BasicColorChannel | undefined"
+    },
     {
       "name": "target",
       "required": false,
@@ -88,12 +91,12 @@
     {
       "name": "x",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "density",
@@ -114,12 +117,27 @@
       "name": "center",
       "required": false,
       "type": "false | GradientPlotCenterOptions | undefined"
+    },
+    {
+      "name": "coordinate",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "guides",
+      "required": false,
+      "type": "false | GradientPlotGuideOptions | undefined"
     }
   ],
   "callPatterns": [
-    "editGradientPlot({ target?, data?, x?, y?, density?, width?, gradient?, center? })"
+    "editGradientPlot({ target?, data?, coordinate?, color?, x?, y?, density?, width? })"
   ],
   "snippet": "program.editGradientPlot({ data: \"data-1\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editGradientPlot requires a gradient plot.",
+      "fix": "Call details.use (createGradientPlot)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editgradientplot"
 }

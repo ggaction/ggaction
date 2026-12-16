@@ -7,6 +7,7 @@ import { getMarkItems } from "../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { resolveStoredSelection } from "../../src/materialization/selection/state.js";
 import { projectSelectionKeys, normalizeSelectionProjection, selectionProjectionBudget } from "../../src/grammar/selectionProjection.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 
 const fieldProjection = { type: "fields", sourceFields: ["group"], targetFields: ["group"] };
 const rowProjection = { type: "rows", sourceData: "rows", targetData: "rows" };
@@ -127,7 +128,7 @@ test("projection options, own-data and cumulative work are bounded before commit
   let reads=0;const fields={};Object.defineProperty(fields,"group",{enumerable:true,get(){reads++;return 1;}});
   assert.throws(()=>projectSelectionKeys({sourceItems:[item("s",fields)],sourceKeys:[],targetItems:[],projection:fieldProjection}));assert.equal(reads,0);
   const spend=selectionProjectionBudget();spend(9_999_999);assert.throws(()=>projectSelectionKeys({sourceItems:[item("s",{group:1})],sourceKeys:[],targetItems:[],projection:fieldProjection},spend),/work/);
-  const before=JSON.stringify(fieldProjection);projectSelectionKeys({sourceItems:[item("s",{group:1})],sourceKeys:["s"],targetItems:[item("t",{group:1})],projection:fieldProjection});assert.equal(JSON.stringify(fieldProjection),before);
+  const before=JSON.stringify(fieldProjection);projectSelectionKeys({sourceItems:[item("s",{group:1})],sourceKeys:["s"],targetItems:[item("t",{group:1})],projection:fieldProjection});assertStateUnchanged(fieldProjection, before);
 });
 
 test("lineage projections retain aggregate membership and require original rather than derived identity",()=>{

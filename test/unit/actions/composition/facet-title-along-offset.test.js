@@ -71,9 +71,32 @@ test("unit title resolution stays unchanged and invalid facet offsets fail atomi
   for (const alongOffset of [NaN, Infinity, -Infinity, "7"]) {
     assert.throws(() => facet.editTitle({ alongOffset }), /finite number/);
   }
-  for (const alongOffset of [-10000, 10000]) assert.throws(() => facet.editTitle({ alongOffset }), /outside the Canvas/);
-  assert.throws(() => unit().facet({ field: "group" }).createTitle({ text: "Long title ".repeat(100) }), /outside the Canvas/);
-  assert.throws(() => facet.editTitle({ subtitle: "Long subtitle ".repeat(100) }), /outside the Canvas/);
+  assert.equal(serializeProgram(facet), saved);
+});
+
+test("a facet title moved or widened past the facet is held by a Canvas that grows on that side", async () => {
+  const { resolveConcreteGraphicBounds: bounds } = await import("../../../../src/grammar/schemas/graphicBounds.js");
+  const facet = unit().facet({ field: "group" }).createTitle(options), saved = serializeProgram(facet);
+  const canvas = program => program.graphicSpec.objects.canvas.properties;
+  const inside = program => ["chartTitle", "chartSubtitle"].filter(id => program.graphicSpec.objects[id] !== undefined).every(id => {
+    const ink = bounds(program.graphicSpec, id, program.materializationConfigs.textMetrics), { width, height } = canvas(program);
+    return ink.left >= -1e-6 && ink.top >= -1e-6 && ink.right <= width + 1e-6 && ink.bottom <= height + 1e-6;
+  });
+  for (const alongOffset of [-1000, 1000]) {
+    const moved = facet.editTitle({ alongOffset });
+    assert.ok(inside(moved), `alongOffset ${alongOffset}`);
+    assert.ok(canvas(moved).width > canvas(facet).width);
+    assert.equal(canvas(moved).height, canvas(facet).height, "only the side the title passes grows");
+    assert.deepEqual(moved.editTitle({ alongOffset: 0 }).graphicSpec, facet.graphicSpec, "the Canvas returns once the title fits");
+  }
+  // A title with no width of its own wraps to the facet; one told to stay wider than the facet widens the Canvas.
+  const long = unit().facet({ field: "group" }).createTitle({ text: "Long title ".repeat(100) });
+  assert.ok(properties(long, "chartTitle").length > 1);
+  assert.equal(canvas(long).width, canvas(unit().facet({ field: "group" })).width);
+  assert.ok(properties(facet.editTitle({ subtitle: "Long subtitle ".repeat(100) }), "chartSubtitle").length > 2);
+  const wide = unit().facet({ field: "group" }).createTitle({ text: "Long title ".repeat(20), maxWidth: 100000 });
+  assert.equal(properties(wide, "chartTitle").length, 1);
+  assert.ok(inside(wide) && canvas(wide).width > canvas(facet).width);
   assert.equal(serializeProgram(facet), saved);
 });
 

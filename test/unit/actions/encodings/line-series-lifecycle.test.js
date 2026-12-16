@@ -300,7 +300,7 @@ test("validates line series encoding options and ranges", () => {
   );
   assert.throws(
     () => createMeanLine().encodeStrokeDash({ field: "missing" }),
-    /nominal value/
+    /is not a column of the data/
   );
   assert.throws(
     () => chart()

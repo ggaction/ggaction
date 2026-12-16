@@ -49,7 +49,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "extent",
@@ -67,13 +67,14 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "maxBins",
@@ -123,7 +124,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
@@ -137,9 +138,18 @@
     }
   ],
   "callPatterns": [
-    "editBinData({ target, dependents?, maxBins?, step?, boundaries?, field?, extent?, nice? })"
+    "editBinData({ target?, dependents?, maxBins?, step?, boundaries?, field?, extent?, nice? })"
   ],
   "snippet": "program.editBinData({ target: \"bins\", maxBins: 12 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editBinData requires target.",
+      "fix": "Call details.use (createBinData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editBinData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, field, maxBins, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editbindata"
 }

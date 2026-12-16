@@ -85,6 +85,15 @@
     "createGeoLODData({ id, levels, target?, zoom? })"
   ],
   "snippet": "program.createGeoLODData({ id: \"regions\", levels: [{ id: \"county\", geometry: \"geometry\" }], zoom: 4 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Geographic level resource id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGeoLODData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, levels, zoom)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#creategeoloddata"
 }

@@ -5,6 +5,8 @@ title: Summaries, Bins, and Data Shaping
 
 # Summaries, Bins, and Data Shaping
 
+Summarize rows by group (counts, sums, means), bin values, and reshape tables between wide and long form.
+
 {% include chart-example.html id="histogram" lead=true %}
 
 [Family overview](./source-and-derived.md) · [Exact action lookup](./../../reference/actions.md)
@@ -17,7 +19,7 @@ Create reusable aggregate rows without tying the calculation to a chart type:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `source: "sales"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: "sales"`.
 
 <!-- snippet-context:end -->
 
@@ -49,6 +51,19 @@ remain independent; a large summary does not increase those capacities.
 An ungrouped empty input produces one aggregate row, so a row count is `0`.
 A grouped empty input produces no observed groups. The action does not synthesize
 unobserved categorical combinations.
+
+A group can lack a statistic: a standard deviation or a confidence bound of one
+value is undefined. By default the group keeps its row and the output field is
+left without a value, which a table shows as blank. `empty` says otherwise:
+`"null"` writes an explicit `null`, `"identity"` writes `0` for a sum, and
+`"omit"` leaves the group out of the result, so a mark that needs a number in
+every row (a point, a line, an area) draws the groups the statistic defines.
+With `empty: "omit"`, a statistic no group defines is rejected with reason
+`statistic-undefined`. `editSummaryData({ target, empty: "omit" })` sets the
+same policy on an existing summary; a mark that cannot read a summary because
+of such rows is refused with that call in `use`. The summaries a plot makes for
+itself (`createAreaPlot`, `createRadarPlot` and `createHeatmap` with
+`{ field, aggregate }`, a summarized plot redrawn as points) omit those groups.
 
 Set `weight` to `{ field, kind: "frequency" | "reliability" }` for weighted
 count, sum, mean, variance, standard deviation, standard error, median, q1/q3,
@@ -104,7 +119,7 @@ labels, or several charts:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `source: "people"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: "people"`.
 
 <!-- snippet-context:end -->
 
@@ -143,7 +158,7 @@ column per category. For the exact contract, see
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** The complete snippet imports chart and declares its input rows.
+> **Runnable complete example.** The complete snippet imports chart and declares its input rows.
 
 <!-- snippet-context:end -->
 
@@ -186,8 +201,8 @@ declared output columns. At most 64 columns and 10,000 output groups are allowed
 Source revisions preserve the stored columns and reject new categories until
 you explicitly edit the columns. Edits retain omitted options and replace a
 provided columns array. Renaming an alias for the same typed category updates
-direct visual consumers. Use `dependents: "recompute"` to update downstream
-datasets. Facets recompute their partition; repeat does not accept pivot data.
+direct visual consumers. Downstream datasets are recomputed unless you pass
+`dependents: "reject"`. Facets recompute their partition; repeat does not accept pivot data.
 Basic does not expose pivot creation or editing.
 
 ## `createFoldData({ id, source?, fields, as? })` {#createfolddata-id-source-fields-as}
@@ -196,7 +211,7 @@ Turn selected fields in a wide dataset into reusable key/value rows:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `source: "fruitWide"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: "fruitWide"`.
 
 <!-- snippet-context:end -->
 
@@ -230,7 +245,7 @@ Materialize stack geometry once and reuse it across ranged marks and labels:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `source: "sales"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: "sales"`.
 
 <!-- snippet-context:end -->
 
@@ -264,7 +279,7 @@ arrays pad with `null`; this is not a Cartesian product. Raw ancestor records re
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -295,7 +310,7 @@ Default aliases replace the selected arrays only in derived records, preserving 
 ancestor. Aliases cannot overwrite an unrelated source column. Output is limited to 10,000
 rows; invalid input and overflow leave the earlier program unchanged.
 
-The Full entry point supports `editFlattenData({target, fields?, as?, dependents?})` and the
+The Full entry point supports `editFlattenData({target?, fields?, as?, dependents?})` and the
 same normalized `flatten` definition through `editDerivedData`. See
 [data revisions](./revisions-and-removal.md#editing-derived-data) for atomic dependent replay.
 
@@ -307,7 +322,7 @@ Keep two tables separate and copy selected reference fields using a typed key:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `data: "people"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `data: "people"`.
 
 <!-- snippet-context:end -->
 
@@ -346,7 +361,7 @@ Lookup work is bounded by `reference rows + primary rows × (selected fields + 1
 10,000,000 operations, with the existing input-data limits. Invalid options, fields, keys,
 aliases or excessive work leave the earlier program unchanged.
 
-In Full, use `editLookupData({ target, field?, lookup?, dependents? })`. A supplied `lookup`
-replaces the whole object. Revisions of either table update dependent charts; use
-`dependents: "recompute"` for downstream derived data. Generic `editDerivedData` accepts
+In Full, use `editLookupData({ target?, field?, lookup?, dependents? })`. A supplied `lookup`
+replaces the whole object. Revisions of either table update dependent charts, and
+downstream derived data is recomputed unless you pass `dependents: "reject"`. Generic `editDerivedData` accepts
 the same complete normalized lookup definition. See [data revisions](./revisions-and-removal.md#editing-derived-data).

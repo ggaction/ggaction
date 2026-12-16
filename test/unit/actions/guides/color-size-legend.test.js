@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
+import { assertStateUnchanged } from "../../../support/program-state.js";
 function source(){return chart().createCanvas({width:1000,height:800,margin:250})
  .createData({values:[{x:0,y:0,v:0,w:0},{x:1,y:1,v:10,w:10}]})
  .createPointMark({id:'p'}).encodeX({field:'x'}).encodeY({field:'y'})
@@ -56,7 +57,7 @@ test('invalid mappings, sample policies, mapped style overrides and snapshots re
  assert.throws(()=>p.editColorScale({domain:[0,20]}),/identical/);
  assert.throws(()=>p.editPointMark({shape:'square'}),/circle point/);
  assert.throws(()=>seed.encodeSize({field:'w'}).createLegend({combine:'color-size'}),/same quantitative/);
- assert.equal(JSON.stringify(p),before);
+ assertStateUnchanged(p, before);
  for(const patch of [{colorScale:'size'},{domain:[0,20]},{combine:'size-shape'},{symbol:{type:'point',radius:4,strokeWidth:0,opacity:1}},{sampling:{mode:'values',count:5,values:[0,11]}}]){
   const cfg=structuredClone(p.materializationConfigs);Object.assign(cfg.guides.legend.colorSize,patch);assert.throws(()=>serializeProgram(p._clone({materializationConfigs:cfg})));
  }
@@ -104,5 +105,15 @@ test('guide facade reuse is idempotent while direct duplicate creation rejects',
  const plan=planFacadeLegend(p,p.semanticSpec.layers[0],{target:'p',combine:'color-size',values:[0,5,10]});
  assert.deepEqual(plan.steps,[]);
  assert.throws(()=>planFacadeLegend(p,p.semanticSpec.layers[0],{target:'p',combine:'color-size',values:[0,10]}),/different exact samples/);
- assert.throws(()=>p.createLegend({combine:'color-size'}),/already has a legend/);
+ // A create of the legend the mark has revises it; saying nothing new leaves it as it is.
+ assert.deepEqual(p.createLegend({combine:'color-size'}).graphicSpec,p.graphicSpec);
+ assert.deepEqual(p.createLegend({combine:'color-size',title:'Both'}).graphicSpec,p.editLegend({title:'Both'}).graphicSpec);
+});
+test('combining color and size beside a legend the mark already has keeps that legend as it was',()=>{
+ const seed=source().encodeOpacity({target:'p',field:'w'}).createLegend({target:'p',channels:['opacity']});
+ const p=seed.createLegend({target:'p',combine:'color-size',values:[0,5,10]});
+ assert.deepEqual(Object.keys(p.guideConfigs.legend),['opacity','colorSize']);
+ assert.deepEqual(p.guideConfigs.legend.opacity,seed.guideConfigs.legend.opacity);
+ assert.deepEqual(p.graphicSpec.objects.opacityLegendLabels.items.map(i=>i.properties.text),seed.graphicSpec.objects.opacityLegendLabels.items.map(i=>i.properties.text));
+ assert.deepEqual(samples(p).map(i=>i.properties.radius),[1,Math.sqrt(5),3]);
 });

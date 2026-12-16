@@ -140,6 +140,11 @@
       "type": "BlendMode | undefined"
     },
     {
+      "name": "capacity",
+      "required": false,
+      "type": "GeoMarkCapacity | undefined"
+    },
+    {
       "name": "id",
       "required": false,
       "type": "string | undefined"
@@ -174,6 +179,15 @@
     "createGeoShapeMark({ id?, coordinate?, target?, radiusPx?, fill?, stroke?, strokeWidth?, opacity? })"
   ],
   "snippet": "program.createGeoShapeMark({ id: \"regions\", geometry: \"geometry\", coordinate: \"main\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit Geo coordinate is required unless one exists.",
+      "fix": "Call details.use (createCoordinate)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGeoShapeMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, coordinate, capacity, geometry, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#creategeoshapemark"
 }

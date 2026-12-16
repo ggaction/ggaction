@@ -97,7 +97,7 @@
     {
       "name": "field",
       "required": false,
-      "type": "string"
+      "type": "string | undefined"
     },
     {
       "name": "datum",
@@ -124,6 +124,15 @@
     "encodeR({ target?, coordinate?, scale?, conditions?, otherwise?, fieldType?, field?, datum? })"
   ],
   "snippet": "program.encodeR({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": position mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createPointMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeR option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (field, datum, target, fieldType, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encoder"
 }

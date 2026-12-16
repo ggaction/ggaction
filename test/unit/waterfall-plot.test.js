@@ -10,6 +10,8 @@ import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGrap
 import { decodeValue, encodeValue } from "../../src/persistence/codec.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { exportAccessibleData } from "../../src/accessibility.js";
+import { hasAction } from "../../src/core/programActions.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 const rows = [{ id: 1, x: "A", v: 5, r: "delta", group: "first" }, { id: "1", x: "B", v: -2, r: "delta", group: "second" }, { id: "sum", x: "C", r: "subtotal", group: "first" }, { id: "more", x: "D", v: 4, r: "delta", group: "second" }, { id: "total", x: "E", r: "total", group: "first" }];
 const base = () => chart().createCanvas({ width: 500, height: 320, margin: 40 }).createData({ id: "d", values: rows, keyField: "id" });
 const options = { id: "steps", x: "x", value: "v", role: "r", width: { pixels: 48 }, yScale: { domain: [0, 10] }, guides: false };
@@ -17,7 +19,7 @@ const build = patch => base().createWaterfallPlot({ ...options, ...patch });
 const items = p => getMarkItems(p, { target: "steps" });
 const graphics = p => p.graphicSpec.objects.steps.items;
 test("Waterfall exposes ordered stage roles, literal geometry and unique typed row identities", () => {
-  const p = build(); assert.equal(basic().createWaterfallPlot, undefined);
+  const p = build(); assert.equal(hasAction(basic(), "createWaterfallPlot"), false);
   assert.deepEqual(items(p).map(item => [item.channels.role, item.channels.start, item.channels.end]), [["delta",0,5],["delta",5,3],["subtotal",0,3],["delta",3,7],["total",0,7]]);
   assert.deepEqual(graphics(p).filter(item => item.type === "rect").map(({properties:p}) => [p.x,p.y,p.width,p.height]), [[58,160,48,120],[142,160,48,48],[226,208,48,72],[310,112,48,96],[394,112,48,168]]);
   assert.equal(new Set(items(p).map(item => item.key)).size, 5); assert.equal(inspectProgram(p).views[0].logicalDataItems, 5);
@@ -76,7 +78,7 @@ test("Waterfall rejects malformed complete candidates before the first state-cha
  const calls=[];class Capturing extends ChartProgram {editSemantic(a){calls.push(a);return super.editSemantic(a);} createGraphics(a){calls.push(a);return super.createGraphics(a);}createScale(a){calls.push(a);return super.createScale(a);}}
  const p=new Capturing({...base()});
  for(const patch of [{role:null},{value:"absent"},{role:"absent"},{width:{pixels:-1}},{x:{field:"x",fieldType:"quantitative"}},{connectors:true},{labels:{content:"unknown"}},{guides:{axes:{y:{scale:"wrong"}}}}]){calls.length=0;assert.throws(()=>p.createWaterfallPlot({...options,...patch}));assert.deepEqual(calls,[]);}
- assert.throws(()=>build().editWaterfallPlot({}),/nonempty/);
+ { const built = build(); assert.deepEqual(built.editWaterfallPlot({}).graphicSpec, built.graphicSpec, "an edit that states nothing changes nothing"); }
 });
 test("Waterfall empty and stale materializations are explicit and stored roles are revalidated", async () => {
  const {waterfallSelectionPolicy:policy}=await import("../../src/materialization/selection/policies/waterfall.js");const p=build(),layer=p.semanticSpec.layers[0];
@@ -133,13 +135,13 @@ test("Waterfall admits a shared Y resource and rejects independent cumulative sc
   writes.length = 0;
   assert.throws(() => source.createWaterfallPlot(options), /requires one Y scale/);
   assert.equal(writes.length, 0);
-  assert.equal(JSON.stringify(source.semanticSpec), before);
+  assertStateUnchanged(source.semanticSpec, before);
   const shared = source.createWaterfallPlot({ ...options, yScale: { id: "sharedY" } });
   assert.equal(shared.semanticSpec.layers.find(layer => layer.id === "contributions").encoding.y.scale, "sharedY");
   writes.length = 0;
   assert.throws(() => shared.editWaterfallPlot({ target: "contributions", yScale: { id: "independent" } }), /requires one Y scale/);
   assert.equal(writes.length, 0);
-  assert.equal(JSON.stringify(source.semanticSpec), before);
+  assertStateUnchanged(source.semanticSpec, before);
 });
 
 test("Waterfall rejects log position before any state-changing child and preserves zero-origin geometry", () => {

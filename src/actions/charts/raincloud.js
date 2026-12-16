@@ -1,5 +1,7 @@
+import { advisedError, annotateError } from "../../core/diagnostics.js";
+import { framePositionScaleId } from "../encodings/position/frameScale.js";
 import { assertFacadeBindingFrame } from "./frame.js";
-import { previewMarkRemovalFrame } from "../marks/remove.js";
+import { plotKindEditor, registerPlotAdmission } from "./plots.js";
 import { prepareFacadeMissingData } from './missing.js';
 import { action } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -7,9 +9,6 @@ import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
-import { findSemanticScale } from "../../selectors/scales.js";
-import { resolveColorScaleDefinition } from "../scales/definitions.js";
-import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
 import { resolveViolinRoles } from "../violinPlots/create.js";
 import {
   applyFacadeGuides,
@@ -24,9 +23,11 @@ const CREATE_OPTIONS = Object.freeze([
   "id", "data", "coordinate", "category", "value", "orientation", "side",
   "density", "summary", "points", "color", "guides", "missing"
 ]);
+// The editor takes every option its create action takes but the id: editPlot
+// under the plot's own name.
 const EDIT_OPTIONS = Object.freeze([
-  "target", "data", "category", "value", "orientation", "side", "density",
-  "summary", "points", "color", "missing"
+  "target", "data", "coordinate", "category", "value", "orientation", "side", "density",
+  "summary", "points", "color", "guides", "missing"
 ]);
 const DENSITY_OPTIONS = Object.freeze([
   "bandwidth", "extent", "steps", "kernel", "normalization", "width", "area"
@@ -322,30 +323,17 @@ function buildRaincloud(program, config) {
   if (ownerId === undefined) throw new Error("Raincloud requires at least one enabled component.");
   const guideTarget = [config.childIds.points, config.childIds.cloud, config.childIds.summary]
     .find(id => findLayer(next, id) !== undefined);
-  next = applyFacadeGuides(next, config.guides, guideTarget, config.guides);
   const ownedChildIds = [config.childIds.cloud, config.childIds.summary, config.childIds.points]
     .filter(id => findLayer(next, id) !== undefined);
-  return next._withMarkConfig(ownerId, {
+  // The parts are the raincloud's before its guides are drawn: the guides a
+  // raincloud draws unasked are a distribution plot's (a grid along its
+  // values, as a box or violin draws), not those of its points alone.
+  next = next._withMarkConfig(ownerId, {
     ...next.markConfigs[ownerId],
     raincloudPlot: { ...original, ownedData: prepared.ownedData, ownerId, ownedChildIds, materialized: true }
-  })._withContext({ currentMark: ownerId, currentData: config.source });
-}
-
-function alignExistingRoleScales(program, config) {
-  let next = program;
-  for (const encoding of [config.category, config.value, config.color]) {
-    const scale = encoding?.scale;
-    if (!isPlainObject(scale) || findSemanticScale(next, scale.id) === undefined) continue;
-    // Rebuilding removes the owned consumers first. Normalize the known color
-    // role before editing its retained resource, so palette does not depend on
-    // a temporarily absent consumer to infer that role.
-    const definition = encoding === config.color ? resolveColorScaleDefinition(next, scale) : scale;
-    const patch = Object.fromEntries(Object.entries(definition).filter(
-      ([property, value]) => property !== "id" && value !== undefined
-    ));
-    if (Object.keys(patch).length > 0) next = next.editScale({ id: scale.id, ...patch });
-  }
-  return next;
+  });
+  next = applyFacadeGuides(next, config.guides, guideTarget, config.guides);
+  return next._withContext({ currentMark: ownerId, currentData: config.source });
 }
 
 function normalizeCreate(program, args, operation) {
@@ -357,7 +345,9 @@ function normalizeCreate(program, args, operation) {
   const dataset = findDataset(program, source);
   const orientation = normalizeOrientation(args.orientation);
   if (args.category === undefined || args.value === undefined) {
-    throw new Error(`${operation} requires category and value.`);
+    throw annotateError(new Error(`${operation} requires category and value.`),
+      { code: "invalid-option", reason: "role-missing", optionPath: args.category === undefined ? "category" : "value",
+        candidates: ["category", "value"].filter(role => args[role] === undefined) });
   }
   const raw = orientation === "vertical"
     ? resolveViolinRoles(dataset, args.category, args.value, operation)
@@ -365,13 +355,16 @@ function normalizeCreate(program, args, operation) {
   if (raw.orientation !== orientation) {
     throw new Error(`${operation} category and value do not match orientation ${orientation}.`);
   }
+  const [categoryChannel, valueChannel] = orientation === "vertical" ? ["x", "y"] : ["y", "x"];
+  const own = (channel, name) => framePositionScaleId(program, { coordinate: args.coordinate, channel, own: `${id}${name}`,
+    fieldType: name === "Category" ? "nominal" : "quantitative" });
   const category = roleScale(
     raw.category,
-    `${id}Category`,
+    own(categoryChannel, "Category"),
     `${operation} category`,
     { type: "band" }
   );
-  const value = roleScale(raw.value, `${id}Value`, `${operation} value`);
+  const value = roleScale(raw.value, own(valueChannel, "Value"), `${operation} value`);
   const density = normalizeDensity(args.density);
   const summary = normalizeSummary(args.summary);
   const points = normalizePoints(args.points);
@@ -381,7 +374,7 @@ function normalizeCreate(program, args, operation) {
   return {
     id,
     source,
-    missing: args.missing ?? "error",
+    ...(args.missing === undefined ? {} : { missing: args.missing }),
     ...(args.coordinate === undefined ? {} : { coordinate: args.coordinate }),
     category,
     value,
@@ -407,13 +400,22 @@ function raincloudOwner(program, requested) {
   if (requested !== undefined) {
     const target = validateUserId(requested, "Raincloud target");
     const owner = owners.find(id => id === target || program.markConfigs[id].raincloudPlot.id === target);
-    if (owner === undefined) throw new Error(`Unknown Raincloud plot "${target}".`);
+    if (owner === undefined) {
+      throw annotateError(new Error(`Unknown Raincloud plot "${target}".`),
+        { code: "missing-resource", reason: "missing-resource", optionPath: "target", resourceId: target,
+          candidates: owners.map(id => program.markConfigs[id].raincloudPlot.id ?? id) });
+    }
     return owner;
   }
   if (owners.includes(program.context.currentMark)) return program.context.currentMark;
   if (owners.length === 1) return owners[0];
-  if (owners.length === 0) throw new Error("editRaincloudPlot requires a Raincloud plot.");
-  throw new Error("editRaincloudPlot target is ambiguous; provide target.");
+  if (owners.length === 0) {
+    throw annotateError(advisedError("editRaincloudPlot requires a Raincloud plot.", " Make one with createRaincloudPlot."),
+      { code: "missing-resource", reason: "missing-resource", candidates: [], use: "createRaincloudPlot" });
+  }
+  throw annotateError(new Error("editRaincloudPlot target is ambiguous; provide target."),
+    { code: "ambiguous-resource", reason: "ambiguous-target", optionPath: "target",
+      candidates: owners.map(id => program.markConfigs[id].raincloudPlot.id ?? id) });
 }
 
 export const createRaincloudPlot = /* @__PURE__ */ action(
@@ -425,56 +427,40 @@ export const createRaincloudPlot = /* @__PURE__ */ action(
   }
 );
 
-export const editRaincloudPlot = /* @__PURE__ */ action(
-  { op: "editRaincloudPlot", description: "Revise one Raincloud plot's shared source and statistical roles." },
-  function (args = {}) {
-    const operation = "editRaincloudPlot";
-    validateFacadeOptions(args, EDIT_OPTIONS, operation);
-    if (!EDIT_OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
-      throw new Error(`${operation} requires at least one Raincloud option.`);
-    }
-    const ownerId = raincloudOwner(this, args.target);
-    const current = this.markConfigs[ownerId].raincloudPlot;
+// A revision is admitted against the frame its rebuild will meet, as the
+// create action admits its request (registered with revisePlot).
+registerPlotAdmission("createRaincloudPlot", (frame, options, operation) => {
+  assertRaincloudFrame(frame, normalizeCreate(frame, options, operation));
+});
+
+// editRaincloudPlot is editPlot under the raincloud's name. Its own spellings
+// are read into the create action's options, each stated whole: a density,
+// summary or points change is merged into the part it revises, and a colour
+// that followed the category follows the new one.
+export const editRaincloudPlot = /* @__PURE__ */ plotKindEditor({
+  op: "editRaincloudPlot",
+  description: "Revise one Raincloud plot's shared source and statistical roles.",
+  owner: (program, target) => findLayer(program, raincloudOwner(program, target)),
+  whole: true,
+  restate: (program, args, layer) => {
+    validateFacadeOptions(args, EDIT_OPTIONS.filter(key => key !== "target"), "editRaincloudPlot");
+    const current = program.markConfigs[layer.id].raincloudPlot;
     const category = Object.hasOwn(args, "category") ? args.category : current.category;
     const color = Object.hasOwn(args, "color") ? args.color
       : Object.hasOwn(args, "category") && current.color?.field === current.category.field
         ? { ...current.color, field: normalizeEncoding(category, "Raincloud category").field }
         : current.color;
-    const candidateArgs = {
-      id: current.id,
-      data: Object.hasOwn(args, "data") ? args.data : current.source,
-      missing: args.missing ?? current.missing,
-      ...(current.coordinate === undefined ? {} : { coordinate: current.coordinate }),
+    const candidate = {
       category,
       value: Object.hasOwn(args, "value") ? args.value : current.value,
-      orientation: args.orientation ?? current.orientation,
-      side: args.side ?? current.side,
-      density: Object.hasOwn(args, "density")
-        ? normalizeDensity(args.density, current.density)
-        : current.density,
-      summary: Object.hasOwn(args, "summary")
-        ? normalizeSummary(args.summary, current.summary)
-        : current.summary,
-      points: Object.hasOwn(args, "points")
-        ? normalizePoints(args.points, current.points)
-        : current.points,
-      color,
-      guides: current.guides
+      density: Object.hasOwn(args, "density") ? normalizeDensity(args.density, current.density) : current.density,
+      summary: Object.hasOwn(args, "summary") ? normalizeSummary(args.summary, current.summary) : current.summary,
+      points: Object.hasOwn(args, "points") ? normalizePoints(args.points, current.points) : current.points,
+      color
     };
-    const axes = { fromAxis: current.orientation === "vertical" ? "y" : "x",
-      toAxis: candidateArgs.orientation === "vertical" ? "y" : "x" };
-    const frameView = previewMarkRemovalFrame(this, ownerId);
-    assertRaincloudFrame(frameView, normalizeCreate(frameView, candidateArgs, operation));
-    const retained = retainStatisticalDependents(this, ownerId);
-    const withoutCurrent = retained.program.removeMark({ target: ownerId });
-    const revised = normalizeCreate(withoutCurrent, candidateArgs, operation);
-    const rebuilt = buildRaincloud(alignExistingRoleScales(withoutCurrent, revised), {
-      ...revised,
-      ...(!Object.hasOwn(args, "data") && current.sourceFilter !== undefined
-        ? { sourceFilter: current.sourceFilter } : {})
-    });
-    return restoreStatisticalDependents(rebuilt, retained.references, {
-      ...axes, fallbackSource: raincloudOwner(rebuilt, current.id)
-    });
+    const stated = {};
+    for (const key of Object.keys(args)) stated[key] = Object.hasOwn(candidate, key) ? candidate[key] : args[key];
+    if (!Object.hasOwn(args, "color") && candidate.color !== current.color) stated.color = candidate.color;
+    return stated;
   }
-);
+});

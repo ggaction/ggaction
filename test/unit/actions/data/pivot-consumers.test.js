@@ -5,6 +5,7 @@ import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createTransitionScene } from "../../../../src/scene.js";
 import { resolveMarkItems } from "../../../../src/materialization/selection/policies/index.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const values = [{ panel: "P", group: "A", key: "x", value: 1 }, { panel: "P", group: "A", key: "x", value: 2 },
   { panel: "Q", group: "B", key: "x", value: 7 }, { panel: "Q", group: "C", key: "x", value: 4 }];
@@ -49,9 +50,9 @@ test("pivot item selections retain actual input membership through edits and com
 });
 
 test("pivot ordinary marks feed Canvas and SVG without renderer-side computation", () => {
-  const p = make(), before = JSON.stringify(p);
+  const p = make(), before = stateSnapshot(p);
   render(p, createMockCanvasContext());
   assert.match(renderToSVG(p), /<svg/);
   assert.equal(p.graphicSpec.objects.points.items.length, 3);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });

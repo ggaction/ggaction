@@ -2,16 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const rows=[{x:1,y:2,g:'A'},{x:2,y:4,g:'B'},{x:3,y:6,g:'A'}];
 const base=()=>chart().createCanvas({plot:{width:314,height:314},margin:170}).createData({id:'rows',values:rows})
  .createScatterPlot({id:'plot',data:'rows',x:'x',y:'y',color:'g'}).createMarkLabels({id:'labels',source:'plot',field:'g'});
 const texts=p=>p.graphicSpec.objects.labels.items.map(i=>i.properties.text);
 test('semantic overrides preserve values, position, multiline geometry and replay',()=>{
- const p=base(), snapshot=JSON.stringify(p), override={match:{fields:{g:'A'},channels:{x:3}},occurrence:0,text:'Third\n\nitem'};
+ const p=base(), snapshot=stateSnapshot(p), override={match:{fields:{g:'A'},channels:{x:3}},occurrence:0,text:'Third\n\nitem'};
  const n=p.editTextMark({target:'labels',textOverrides:[override]});
  assert.deepEqual(texts(n),['A','B','Third\n\nitem']);
  assert.deepEqual(n.semanticSpec,p.semanticSpec);assert.deepEqual(n.resolvedScales,p.resolvedScales);
- assert.equal(JSON.stringify(p),snapshot);assert.equal(n.graphicSpec.objects.labels.items[2].properties.lines.length,3);
+ assertStateUnchanged(p, snapshot);assert.equal(n.graphicSpec.objects.labels.items[2].properties.lines.length,3);
  assert.deepEqual(texts(n.editCanvas({plot:{width:340,height:314}})),texts(n));
  assert.deepEqual(texts(deserializeProgram(serializeProgram(n))),texts(n));
  assert.deepEqual(texts(n.editTextMark({target:'labels',fontSize:15})),texts(n));

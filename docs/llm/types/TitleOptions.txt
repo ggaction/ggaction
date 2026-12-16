@@ -4,10 +4,10 @@ export interface TitleOptions {
   /** Multiline subtitle with at least one non-empty hard line. */
   subtitle?: string;
   position?: "top" | "bottom" | "left" | "right";
-  align?: "left" | "center" | "right";
-  offset?: number;
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
+  offset?: number | GuideOffsetReset;
   /** Signed logical-pixel shift along the selected edge; defaults to zero. */
-  alongOffset?: number;
+  alongOffset?: number | GuideOffsetReset;
   gap?: number;
   maxWidth?: number;
   /** Both modes keep grapheme clusters intact; hard breaks preserve line spacing. */

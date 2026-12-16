@@ -4,4 +4,8 @@ export interface SourceSchemaField {
   storageType: Exclude<DatasetStorageType, "unknown" | "mixed">;
   nullable?: boolean;
   optional?: boolean;
+  /** How the field is shown: axis and legend titles and tooltips read it where nothing is authored. */
+  title?: string;
+  /** How its values are shown ("$,.0f", ".1%", "%Y-%m-%d"): "auto" axis, legend and tooltip labels read it. */
+  format?: string;
 }

@@ -1,4 +1,5 @@
 import { applyFacadeGuides } from "../charts/shared.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { fulfillGradientPlotLegend } from "./components.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -184,9 +185,9 @@ export const materializeGradientPlot = /* @__PURE__ */ action(
     if (x?.field === undefined || y?.field === undefined) return this;
     const orientation = resolveGradientOrientation(x, y);
     if (orientation === undefined) {
-      throw new Error(
+      throw annotateError(new Error(
         "createGradientPlot requires one categorical axis and one quantitative axis."
-      );
+      ), { code: "invalid-value", candidates: ["x", "y"] });
     }
     const category = orientation === "vertical" ? x : y;
     const measure = orientation === "vertical" ? y : x;
@@ -215,7 +216,7 @@ export const materializeGradientPlot = /* @__PURE__ */ action(
           categoryType: category.fieldType,
           measure: measure.field,
           profileId,
-          centerId,
+          ...(config.center === false ? {} : { centerId }),
           intensityDomain: transform.resolved.intensityDomain
         }
       });
@@ -248,18 +249,27 @@ export const materializeGradientPlot = /* @__PURE__ */ action(
         strokeWidth: config.center.strokeWidth,
         ...requestedStrokeDetails(config.center, "Gradient plot center")
       });
+      // The centre line spans the band less its inset in whatever band the
+      // plot is drawn with: a facet cell or a resize narrows it with the band.
+      next = next._withMarkConfig(centerId, { ...next.markConfigs[centerId], fixedSpan: {
+        ...next.markConfigs[centerId].fixedSpan,
+        band: { scale: category.scale, fraction: config.width.band, inset: 16 }
+      } }).rematerializeRuleMark({ id: centerId });
     }
     if (config.color !== undefined) {
       next = next.encodeColor({ ...config.color, target: owner });
     }
     const guides = config.guides;
     if (guides !== false) {
-      const wantsStandard = guides.axes !== false || guides.grid !== false;
+      // `guides.legend` describes the density legend; a hue field has the
+      // legend every colour field has, beside it.
+      const hue = guides.legend !== false && findLayer(next, owner)?.encoding?.color?.scale !== undefined;
+      const wantsStandard = guides.axes !== false || guides.grid !== false || hue;
       if (wantsStandard) {
         next = applyFacadeGuides(next, {
           axes: gradientAxesOptions(next.markConfigs[owner].gradientPlot),
           grid: guides.grid,
-          legend: false
+          legend: hue ? {} : false
         }, owner, guides);
       }
       if (guides.legend !== false) {

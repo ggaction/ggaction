@@ -1,3 +1,5 @@
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -10,8 +12,11 @@ import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateNonEmptyString,
   validateNonNegativeFinite,
-  validateUnitInterval
+  validateUnitInterval,
+  validatePointItemCapacity,
+  validateGraphicItemLimit
 } from "../../../core/validation.js";
+import { resolveGraphicItemCapacity } from "../../../selectors/graphicCapacity.js";
 import { validatePointShape } from "../../../grammar/pointShapes.js";
 import {
   requestedStrokeDetails,
@@ -24,7 +29,7 @@ import { validateItemMissing } from "../../../grammar/itemMissing.js";
 
 const OPTIONS = Object.freeze([
   "blend",
-  "target", "clip", "missing", "shape", "fill", "opacity", "outline", "shadow", "stroke", "strokeWidth",
+  "target", "maxItems", "clip", "missing", "shape", "fill", "opacity", "outline", "shadow", "stroke", "strokeWidth",
   ...STROKE_STYLE_PROPERTIES
 ]);
 
@@ -38,14 +43,13 @@ export const editPointMark = /* @__PURE__ */ action(
     validateRequestedMarkBlend(args, "point");
     requestedMarkClip(args);
     const strokeDetails = requestedStrokeDetails(args, "editPointMark");
+    if (Object.hasOwn(args, "maxItems")) validatePointItemCapacity(args.maxItems);
     const editable = [
-      "blend", "clip", "missing", "shape", "fill", "opacity", "outline", "shadow", "stroke", "strokeWidth",
+      "blend", "maxItems", "clip", "missing", "shape", "fill", "opacity", "outline", "shadow", "stroke", "strokeWidth",
       ...STROKE_STYLE_PROPERTIES
     ];
     if (!editable.some(property => Object.hasOwn(args, property))) {
-      throw new Error(
-        "editPointMark requires shape, fill, opacity, stroke, strokeWidth, or missing."
-      );
+      throw nothingStated(new Error("editPointMark requires shape, fill, opacity, stroke, strokeWidth, missing, or maxItems."));
     }
     if (args.target !== undefined) validateUserId(args.target, "Point mark id");
     const layer = resolveEligibleLayer(this, {
@@ -55,24 +59,14 @@ export const editPointMark = /* @__PURE__ */ action(
     });
     if (Object.hasOwn(args, "missing")) assertIndependentOverlayGeometry(layer, "editPointMark missing");
     const id = layer.id;
-    if (Object.hasOwn(args, "shape") && layer.encoding?.shape !== undefined) {
-      throw new Error(
-        "editPointMark shape cannot be combined with a shape encoding."
-      );
+    if (Object.hasOwn(args, "maxItems")) {
+      validateGraphicItemLimit(this.graphicSpec.objects[id]?.items?.length ?? 0, {
+        ...resolveGraphicItemCapacity(this, { id, label: "Point mark item count" }),
+        maxItems: args.maxItems
+      });
     }
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw new Error(
-        "editPointMark fill cannot be combined with a color encoding."
-      );
-    }
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editPointMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
-    if (Object.hasOwn(args, "opacity") && layer.encoding?.opacity?.field !== undefined) {
-      throw new Error("editPointMark opacity conflicts with a field encoding; use encodeOpacity with value to replace it.");
-    }
+    assertConstantsUnencoded("editPointMark", layer, args,
+      { shape: ["shape"], fill: ["color"], stroke: ["stroke"], opacity: ["opacity"] });
     validateMarkClipCoordinate(this, layer, args.clip ?? this.markConfigs[id]?.clip);
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({
@@ -82,6 +76,10 @@ export const editPointMark = /* @__PURE__ */ action(
       : this;
     semantic = applyMarkBlend(semantic, layer.id, args);
     const config = { ...semantic.markConfigs[id], ...requestedMarkClip(args) };
+    if (Object.hasOwn(args, "maxItems")) {
+      if (args.maxItems === undefined) delete config.maxItems;
+      else config.maxItems = args.maxItems;
+    }
     Object.assign(config, strokeDetails, requestedMarkOutline(args), requestedMarkShadow(args));
     if (Object.hasOwn(args, "shape")) {
       config.shape = validatePointShape(args.shape);

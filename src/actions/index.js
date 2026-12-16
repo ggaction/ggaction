@@ -1,9 +1,10 @@
+import { registerGeoRouteActions } from "./geo/routes.js";
 import { registerGeoMarkActions } from "./geo/marks.js";
 import { registerGeometryActions } from "./geo/resources.js";
 import { registerGeoLODActions } from "./geo/lod.js";
 import { registerGeoJoinActions } from "./geo/join.js";
 import { registerProjectionActions } from "./geo/projections.js";
-import { reviseSourceResourceInputs } from "./data/resourcePlan.js";
+import { reviseSourceResourceInputsStages } from "./data/resourcePlan.js";
 import { registerCalendarResourceActions, reviseCalendarInputs } from "./calendar/resources.js";
 import { registerCalendarPlotActions } from "./calendar/plots.js";
 import { registerImageResourceActions } from "./images/index.js";
@@ -22,6 +23,7 @@ import { registerMarkActions } from "./marks/index.js";
 import { registerScaleActions } from "./scales/index.js";
 import { registerEncodingActions } from "./encodings/index.js";
 import { registerGuideActions } from "./guides/index.js";
+import { registerGuideOffsetResets } from "./guides/offsetReset.js";
 import { registerTitleActions } from "./titles/index.js";
 import { registerRegressionActions } from "./regression/index.js";
 import { registerErrorBarActions } from "./errorBars/index.js";
@@ -29,6 +31,8 @@ import { registerErrorBandActions } from "./errorBands/index.js";
 import { registerBoxPlotActions } from "./boxPlots/index.js";
 import { registerGradientPlotActions } from "./gradientPlots/index.js";
 import { registerViolinPlotActions } from "./violinPlots/index.js";
+import { registerPlotRecords } from "./charts/plotRecord.js";
+import { registerRoleWords } from "./charts/roleWords.js";
 import { registerChartActions } from "./charts/index.js";
 import { registerCategoryOrderActions } from "./categoryOrder/index.js";
 import { registerSelectionActions } from "./selection/index.js";
@@ -68,6 +72,7 @@ export function registerActions(ProgramClass) {
   registerGeoMarkActions(ProgramClass);
   registerGuideActions(ProgramClass);
   registerTitleActions(ProgramClass);
+  registerGuideOffsetResets(ProgramClass);
   registerRegressionActions(ProgramClass);
   registerErrorBarActions(ProgramClass);
   registerErrorBandActions(ProgramClass);
@@ -87,6 +92,7 @@ export function registerActions(ProgramClass) {
   registerCalendarPlotActions(ProgramClass);
   registerGeometryActions(ProgramClass);
   registerGeoJoinActions(ProgramClass);
+  registerGeoRouteActions(ProgramClass);
   registerGeoLODActions(ProgramClass);
   registerProjectionActions(ProgramClass);
   registerContourResourceActions(ProgramClass);
@@ -97,6 +103,9 @@ export function registerActions(ProgramClass) {
   registerDataResourceRevision(ProgramClass, { kinds: ["hierarchy", "graph", "geometry", "layout", "edge-route"],
     revise: (program, replacements) => reviseCalendarInputs(reviseContourInputs(reviseGraphInputs(reviseHierarchyInputs(program, replacements), replacements), replacements), replacements),
     project: (program, replacements) => reviseCalendarInputs(reviseContourInputs(projectGraphInputs(reviseHierarchyInputs(program, replacements), replacements), replacements), replacements),
-    reviseSource: reviseSourceResourceInputs });
+    reviseSourceStages: reviseSourceResourceInputsStages });
   registerTextMetricActions(ProgramClass);
+  // Last: they read the complete-plot actions every registrar above installed.
+  registerPlotRecords(ProgramClass);
+  registerRoleWords(ProgramClass);
 }

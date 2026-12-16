@@ -126,6 +126,11 @@
       "type": "BlendMode | undefined"
     },
     {
+      "name": "capacity",
+      "required": false,
+      "type": "GeoMarkCapacity | undefined"
+    },
+    {
       "name": "coordinate",
       "required": false,
       "type": "string | undefined"
@@ -160,6 +165,11 @@
     "editGeoLineMark({ coordinate?, target?, stroke?, strokeWidth?, opacity?, clip?, lineCap?, lineJoin? })"
   ],
   "snippet": "program.editGeoLineMark({ target: \"routes\", opacity: 0.7 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGeoLineMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, coordinate, capacity, geometry, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editgeolinemark"
 }

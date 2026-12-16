@@ -3,6 +3,8 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const edges = ["left", "right", "top", "bottom"];
 const rows = Array.from({length:6}, (_, i) => ({x:i,y:i,m:Math.floor(i/2)*5,g:String(Math.floor(i/2))}));
@@ -24,7 +26,7 @@ function assertSpacing(p, kind, shared = false) {
   const gap = p.guideConfigs.legend[kind].labels.offset;
   for(let i=0;i<items.length;i++) {
     assert.ok(labels[i].left - symbols[i].right >= gap - 1e-8, "sample encroaches on label gap");
-    if(kind === "interval" && !shared) assert.ok(Math.abs(labels[i].left-symbols[i].right-gap)<1e-8);
+    if(kind === "interval" && !shared) assertClose(labels[i].left-symbols[i].right, gap, { tolerance: 1e-8 });
     if(title) assert.ok(!overlaps(title,items[i]),"title overlaps item");
     for(let j=0;j<i;j++) assert.ok(!overlaps(items[i],items[j]),"neighbouring items overlap");
   }
@@ -99,8 +101,9 @@ test("large item samples preserve spacing in either shared-lane creation order",
 
 test("excessive item strokes reject without changing input state",()=>{
   for(const kind of ["interval","strokeWidth"]) for(const position of edges) {
-    const p=base(kind).createLegend({position}), before=JSON.stringify(p);
+    // Exact layout refuses a stroke wider than the Canvas; the default grows the Canvas around it.
+    const p=base(kind).createLegend({position}).editCanvas({layout:"strict"}), before=stateSnapshot(p);
     assert.throws(()=>kind === "interval"?p.editLegendSymbols({symbol:{strokeWidth:5000}}):p.editScale({id:"strokeWidth",range:[2,5000]}),/margin|Canvas/);
-    assert.equal(JSON.stringify(p),before);
+    assertStateUnchanged(p, before);
   }
 });

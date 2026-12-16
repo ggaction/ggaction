@@ -7,6 +7,7 @@ import {
   realisticRecordView,
   realisticSourceFields
 } from "./realistic-data.js";
+import { assertClose } from "../numeric-assertions.js";
 
 const DATASETS = Object.freeze([
   "tt-penguins",
@@ -832,6 +833,24 @@ function addColorAggregatesAndLayouts(program) {
       }
     });
   panels.push({ id: density, program: next });
+  // Vertical area series also accept the wiggle stream layout.
+  const wiggle = "appearance-wiggle-density";
+  next = conditionalEncoding(base.createAreaMark({ id: wiggle, data: "analysisRows", opacity: 0.45 })
+    .encodeDensity({
+      target: wiggle, source: "analysisRows", field: "x", groupBy: "group",
+      bandwidth: "auto", steps: 32, coordinate: `${wiggle}-coordinate`
+    }), "encodeColor", {
+      target: wiggle,
+      field: "group",
+      layout: "wiggle",
+      scale: {
+        id: `${wiggle}-color`,
+        type: "ordinal",
+        domain: groupDomain,
+        range: "auto"
+      }
+    });
+  panels.push({ id: wiggle, program: next });
   return panels;
 }
 
@@ -1033,8 +1052,7 @@ function assertConcreteEquivalent(actual, expected, label) {
       const expectedValue = reference.properties[property];
       if (typeof value === "number" && typeof expectedValue === "number") {
         const tolerance = 64 * Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(expectedValue));
-        assert.ok(Math.abs(value - expectedValue) <= tolerance,
-          `${label}[${index}].${property}: ${value} differs from ${expectedValue}`);
+        assertClose(value, expectedValue, { tolerance: tolerance, message: `${label}[${index}].${property}: ${value} differs from ${expectedValue}` });
       } else assert.deepEqual(value, expectedValue, `${label}[${index}].${property}`);
     }
   }

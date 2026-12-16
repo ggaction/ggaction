@@ -124,6 +124,15 @@
     "createThetaGrid({ scale?, coordinate?, target?, count?, values?, color?, lineWidth?, strokeDash? })"
   ],
   "snippet": "program.createThetaGrid({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createThetaGrid requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createThetaGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createthetagrid"
 }

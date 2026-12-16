@@ -39,7 +39,10 @@
     "encodeGroup",
     "encodeColor"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"
@@ -115,12 +118,27 @@
     {
       "name": "line",
       "required": false,
-      "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: \"break\" | \"error\" | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }, \"clip\" | ... 3 more ... |..."
+      "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: PathMissingPolicy | undefined; strokeWidth?: number | undefined; ... 4 more ...; closed?: false | undefined; }, \"clip\" | ... 3 more ... | \"tension\"> & { ...; }) | undefined"
     },
     {
       "name": "guides",
       "required": false,
       "type": "false | PolarPathGuideOptions | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "target",
@@ -133,6 +151,15 @@
     "createPolarLinePlot({ theta, radius, groupBy?, color?, strokeDash?, guides? })"
   ],
   "snippet": "program.createPolarLinePlot({ theta: \"angle\", radius: \"distance\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createPolarLinePlot theta must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createPolarLinePlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, theta, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createpolarlineplot"
 }

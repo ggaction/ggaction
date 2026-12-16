@@ -33,7 +33,8 @@
     "editVerticalGrid"
   ],
   "editableVia": [
-    "editGrid"
+    "editGrid",
+    "removeGrid"
   ],
   "supports": {
     "entryPoints": [
@@ -86,6 +87,11 @@
     "editGrid({ target?, horizontal?, vertical?, theta?, radial? })"
   ],
   "snippet": "program.editGrid({ horizontal: { color: \"#dddddd\" } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (horizontal, vertical, theta, radial)."
+    }
+  ],
   "route": "/reference/actions/guides/#editgrid"
 }

@@ -9,6 +9,7 @@ import { nearestDataKey, normalizeNearestSelection, nearestSelectionBudget } fro
 import { prepareHitShape, nearestHitShape, hitShape } from "../../src/grammar/hitShapes.js";
 import { prepareHitIndex, nearestHitIndex } from "../../src/grammar/hitIndex.js";
 import { cloneAndFreeze } from "../../src/core/immutable.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const rows = [{ id: "a", x: 1, y: 2 }, { id: "b", x: 2, y: 3 }, { id: "c", x: 3, y: 4 }];
 const base = () => chart().createCanvas({ width: 300, height: 200 }).createData({ id: "rows", keyField: "id", values: rows })
@@ -54,7 +55,7 @@ test("screen nearest measures fill edges, implicit path closure and dash footpri
   assert.equal(nearestHitShape(rectangle, query, { slop: 5 }).distance, 5);
   assert.equal(nearestHitShape(rectangle, query, { slop: 4.99 }).hit, false);
   const triangle = shape({ type: "path", fillRule: "nonzero", commands: [{ op: "M", x: 0, y: 0 }, { op: "L", x: 10, y: 0 }, { op: "L", x: 10, y: 10 }] });
-  assert.ok(Math.abs(nearestHitShape(triangle, { x: 2, y: 4 }, { slop: 2 }).distance - Math.SQRT2) < 1e-10);
+  assertClose(nearestHitShape(triangle, { x: 2, y: 4 }, { slop: 2 }).distance, Math.SQRT2, { tolerance: 1e-10 });
   const dashed = shape({ type: "line", from: { x: 0, y: 0 }, to: { x: 30, y: 0 } }, { paint: { fill: false, stroke: { width: 2, dash: [4, 8] }, opacity: 1 } });
   assert.equal(nearestHitShape(dashed, { x: 8, y: 0 }, { slop: 3.99 }).hit, false);
   assert.equal(nearestHitShape(dashed, { x: 8, y: 0 }, { slop: 4 }).distance, 4);
@@ -140,7 +141,7 @@ test("nearest excludes fully clipped geometry and measures only admitted boundar
   const triangle = { type: "path", fillRule: "nonzero", commands: [{ op: "M", x: 0, y: 0 }, { op: "L", x: 20, y: 0 }, { op: "L", x: 20, y: 20 }, { op: "Z" }] };
   const clipped = shape(triangle, { clips: [{ geometry: { ...box, rect: { x: 0, y: 0, width: 10, height: 20 } }, transform: identity }] });
   // The unconstrained nearest point (12,12) is hidden. The visible corner is (10,10).
-  assert.ok(Math.abs(nearestHitShape(clipped, { x: 8, y: 16 }, { slop: 7 }).distance - Math.sqrt(40)) < 1e-10);
+  assertClose(nearestHitShape(clipped, { x: 8, y: 16 }, { slop: 7 }).distance, Math.sqrt(40), { tolerance: 1e-10 });
   assert.equal(nearestHitShape(clipped, { x: 8, y: 16 }, { slop: 6 }).hit, false);
   let spent = 0;
   assert.throws(() => nearestHitShape(clipped, { x: 8, y: 16 }, { slop: 100 }, amount => { if ((spent += amount) > 50) throw new RangeError("work limit"); }), /work limit/);

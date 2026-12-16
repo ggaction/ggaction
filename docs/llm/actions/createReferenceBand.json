@@ -38,9 +38,12 @@
     "createRectMark",
     "encodeX",
     "encodeX2",
+    "encodeY",
+    "encodeY2",
     "createDerivedData"
   ],
   "editableVia": [
+    "removeReferenceBand",
     "editRuleMark",
     "editRectMark",
     "editScale",
@@ -188,7 +191,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "fill",
@@ -218,12 +221,13 @@
     {
       "name": "axis",
       "required": false,
-      "type": "\"x\" | \"y\""
+      "type": "\"x\" | \"y\" | undefined"
     },
     {
       "name": "population",
       "required": false,
-      "type": "\"boundData\" | \"visibleItems\" | undefined"
+      "type": "\"boundData\" | \"visibleItems\" | undefined",
+      "advanced": true
     },
     {
       "name": "field",
@@ -250,6 +254,15 @@
     "createReferenceBand({ y: [2, 6] })"
   ],
   "snippet": "program.createReferenceBand({ x: [2, 6] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\": createReferenceBand requires exactly one of x or y.",
+      "fix": "Pass one of details.candidates (x, y)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createReferenceBand option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, x, y, space, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createreferenceband"
 }

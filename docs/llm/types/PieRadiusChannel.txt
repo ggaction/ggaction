@@ -1,3 +1,8 @@
 export type PieRadiusChannel = string | {
   scale?: RadiusScaleOptions;
 } & ({ field: string; aggregate?: "sum" } | { field?: never; aggregate: "count" });
+
+/**
+ * What each sector measures: counted rows, or the sum of a field. `value` may
+ * state the sum the way a position channel does, `{ field, aggregate: "sum" }`.
+ */

@@ -76,6 +76,11 @@
     "removeParallelAxes({ target?, coordinate? })"
   ],
   "snippet": "program.removeParallelAxes({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeParallelAxes option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, coordinate)."
+    }
+  ],
   "route": "/reference/actions/guides/#removeparallelaxes"
 }

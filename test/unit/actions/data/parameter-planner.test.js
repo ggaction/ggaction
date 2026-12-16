@@ -4,6 +4,7 @@ import { buildParameterRevisionPlan } from "../../../../src/actions/data/edit.js
 import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram } from "../../../../src/persistence.js";
+import { assertRefusedUntouched, assertStateUnchanged } from "../../../support/program-state.js";
 
 const parameter = { type: "parameter", id: "p" };
 const expression = root => ({ version: 2, registry: "standard@1", root });
@@ -21,7 +22,7 @@ test("parameter revision planning traverses a deep shared-root chain without rec
   assert.equal(plan.replacements.size, 6000);
   assert.equal(plan.revisions[0].source, "raw");
   assert.ok(plan.revisions.slice(1).every((revision, index) => revision.source === plan.revisions[index].id));
-  assert.equal(JSON.stringify(input), before);
+  assertStateUnchanged(input, before);
 });
 
 function conditionalWorkload(enabled) {
@@ -69,8 +70,6 @@ test("parameter plans reject cycles, missing dependencies and ambiguous logical 
     } }
   ];
   for (const input of cases) {
-    const before = JSON.stringify(input);
-    assert.throws(() => buildParameterRevisionPlan(input, "p"), /cycle|missing input|ambiguous/);
-    assert.equal(JSON.stringify(input), before);
+    assertRefusedUntouched(input, () => buildParameterRevisionPlan(input, "p"), /cycle|missing input|ambiguous/);
   }
 });

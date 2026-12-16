@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 test("endpoint role edits refresh old categorical guide samples and preserve their appearance", () => {
   const rows = [
@@ -20,16 +21,21 @@ test("endpoint role edits refresh old categorical guide samples and preserve the
           values: ["A", "B"], labels: { rotation: { value: 45, unit: "degrees" }, fontSize: 12 }
         } } } }
       });
-    const before = JSON.stringify(p);
+    const before = stateSnapshot(p);
     const edited = p.editEndpointPlot({ target: "plot", category: "b" });
     assert.match(renderToSVG(edited), /First/);
     assert.match(renderToSVG(edited), /Second/);
     assert.equal(edited.guideConfigs.axis.x.labels.fontSize, 12);
     assert.equal(edited.guideConfigs.axis.x.labels.rotation, Math.PI / 4);
-    assert.equal(edited.markConfigs.plot.endpointPlot.options.guides.axes.x.ticksAndLabels.values, undefined);
+    // The listed samples stay the author's decision: the axis shows its own
+    // while it shows another variable, and the list returns with the variable.
+    assert.deepEqual(edited.markConfigs.plot.endpointPlot.options.guides.axes.x.ticksAndLabels.values, ["A", "B"]);
+    const returned = edited.editEndpointPlot({ target: "plot", category: "a" });
+    assert.match(renderToSVG(returned), />A</);
+    assert.doesNotMatch(renderToSVG(returned), /First/);
     assert.equal(edited.trace.children.at(-1).op, "editEndpointPlot");
     assert.equal(renderToSVG(deserializeProgram(serializeProgram(edited))), renderToSVG(edited));
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
     const reoriented = edited.editEndpointPlot({ target: "plot", orientation: "horizontal" });
     assert.equal(renderToSVG(deserializeProgram(serializeProgram(reoriented))), renderToSVG(reoriented));
     assert.deepEqual(Object.keys(reoriented.guideConfigs.axis).sort(), ["x", "y"]);

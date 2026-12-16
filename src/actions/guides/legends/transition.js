@@ -1,4 +1,6 @@
 import { legendResourcePolicy } from "../../../materialization/guides/resources.js";
+import { annotateError } from "../../../core/diagnostics.js";
+import { findLayer } from "../../../selectors/layers.js";
 import { isContinuousColorScaleType } from "../../../grammar/scales/types.js";
 import { isDiscretizedColorScaleType } from "../../../grammar/scales/types.js";
 import { normalizeContinuousLegend } from "./continuous/common.js";
@@ -22,6 +24,14 @@ const family = (channel, type) => isContinuousColorScaleType(type)
     : undefined;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// A legend set up for one kind of scale cannot carry its settings to the
+// legend another kind needs. The request stands once that legend is gone.
+function legendNotKept(message, channel, target) {
+  const call = target === undefined ? "removeLegend()" : `removeLegend({ target: "${target}" })`;
+  return annotateError(new Error(`${message} Use ${call} first, then the call again.`),
+    { code: "incompatible-resource", reason: "legend-not-kept", use: "removeLegend", ...(target === undefined ? {} : { target }) });
+}
+
 function categoricalFamilyCustom(program, kind, stored) {
   const side = ["left", "right"].includes(stored.position);
   const direction = side ? "vertical" : "horizontal";
@@ -34,18 +44,130 @@ function categoricalFamilyCustom(program, kind, stored) {
     order !== undefined;
 }
 
-function planChannelLegendTransition(program, scale, nextType, channel) {
+// What a legend keeps when it changes family (a colour legend that becomes a
+// gradient): where the author put it, its label and title text style, its
+// border and alignment, and an offset the author set. With `release` (the
+// channel took a new field) spacing the old family inferred is its own.
+function familySettings(stored, from, release) {
+  const categorical = ["color", "stroke"].includes(from);
+  const defaults = from.toLowerCase().endsWith("gradient")
+    ? normalizeContinuousLegend({ position: stored.position }, "gradient")
+    : normalizeIntervalLegend({ position: stored.position });
+  const familyLabelOffset = categorical ? 8 : defaults.labels?.offset;
+  const { offset: labelOffset, ...labelStyle } = stored.labels ?? {};
+  const labels = stored.labels === undefined ? undefined
+    : release && labelOffset === familyLabelOffset ? labelStyle : stored.labels;
+  return {
+    position: stored.position, labels, titleStyle: stored.titleStyle, border: stored.border,
+    align: stored.align, ...(release && stored.inferredOffset === true ? {} : { offset: stored.offset }),
+    titlePosition: from === "gradient" && stored.representation === "symbols" ? "top" : stored.titlePosition
+  };
+}
+
+/**
+ * The family a legend kind belongs to (categorical, continuous, interval,
+ * size, ...): a family-specific setting means something only there.
+ */
+export function legendFamily(kind) {
+  try { return legendResourcePolicy(kind).family; } catch { return undefined; }
+}
+
+/**
+ * The settings of a legend that belong to its family alone and were set by the
+ * author (not the family's defaults for where the legend stands), as
+ * editLegend takes them: what waits when the channel's legend changes family.
+ */
+export function familyOnlySettings(kind, stored) {
+  const side = ["left", "right"].includes(stored.position);
+  const settings = {};
+  const differs = (key, value) => { if (stored[key] !== undefined && !same(stored[key], value)) settings[key] = stored[key]; };
+  const familyOf = legendFamily(kind);
+  // A legend family a channel can leave (categories, bins, a gradient) has
+  // settings of its own; the others (size, stroke width, a combined legend)
+  // are the one family their channel has.
+  if (!["categorical", "continuous", "interval"].includes(familyOf)) return settings;
+  if (familyOf === "categorical") {
+    if (stored.inferredSymbol === false && stored.symbol !== undefined) settings.symbol = stored.symbol;
+    differs("direction", side ? "vertical" : "horizontal");
+    if (stored.columns !== undefined && !(side && stored.columns === 1)) settings.columns = stored.columns;
+    differs("itemGap", side ? DEFAULT_VERTICAL_LEGEND_ITEM_GAP : stored.position === "top" ? 24 : 20);
+    differs("layout", "edge");
+  } else if (familyOf === "continuous") {
+    const defaults = normalizeContinuousLegend({ position: stored.position }, "gradient");
+    differs("count", defaults.count);
+    if (stored.gradient !== undefined && !same({ ...stored.gradient, opacity: stored.gradient.opacity ?? 1 }, { ...DEFAULT_GRADIENT_SIZE, opacity: 1 })) {
+      settings.gradient = stored.gradient;
+    }
+    differs("itemGap", defaults.itemGap);
+    // The strip's own direction, as editLegend takes it.
+    if (stored.gradientDirection !== undefined) settings.direction = stored.gradientDirection;
+    // A title below the strip is the gradient's alone.
+    if (stored.titlePosition === "bottom") settings.titlePosition = stored.titlePosition;
+    if (stored.sampling?.mode === "values" && Array.isArray(stored.sampling.values)) settings.values = stored.sampling.values;
+  } else {
+    const defaults = normalizeIntervalLegend({ position: stored.position });
+    differs("symbol", defaults.symbol);
+    differs("itemGap", defaults.itemGap);
+    differs("direction", defaults.direction);
+    if (stored.columns !== undefined && !(side && stored.columns === 1)) settings.columns = stored.columns;
+  }
+  if (familyOf !== "continuous" && stored.rowPadding !== undefined) settings.rowPadding = stored.rowPadding;
+  return settings;
+}
+
+// Settings both families have, at values only the old one takes (a title at
+// the left of a row of bins, which a gradient cannot place): each is tried on
+// its own in the new family, and the ones it refuses wait with the old
+// family's own settings.
+function valuesRefusedBy(to, settings) {
+  const normalize = ["interval", "strokeInterval"].includes(to) ? candidate => normalizeIntervalLegend({ ...candidate, channels: undefined })
+    : ["gradient", "strokeGradient"].includes(to) ? candidate => normalizeContinuousLegend(candidate, "gradient") : undefined;
+  if (normalize === undefined) return [];
+  const taken = candidate => { try { normalize(candidate); return true; } catch { return false; } };
+  if (taken(settings)) return [];
+  const { target, channels, position, ...rest } = settings;
+  const frame = Object.fromEntries(Object.entries({ target, channels, position }).filter(([, value]) => value !== undefined));
+  return Object.keys(rest).filter(key => !taken({ ...frame, [key]: rest[key] }));
+}
+
+const symbolTypes = config => (config?.symbol?.layers ?? []).map(layer => layer.type).sort().join();
+
+/**
+ * What the author set on legend `fromKind` that the legend now explaining the
+ * same channel (`toKind`) cannot show: the old family's own settings when the
+ * family changed (a colour legend that became a gradient), and an authored
+ * symbol of mark types the new legend does not draw when the legend is of
+ * another kind in the same family (a scatter plot's point symbol on the line
+ * legend the plot has as a line). These wait; the rest crosses.
+ */
+export function unshownLegendSettings(fromKind, stored, toKind, toConfig) {
+  if (fromKind === toKind) return {};
+  if (legendFamily(fromKind) !== legendFamily(toKind)) {
+    const own = familyOnlySettings(fromKind, stored);
+    const shared = Object.fromEntries(Object.entries({ target: stored.target, ...familySettings(stored, fromKind, false), ...normalizeLegendSpacing(stored) })
+      .filter(([key, value]) => value !== undefined && !Object.hasOwn(own, key)));
+    return { ...own, ...Object.fromEntries(valuesRefusedBy(toKind, shared).map(key => [key, shared[key]])) };
+  }
+  return stored.inferredSymbol === false && stored.symbol !== undefined && symbolTypes(stored) !== symbolTypes(toConfig)
+    ? { symbol: stored.symbol } : {};
+}
+
+// The same rule for a legend a plot rebuild drew in another family: the
+// stored settings of the replaced legend (`kind`) that cross into the new one.
+export function familyCarriedLegendSettings(stored, kind) {
+  const settings = familySettings(stored, kind, true);
+  return Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined));
+}
+
+function planChannelLegendTransition(program, scale, nextType, channel, requestedRelease = false) {
   const from = family(channel, scale.type), to = family(channel, nextType);
   if (from === undefined || to === undefined || from === to) return undefined;
   const stored = program.guideConfigs.legend?.[from];
   if ((stored?.scale ?? stored?.scales?.[0]) !== scale.id) return undefined;
-  if (["gradient","strokeGradient"].includes(to) && stored.rowPadding !== undefined) {
-    throw new Error(`${channel} legend transition requires resetting rowPadding before creating a gradient block.`);
-  }
   const oldDescriptor = describeLegendBlock(program, from, stored);
   const overrideKeys = Object.keys(stored.blockOverrides ?? {});
   if (overrideKeys.some(key => key !== oldDescriptor.key)) {
-    throw new Error(`${channel} legend transition found stale legend block overrides.`);
+    throw legendNotKept(`${channel} legend transition found stale legend block overrides.`, channel, stored.target);
   }
   const storedOverride = stored.blockOverrides?.[oldDescriptor.key];
   const { symbol: _sampleSymbol, labelMap: _sampleMap, gap: _sampleGap, ...commonOverride } = storedOverride ?? {};
@@ -65,25 +187,45 @@ function planChannelLegendTransition(program, scale, nextType, channel) {
     ? stored.sampling?.mode === "values" || stored.gradientDirection !== undefined || stored.count !== defaults.count || !same({ ...stored.gradient, opacity: stored.gradient?.opacity ?? 1 }, { ...DEFAULT_GRADIENT_SIZE, opacity: 1 }) || stored.itemGap !== defaults.itemGap
     : !same(comparableSymbol, defaults.symbol) || stored.itemGap !== defaults.itemGap ||
       stored.direction !== defaults.direction || (stored.columns !== undefined && !(side && stored.columns === 1));
-  if (custom) {
-    throw new Error(`${channel} legend transition cannot discard custom family settings; remove and recreate the legend explicitly.`);
-  }
+  // Settings of the old family (its symbols, direction, columns, spacing, a
+  // row padding a gradient has no rows for) have no place in the new one: the
+  // new legend is laid out as its family is, where the author put the legend
+  // and with the words and text style they gave it, as editPlot draws it.
+  // That holds for a new field encoded on the channel (the request is the
+  // plot's colour, through the encoder as through editPlot). Editing the
+  // scale's type keeps the field: there the settings are not discarded silently.
+  const encoded = findLayer(program, stored.target)?.encoding?.[channel]?.field;
+  const release = requestedRelease || (typeof stored.field === "string" && typeof encoded === "string" && encoded !== stored.field);
+  const rowsLost = ["gradient", "strokeGradient"].includes(to) && stored.rowPadding !== undefined;
+  // Settings the new family cannot show (a symbol, columns, a gradient's
+  // size) are not refused and not dropped: they wait for the channel to
+  // come back to a family that shows them (actions/marks/dormantDecisions.js),
+  // and inspectProgram says so.
+  const released = custom || rowsLost;
   if (blockOverride?.title !== undefined) {
-    throw new Error(`${channel} legend transition cannot distribute a legend block title; edit the destination block explicitly.`);
+    throw legendNotKept(`${channel} legend transition cannot distribute a legend block title; edit the destination block explicitly.`, channel, stored.target);
   }
   if (blockOverride?.labelMap !== undefined) {
-    throw new Error(`${channel} legend transition cannot distribute a legend block labelMap; edit the destination block explicitly.`);
+    throw legendNotKept(`${channel} legend transition cannot distribute a legend block labelMap; edit the destination block explicitly.`, channel, stored.target);
   }
   if (blockOverride?.symbol !== undefined && ["gradient", "strokeGradient"].includes(to)) {
-    throw new Error(`${channel} legend transition cannot apply symbol overrides to a gradient block.`);
+    throw legendNotKept(`${channel} legend transition cannot apply symbol overrides to a gradient block.`, channel, stored.target);
   }
-  const args = {
-    target: stored.target, channels: [channel], position: stored.position,
-    labels: stored.labels, titleStyle: stored.titleStyle, border: stored.border,
-    align: stored.align, offset: stored.offset, titlePosition: sampledColor ? "top" : stored.titlePosition,
-    ...normalizeLegendSpacing(stored),
+  // When the channel takes a new field, spacing the old family inferred (its
+  // offset from the plot, its label offset) is the old family's, not the
+  // author's: the new legend takes its own family's, as a legend created for
+  // the new scale does. Editing the scale's type keeps the field and the
+  // legend: there its spacing carries over as it stands.
+  // What only the old family shows waits (familyOnlySettings): it is not
+  // carried into the new legend.
+  const waits = familyOnlySettings(from, stored);
+  const args = Object.fromEntries(Object.entries({
+    target: stored.target, channels: [channel],
+    ...familySettings(stored, from, release),
+    ...(released ? {} : normalizeLegendSpacing(stored)),
     ...(stored.inferredTitle ? {} : { title: stored.title })
-  };
+  }).filter(([key]) => !Object.hasOwn(waits, key)));
+  for (const key of valuesRefusedBy(to, args)) delete args[key];
   try {
     if (["interval", "strokeInterval"].includes(to)) {
       normalizeIntervalLegend({ ...args, channels: undefined });
@@ -92,16 +234,16 @@ function planChannelLegendTransition(program, scale, nextType, channel) {
       normalizeContinuousLegend(args, "gradient");
     }
   } catch (error) {
-    throw new Error(`${channel} legend transition has incompatible layout or style: ${error.message}`);
+    throw legendNotKept(`${channel} legend transition has incompatible layout or style: ${error.message}`, channel, stored.target);
   }
   return { args, channel, visibility: stored.visibility, titleVisible: stored.titleVisible !== false, inferredOffset: stored.inferredOffset, blockOverride };
 }
 
-export function planColorLegendTransitions(program, scale, nextType, { channel: requestedChannel, target } = {}) {
+export function planColorLegendTransitions(program, scale, nextType, { channel: requestedChannel, target, release = false } = {}) {
   return ["color", "stroke"].flatMap(channel => {
     if (requestedChannel !== undefined && channel !== requestedChannel) return [];
     if (target !== undefined && program.guideConfigs.legend?.[family(channel, scale.type)]?.target !== target) return [];
-    const plan = planChannelLegendTransition(program, scale, nextType, channel);
+    const plan = planChannelLegendTransition(program, scale, nextType, channel, release);
     return plan === undefined ? [] : [plan];
   });
 }

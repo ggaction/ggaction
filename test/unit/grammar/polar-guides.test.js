@@ -13,6 +13,7 @@ import {
   resolveThetaAxisTitle,
   resolveThetaSpokes
 } from "../../../src/grammar/polarGuides.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const frame = Object.freeze({
   centerX: 100,
@@ -23,7 +24,7 @@ const frame = Object.freeze({
 function assertCloseArray(actual, expected, tolerance = 1e-10) {
   assert.equal(actual.length, expected.length);
   actual.forEach((value, index) => {
-    assert.equal(Math.abs(value - expected[index]) < tolerance, true);
+    assertClose(value, expected[index], { tolerance: tolerance });
   });
 }
 

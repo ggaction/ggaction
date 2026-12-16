@@ -200,7 +200,11 @@ const HISTOGRAM_VARIANTS = freeze([...QUANTITATIVE_TYPES.map((xType, index) => (
   xType,
   yType: ZERO_SUPPORTING_TYPES[index % ZERO_SUPPORTING_TYPES.length],
   profileIndex: index
-})), ...paletteRangeVariants({ xType: "linear", yType: "linear", profileIndex: 0 })]);
+})), ...paletteRangeVariants({ xType: "linear", yType: "linear", profileIndex: 0 }),
+// Horizontal bars bin along y and count along x: the binned y scale may be
+// logarithmic, the count's x scale starts at zero.
+{ id: "horizontal-linear-log", orientation: "horizontal", xType: "linear", yType: "log",
+  profileIndex: QUANTITATIVE_TYPES.length }]);
 
 const TRANSFORMED_VIEW_CACHE_LIMIT = 16;
 const ELIGIBLE_FIELD_PAIR_CACHE_LIMIT = 6;
@@ -359,7 +363,9 @@ function questionFor(context, variant, family) {
     ? `${variant.positionType} position and ${variant.colorType} color`
     : variant.type !== undefined
       ? `${variant.orientation} layout with a ${variant.type} measure axis`
-      : `${variant.xType} value and ${variant.yType} count axes`;
+      : variant.orientation === "horizontal"
+        ? `horizontal bars with ${variant.yType} value and ${variant.xType} count axes`
+        : `${variant.xType} value and ${variant.yType} count axes`;
   const palette = variant.rangePalette;
   const colorPolicy = palette === undefined ? "" : typeof palette === "string"
     ? ` using the full ${palette} palette`
@@ -598,6 +604,7 @@ function buildHistogram(factors) {
     id: "facadeHistogram",
     data: "analysisRows",
     field: "value",
+    ...(variant.orientation === undefined ? {} : { orientation: variant.orientation }),
     maxBins: 14,
     stack: "zero",
     xScale: quantitativeScale(

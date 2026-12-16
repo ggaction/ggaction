@@ -5,6 +5,8 @@ title: Selection and Highlighting
 
 # Selection and Highlighting
 
+Pick out some marks of a chart and draw them differently: highlight the selected ones, dim the rest, or keep a named selection that later edits reuse.
+
 {% include chart-example.html id="selection" lead=true %}
 
 ## Mark selection and highlighting
@@ -14,7 +16,7 @@ stores its meaning in `semanticSpec.resources` and leaves `graphicSpec` unchange
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 <!-- snippet-context:end -->
 
@@ -72,12 +74,12 @@ histogram stack semantically with:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "bars"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "bars"`.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.selectMarks({
+const updated = program.selectMarks({
   target: "bars",
   grain: "stack",
   channel: "y2",
@@ -93,7 +95,7 @@ selection inline or reuse one:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`, `selected`. Resource selectors used here: `selection: "highestByOrigin"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program`, `selected` from that setup. It refers to `selection: "highestByOrigin"`.
 
 <!-- snippet-context:end -->
 
@@ -172,12 +174,12 @@ row-selection interfaces without adding hidden columns to the data.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "trends"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "trends"`.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "trends",
   select: { field: "Origin", op: "eq", value: "Japan" },
   stroke: "#dc2626",
@@ -194,7 +196,7 @@ fully readable. Partial or unrelated selections do not alter the legend.
 Selection and highlight intent is immutable and is reapplied after owning mark
 rematerialization, including Canvas changes and filtered data cardinality.
 Reapplying `highlightMarks` for the same selection replaces that appearance
-assignment.
+assignment; repeating the identical call returns the program unchanged.
 
 ## Selecting stable item keys
 
@@ -204,7 +206,7 @@ graphic IDs are not keys.
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Run the complete ES module with its inline observations and public imports. Inspect the immutable selection resource after toggling its sole key.
+> **Runnable complete example.** Run the complete ES module with its inline observations and public imports. Inspect the immutable selection resource after toggling its sole key.
 
 <!-- snippet-context:end -->
 
@@ -248,7 +250,7 @@ Replace a stored selector while keeping its ID and mark target:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `highlighted`. Resource selectors used here: `selection: "highestByOrigin"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `highlighted` from that setup. It refers to `selection: "highestByOrigin"`.
 
 <!-- snippet-context:end -->
 
@@ -270,7 +272,7 @@ or release both through the selection action:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `revised`. Resource selectors used here: `selection: "highestByOrigin"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `revised` from that setup. It refers to `selection: "highestByOrigin"`.
 
 <!-- snippet-context:end -->
 
@@ -283,8 +285,10 @@ const released = revised.removeMarkSelection({
 });
 ```
 
-`removeMarkSelection` removes a dependent highlight first. Direct removal of a
-missing highlight or selection is an error. Omitted `selection` uses the current
+`removeMarkSelection` removes a dependent highlight first. When the chart has
+no highlight or no selection to remove, `removeMarkHighlight()` and
+`removeMarkSelection()` return the program unchanged; a `selection` id the
+chart does not have is an error. Omitted `selection` uses the current
 selection, then one unique stored selection; ambiguity requires an explicit ID.
 Changing the target or ID is a remove-then-`selectMarks` operation.
 
@@ -306,7 +310,7 @@ match individual contributing rows behind that item.
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Run the complete ES module with its inline observations and public chart import. The parameter edit raises the highlight threshold from 100 to 150 without changing the original program.
+> **Runnable complete example.** Run the complete ES module with its inline observations and public chart import. The parameter edit raises the highlight threshold from 100 to 150 without changing the original program.
 
 <!-- snippet-context:end -->
 
@@ -370,7 +374,7 @@ observation at (15, 5):
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** Run this complete ES module with its inline observations and public import. The named region selects the observation at (15, 5).
+> **Runnable complete example.** Run this complete ES module with its inline observations and public import. The named region selects the observation at (15, 5).
 
 <!-- snippet-context:end -->
 

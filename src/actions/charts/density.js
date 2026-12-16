@@ -3,14 +3,11 @@ import { resolveDensityCreation } from "../encodings/density.js";
 import { action } from "../../core/action.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
-import {
-  applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, normalizeCategoricalGuides,
-  omitUndefinedOptions, resolveFacadeData, resolveFacadeId, validateFacadeOptions
-} from "./shared.js";
+import { applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, normalizeCategoricalGuides, omitUndefinedOptions, resolveFacadeData, resolveFacadeId, validateFacadeOptions, seriesFromColor } from "./shared.js";
 
 const OPERATION = "createDensityPlot";
 const OPTIONS = ["id", "data", "coordinate", "field", "groupBy", "bandwidth", "extent", "steps",
-  "kernel", "normalization", "weight", "as", "densityChannel", "valueScale", "densityScale", "color", "area", "guides"];
+  "kernel", "normalization", "weight", "as", "densityChannel", "valueScale", "densityScale", "xScale", "yScale", "color", "area", "guides"];
 const AREA_OPTIONS = [
   "clip",   "fill", "opacity", "stroke", "strokeWidth", "curve",
   ...STROKE_STYLE_PROPERTIES
@@ -18,8 +15,9 @@ const AREA_OPTIONS = [
 
 export const createDensityPlot = /* @__PURE__ */ action({
   op: OPERATION, description: "Create a baseline kernel-density area plot with optional explicit groups."
-}, function (args = {}) {
-  validateFacadeOptions(args, OPTIONS, OPERATION);
+}, function (given = {}) {
+  validateFacadeOptions(given, OPTIONS, OPERATION);
+  const args = seriesFromColor(given);
   const id = resolveFacadeId(this, args.id, { defaultId: "densityPlot", operation: OPERATION });
   const data = resolveFacadeData(this, args.data, OPERATION);
   validateNonEmptyString(args.field, `${OPERATION} field`);
@@ -29,7 +27,7 @@ export const createDensityPlot = /* @__PURE__ */ action({
   for (const [key, value] of Object.entries({ ...density, ...area })) {
     if (value === null) throw new TypeError(`${OPERATION} ${key} cannot be null.`);
   }
-  for (const key of ["valueScale", "densityScale"]) {
+  for (const key of ["valueScale", "densityScale", "xScale", "yScale"]) {
     if (density[key] === undefined) continue;
     validateOptionObject(density[key], undefined, `${OPERATION} ${key}`);
     density[key] = omitUndefinedOptions(density[key]);

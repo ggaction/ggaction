@@ -124,6 +124,15 @@
     "createRadialGrid({ scale?, coordinate?, target?, count?, values?, color?, lineWidth?, strokeDash? })"
   ],
   "snippet": "program.createRadialGrid({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createRadialGrid requires a stored radius encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadialGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createradialgrid"
 }

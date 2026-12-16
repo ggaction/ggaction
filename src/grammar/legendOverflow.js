@@ -1,4 +1,5 @@
 import { validateOptionObject } from "../core/validation.js";
+import { annotateError } from "../core/diagnostics.js";
 
 export function normalizeLegendOverflow(value, { summarySymbol = false } = {}) {
   if (value === undefined || value === false) return value;
@@ -7,7 +8,8 @@ export function normalizeLegendOverflow(value, { summarySymbol = false } = {}) {
     throw new RangeError("Legend overflow.maxItems must be a positive integer.");
   }
   if (value.summary !== undefined && value.summary !== "ellipsis-count") {
-    throw new Error("Legend overflow.summary must be ellipsis-count.");
+    throw annotateError(new Error("Legend overflow.summary must be ellipsis-count."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "overflow.summary", candidates: ["ellipsis-count"] });
   }
   if (value.summarySymbol !== undefined && (!summarySymbol || value.summarySymbol !== "first-hidden")) {
     throw new Error("Legend overflow.summarySymbol requires first-hidden on categorical line samples.");

@@ -2,7 +2,8 @@ import { validateTextAlignment } from "../../core/validation.js";
 import { textBoundsFitCanvas } from "../../core/textMetrics.js";
 import { resolveGuideCollisionBlocks } from "../../materialization/guides/resources.js";
 import { canvasOverflowError } from "../../layout/canvas.js";
-import { validateFontStyle } from "../../core/font.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { carryLineHeight, validateFontStyle } from "../../core/font.js";
 import { isPlainObject } from "../../core/immutable.js";
 import {
   validateKeys,
@@ -12,7 +13,10 @@ import {
   validatePositiveFinite
 } from "../../core/validation.js";
 import { resolveGraphicBounds } from "../../layout/canvas.js";
+import { guideTextFrame } from "../../materialization/guides/canvas.js";
+import { canAdoptMeasuredLayout } from "../../materialization/guides/adoptedLayout.js";
 import {
+  MINIMUM_WRAPPED_TITLE_WIDTH,
   alignedTextAnchor,
   alignedTitleAnchor,
   buildTitleReadingBlock,
@@ -53,6 +57,9 @@ export const TITLE_DEFAULTS = Object.freeze({
   })
 });
 const DEFAULTS = TITLE_DEFAULTS;
+const TITLE_EDGE_CLEARANCE = 8;
+// Measured text widths are estimates; a wrapped line keeps a small reserve.
+const WRAP_RESERVE = 0.88;
 
 export function validateTitleString(value, label, multiline = false) {
   validateNonEmptyString(value, label);
@@ -103,9 +110,13 @@ function normalizeConfig(args, defaults, { hasSubtitle }) {
   );
   const maxWidth = args.maxWidth ?? defaults.maxWidth;
   const wrap = args.wrap ?? defaults.wrap ?? (maxWidth === undefined ? undefined : "word");
-  const lineHeight = args.lineHeight ?? defaults.lineHeight;
+  // A stored lineHeight follows a font-size edit that would outgrow it.
+  const lineHeight = args.lineHeight ?? (defaults.lineHeight === undefined ? undefined : Math.max(
+    carryLineHeight(defaults.lineHeight, defaults.titleStyle?.fontSize, titleStyle.fontSize),
+    hasSubtitle ? carryLineHeight(defaults.lineHeight, defaults.subtitleStyle?.fontSize, subtitleStyle.fontSize) : -Infinity
+  ));
   const subtitleLineHeight = args.subtitleLineHeight === undefined
-    ? defaults.subtitleLineHeight
+    ? carryLineHeight(defaults.subtitleLineHeight, defaults.subtitleStyle?.fontSize, subtitleStyle.fontSize)
     : args.subtitleLineHeight;
   if (!POSITIONS.includes(position)) {
     throw new Error(`Unsupported title position "${position}".`);
@@ -199,18 +210,43 @@ export function requireTitleConfig(program) {
   return program.titleConfig;
 }
 
-function validateLayout(position, titleBounds, plot, canvas, deferCanvasFit) {
+// A negative offset moves the title toward the plot, or past the Canvas edge
+// when the title is placed from that edge (`layout: "strict"` top and left).
+// Measured from what it was placed against, neither is cured by a margin or a
+// larger Canvas: the refusal names the offset that is.
+function offsetRefusal(position, offset, intrusion, overEdge) {
+  if (!(offset < 0 && intrusion > 1e-9 && intrusion <= -offset + 1e-9)) return undefined;
+  const least = Math.ceil(offset + intrusion);
+  const distance = Math.round(intrusion * 100) / 100;
+  return annotateError(new Error(`Chart title requires more ${position}-margin space. Its offset ${offset} moves it ` +
+    `${distance} px ${overEdge ? "past the Canvas edge" : "over the plot"}, which no margin or larger Canvas cures. ` +
+    `Use editTitle({ offset: ${least} }) or a larger offset.`), {
+    code: "invalid-value", reason: overEdge ? "canvas-overflow" : "guide-collision", optionPath: "offset", use: "editTitle",
+    requiresExplicitCanvas: true, ...(overEdge ? { canvasOverflow: { top: 0, right: 0, bottom: 0, left: 0, [position]: intrusion } } : {})
+  });
+}
+
+function validateLayout(position, titleBounds, plot, canvas, deferCanvasFit, offset, anchor) {
   if (!deferCanvasFit && !textBoundsFitCanvas(titleBounds, canvas)) {
-    throw canvasOverflowError(`Chart title requires more ${position}-margin space.`, [titleBounds], canvas);
+    const beyond = { top: -titleBounds.top, left: -titleBounds.left,
+      bottom: titleBounds.bottom - canvas.height, right: titleBounds.right - canvas.width }[position];
+    // A title that runs past a side edge needs width, not margin on its edge.
+    const across = ["top", "bottom"].includes(position) ? ["left", "right"] : ["top", "bottom"];
+    const sides = across.filter(side => ({ top: -titleBounds.top, left: -titleBounds.left,
+      bottom: titleBounds.bottom - canvas.height, right: titleBounds.right - canvas.width })[side] > 1e-9);
+    throw (anchor === "edge" ? offsetRefusal(position, offset, beyond, true) : undefined) ??
+      canvasOverflowError(beyond > 1e-9 || sides.length === 0 ? `Chart title requires more ${position}-margin space.`
+        : `Chart title extends past the ${sides.join(" and ")} edge${sides.length > 1 ? "s" : ""} of the Canvas.`, [titleBounds], canvas);
   }
-  const outsidePlot = {
-    top: titleBounds.bottom <= plot.y,
-    bottom: titleBounds.top >= plot.y + plot.height,
-    left: titleBounds.right <= plot.x,
-    right: titleBounds.left >= plot.x + plot.width
+  const intrusion = {
+    top: titleBounds.bottom - plot.y,
+    bottom: plot.y + plot.height - titleBounds.top,
+    left: titleBounds.right - plot.x,
+    right: plot.x + plot.width - titleBounds.left
   }[position];
-  if (!outsidePlot) {
-    throw new Error(`Chart title requires more ${position}-margin space.`);
+  if (intrusion > 0) {
+    throw (anchor === "plot" ? offsetRefusal(position, offset, intrusion, false) : undefined) ??
+      annotateError(new Error(`Chart title requires more ${position}-margin space.`), { reason: "guide-space" });
   }
 }
 
@@ -226,7 +262,7 @@ export function resolveTitleLayout(program, config) {
   ) {
     throw new Error("Chart title layout requires Canvas bounds and dimensions.");
   }
-  const block = buildTitleReadingBlock({
+  const texts = {
     text: validateTitleString(program.semanticSpec.title.text, "Chart title text", true),
     subtitle: program.semanticSpec.title.subtitle === undefined
       ? undefined
@@ -234,15 +270,35 @@ export function resolveTitleLayout(program, config) {
           program.semanticSpec.title.subtitle,
           "Chart subtitle", true
         )
-  }, config, program.materializationConfigs.textMetrics);
+  };
   const automatic = program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined;
   const near = ["top", "left"].includes(config.position);
   const horizontal = ["top", "bottom"].includes(config.position);
+  let block = buildTitleReadingBlock(texts, config, program.materializationConfigs.textMetrics);
+  const frame = guideTextFrame(program);
+  if (config.maxWidth === undefined && frame !== undefined) {
+    // A layout that sizes its own guides wraps a line longer than the side of
+    // the Canvas it runs along, across for a top or bottom title and down for
+    // a left or right one; around an exact plot that side is the plot and the
+    // margins its author gave. The authored config keeps no maxWidth, so a
+    // larger Canvas shows the line whole again.
+    const [start, length, origin, extent] = horizontal ? [plot.x, plot.width, frame.left, frame.width]
+      : [plot.y, plot.height, frame.top, frame.height];
+    const anchor = alignedTextAnchor(start, length, config.align) + (config.alongOffset ?? 0) - origin;
+    const room = (config.align === "right" ? anchor
+      : config.align === "center" ? 2 * Math.min(anchor, extent - anchor)
+      : extent - anchor) - TITLE_EDGE_CLEARANCE;
+    // A line that fits stays whole; a wrapped one keeps the reserve.
+    if (block.width > room && room >= MINIMUM_WRAPPED_TITLE_WIDTH) {
+      block = buildTitleReadingBlock(texts, { ...config, maxWidth: room * WRAP_RESERVE, wrap: config.wrap ?? "word" },
+        program.materializationConfigs.textMetrics);
+    }
+  }
   let titleEdge = horizontal ? plot.y + (near ? 0 : plot.height)
     : plot.x + (near ? 0 : plot.width);
   if (automatic) {
     const occupied = resolveGuideCollisionBlocks(program.graphicSpec, program.guideConfigs,
-      undefined, program.materializationConfigs.textMetrics).filter(item => item.position === config.position);
+      undefined, program.materializationConfigs.textMetrics, program.markConfigs).filter(item => item.position === config.position);
     const key = horizontal ? (near ? "top" : "bottom") : (near ? "left" : "right");
     for (const item of occupied) titleEdge = near ? Math.min(titleEdge, item.bounds[key]) : Math.max(titleEdge, item.bounds[key]);
     titleEdge += (near ? -1 : 1) * (16 + config.offset);
@@ -295,7 +351,12 @@ export function resolveTitleLayout(program, config) {
     titleBounds,
     plot,
     canvas.properties,
-    program.context.responsiveMeasuring === true
+    program.context.responsiveMeasuring === true,
+    config.offset,
+    // What the offset is measured from on the title's side; a Canvas that
+    // adopts the measured layout on refusal places it from the plot instead.
+    automatic ? "plot" : canAdoptMeasuredLayout(program) ? "measured"
+      : config.position === "bottom" ? "plot" : ["top", "left"].includes(config.position) ? "edge" : "canvas"
   );
   return { title, subtitle, bounds: titleBounds };
 }

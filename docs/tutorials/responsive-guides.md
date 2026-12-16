@@ -3,7 +3,7 @@ layout: default
 title: Fit Labels Inside a Fixed Canvas
 ---
 
-# Fit labels inside a fixed Canvas
+# Fit Labels Inside a Fixed Canvas
 
 Use a fixed outer size when a chart must fit an existing panel. The Canvas
 policy reserves space for guides, and the label policy decides how much text
@@ -11,6 +11,12 @@ can fit. This example wraps four category labels without changing the data,
 ticks, font size or outer dimensions.
 
 {% include chart-example.html id="responsive-guides" %}
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Import the Full ggaction package; this example declares its category rows. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
+<!-- snippet-context:end -->
 
 ```javascript
 import { chart } from "ggaction";
@@ -38,3 +44,5 @@ For dense categories, the policy tries wrapping, every second label, then
 bounds. Choose a larger Canvas or different declared policy and retry. See
 [Canvas](../api/canvas.md) and [Cartesian labels](../api/axes/complete.md#responsive-labels)
 for exact options. [Inspection](../inspection.md) explains the retained decision.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

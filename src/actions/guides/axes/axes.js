@@ -1,3 +1,5 @@
+import { unknownCoordinate } from "../../../selectors/coordinates.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { assertAxisFrame, previewCreateAxisFrame, previewEditAxisFrame } from "./frame.js";
 import { positionBindings } from "../../../core/encodingBindings.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
@@ -112,7 +114,7 @@ function resolveCoordinate(program, descriptor, cartesianLayers) {
   const existing = findCoordinate(program, id);
 
   if (existing === undefined) {
-    throw new Error(`Unknown coordinate "${id}".`);
+    throw unknownCoordinate(program, id);
   }
 
   if (
@@ -238,7 +240,7 @@ const createAxes = /* @__PURE__ */ action(
       : findCoordinate(this, coordinateDescriptor.id)?.type;
     if (coordinateDescriptor.id !== undefined) {
       if (requestedCoordinateType === undefined) {
-        throw new Error(`Unknown coordinate "${coordinateDescriptor.id}".`);
+        throw unknownCoordinate(this, coordinateDescriptor.id);
       }
       if (coordinateDescriptor.type !== undefined &&
           coordinateDescriptor.type !== "auto" &&
@@ -350,7 +352,6 @@ const createAxes = /* @__PURE__ */ action(
       const ids = [...(Array.isArray(x) ? x : x === undefined ? [] : [x]),
         ...(Array.isArray(y) ? y : y === undefined ? [] : [y])].map((entry, index) => entry.id ?? (index === 0 ? "x" : "y"));
       if (new Set(ids).size !== ids.length) throw new Error("createAxes requires unique axis ids across its descriptors.");
-      withGuideLayoutTransaction(this, apply);
       return withGuideLayoutTransaction(this, apply);
     }
     return apply(this);
@@ -386,13 +387,11 @@ const editAxes = /* @__PURE__ */ action(
         plan.push({ method, args: entry });
       }
     }
-    if (plan.length === 0) throw new Error("editAxes requires at least one axis change.");
+    if (plan.length === 0) throw nothingStated(new Error("editAxes requires at least one axis change."));
     const candidate = plan.reduce((program, step) => step.method === "editYAxis"
       ? previewEditAxisFrame(program, "y", step.args) : program, this);
     assertAxisFrame(candidate);
     const apply = source => plan.reduce((program, step) => program[step.method](step.args), source);
-    // Preflight the full immutable proposal before beginning the returned branch.
-    withGuideLayoutTransaction(this, apply);
     return withGuideLayoutTransaction(this, apply);
   }
 );

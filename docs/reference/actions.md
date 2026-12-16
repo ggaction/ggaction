@@ -6,7 +6,7 @@ description: Find every public ggaction action by task, API layer, or exact acti
 
 # Action Reference
 
-Every direct action accepts one option object and returns a new immutable `ChartProgram`. Choose a task family for readable behavior, defaults, inference, and errors; use the exact lookup when you already know the action name. H0–H4 are [catalog role tags](../tutorials/hierarchical-authoring.md#catalog-role-tags), not grammar levels or trace depths. An action's relative hierarchy comes from the smaller actions it composes. The API-layer labels `user-facing`, `advanced`, and `primitive` independently describe exposure.
+Every direct action takes no argument or one option object, as its signature shows, and returns a new immutable `ChartProgram`. Choose a task family for readable behavior, defaults, inference, and errors; use the exact lookup when you already know the action name. The API-layer labels `user-facing`, `advanced`, and `primitive` describe exposure.
 
 <div class="docs-entry-grid docs-entry-grid--two">
   <a href="{{ '/reference/actions/charts-data/' | relative_url }}"><strong>Charts, Data, and Composition Actions</strong><span>Create complete charts, manage data, select marks, and compose complete programs.</span></a>
@@ -30,374 +30,396 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
   <span class="docs-action-filter__status" aria-live="polite"></span>
 </div>
 
-| Action | Authoring role | API layer | Domain |
-| --- | --- | --- | --- |
-| [`applyDataUpdate`](./actions/charts-data.md#applydataupdate) | H3 | user-facing | core |
-| [`applyTextMetrics`](./actions/charts-data.md#applytextmetrics) | H3 | user-facing | core |
-| [`applyTheme`](./actions/charts-data.md#applytheme) | H3 | user-facing | core |
-| [`bindMarkData`](./actions/charts-data.md#bindmarkdata) | H2 | user-facing | core |
-| [`bundleGraphEdges`](./actions/charts-data.md#bundlegraphedges) | H2 | user-facing | core |
-| [`createAdjacentPlot`](./actions/charts-data.md#createadjacentplot) | H0 | user-facing | composition |
-| [`createAnnotation`](./actions/marks.md#createannotation) | H1, H2 | user-facing | marks |
-| [`createArcMark`](./actions/marks.md#createarcmark) | H2 | user-facing | marks |
-| [`createAreaMark`](./actions/marks.md#createareamark) | H2 | user-facing | marks |
-| [`createAreaPlot`](./actions/charts-data.md#createareaplot) | H0 | user-facing | charts |
-| [`createAxes`](./actions/guides.md#createaxes) | H3 | user-facing | axes |
-| [`createBarMark`](./actions/marks.md#createbarmark) | H2 | user-facing | marks |
-| [`createBarPlot`](./actions/charts-data.md#createbarplot) | H0 | user-facing | charts |
-| [`createBeeswarmPlot`](./actions/charts-data.md#createbeeswarmplot) | H0 | user-facing | charts |
-| [`createBin2DData`](./actions/charts-data.md#createbin2ddata) | H2 | user-facing | core |
-| [`createBinData`](./actions/statistics.md#createbindata) | H1 | user-facing | statistics |
-| [`createBoxPlot`](./actions/statistics.md#createboxplot) | H0, H1 | user-facing | statistics |
-| [`createCalendarLayout`](./actions/charts-data.md#createcalendarlayout) | H2 | user-facing | core |
-| [`createCalendarPlot`](./actions/marks.md#createcalendarplot) | H2 | user-facing | marks |
-| [`createCanvas`](./actions/charts-data.md#createcanvas) | H3 | user-facing | core |
-| [`createCompleteData`](./actions/statistics.md#createcompletedata) | H1 | user-facing | statistics |
-| [`createComputedData`](./actions/statistics.md#createcomputeddata) | H1 | user-facing | statistics |
-| [`createContourData`](./actions/charts-data.md#createcontourdata) | H2 | user-facing | core |
-| [`createContourMark`](./actions/marks.md#createcontourmark) | H2 | user-facing | marks |
-| [`createCoordinate`](./actions/charts-data.md#createcoordinate) | H2 | user-facing | core |
-| [`createData`](./actions/charts-data.md#createdata) | H2 | user-facing | core |
-| [`createDensityContourData`](./actions/charts-data.md#createdensitycontourdata) | H2 | user-facing | core |
-| [`createDensityData`](./actions/charts-data.md#createdensitydata) | H2 | user-facing | core |
-| [`createDensityPlot`](./actions/statistics.md#createdensityplot) | H0, H1 | user-facing | statistics |
-| [`createDerivedData`](./actions/charts-data.md#createderiveddata) | H2 | user-facing | core |
-| [`createDotPlot`](./actions/charts-data.md#createdotplot) | H0, H1 | user-facing | charts |
-| [`createDumbbellPlot`](./actions/charts-data.md#createdumbbellplot) | H0, H1 | user-facing | charts |
-| [`createECDFData`](./actions/statistics.md#createecdfdata) | H1 | user-facing | statistics |
-| [`createECDFPlot`](./actions/charts-data.md#createecdfplot) | H0, H1 | user-facing | charts |
-| [`createErrorBand`](./actions/statistics.md#createerrorband) | H1 | user-facing | statistics |
-| [`createErrorBar`](./actions/statistics.md#createerrorbar) | H1 | user-facing | statistics |
-| [`createFlattenData`](./actions/statistics.md#createflattendata) | H1 | user-facing | statistics |
-| [`createFlowData`](./actions/charts-data.md#createflowdata) | H2 | user-facing | core |
-| [`createFlowLinks`](./actions/marks.md#createflowlinks) | H2 | user-facing | marks |
-| [`createFlowNodes`](./actions/marks.md#createflownodes) | H2 | user-facing | marks |
-| [`createFoldData`](./actions/statistics.md#createfolddata) | H1 | user-facing | statistics |
-| [`createFontResource`](./actions/charts-data.md#createfontresource) | H3 | user-facing | core |
-| [`createGeoJoinData`](./actions/charts-data.md#creategeojoindata) | H2 | user-facing | core |
-| [`createGeoLineMark`](./actions/marks.md#creategeolinemark) | H2 | user-facing | marks |
-| [`createGeoLODData`](./actions/charts-data.md#creategeoloddata) | H2 | user-facing | core |
-| [`createGeometryData`](./actions/charts-data.md#creategeometrydata) | H2 | user-facing | core |
-| [`createGeoPointMark`](./actions/marks.md#creategeopointmark) | H2 | user-facing | marks |
-| [`createGeoShapeMark`](./actions/marks.md#creategeoshapemark) | H2 | user-facing | marks |
-| [`createGradientPlot`](./actions/statistics.md#creategradientplot) | H0, H1 | user-facing | statistics |
-| [`createGraphData`](./actions/charts-data.md#creategraphdata) | H2 | user-facing | core |
-| [`createGraphics`](./actions/extension.md#creategraphics) | H4 | primitive | primitives |
-| [`createGraphPlot`](./actions/charts-data.md#creategraphplot) | H0, H1 | user-facing | charts |
-| [`createGraticule`](./actions/marks.md#creategraticule) | H2 | user-facing | marks |
-| [`createGrid`](./actions/guides.md#creategrid) | H3 | user-facing | grid |
-| [`createGuides`](./actions/guides.md#createguides) | H3 | user-facing | legend_and_title |
-| [`createHeatmap`](./actions/charts-data.md#createheatmap) | H0 | user-facing | charts |
-| [`createHierarchyData`](./actions/charts-data.md#createhierarchydata) | H2 | user-facing | core |
-| [`createHistogram`](./actions/charts-data.md#createhistogram) | H0, H1 | user-facing | charts |
-| [`createHorizonPlot`](./actions/statistics.md#createhorizonplot) | H0, H1 | user-facing | statistics |
-| [`createHorizontalGrid`](./actions/guides.md#createhorizontalgrid) | H3 | user-facing | grid |
-| [`createImageMark`](./actions/marks.md#createimagemark) | H2 | user-facing | marks |
-| [`createImageResource`](./actions/charts-data.md#createimageresource) | H3 | user-facing | core |
-| [`createImputedData`](./actions/statistics.md#createimputeddata) | H1 | user-facing | statistics |
-| [`createInferredGraphData`](./actions/charts-data.md#createinferredgraphdata) | H2 | user-facing | core |
-| [`createIntervalData`](./actions/statistics.md#createintervaldata) | H1 | user-facing | statistics |
-| [`createIntervalPlot`](./actions/charts-data.md#createintervalplot) | H0, H1 | user-facing | charts |
-| [`createLayerPlot`](./actions/charts-data.md#createlayerplot) | H0 | user-facing | composition |
-| [`createLegend`](./actions/guides.md#createlegend) | H3 | user-facing | legend_and_title |
-| [`createLineMark`](./actions/marks.md#createlinemark) | H2 | user-facing | marks |
-| [`createLinePlot`](./actions/charts-data.md#createlineplot) | H0 | user-facing | charts |
-| [`createLollipopPlot`](./actions/charts-data.md#createlollipopplot) | H0, H1 | user-facing | charts |
-| [`createLookupData`](./actions/statistics.md#createlookupdata) | H1 | user-facing | statistics |
-| [`createMarkLabels`](./actions/marks.md#createmarklabels) | H1, H2 | user-facing | marks |
-| [`createNormalizedData`](./actions/statistics.md#createnormalizeddata) | H1 | user-facing | statistics |
-| [`createOHLCPlot`](./actions/marks.md#createohlcplot) | H2 | user-facing | marks |
-| [`createOverlay`](./actions/marks.md#createoverlay) | H1, H2 | user-facing | marks |
-| [`createParallelAxes`](./actions/guides.md#createparallelaxes) | H3 | user-facing | axes |
-| [`createParallelAxis`](./actions/guides.md#createparallelaxis) | H3 | user-facing | axes |
-| [`createParallelCoordinates`](./actions/charts-data.md#createparallelcoordinates) | H0 | user-facing | charts |
-| [`createParameter`](./actions/charts-data.md#createparameter) | H2 | user-facing | core |
-| [`createPartitionPlot`](./actions/charts-data.md#createpartitionplot) | H0, H1 | user-facing | charts |
-| [`createPiePlot`](./actions/charts-data.md#createpieplot) | H0 | user-facing | charts |
-| [`createPivotData`](./actions/statistics.md#createpivotdata) | H1 | user-facing | statistics |
-| [`createPointMark`](./actions/marks.md#createpointmark) | H2 | user-facing | marks |
-| [`createPolarLinePlot`](./actions/charts-data.md#createpolarlineplot) | H0 | user-facing | charts |
-| [`createPolarScatterPlot`](./actions/charts-data.md#createpolarscatterplot) | H0 | user-facing | charts |
-| [`createProjection`](./actions/charts-data.md#createprojection) | H2 | user-facing | core |
-| [`createPyramidPlot`](./actions/marks.md#createpyramidplot) | H2 | user-facing | marks |
-| [`createRadarPlot`](./actions/charts-data.md#createradarplot) | H0 | user-facing | charts |
-| [`createRadialAxis`](./actions/guides.md#createradialaxis) | H3 | user-facing | axes |
-| [`createRadialAxisLabels`](./actions/guides.md#createradialaxislabels) | H3 | user-facing | axes |
-| [`createRadialAxisLine`](./actions/guides.md#createradialaxisline) | H3 | user-facing | axes |
-| [`createRadialAxisTicks`](./actions/guides.md#createradialaxisticks) | H3 | user-facing | axes |
-| [`createRadialAxisTitle`](./actions/guides.md#createradialaxistitle) | H3 | user-facing | axes |
-| [`createRadialBarPlot`](./actions/charts-data.md#createradialbarplot) | H0 | user-facing | charts |
-| [`createRadialGrid`](./actions/guides.md#createradialgrid) | H3 | user-facing | grid |
-| [`createRaincloudPlot`](./actions/charts-data.md#createraincloudplot) | H0, H1 | user-facing | charts |
-| [`createRectMark`](./actions/marks.md#createrectmark) | H2 | user-facing | marks |
-| [`createReferenceBand`](./actions/marks.md#createreferenceband) | H1, H2 | user-facing | marks |
-| [`createReferenceLine`](./actions/marks.md#createreferenceline) | H1, H2 | user-facing | marks |
-| [`createRegression`](./actions/statistics.md#createregression) | H1 | user-facing | statistics |
-| [`createRegressionBand`](./actions/statistics.md#createregressionband) | H1 | user-facing | statistics |
-| [`createRegressionData`](./actions/charts-data.md#createregressiondata) | H2 | user-facing | core |
-| [`createRegressionLine`](./actions/statistics.md#createregressionline) | H1 | user-facing | statistics |
-| [`createRegressionPlot`](./actions/charts-data.md#createregressionplot) | H0, H1 | user-facing | charts |
-| [`createRegressionStatisticsData`](./actions/charts-data.md#createregressionstatisticsdata) | H2 | user-facing | core |
-| [`createRosePlot`](./actions/charts-data.md#createroseplot) | H0 | user-facing | charts |
-| [`createRugPlot`](./actions/charts-data.md#createrugplot) | H0 | user-facing | charts |
-| [`createRuleMark`](./actions/marks.md#createrulemark) | H2 | user-facing | marks |
-| [`createScale`](./actions/charts-data.md#createscale) | H2 | user-facing | core |
-| [`createScatterPlot`](./actions/charts-data.md#createscatterplot) | H0 | user-facing | charts |
-| [`createSortedData`](./actions/statistics.md#createsorteddata) | H1 | user-facing | statistics |
-| [`createStackData`](./actions/statistics.md#createstackdata) | H1 | user-facing | statistics |
-| [`createStatisticalReference`](./actions/marks.md#createstatisticalreference) | H1, H2 | user-facing | marks |
-| [`createStripPlot`](./actions/charts-data.md#createstripplot) | H0 | user-facing | charts |
-| [`createSummaryData`](./actions/statistics.md#createsummarydata) | H1 | user-facing | statistics |
-| [`createTextMark`](./actions/marks.md#createtextmark) | H2 | user-facing | marks |
-| [`createTextPlot`](./actions/charts-data.md#createtextplot) | H0 | user-facing | charts |
-| [`createThetaAxis`](./actions/guides.md#createthetaaxis) | H3 | user-facing | axes |
-| [`createThetaAxisLabels`](./actions/guides.md#createthetaaxislabels) | H3 | user-facing | axes |
-| [`createThetaAxisLine`](./actions/guides.md#createthetaaxisline) | H3 | user-facing | axes |
-| [`createThetaAxisTicks`](./actions/guides.md#createthetaaxisticks) | H3 | user-facing | axes |
-| [`createThetaAxisTitle`](./actions/guides.md#createthetaaxistitle) | H3 | user-facing | axes |
-| [`createThetaGrid`](./actions/guides.md#createthetagrid) | H3 | user-facing | grid |
-| [`createTickMark`](./actions/marks.md#createtickmark) | H2 | user-facing | marks |
-| [`createTimeUnitData`](./actions/charts-data.md#createtimeunitdata) | H2 | user-facing | core |
-| [`createTitle`](./actions/guides.md#createtitle) | H3 | user-facing | legend_and_title |
-| [`createTreemapPlot`](./actions/charts-data.md#createtreemapplot) | H0, H1 | user-facing | charts |
-| [`createTreePlot`](./actions/charts-data.md#createtreeplot) | H0, H1 | user-facing | charts |
-| [`createVerticalGrid`](./actions/guides.md#createverticalgrid) | H3 | user-facing | grid |
-| [`createViolinPlot`](./actions/statistics.md#createviolinplot) | H0, H1 | user-facing | statistics |
-| [`createWaterfallPlot`](./actions/marks.md#createwaterfallplot) | H2 | user-facing | marks |
-| [`createWindowData`](./actions/charts-data.md#createwindowdata) | H2 | user-facing | core |
-| [`createXAxis`](./actions/guides.md#createxaxis) | H3 | user-facing | axes |
-| [`createXAxisLabels`](./actions/guides.md#createxaxislabels) | H3 | user-facing | axes |
-| [`createXAxisLine`](./actions/guides.md#createxaxisline) | H3 | user-facing | axes |
-| [`createXAxisTicks`](./actions/guides.md#createxaxisticks) | H3 | user-facing | axes |
-| [`createXAxisTicksAndLabels`](./actions/guides.md#createxaxisticksandlabels) | H3 | user-facing | axes |
-| [`createXAxisTitle`](./actions/guides.md#createxaxistitle) | H3 | user-facing | axes |
-| [`createYAxis`](./actions/guides.md#createyaxis) | H3 | user-facing | axes |
-| [`createYAxisLabels`](./actions/guides.md#createyaxislabels) | H3 | user-facing | axes |
-| [`createYAxisLine`](./actions/guides.md#createyaxisline) | H3 | user-facing | axes |
-| [`createYAxisTicks`](./actions/guides.md#createyaxisticks) | H3 | user-facing | axes |
-| [`createYAxisTicksAndLabels`](./actions/guides.md#createyaxisticksandlabels) | H3 | user-facing | axes |
-| [`createYAxisTitle`](./actions/guides.md#createyaxistitle) | H3 | user-facing | axes |
-| [`editArcMark`](./actions/marks.md#editarcmark) | H3 | user-facing | marks |
-| [`editAreaMark`](./actions/marks.md#editareamark) | H3 | user-facing | marks |
-| [`editAxes`](./actions/guides.md#editaxes) | H3 | user-facing | axes |
-| [`editBarMark`](./actions/marks.md#editbarmark) | H3 | user-facing | marks |
-| [`editBin2DData`](./actions/charts-data.md#editbin2ddata) | H2 | user-facing | core |
-| [`editBinData`](./actions/statistics.md#editbindata) | H1, H3 | user-facing | statistics |
-| [`editBoxPlot`](./actions/statistics.md#editboxplot) | H1, H3 | user-facing | statistics |
-| [`editCalendarPlot`](./actions/marks.md#editcalendarplot) | H3 | user-facing | marks |
-| [`editCanvas`](./actions/charts-data.md#editcanvas) | H3 | user-facing | core |
-| [`editColorScale`](./actions/charts-data.md#editcolorscale) | H2 | user-facing | core |
-| [`editCompleteData`](./actions/statistics.md#editcompletedata) | H1, H3 | user-facing | statistics |
-| [`editCompositionLayout`](./actions/charts-data.md#editcompositionlayout) | H3 | user-facing | composition |
-| [`editCompositionScales`](./actions/charts-data.md#editcompositionscales) | H3 | user-facing | composition |
-| [`editComputedData`](./actions/statistics.md#editcomputeddata) | H1, H3 | user-facing | statistics |
-| [`editContourData`](./actions/charts-data.md#editcontourdata) | H3 | user-facing | core |
-| [`editContourMark`](./actions/marks.md#editcontourmark) | H3 | user-facing | marks |
-| [`editCoordinate`](./actions/charts-data.md#editcoordinate) | H2 | user-facing | core |
-| [`editDensity`](./actions/encodings.md#editdensity) | H2, H3 | user-facing | encodings |
-| [`editDensityData`](./actions/charts-data.md#editdensitydata) | H2 | user-facing | core |
-| [`editDerivedData`](./actions/charts-data.md#editderiveddata) | H2 | user-facing | core |
-| [`editECDFData`](./actions/statistics.md#editecdfdata) | H1, H3 | user-facing | statistics |
-| [`editECDFPlot`](./actions/charts-data.md#editecdfplot) | H1, H3 | user-facing | charts |
-| [`editEdgeRoute`](./actions/charts-data.md#editedgeroute) | H3 | user-facing | core |
-| [`editEndpointPlot`](./actions/charts-data.md#editendpointplot) | H1, H3 | user-facing | charts |
-| [`editErrorBand`](./actions/statistics.md#editerrorband) | H1, H3 | user-facing | statistics |
-| [`editErrorBandBoundary`](./actions/statistics.md#editerrorbandboundary) | H1, H3 | user-facing | statistics |
-| [`editErrorBar`](./actions/statistics.md#editerrorbar) | H1, H3 | user-facing | statistics |
-| [`editFacetGuides`](./actions/charts-data.md#editfacetguides) | H3 | user-facing | composition |
-| [`editFacetHeaders`](./actions/charts-data.md#editfacetheaders) | H3 | user-facing | composition |
-| [`editFacetScales`](./actions/charts-data.md#editfacetscales) | H3 | user-facing | composition |
-| [`editFacetSource`](./actions/charts-data.md#editfacetsource) | H3 | user-facing | composition |
-| [`editFilteredData`](./actions/charts-data.md#editfiltereddata) | H2 | user-facing | core |
-| [`editFlattenData`](./actions/statistics.md#editflattendata) | H1, H3 | user-facing | statistics |
-| [`editFlowData`](./actions/charts-data.md#editflowdata) | H3 | user-facing | core |
-| [`editFlowLinks`](./actions/marks.md#editflowlinks) | H3 | user-facing | marks |
-| [`editFlowNodes`](./actions/marks.md#editflownodes) | H3 | user-facing | marks |
-| [`editFoldData`](./actions/statistics.md#editfolddata) | H1, H3 | user-facing | statistics |
-| [`editGeoJoinData`](./actions/charts-data.md#editgeojoindata) | H3 | user-facing | core |
-| [`editGeoLineMark`](./actions/marks.md#editgeolinemark) | H3 | user-facing | marks |
-| [`editGeoLODData`](./actions/charts-data.md#editgeoloddata) | H3 | user-facing | core |
-| [`editGeometryData`](./actions/charts-data.md#editgeometrydata) | H3 | user-facing | core |
-| [`editGeoPointMark`](./actions/marks.md#editgeopointmark) | H3 | user-facing | marks |
-| [`editGeoShapeMark`](./actions/marks.md#editgeoshapemark) | H3 | user-facing | marks |
-| [`editGradientPlot`](./actions/statistics.md#editgradientplot) | H1, H3 | user-facing | statistics |
-| [`editGraphData`](./actions/charts-data.md#editgraphdata) | H3 | user-facing | core |
-| [`editGraphics`](./actions/extension.md#editgraphics) | H4 | primitive | primitives |
-| [`editGraphPlot`](./actions/charts-data.md#editgraphplot) | H1, H3 | user-facing | charts |
-| [`editGraticule`](./actions/marks.md#editgraticule) | H3 | user-facing | marks |
-| [`editGrid`](./actions/guides.md#editgrid) | H3 | user-facing | grid |
-| [`editHierarchyData`](./actions/charts-data.md#edithierarchydata) | H2 | user-facing | core |
-| [`editHorizon`](./actions/encodings.md#edithorizon) | H2, H3 | user-facing | encodings |
-| [`editHorizontalGrid`](./actions/guides.md#edithorizontalgrid) | H3 | user-facing | grid |
-| [`editImageMark`](./actions/marks.md#editimagemark) | H3 | user-facing | marks |
-| [`editImputedData`](./actions/statistics.md#editimputeddata) | H1, H3 | user-facing | statistics |
-| [`editInferredGraphData`](./actions/charts-data.md#editinferredgraphdata) | H3 | user-facing | core |
-| [`editIntervalData`](./actions/statistics.md#editintervaldata) | H1, H3 | user-facing | statistics |
-| [`editLayout`](./actions/charts-data.md#editlayout) | H2 | user-facing | core |
-| [`editLegend`](./actions/guides.md#editlegend) | H3 | user-facing | legend_and_title |
-| [`editLegendBlock`](./actions/guides.md#editlegendblock) | H3 | user-facing | legend_and_title |
-| [`editLegendBorder`](./actions/guides.md#editlegendborder) | H3 | user-facing | legend_and_title |
-| [`editLegendLabels`](./actions/guides.md#editlegendlabels) | H3 | user-facing | legend_and_title |
-| [`editLegendLayout`](./actions/guides.md#editlegendlayout) | H3 | user-facing | legend_and_title |
-| [`editLegendSymbols`](./actions/guides.md#editlegendsymbols) | H3 | user-facing | legend_and_title |
-| [`editLegendTitle`](./actions/guides.md#editlegendtitle) | H3 | user-facing | legend_and_title |
-| [`editLineMark`](./actions/marks.md#editlinemark) | H3 | user-facing | marks |
-| [`editLookupData`](./actions/statistics.md#editlookupdata) | H1, H3 | user-facing | statistics |
-| [`editMarkLabelPlacement`](./actions/marks.md#editmarklabelplacement) | H3 | user-facing | marks |
-| [`editMarkLabelSelection`](./actions/marks.md#editmarklabelselection) | H3 | user-facing | marks |
-| [`editMarkSelection`](./actions/advanced.md#editmarkselection) | H3 | advanced | mark-selection |
-| [`editNormalizedData`](./actions/statistics.md#editnormalizeddata) | H1, H3 | user-facing | statistics |
-| [`editOHLCPlot`](./actions/marks.md#editohlcplot) | H3 | user-facing | marks |
-| [`editOpacityScale`](./actions/charts-data.md#editopacityscale) | H2 | user-facing | core |
-| [`editOverlay`](./actions/marks.md#editoverlay) | H3 | user-facing | marks |
-| [`editParallelAxis`](./actions/guides.md#editparallelaxis) | H3 | user-facing | axes |
-| [`editParallelScale`](./actions/charts-data.md#editparallelscale) | H2 | user-facing | core |
-| [`editParameter`](./actions/charts-data.md#editparameter) | H3 | user-facing | core |
-| [`editPartitionPlot`](./actions/charts-data.md#editpartitionplot) | H1, H3 | user-facing | charts |
-| [`editPivotData`](./actions/statistics.md#editpivotdata) | H1, H3 | user-facing | statistics |
-| [`editPointMark`](./actions/marks.md#editpointmark) | H3 | user-facing | marks |
-| [`editProjection`](./actions/charts-data.md#editprojection) | H3 | user-facing | core |
-| [`editPyramidPlot`](./actions/marks.md#editpyramidplot) | H3 | user-facing | marks |
-| [`editRadarPlot`](./actions/charts-data.md#editradarplot) | H1, H3 | user-facing | charts |
-| [`editRadialAxis`](./actions/guides.md#editradialaxis) | H3 | user-facing | axes |
-| [`editRadialAxisLabels`](./actions/guides.md#editradialaxislabels) | H3 | user-facing | axes |
-| [`editRadialAxisLine`](./actions/guides.md#editradialaxisline) | H3 | user-facing | axes |
-| [`editRadialAxisTicks`](./actions/guides.md#editradialaxisticks) | H3 | user-facing | axes |
-| [`editRadialAxisTitle`](./actions/guides.md#editradialaxistitle) | H3 | user-facing | axes |
-| [`editRadialGrid`](./actions/guides.md#editradialgrid) | H3 | user-facing | grid |
-| [`editRaincloudPlot`](./actions/charts-data.md#editraincloudplot) | H1, H3 | user-facing | charts |
-| [`editRectMark`](./actions/marks.md#editrectmark) | H3 | user-facing | marks |
-| [`editRegression`](./actions/statistics.md#editregression) | H1, H3 | user-facing | statistics |
-| [`editRegressionBand`](./actions/statistics.md#editregressionband) | H1, H3 | user-facing | statistics |
-| [`editRegressionData`](./actions/charts-data.md#editregressiondata) | H2 | user-facing | core |
-| [`editRegressionLine`](./actions/statistics.md#editregressionline) | H1, H3 | user-facing | statistics |
-| [`editRegressionStatisticsData`](./actions/charts-data.md#editregressionstatisticsdata) | H2 | user-facing | core |
-| [`editRScale`](./actions/charts-data.md#editrscale) | H2 | user-facing | core |
-| [`editRuleMark`](./actions/marks.md#editrulemark) | H3 | user-facing | marks |
-| [`editScale`](./actions/charts-data.md#editscale) | H2 | user-facing | core |
-| [`editSemantic`](./actions/extension.md#editsemantic) | H4 | primitive | primitives |
-| [`editShapeScale`](./actions/charts-data.md#editshapescale) | H2 | user-facing | core |
-| [`editSizeScale`](./actions/charts-data.md#editsizescale) | H2 | user-facing | core |
-| [`editSortedData`](./actions/statistics.md#editsorteddata) | H1, H3 | user-facing | statistics |
-| [`editStackData`](./actions/statistics.md#editstackdata) | H1, H3 | user-facing | statistics |
-| [`editStrokeDashScale`](./actions/charts-data.md#editstrokedashscale) | H2 | user-facing | core |
-| [`editStrokeScale`](./actions/charts-data.md#editstrokescale) | H2 | user-facing | core |
-| [`editStrokeWidthScale`](./actions/charts-data.md#editstrokewidthscale) | H2 | user-facing | core |
-| [`editSummaryData`](./actions/statistics.md#editsummarydata) | H1, H3 | user-facing | statistics |
-| [`editTextMark`](./actions/marks.md#edittextmark) | H3 | user-facing | marks |
-| [`editThetaAxis`](./actions/guides.md#editthetaaxis) | H3 | user-facing | axes |
-| [`editThetaAxisLabels`](./actions/guides.md#editthetaaxislabels) | H3 | user-facing | axes |
-| [`editThetaAxisLine`](./actions/guides.md#editthetaaxisline) | H3 | user-facing | axes |
-| [`editThetaAxisTicks`](./actions/guides.md#editthetaaxisticks) | H3 | user-facing | axes |
-| [`editThetaAxisTitle`](./actions/guides.md#editthetaaxistitle) | H3 | user-facing | axes |
-| [`editThetaGrid`](./actions/guides.md#editthetagrid) | H3 | user-facing | grid |
-| [`editThetaScale`](./actions/charts-data.md#editthetascale) | H2 | user-facing | core |
-| [`editTickMark`](./actions/marks.md#edittickmark) | H3 | user-facing | marks |
-| [`editTimeUnitData`](./actions/charts-data.md#edittimeunitdata) | H2 | user-facing | core |
-| [`editTitle`](./actions/guides.md#edittitle) | H3 | user-facing | legend_and_title |
-| [`editTreemapPlot`](./actions/charts-data.md#edittreemapplot) | H1, H3 | user-facing | charts |
-| [`editTreePlot`](./actions/charts-data.md#edittreeplot) | H1, H3 | user-facing | charts |
-| [`editVerticalGrid`](./actions/guides.md#editverticalgrid) | H3 | user-facing | grid |
-| [`editViolinPlot`](./actions/statistics.md#editviolinplot) | H1, H3 | user-facing | statistics |
-| [`editWaterfallPlot`](./actions/marks.md#editwaterfallplot) | H3 | user-facing | marks |
-| [`editWindowData`](./actions/charts-data.md#editwindowdata) | H2 | user-facing | core |
-| [`editXAxis`](./actions/guides.md#editxaxis) | H3 | user-facing | axes |
-| [`editXAxisLabels`](./actions/guides.md#editxaxislabels) | H3 | user-facing | axes |
-| [`editXAxisLine`](./actions/guides.md#editxaxisline) | H3 | user-facing | axes |
-| [`editXAxisTicks`](./actions/guides.md#editxaxisticks) | H3 | user-facing | axes |
-| [`editXAxisTicksAndLabels`](./actions/guides.md#editxaxisticksandlabels) | H3 | user-facing | axes |
-| [`editXAxisTitle`](./actions/guides.md#editxaxistitle) | H3 | user-facing | axes |
-| [`editXOffsetScale`](./actions/charts-data.md#editxoffsetscale) | H2 | user-facing | core |
-| [`editXScale`](./actions/charts-data.md#editxscale) | H2 | user-facing | core |
-| [`editYAxis`](./actions/guides.md#edityaxis) | H3 | user-facing | axes |
-| [`editYAxisLabels`](./actions/guides.md#edityaxislabels) | H3 | user-facing | axes |
-| [`editYAxisLine`](./actions/guides.md#edityaxisline) | H3 | user-facing | axes |
-| [`editYAxisTicks`](./actions/guides.md#edityaxisticks) | H3 | user-facing | axes |
-| [`editYAxisTicksAndLabels`](./actions/guides.md#edityaxisticksandlabels) | H3 | user-facing | axes |
-| [`editYAxisTitle`](./actions/guides.md#edityaxistitle) | H3 | user-facing | axes |
-| [`editYOffsetScale`](./actions/charts-data.md#edityoffsetscale) | H2 | user-facing | core |
-| [`editYScale`](./actions/charts-data.md#edityscale) | H2 | user-facing | core |
-| [`encodeAngle`](./actions/encodings.md#encodeangle) | H2 | user-facing | encodings |
-| [`encodeBarWidth`](./actions/encodings.md#encodebarwidth) | H2 | user-facing | encodings |
-| [`encodeChannels`](./actions/advanced.md#encodechannels) | H2 | advanced | encodings |
-| [`encodeColor`](./actions/encodings.md#encodecolor) | H2 | user-facing | encodings |
-| [`encodeDensity`](./actions/encodings.md#encodedensity) | H2 | user-facing | encodings |
-| [`encodeDx`](./actions/encodings.md#encodedx) | H2 | user-facing | encodings |
-| [`encodeDy`](./actions/encodings.md#encodedy) | H2 | user-facing | encodings |
-| [`encodeGroup`](./actions/encodings.md#encodegroup) | H2 | user-facing | encodings |
-| [`encodeHistogram`](./actions/encodings.md#encodehistogram) | H2 | user-facing | encodings |
-| [`encodeHorizon`](./actions/encodings.md#encodehorizon) | H2 | user-facing | encodings |
-| [`encodeOpacity`](./actions/encodings.md#encodeopacity) | H2 | user-facing | encodings |
-| [`encodeParallelCoordinates`](./actions/encodings.md#encodeparallelcoordinates) | H2 | user-facing | encodings |
-| [`encodePathOrder`](./actions/encodings.md#encodepathorder) | H2 | user-facing | encodings |
-| [`encodePointRadius`](./actions/encodings.md#encodepointradius) | H2 | user-facing | encodings |
-| [`encodeR`](./actions/encodings.md#encoder) | H2 | user-facing | encodings |
-| [`encodeRadius`](./actions/encodings.md#encoderadius) | H2 | user-facing | encodings |
-| [`encodeShape`](./actions/encodings.md#encodeshape) | H2 | user-facing | encodings |
-| [`encodeSize`](./actions/encodings.md#encodesize) | H2 | user-facing | encodings |
-| [`encodeStroke`](./actions/encodings.md#encodestroke) | H2 | user-facing | encodings |
-| [`encodeStrokeDash`](./actions/encodings.md#encodestrokedash) | H2 | user-facing | encodings |
-| [`encodeStrokeWidth`](./actions/encodings.md#encodestrokewidth) | H2 | user-facing | encodings |
-| [`encodeText`](./actions/encodings.md#encodetext) | H2 | user-facing | encodings |
-| [`encodeTheta`](./actions/encodings.md#encodetheta) | H2 | user-facing | encodings |
-| [`encodeX`](./actions/encodings.md#encodex) | H2 | user-facing | encodings |
-| [`encodeX2`](./actions/encodings.md#encodex2) | H2 | user-facing | encodings |
-| [`encodeXOffset`](./actions/encodings.md#encodexoffset) | H2 | user-facing | encodings |
-| [`encodeXRange`](./actions/encodings.md#encodexrange) | H2 | user-facing | encodings |
-| [`encodeY`](./actions/encodings.md#encodey) | H2 | user-facing | encodings |
-| [`encodeY2`](./actions/encodings.md#encodey2) | H2 | user-facing | encodings |
-| [`encodeYOffset`](./actions/encodings.md#encodeyoffset) | H2 | user-facing | encodings |
-| [`encodeYRange`](./actions/encodings.md#encodeyrange) | H2 | user-facing | encodings |
-| [`facet`](./actions/charts-data.md#facet) | H0 | user-facing | composition |
-| [`facetGrid`](./actions/charts-data.md#facetgrid) | H0 | user-facing | composition |
-| [`filterData`](./actions/charts-data.md#filterdata) | H2 | user-facing | core |
-| [`filterMarks`](./actions/charts-data.md#filtermarks) | H3 | user-facing | mark-selection |
-| [`fitCanvas`](./actions/charts-data.md#fitcanvas) | H3 | user-facing | core |
-| [`highlightMarks`](./actions/charts-data.md#highlightmarks) | H3 | user-facing | mark-selection |
-| [`insertCompositionChild`](./actions/charts-data.md#insertcompositionchild) | H3 | user-facing | composition |
-| [`jitterPoints`](./actions/marks.md#jitterpoints) | H3 | user-facing | marks |
-| [`layoutFlow`](./actions/charts-data.md#layoutflow) | H2 | user-facing | core |
-| [`layoutGraph`](./actions/charts-data.md#layoutgraph) | H2 | user-facing | core |
-| [`layoutHierarchy`](./actions/charts-data.md#layouthierarchy) | H2 | user-facing | core |
-| [`layoutLabels`](./actions/marks.md#layoutlabels) | H3 | user-facing | marks |
-| [`layoutSeries`](./actions/encodings.md#layoutseries) | H2 | user-facing | encodings |
-| [`orderCategories`](./actions/encodings.md#ordercategories) | H2 | user-facing | encodings |
-| [`packPoints`](./actions/marks.md#packpoints) | H3 | user-facing | marks |
-| [`removeCategoryOrder`](./actions/encodings.md#removecategoryorder) | H2, H3 | user-facing | encodings |
-| [`removeCompositionChild`](./actions/charts-data.md#removecompositionchild) | H3 | user-facing | composition |
-| [`removeCoordinate`](./actions/charts-data.md#removecoordinate) | H2 | user-facing | core |
-| [`removeData`](./actions/charts-data.md#removedata) | H2 | user-facing | core |
-| [`removeEncoding`](./actions/encodings.md#removeencoding) | H2, H3 | user-facing | encodings |
-| [`removeGrid`](./actions/guides.md#removegrid) | H3 | user-facing | grid |
-| [`removeJitter`](./actions/marks.md#removejitter) | H3 | user-facing | marks |
-| [`removeLabelLayout`](./actions/marks.md#removelabellayout) | H3 | user-facing | marks |
-| [`removeLegend`](./actions/guides.md#removelegend) | H3 | user-facing | legend_and_title |
-| [`removeMark`](./actions/marks.md#removemark) | H3 | user-facing | marks |
-| [`removeMarkFilter`](./actions/charts-data.md#removemarkfilter) | H3 | user-facing | mark-selection |
-| [`removeMarkHighlight`](./actions/charts-data.md#removemarkhighlight) | H3 | user-facing | mark-selection |
-| [`removeMarkLabels`](./actions/marks.md#removemarklabels) | H3 | user-facing | marks |
-| [`removeMarkSelection`](./actions/advanced.md#removemarkselection) | H3 | advanced | mark-selection |
-| [`removeMarkVisibility`](./actions/advanced.md#removemarkvisibility) | H3 | advanced | mark-selection |
-| [`removeParallelAxes`](./actions/guides.md#removeparallelaxes) | H3 | user-facing | axes |
-| [`removeParallelAxis`](./actions/guides.md#removeparallelaxis) | H3 | user-facing | axes |
-| [`removeParameter`](./actions/charts-data.md#removeparameter) | H3 | user-facing | core |
-| [`removePathOrder`](./actions/encodings.md#removepathorder) | H2, H3 | user-facing | encodings |
-| [`removePointPacking`](./actions/marks.md#removepointpacking) | H3 | user-facing | marks |
-| [`removePointRadius`](./actions/encodings.md#removepointradius) | H2, H3 | user-facing | encodings |
-| [`removeRadialAxis`](./actions/guides.md#removeradialaxis) | H3 | user-facing | axes |
-| [`removeResource`](./actions/charts-data.md#removeresource) | H3 | user-facing | core |
-| [`removeScale`](./actions/charts-data.md#removescale) | H2 | user-facing | core |
-| [`removeTextMetrics`](./actions/charts-data.md#removetextmetrics) | H3 | user-facing | core |
-| [`removeTheme`](./actions/charts-data.md#removetheme) | H3 | user-facing | core |
-| [`removeThetaAxis`](./actions/guides.md#removethetaaxis) | H3 | user-facing | axes |
-| [`removeTitle`](./actions/guides.md#removetitle) | H3 | user-facing | legend_and_title |
-| [`removeXAxis`](./actions/guides.md#removexaxis) | H3 | user-facing | axes |
-| [`removeYAxis`](./actions/guides.md#removeyaxis) | H3 | user-facing | axes |
-| [`reorderCompositionChildren`](./actions/charts-data.md#reordercompositionchildren) | H3 | user-facing | composition |
-| [`repeatCharts`](./actions/charts-data.md#repeatcharts) | H0 | user-facing | composition |
-| [`replaceCompositionChild`](./actions/charts-data.md#replacecompositionchild) | H3 | user-facing | composition |
-| [`replaceFontResource`](./actions/charts-data.md#replacefontresource) | H3 | user-facing | core |
-| [`replaceImageResource`](./actions/charts-data.md#replaceimageresource) | H3 | user-facing | core |
-| [`reviseData`](./actions/charts-data.md#revisedata) | H3 | user-facing | core |
-| [`selectMarks`](./actions/advanced.md#selectmarks) | H3 | advanced | mark-selection |
-| [`setMarkVisibility`](./actions/advanced.md#setmarkvisibility) | H3 | advanced | mark-selection |
+| Action | API layer | Domain |
+| --- | --- | --- |
+| [`applyDataUpdate`](./actions/charts-data.md#applydataupdate) | user-facing | core |
+| [`applyGraphEdgeRoutesUpdate`](./actions/charts-data.md#applygraphedgeroutesupdate) | user-facing | core |
+| [`applyTextMetrics`](./actions/charts-data.md#applytextmetrics) | user-facing | core |
+| [`applyTheme`](./actions/charts-data.md#applytheme) | user-facing | core |
+| [`bindMarkData`](./actions/charts-data.md#bindmarkdata) | user-facing | core |
+| [`bundleGraphEdges`](./actions/charts-data.md#bundlegraphedges) | user-facing | core |
+| [`createAdjacentPlot`](./actions/charts-data.md#createadjacentplot) | user-facing | composition |
+| [`createAnnotation`](./actions/marks.md#createannotation) | user-facing | marks |
+| [`createArcMark`](./actions/marks.md#createarcmark) | user-facing | marks |
+| [`createAreaMark`](./actions/marks.md#createareamark) | user-facing | marks |
+| [`createAreaPlot`](./actions/charts-data.md#createareaplot) | user-facing | charts |
+| [`createAxes`](./actions/guides.md#createaxes) | user-facing | axes |
+| [`createBarMark`](./actions/marks.md#createbarmark) | user-facing | marks |
+| [`createBarPlot`](./actions/charts-data.md#createbarplot) | user-facing | charts |
+| [`createBeeswarmPlot`](./actions/charts-data.md#createbeeswarmplot) | user-facing | charts |
+| [`createBin2DData`](./actions/charts-data.md#createbin2ddata) | user-facing | core |
+| [`createBinData`](./actions/statistics.md#createbindata) | user-facing | statistics |
+| [`createBoxPlot`](./actions/statistics.md#createboxplot) | user-facing | statistics |
+| [`createCalendarLayout`](./actions/charts-data.md#createcalendarlayout) | user-facing | core |
+| [`createCalendarPlot`](./actions/marks.md#createcalendarplot) | user-facing | marks |
+| [`createCanvas`](./actions/charts-data.md#createcanvas) | user-facing | core |
+| [`createCompleteData`](./actions/statistics.md#createcompletedata) | user-facing | statistics |
+| [`createComputedData`](./actions/statistics.md#createcomputeddata) | user-facing | statistics |
+| [`createContourData`](./actions/charts-data.md#createcontourdata) | user-facing | core |
+| [`createContourMark`](./actions/marks.md#createcontourmark) | user-facing | marks |
+| [`createCoordinate`](./actions/charts-data.md#createcoordinate) | user-facing | core |
+| [`createData`](./actions/charts-data.md#createdata) | user-facing | core |
+| [`createDensityContourData`](./actions/charts-data.md#createdensitycontourdata) | user-facing | core |
+| [`createDensityData`](./actions/charts-data.md#createdensitydata) | user-facing | core |
+| [`createDensityPlot`](./actions/statistics.md#createdensityplot) | user-facing | statistics |
+| [`createDerivedData`](./actions/charts-data.md#createderiveddata) | user-facing | core |
+| [`createDotPlot`](./actions/charts-data.md#createdotplot) | user-facing | charts |
+| [`createDumbbellPlot`](./actions/charts-data.md#createdumbbellplot) | user-facing | charts |
+| [`createECDFData`](./actions/statistics.md#createecdfdata) | user-facing | statistics |
+| [`createECDFPlot`](./actions/charts-data.md#createecdfplot) | user-facing | charts |
+| [`createErrorBand`](./actions/statistics.md#createerrorband) | user-facing | statistics |
+| [`createErrorBar`](./actions/statistics.md#createerrorbar) | user-facing | statistics |
+| [`createFlattenData`](./actions/statistics.md#createflattendata) | user-facing | statistics |
+| [`createFlowData`](./actions/charts-data.md#createflowdata) | user-facing | core |
+| [`createFlowLinks`](./actions/marks.md#createflowlinks) | user-facing | marks |
+| [`createFlowNodes`](./actions/marks.md#createflownodes) | user-facing | marks |
+| [`createFoldData`](./actions/statistics.md#createfolddata) | user-facing | statistics |
+| [`createFontResource`](./actions/charts-data.md#createfontresource) | user-facing | core |
+| [`createGeoAnnotation`](./actions/marks.md#creategeoannotation) | user-facing | marks |
+| [`createGeoJoinData`](./actions/charts-data.md#creategeojoindata) | user-facing | core |
+| [`createGeoLineMark`](./actions/marks.md#creategeolinemark) | user-facing | marks |
+| [`createGeoLODData`](./actions/charts-data.md#creategeoloddata) | user-facing | core |
+| [`createGeometryData`](./actions/charts-data.md#creategeometrydata) | user-facing | core |
+| [`createGeoPointMark`](./actions/marks.md#creategeopointmark) | user-facing | marks |
+| [`createGeoRouteData`](./actions/charts-data.md#creategeoroutedata) | user-facing | core |
+| [`createGeoShapeMark`](./actions/marks.md#creategeoshapemark) | user-facing | marks |
+| [`createGradientPlot`](./actions/statistics.md#creategradientplot) | user-facing | statistics |
+| [`createGraphData`](./actions/charts-data.md#creategraphdata) | user-facing | core |
+| [`createGraphics`](./actions/extension.md#creategraphics) | primitive | primitives |
+| [`createGraphPlot`](./actions/charts-data.md#creategraphplot) | user-facing | charts |
+| [`createGraticule`](./actions/marks.md#creategraticule) | user-facing | marks |
+| [`createGrid`](./actions/guides.md#creategrid) | user-facing | grid |
+| [`createGuides`](./actions/guides.md#createguides) | user-facing | legend_and_title |
+| [`createHeatmap`](./actions/charts-data.md#createheatmap) | user-facing | charts |
+| [`createHierarchyData`](./actions/charts-data.md#createhierarchydata) | user-facing | core |
+| [`createHistogram`](./actions/charts-data.md#createhistogram) | user-facing | charts |
+| [`createHorizonPlot`](./actions/statistics.md#createhorizonplot) | user-facing | statistics |
+| [`createHorizontalGrid`](./actions/guides.md#createhorizontalgrid) | user-facing | grid |
+| [`createImageMark`](./actions/marks.md#createimagemark) | user-facing | marks |
+| [`createImageResource`](./actions/charts-data.md#createimageresource) | user-facing | core |
+| [`createImputedData`](./actions/statistics.md#createimputeddata) | user-facing | statistics |
+| [`createInferredGraphData`](./actions/charts-data.md#createinferredgraphdata) | user-facing | core |
+| [`createIntervalData`](./actions/statistics.md#createintervaldata) | user-facing | statistics |
+| [`createIntervalPlot`](./actions/charts-data.md#createintervalplot) | user-facing | charts |
+| [`createLayerPlot`](./actions/charts-data.md#createlayerplot) | user-facing | composition |
+| [`createLegend`](./actions/guides.md#createlegend) | user-facing | legend_and_title |
+| [`createLineMark`](./actions/marks.md#createlinemark) | user-facing | marks |
+| [`createLinePlot`](./actions/charts-data.md#createlineplot) | user-facing | charts |
+| [`createLollipopPlot`](./actions/charts-data.md#createlollipopplot) | user-facing | charts |
+| [`createLookupData`](./actions/statistics.md#createlookupdata) | user-facing | statistics |
+| [`createMarkLabels`](./actions/marks.md#createmarklabels) | user-facing | marks |
+| [`createNormalizedData`](./actions/statistics.md#createnormalizeddata) | user-facing | statistics |
+| [`createOHLCPlot`](./actions/marks.md#createohlcplot) | user-facing | marks |
+| [`createOverlay`](./actions/marks.md#createoverlay) | user-facing | marks |
+| [`createParallelAxes`](./actions/guides.md#createparallelaxes) | user-facing | axes |
+| [`createParallelAxis`](./actions/guides.md#createparallelaxis) | user-facing | axes |
+| [`createParallelCoordinates`](./actions/charts-data.md#createparallelcoordinates) | user-facing | charts |
+| [`createParameter`](./actions/charts-data.md#createparameter) | user-facing | core |
+| [`createPartitionPlot`](./actions/charts-data.md#createpartitionplot) | user-facing | charts |
+| [`createPiePlot`](./actions/charts-data.md#createpieplot) | user-facing | charts |
+| [`createPivotData`](./actions/statistics.md#createpivotdata) | user-facing | statistics |
+| [`createPointMark`](./actions/marks.md#createpointmark) | user-facing | marks |
+| [`createPolarLinePlot`](./actions/charts-data.md#createpolarlineplot) | user-facing | charts |
+| [`createPolarScatterPlot`](./actions/charts-data.md#createpolarscatterplot) | user-facing | charts |
+| [`createProjection`](./actions/charts-data.md#createprojection) | user-facing | core |
+| [`createPyramidPlot`](./actions/marks.md#createpyramidplot) | user-facing | marks |
+| [`createRadarPlot`](./actions/charts-data.md#createradarplot) | user-facing | charts |
+| [`createRadialAxis`](./actions/guides.md#createradialaxis) | user-facing | axes |
+| [`createRadialAxisLabels`](./actions/guides.md#createradialaxislabels) | user-facing | axes |
+| [`createRadialAxisLine`](./actions/guides.md#createradialaxisline) | user-facing | axes |
+| [`createRadialAxisTicks`](./actions/guides.md#createradialaxisticks) | user-facing | axes |
+| [`createRadialAxisTitle`](./actions/guides.md#createradialaxistitle) | user-facing | axes |
+| [`createRadialBarPlot`](./actions/charts-data.md#createradialbarplot) | user-facing | charts |
+| [`createRadialGrid`](./actions/guides.md#createradialgrid) | user-facing | grid |
+| [`createRaincloudPlot`](./actions/charts-data.md#createraincloudplot) | user-facing | charts |
+| [`createRectMark`](./actions/marks.md#createrectmark) | user-facing | marks |
+| [`createReferenceBand`](./actions/marks.md#createreferenceband) | user-facing | marks |
+| [`createReferenceLine`](./actions/marks.md#createreferenceline) | user-facing | marks |
+| [`createRegression`](./actions/statistics.md#createregression) | user-facing | statistics |
+| [`createRegressionBand`](./actions/statistics.md#createregressionband) | user-facing | statistics |
+| [`createRegressionData`](./actions/charts-data.md#createregressiondata) | user-facing | core |
+| [`createRegressionLine`](./actions/statistics.md#createregressionline) | user-facing | statistics |
+| [`createRegressionPlot`](./actions/charts-data.md#createregressionplot) | user-facing | charts |
+| [`createRegressionStatisticsData`](./actions/charts-data.md#createregressionstatisticsdata) | user-facing | core |
+| [`createRosePlot`](./actions/charts-data.md#createroseplot) | user-facing | charts |
+| [`createRugPlot`](./actions/charts-data.md#createrugplot) | user-facing | charts |
+| [`createRuleMark`](./actions/marks.md#createrulemark) | user-facing | marks |
+| [`createScale`](./actions/charts-data.md#createscale) | user-facing | core |
+| [`createScatterPlot`](./actions/charts-data.md#createscatterplot) | user-facing | charts |
+| [`createSortedData`](./actions/statistics.md#createsorteddata) | user-facing | statistics |
+| [`createStackData`](./actions/statistics.md#createstackdata) | user-facing | statistics |
+| [`createStatisticalReference`](./actions/marks.md#createstatisticalreference) | user-facing | marks |
+| [`createStripPlot`](./actions/charts-data.md#createstripplot) | user-facing | charts |
+| [`createSummaryData`](./actions/statistics.md#createsummarydata) | user-facing | statistics |
+| [`createTablePlot`](./actions/marks.md#createtableplot) | user-facing | marks |
+| [`createTextMark`](./actions/marks.md#createtextmark) | user-facing | marks |
+| [`createTextPlot`](./actions/charts-data.md#createtextplot) | user-facing | charts |
+| [`createThetaAxis`](./actions/guides.md#createthetaaxis) | user-facing | axes |
+| [`createThetaAxisLabels`](./actions/guides.md#createthetaaxislabels) | user-facing | axes |
+| [`createThetaAxisLine`](./actions/guides.md#createthetaaxisline) | user-facing | axes |
+| [`createThetaAxisTicks`](./actions/guides.md#createthetaaxisticks) | user-facing | axes |
+| [`createThetaAxisTitle`](./actions/guides.md#createthetaaxistitle) | user-facing | axes |
+| [`createThetaGrid`](./actions/guides.md#createthetagrid) | user-facing | grid |
+| [`createTickMark`](./actions/marks.md#createtickmark) | user-facing | marks |
+| [`createTimeUnitData`](./actions/charts-data.md#createtimeunitdata) | user-facing | core |
+| [`createTitle`](./actions/guides.md#createtitle) | user-facing | legend_and_title |
+| [`createTrailPlot`](./actions/marks.md#createtrailplot) | user-facing | marks |
+| [`createTreemapPlot`](./actions/charts-data.md#createtreemapplot) | user-facing | charts |
+| [`createTreePlot`](./actions/charts-data.md#createtreeplot) | user-facing | charts |
+| [`createVerticalGrid`](./actions/guides.md#createverticalgrid) | user-facing | grid |
+| [`createViolinPlot`](./actions/statistics.md#createviolinplot) | user-facing | statistics |
+| [`createWaterfallPlot`](./actions/marks.md#createwaterfallplot) | user-facing | marks |
+| [`createWindowData`](./actions/charts-data.md#createwindowdata) | user-facing | core |
+| [`createXAxis`](./actions/guides.md#createxaxis) | user-facing | axes |
+| [`createXAxisLabels`](./actions/guides.md#createxaxislabels) | user-facing | axes |
+| [`createXAxisLine`](./actions/guides.md#createxaxisline) | user-facing | axes |
+| [`createXAxisTicks`](./actions/guides.md#createxaxisticks) | user-facing | axes |
+| [`createXAxisTicksAndLabels`](./actions/guides.md#createxaxisticksandlabels) | user-facing | axes |
+| [`createXAxisTitle`](./actions/guides.md#createxaxistitle) | user-facing | axes |
+| [`createYAxis`](./actions/guides.md#createyaxis) | user-facing | axes |
+| [`createYAxisLabels`](./actions/guides.md#createyaxislabels) | user-facing | axes |
+| [`createYAxisLine`](./actions/guides.md#createyaxisline) | user-facing | axes |
+| [`createYAxisTicks`](./actions/guides.md#createyaxisticks) | user-facing | axes |
+| [`createYAxisTicksAndLabels`](./actions/guides.md#createyaxisticksandlabels) | user-facing | axes |
+| [`createYAxisTitle`](./actions/guides.md#createyaxistitle) | user-facing | axes |
+| [`editAnnotation`](./actions/marks.md#editannotation) | user-facing | marks |
+| [`editArcMark`](./actions/marks.md#editarcmark) | user-facing | marks |
+| [`editAreaMark`](./actions/marks.md#editareamark) | user-facing | marks |
+| [`editAxes`](./actions/guides.md#editaxes) | user-facing | axes |
+| [`editBarMark`](./actions/marks.md#editbarmark) | user-facing | marks |
+| [`editBin2DData`](./actions/charts-data.md#editbin2ddata) | user-facing | core |
+| [`editBinData`](./actions/statistics.md#editbindata) | user-facing | statistics |
+| [`editBoxPlot`](./actions/statistics.md#editboxplot) | user-facing | statistics |
+| [`editCalendarPlot`](./actions/marks.md#editcalendarplot) | user-facing | marks |
+| [`editCanvas`](./actions/charts-data.md#editcanvas) | user-facing | core |
+| [`editColorScale`](./actions/charts-data.md#editcolorscale) | user-facing | core |
+| [`editCompleteData`](./actions/statistics.md#editcompletedata) | user-facing | statistics |
+| [`editCompositionLayout`](./actions/charts-data.md#editcompositionlayout) | user-facing | composition |
+| [`editCompositionScales`](./actions/charts-data.md#editcompositionscales) | user-facing | composition |
+| [`editComputedData`](./actions/statistics.md#editcomputeddata) | user-facing | statistics |
+| [`editContourData`](./actions/charts-data.md#editcontourdata) | user-facing | core |
+| [`editContourMark`](./actions/marks.md#editcontourmark) | user-facing | marks |
+| [`editCoordinate`](./actions/charts-data.md#editcoordinate) | user-facing | core |
+| [`editDensity`](./actions/encodings.md#editdensity) | user-facing | encodings |
+| [`editDensityData`](./actions/charts-data.md#editdensitydata) | user-facing | core |
+| [`editDerivedData`](./actions/charts-data.md#editderiveddata) | user-facing | core |
+| [`editECDFData`](./actions/statistics.md#editecdfdata) | user-facing | statistics |
+| [`editECDFPlot`](./actions/charts-data.md#editecdfplot) | user-facing | charts |
+| [`editEdgeRoute`](./actions/charts-data.md#editedgeroute) | user-facing | core |
+| [`editEndpointPlot`](./actions/charts-data.md#editendpointplot) | user-facing | charts |
+| [`editErrorBand`](./actions/statistics.md#editerrorband) | user-facing | statistics |
+| [`editErrorBandBoundary`](./actions/statistics.md#editerrorbandboundary) | user-facing | statistics |
+| [`editErrorBar`](./actions/statistics.md#editerrorbar) | user-facing | statistics |
+| [`editFacetGuides`](./actions/charts-data.md#editfacetguides) | user-facing | composition |
+| [`editFacetHeaders`](./actions/charts-data.md#editfacetheaders) | user-facing | composition |
+| [`editFacetScales`](./actions/charts-data.md#editfacetscales) | user-facing | composition |
+| [`editFacetSource`](./actions/charts-data.md#editfacetsource) | user-facing | composition |
+| [`editFilteredData`](./actions/charts-data.md#editfiltereddata) | user-facing | core |
+| [`editFlattenData`](./actions/statistics.md#editflattendata) | user-facing | statistics |
+| [`editFlowData`](./actions/charts-data.md#editflowdata) | user-facing | core |
+| [`editFlowLinks`](./actions/marks.md#editflowlinks) | user-facing | marks |
+| [`editFlowNodes`](./actions/marks.md#editflownodes) | user-facing | marks |
+| [`editFoldData`](./actions/statistics.md#editfolddata) | user-facing | statistics |
+| [`editGeoAnnotation`](./actions/marks.md#editgeoannotation) | user-facing | marks |
+| [`editGeoJoinData`](./actions/charts-data.md#editgeojoindata) | user-facing | core |
+| [`editGeoLineMark`](./actions/marks.md#editgeolinemark) | user-facing | marks |
+| [`editGeoLODData`](./actions/charts-data.md#editgeoloddata) | user-facing | core |
+| [`editGeometryData`](./actions/charts-data.md#editgeometrydata) | user-facing | core |
+| [`editGeoPointMark`](./actions/marks.md#editgeopointmark) | user-facing | marks |
+| [`editGeoRouteData`](./actions/charts-data.md#editgeoroutedata) | user-facing | core |
+| [`editGeoShapeMark`](./actions/marks.md#editgeoshapemark) | user-facing | marks |
+| [`editGradientPlot`](./actions/statistics.md#editgradientplot) | user-facing | statistics |
+| [`editGraphData`](./actions/charts-data.md#editgraphdata) | user-facing | core |
+| [`editGraphics`](./actions/extension.md#editgraphics) | primitive | primitives |
+| [`editGraphPlot`](./actions/charts-data.md#editgraphplot) | user-facing | charts |
+| [`editGraticule`](./actions/marks.md#editgraticule) | user-facing | marks |
+| [`editGrid`](./actions/guides.md#editgrid) | user-facing | grid |
+| [`editHierarchyData`](./actions/charts-data.md#edithierarchydata) | user-facing | core |
+| [`editHorizon`](./actions/encodings.md#edithorizon) | user-facing | encodings |
+| [`editHorizontalGrid`](./actions/guides.md#edithorizontalgrid) | user-facing | grid |
+| [`editImageMark`](./actions/marks.md#editimagemark) | user-facing | marks |
+| [`editImputedData`](./actions/statistics.md#editimputeddata) | user-facing | statistics |
+| [`editInferredGraphData`](./actions/charts-data.md#editinferredgraphdata) | user-facing | core |
+| [`editIntervalData`](./actions/statistics.md#editintervaldata) | user-facing | statistics |
+| [`editLayout`](./actions/charts-data.md#editlayout) | user-facing | core |
+| [`editLegend`](./actions/guides.md#editlegend) | user-facing | legend_and_title |
+| [`editLegendBlock`](./actions/guides.md#editlegendblock) | user-facing | legend_and_title |
+| [`editLegendBorder`](./actions/guides.md#editlegendborder) | user-facing | legend_and_title |
+| [`editLegendLabels`](./actions/guides.md#editlegendlabels) | user-facing | legend_and_title |
+| [`editLegendLayout`](./actions/guides.md#editlegendlayout) | user-facing | legend_and_title |
+| [`editLegendSymbols`](./actions/guides.md#editlegendsymbols) | user-facing | legend_and_title |
+| [`editLegendTitle`](./actions/guides.md#editlegendtitle) | user-facing | legend_and_title |
+| [`editLineMark`](./actions/marks.md#editlinemark) | user-facing | marks |
+| [`editLookupData`](./actions/statistics.md#editlookupdata) | user-facing | statistics |
+| [`editMarkLabelPlacement`](./actions/marks.md#editmarklabelplacement) | user-facing | marks |
+| [`editMarkLabelSelection`](./actions/marks.md#editmarklabelselection) | user-facing | marks |
+| [`editMarkSelection`](./actions/advanced.md#editmarkselection) | advanced | mark-selection |
+| [`editNormalizedData`](./actions/statistics.md#editnormalizeddata) | user-facing | statistics |
+| [`editOHLCPlot`](./actions/marks.md#editohlcplot) | user-facing | marks |
+| [`editOpacityScale`](./actions/charts-data.md#editopacityscale) | user-facing | core |
+| [`editOverlay`](./actions/marks.md#editoverlay) | user-facing | marks |
+| [`editParallelAxis`](./actions/guides.md#editparallelaxis) | user-facing | axes |
+| [`editParallelScale`](./actions/charts-data.md#editparallelscale) | user-facing | core |
+| [`editParameter`](./actions/charts-data.md#editparameter) | user-facing | core |
+| [`editPartitionPlot`](./actions/charts-data.md#editpartitionplot) | user-facing | charts |
+| [`editPivotData`](./actions/statistics.md#editpivotdata) | user-facing | statistics |
+| [`editPlot`](./actions/charts-data.md#editplot) | user-facing | charts |
+| [`editPointMark`](./actions/marks.md#editpointmark) | user-facing | marks |
+| [`editProjection`](./actions/charts-data.md#editprojection) | user-facing | core |
+| [`editPyramidPlot`](./actions/marks.md#editpyramidplot) | user-facing | marks |
+| [`editRadarPlot`](./actions/charts-data.md#editradarplot) | user-facing | charts |
+| [`editRadialAxis`](./actions/guides.md#editradialaxis) | user-facing | axes |
+| [`editRadialAxisLabels`](./actions/guides.md#editradialaxislabels) | user-facing | axes |
+| [`editRadialAxisLine`](./actions/guides.md#editradialaxisline) | user-facing | axes |
+| [`editRadialAxisTicks`](./actions/guides.md#editradialaxisticks) | user-facing | axes |
+| [`editRadialAxisTitle`](./actions/guides.md#editradialaxistitle) | user-facing | axes |
+| [`editRadialGrid`](./actions/guides.md#editradialgrid) | user-facing | grid |
+| [`editRaincloudPlot`](./actions/charts-data.md#editraincloudplot) | user-facing | charts |
+| [`editRectMark`](./actions/marks.md#editrectmark) | user-facing | marks |
+| [`editRegression`](./actions/statistics.md#editregression) | user-facing | statistics |
+| [`editRegressionBand`](./actions/statistics.md#editregressionband) | user-facing | statistics |
+| [`editRegressionData`](./actions/charts-data.md#editregressiondata) | user-facing | core |
+| [`editRegressionLine`](./actions/statistics.md#editregressionline) | user-facing | statistics |
+| [`editRegressionStatisticsData`](./actions/charts-data.md#editregressionstatisticsdata) | user-facing | core |
+| [`editRScale`](./actions/charts-data.md#editrscale) | user-facing | core |
+| [`editRuleMark`](./actions/marks.md#editrulemark) | user-facing | marks |
+| [`editScale`](./actions/charts-data.md#editscale) | user-facing | core |
+| [`editSemantic`](./actions/extension.md#editsemantic) | primitive | primitives |
+| [`editShapeScale`](./actions/charts-data.md#editshapescale) | user-facing | core |
+| [`editSizeScale`](./actions/charts-data.md#editsizescale) | user-facing | core |
+| [`editSortedData`](./actions/statistics.md#editsorteddata) | user-facing | statistics |
+| [`editStackData`](./actions/statistics.md#editstackdata) | user-facing | statistics |
+| [`editStrokeDashScale`](./actions/charts-data.md#editstrokedashscale) | user-facing | core |
+| [`editStrokeScale`](./actions/charts-data.md#editstrokescale) | user-facing | core |
+| [`editStrokeWidthScale`](./actions/charts-data.md#editstrokewidthscale) | user-facing | core |
+| [`editSummaryData`](./actions/statistics.md#editsummarydata) | user-facing | statistics |
+| [`editTablePlot`](./actions/marks.md#edittableplot) | user-facing | marks |
+| [`editTextMark`](./actions/marks.md#edittextmark) | user-facing | marks |
+| [`editThetaAxis`](./actions/guides.md#editthetaaxis) | user-facing | axes |
+| [`editThetaAxisLabels`](./actions/guides.md#editthetaaxislabels) | user-facing | axes |
+| [`editThetaAxisLine`](./actions/guides.md#editthetaaxisline) | user-facing | axes |
+| [`editThetaAxisTicks`](./actions/guides.md#editthetaaxisticks) | user-facing | axes |
+| [`editThetaAxisTitle`](./actions/guides.md#editthetaaxistitle) | user-facing | axes |
+| [`editThetaGrid`](./actions/guides.md#editthetagrid) | user-facing | grid |
+| [`editThetaScale`](./actions/charts-data.md#editthetascale) | user-facing | core |
+| [`editTickMark`](./actions/marks.md#edittickmark) | user-facing | marks |
+| [`editTimeUnitData`](./actions/charts-data.md#edittimeunitdata) | user-facing | core |
+| [`editTitle`](./actions/guides.md#edittitle) | user-facing | legend_and_title |
+| [`editTrailPlot`](./actions/marks.md#edittrailplot) | user-facing | marks |
+| [`editTreemapPlot`](./actions/charts-data.md#edittreemapplot) | user-facing | charts |
+| [`editTreePlot`](./actions/charts-data.md#edittreeplot) | user-facing | charts |
+| [`editVerticalGrid`](./actions/guides.md#editverticalgrid) | user-facing | grid |
+| [`editViolinPlot`](./actions/statistics.md#editviolinplot) | user-facing | statistics |
+| [`editWaterfallPlot`](./actions/marks.md#editwaterfallplot) | user-facing | marks |
+| [`editWindowData`](./actions/charts-data.md#editwindowdata) | user-facing | core |
+| [`editXAxis`](./actions/guides.md#editxaxis) | user-facing | axes |
+| [`editXAxisLabels`](./actions/guides.md#editxaxislabels) | user-facing | axes |
+| [`editXAxisLine`](./actions/guides.md#editxaxisline) | user-facing | axes |
+| [`editXAxisTicks`](./actions/guides.md#editxaxisticks) | user-facing | axes |
+| [`editXAxisTicksAndLabels`](./actions/guides.md#editxaxisticksandlabels) | user-facing | axes |
+| [`editXAxisTitle`](./actions/guides.md#editxaxistitle) | user-facing | axes |
+| [`editXOffsetScale`](./actions/charts-data.md#editxoffsetscale) | user-facing | core |
+| [`editXScale`](./actions/charts-data.md#editxscale) | user-facing | core |
+| [`editYAxis`](./actions/guides.md#edityaxis) | user-facing | axes |
+| [`editYAxisLabels`](./actions/guides.md#edityaxislabels) | user-facing | axes |
+| [`editYAxisLine`](./actions/guides.md#edityaxisline) | user-facing | axes |
+| [`editYAxisTicks`](./actions/guides.md#edityaxisticks) | user-facing | axes |
+| [`editYAxisTicksAndLabels`](./actions/guides.md#edityaxisticksandlabels) | user-facing | axes |
+| [`editYAxisTitle`](./actions/guides.md#edityaxistitle) | user-facing | axes |
+| [`editYOffsetScale`](./actions/charts-data.md#edityoffsetscale) | user-facing | core |
+| [`editYScale`](./actions/charts-data.md#edityscale) | user-facing | core |
+| [`encodeAngle`](./actions/encodings.md#encodeangle) | user-facing | encodings |
+| [`encodeBarWidth`](./actions/encodings.md#encodebarwidth) | user-facing | encodings |
+| [`encodeChannels`](./actions/advanced.md#encodechannels) | advanced | encodings |
+| [`encodeColor`](./actions/encodings.md#encodecolor) | user-facing | encodings |
+| [`encodeDensity`](./actions/encodings.md#encodedensity) | user-facing | encodings |
+| [`encodeDx`](./actions/encodings.md#encodedx) | user-facing | encodings |
+| [`encodeDy`](./actions/encodings.md#encodedy) | user-facing | encodings |
+| [`encodeGroup`](./actions/encodings.md#encodegroup) | user-facing | encodings |
+| [`encodeHistogram`](./actions/encodings.md#encodehistogram) | user-facing | encodings |
+| [`encodeHorizon`](./actions/encodings.md#encodehorizon) | user-facing | encodings |
+| [`encodeOpacity`](./actions/encodings.md#encodeopacity) | user-facing | encodings |
+| [`encodeParallelCoordinates`](./actions/encodings.md#encodeparallelcoordinates) | user-facing | encodings |
+| [`encodePathOrder`](./actions/encodings.md#encodepathorder) | user-facing | encodings |
+| [`encodePointRadius`](./actions/encodings.md#encodepointradius) | user-facing | encodings |
+| [`encodeR`](./actions/encodings.md#encoder) | user-facing | encodings |
+| [`encodeRadius`](./actions/encodings.md#encoderadius) | user-facing | encodings |
+| [`encodeShape`](./actions/encodings.md#encodeshape) | user-facing | encodings |
+| [`encodeSize`](./actions/encodings.md#encodesize) | user-facing | encodings |
+| [`encodeStroke`](./actions/encodings.md#encodestroke) | user-facing | encodings |
+| [`encodeStrokeDash`](./actions/encodings.md#encodestrokedash) | user-facing | encodings |
+| [`encodeStrokeWidth`](./actions/encodings.md#encodestrokewidth) | user-facing | encodings |
+| [`encodeText`](./actions/encodings.md#encodetext) | user-facing | encodings |
+| [`encodeTheta`](./actions/encodings.md#encodetheta) | user-facing | encodings |
+| [`encodeX`](./actions/encodings.md#encodex) | user-facing | encodings |
+| [`encodeX2`](./actions/encodings.md#encodex2) | user-facing | encodings |
+| [`encodeXOffset`](./actions/encodings.md#encodexoffset) | user-facing | encodings |
+| [`encodeXRange`](./actions/encodings.md#encodexrange) | user-facing | encodings |
+| [`encodeY`](./actions/encodings.md#encodey) | user-facing | encodings |
+| [`encodeY2`](./actions/encodings.md#encodey2) | user-facing | encodings |
+| [`encodeYOffset`](./actions/encodings.md#encodeyoffset) | user-facing | encodings |
+| [`encodeYRange`](./actions/encodings.md#encodeyrange) | user-facing | encodings |
+| [`facet`](./actions/charts-data.md#facet) | user-facing | composition |
+| [`facetGrid`](./actions/charts-data.md#facetgrid) | user-facing | composition |
+| [`filterData`](./actions/charts-data.md#filterdata) | user-facing | core |
+| [`filterMarks`](./actions/charts-data.md#filtermarks) | user-facing | mark-selection |
+| [`fitCanvas`](./actions/charts-data.md#fitcanvas) | user-facing | core |
+| [`highlightMarks`](./actions/charts-data.md#highlightmarks) | user-facing | mark-selection |
+| [`insertCompositionChild`](./actions/charts-data.md#insertcompositionchild) | user-facing | composition |
+| [`jitterPoints`](./actions/marks.md#jitterpoints) | user-facing | marks |
+| [`layoutFlow`](./actions/charts-data.md#layoutflow) | user-facing | core |
+| [`layoutGraph`](./actions/charts-data.md#layoutgraph) | user-facing | core |
+| [`layoutHierarchy`](./actions/charts-data.md#layouthierarchy) | user-facing | core |
+| [`layoutLabels`](./actions/marks.md#layoutlabels) | user-facing | marks |
+| [`layoutSeries`](./actions/encodings.md#layoutseries) | user-facing | encodings |
+| [`navigateProjection`](./actions/charts-data.md#navigateprojection) | user-facing | core |
+| [`orderCategories`](./actions/encodings.md#ordercategories) | user-facing | encodings |
+| [`packPoints`](./actions/marks.md#packpoints) | user-facing | marks |
+| [`removeAnnotation`](./actions/marks.md#removeannotation) | user-facing | marks |
+| [`removeAxes`](./actions/guides.md#removeaxes) | user-facing | legend_and_title |
+| [`removeCategoryOrder`](./actions/encodings.md#removecategoryorder) | user-facing | encodings |
+| [`removeCompositionChild`](./actions/charts-data.md#removecompositionchild) | user-facing | composition |
+| [`removeCoordinate`](./actions/charts-data.md#removecoordinate) | user-facing | core |
+| [`removeData`](./actions/charts-data.md#removedata) | user-facing | core |
+| [`removeEncoding`](./actions/encodings.md#removeencoding) | user-facing | encodings |
+| [`removeFacet`](./actions/charts-data.md#removefacet) | user-facing | composition |
+| [`removeGrid`](./actions/guides.md#removegrid) | user-facing | grid |
+| [`removeGuides`](./actions/guides.md#removeguides) | user-facing | legend_and_title |
+| [`removeJitter`](./actions/marks.md#removejitter) | user-facing | marks |
+| [`removeLabelLayout`](./actions/marks.md#removelabellayout) | user-facing | marks |
+| [`removeLegend`](./actions/guides.md#removelegend) | user-facing | legend_and_title |
+| [`removeMark`](./actions/marks.md#removemark) | user-facing | marks |
+| [`removeMarkFilter`](./actions/charts-data.md#removemarkfilter) | user-facing | mark-selection |
+| [`removeMarkHighlight`](./actions/charts-data.md#removemarkhighlight) | user-facing | mark-selection |
+| [`removeMarkLabels`](./actions/marks.md#removemarklabels) | user-facing | marks |
+| [`removeMarkSelection`](./actions/advanced.md#removemarkselection) | advanced | mark-selection |
+| [`removeMarkVisibility`](./actions/advanced.md#removemarkvisibility) | advanced | mark-selection |
+| [`removeParallelAxes`](./actions/guides.md#removeparallelaxes) | user-facing | axes |
+| [`removeParallelAxis`](./actions/guides.md#removeparallelaxis) | user-facing | axes |
+| [`removeParameter`](./actions/charts-data.md#removeparameter) | user-facing | core |
+| [`removePathOrder`](./actions/encodings.md#removepathorder) | user-facing | encodings |
+| [`removePointPacking`](./actions/marks.md#removepointpacking) | user-facing | marks |
+| [`removePointRadius`](./actions/encodings.md#removepointradius) | user-facing | encodings |
+| [`removeRadialAxis`](./actions/guides.md#removeradialaxis) | user-facing | axes |
+| [`removeReferenceBand`](./actions/marks.md#removereferenceband) | user-facing | marks |
+| [`removeReferenceLine`](./actions/marks.md#removereferenceline) | user-facing | marks |
+| [`removeRegression`](./actions/statistics.md#removeregression) | user-facing | statistics |
+| [`removeResource`](./actions/charts-data.md#removeresource) | user-facing | core |
+| [`removeScale`](./actions/charts-data.md#removescale) | user-facing | core |
+| [`removeStatisticalReference`](./actions/marks.md#removestatisticalreference) | user-facing | marks |
+| [`removeTextMetrics`](./actions/charts-data.md#removetextmetrics) | user-facing | core |
+| [`removeTheme`](./actions/charts-data.md#removetheme) | user-facing | core |
+| [`removeThetaAxis`](./actions/guides.md#removethetaaxis) | user-facing | axes |
+| [`removeTitle`](./actions/guides.md#removetitle) | user-facing | legend_and_title |
+| [`removeXAxis`](./actions/guides.md#removexaxis) | user-facing | axes |
+| [`removeYAxis`](./actions/guides.md#removeyaxis) | user-facing | axes |
+| [`reorderCompositionChildren`](./actions/charts-data.md#reordercompositionchildren) | user-facing | composition |
+| [`repeatCharts`](./actions/charts-data.md#repeatcharts) | user-facing | composition |
+| [`replaceCompositionChild`](./actions/charts-data.md#replacecompositionchild) | user-facing | composition |
+| [`replaceFontResource`](./actions/charts-data.md#replacefontresource) | user-facing | core |
+| [`replaceImageResource`](./actions/charts-data.md#replaceimageresource) | user-facing | core |
+| [`reviseData`](./actions/charts-data.md#revisedata) | user-facing | core |
+| [`selectMarks`](./actions/advanced.md#selectmarks) | advanced | mark-selection |
+| [`setMarkVisibility`](./actions/advanced.md#setmarkvisibility) | advanced | mark-selection |
+| [`switchCategoryMark`](./actions/charts-data.md#switchcategorymark) | user-facing | charts |
+| [`switchMark`](./actions/charts-data.md#switchmark) | user-facing | charts |

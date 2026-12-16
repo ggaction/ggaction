@@ -1,3 +1,4 @@
+import { assertStateUnchanged } from "../../../support/program-state.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -46,7 +47,7 @@ test("bounds nested snapshot identifier growth by ancestry length", () => {
     assert.ok(JSON.stringify(program.graphicSpec).length < 300_000);
     longest = nextLongest;
   }
-  assert.equal(JSON.stringify(leaf), before);
+  assertStateUnchanged(leaf, before);
   assert.doesNotThrow(() => render(program, createMockCanvasContext()));
 });
 
@@ -291,9 +292,9 @@ test("rejects invalid composition edits without changing the source", () => {
   const trace = pair.trace;
   const graphics = pair.graphicSpec;
 
-  assert.throws(() => pair.editCompositionLayout(), /at least one layout option/);
+  assert.deepEqual(pair.editCompositionLayout().graphicSpec, pair.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(
-    () => pair.editCompositionLayout({ align: "middle" }),
+    () => pair.editCompositionLayout({ align: "diagonal" }),
     /Unknown composition align/
   );
   assert.throws(

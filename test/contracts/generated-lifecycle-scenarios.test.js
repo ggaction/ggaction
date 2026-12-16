@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+// First: recording starts when it loads, before the scenario modules build charts.
+import { witnessedOperations } from "../support/kept-effects.js";
 import { assertEquivalentMeaning } from "../support/identity-equivalence.js";
 import { directProgramTrace, programTraceOwners } from "../support/program-traces.js";
 
 import { renderToSVG } from "../../src/renderers/svg.js";
+import { sameChart } from "../../src/inspection.js";
+import { chart } from "../../src/index.js";
 import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import {
   buildScenario,
@@ -107,6 +111,22 @@ test("executes deterministic lifecycle recipes through integrity and SVG oracles
   );
 });
 
+test("every value of every lifecycle factor draws a different final chart", () => {
+  // A factor whose value only reaches a call a later call removes or replaces
+  // is not a factor of the chart: its evidence must be the final chart.
+  const unchanged = [];
+  for (const recipe of LIFECYCLE_SCENARIO_RECIPES) {
+    const baseline = { dataset: recipe.datasets[0], ...edgeFactors(recipe, 0) };
+    const first = recipe.build(baseline);
+    for (const [factor, values] of Object.entries(recipe.factors)) {
+      for (const value of values.slice(1)) {
+        if (sameChart(first, recipe.build({ ...baseline, [factor]: value }))) unchanged.push(`${recipe.id}/${factor}=${JSON.stringify(value)}`);
+      }
+    }
+  }
+  assert.deepEqual(unchanged, []);
+});
+
 test("calls every user-facing action directly from a generated scenario root", () => {
   const cards = JSON.parse(readFileSync(
     new URL("../../knowledge/action-cards.json", import.meta.url),
@@ -120,17 +140,28 @@ test("calls every user-facing action directly from a generated scenario root", (
     includeTidyTuesday: false
   });
   const directOperations = new Set();
+  // An action counts as covered where the final chart still shows what its
+  // call did (test/support/kept-effects.js), not where a later call removed,
+  // reverted or never needed it.
+  const witnessed = new Set();
+  const unseen = new Set();
 
   for (const descriptor of descriptors) {
-    directTraceOperations(buildScenario(descriptor), directOperations);
+    const program = buildScenario(descriptor);
+    directTraceOperations(program, directOperations);
+    for (const op of witnessedOperations(program, witnessed).unseen) unseen.add(op);
   }
 
-  assert.equal(publicActions.length, 360);
+  // Derived, not pinned: each user-facing card names one action of the chart.
+  const actionPrototype = Object.getPrototypeOf(chart());
+  assert.equal(new Set(publicActions).size, publicActions.length, "each user-facing card names one action");
+  assert.deepEqual(publicActions.filter(name => typeof actionPrototype[name] !== "function"), [],
+    "user-facing cards name actions of the chart");
   for (const operation of [
-    "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot",
-    "bundleGraphEdges", "editEdgeRoute",
-    "createGeometryData", "editGeometryData", "createGeoJoinData", "editGeoJoinData", "createGeoLODData", "editGeoLODData", "createProjection", "editProjection",
-    "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark",
+    "switchCategoryMark", "editPlot", "switchMark", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot",
+    "bundleGraphEdges", "editEdgeRoute", "applyGraphEdgeRoutesUpdate",
+    "createGeometryData", "editGeometryData", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeoLODData", "editGeoLODData", "createProjection", "editProjection", "navigateProjection",
+    "createGeoAnnotation", "editGeoAnnotation", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark",
     "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule",
     "removeData", "removeScale", "removeCoordinate",
     "createParameter", "editParameter", "removeParameter", "applyDataUpdate",
@@ -149,6 +180,9 @@ test("calls every user-facing action directly from a generated scenario root", (
     publicActions.filter(operation => !directOperations.has(operation)),
     []
   );
+  assert.deepEqual([...unseen], [], "every scenario call is recorded with the program it returned");
+  assert.deepEqual(publicActions.filter(operation => !witnessed.has(operation)).sort(), [],
+    "an action is covered by a chart that keeps its effect, not by a call a later call removes or reverts, or one that changes nothing");
 });
 
 test("retains direct action effects in final semantic and graphic state", () => {
@@ -156,6 +190,18 @@ test("retains direct action effects in final semantic and graphic state", () => 
     .filter(owner => owner.semanticSpec.layers.some(layer => layer.id === "resourcePoints"));
   assert.equal(resourceOwners.length, 1, "prepared resource assertions require one explicit resource panel");
   const [resources] = resourceOwners;
+  const note = semanticResource(resources, "layers", "resourceNote");
+  assert.deepEqual(note.annotationAnchor, { space: "screen", x: 20, y: 20 });
+  assert.equal(resources.graphicSpec.objects.resourceNote.items[0].properties.x, 24);
+  const winding = semanticResource(resources, "resources", "directGeoWinding");
+  assert.equal(winding.options.polygonWinding, "right-hand");
+  assert.equal(winding.revision, 1);
+  assert.deepEqual(resources.trace.children.filter(node =>
+    (node.op === "createGeometryData" && node.args.id === winding.id) ||
+    (node.op === "editGeometryData" && node.args.target === winding.id))
+    .map(node => [node.op, node.args.polygonWinding]), [
+    ["createGeometryData", "left-hand"], ["editGeometryData", "right-hand"]
+  ]);
   const preparedSource = semanticResource(resources, "datasets", "unusedPreparedLifecycleSource");
   assert.deepEqual(preparedSource.values, [{ fixture: "prepared-source", value: 1 }]);
   assert.equal(preparedSource.sourceReceipt.sourceId, preparedSource.id);

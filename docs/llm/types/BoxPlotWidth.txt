@@ -1,1 +1,3 @@
 type BoxPlotWidth = { band?: number; pixels?: never } | { band?: never; pixels: number };
+
+/** `createBoxPlot` options, in its own words or in the shared role words. */

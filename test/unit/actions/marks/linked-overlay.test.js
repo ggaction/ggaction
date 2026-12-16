@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveMarkItems } from "../../../../src/materialization/selection/policies/index.js";
 import { POINT_SHAPES } from "../../../../src/grammar/pointShapes.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [
   { x: "A", y: 10, group: "one" }, { x: "A", y: 20, group: "one" },
@@ -66,7 +67,7 @@ test("points follow final aggregate cells, not source row count", () => {
     .encodeColor({ target: "points", value: "#ff0000" });
   for (const item of styled.graphicSpec.objects.points.items) {
     assert.equal(item.properties.fill, "#ff0000");
-    assert.ok(Math.abs(Math.PI * item.properties.radius ** 2 - 100) < 1e-9);
+    assertClose(Math.PI * item.properties.radius ** 2, 100, { tolerance: 1e-9 });
   }
 });
 test("overlay survives serialization and source guide rebuilding", () => {
@@ -102,8 +103,8 @@ test("point appearance scales and selections use aggregate endpoint values", () 
   assert.deepEqual(items.map(item => item.channels.y), [35, 40]);
   assert.deepEqual(items.map(item => item.members.length), [3, 2]);
   const areas = p.graphicSpec.objects.points.items.map(item => Math.PI * item.properties.radius ** 2);
-  assert.ok(Math.abs(areas[0] - 350) < 1e-8);
-  assert.ok(Math.abs(areas[1] - 400) < 1e-8);
+  assertClose(areas[0], 350, { tolerance: 1e-8 });
+  assertClose(areas[1], 400, { tolerance: 1e-8 });
 });
 test("negative stacked endpoints follow both sides of the zero baseline", () => {
   const p = bars({ values: [{ x: "A", y: -4, group: "one" }, { x: "A", y: -6, group: "two" },
@@ -123,11 +124,32 @@ test("source scatter anchors stay centered for every glyph shape", () => {
   for (const shape of POINT_SHAPES) {
     const p = base.editPointMark({ target: "points", shape }).createOverlay({ id: "trend", source: "points", orderBy: "x" });
     commands(p).forEach((point, index) => {
-      assert.ok(Math.abs(point.x - original[index].x) < 1e-8, shape);
-      assert.ok(Math.abs(point.y - original[index].y) < 1e-8, shape);
+      assertClose(point.x, original[index].x, { tolerance: 1e-8, message: shape });
+      assertClose(point.y, original[index].y, { tolerance: 1e-8, message: shape });
     });
   }
-  assert.throws(() => base.createOverlay({ source: "points" }), /orderBy/);
+  // Unstated, the order is the axis that names the points: x through a scatter.
+  assert.deepEqual(commands(base.createOverlay({ id: "trend", source: "points" })),
+    commands(base.createOverlay({ id: "trend", source: "points", orderBy: "x" })));
+});
+
+test("an overlay through points follows the axis that names them, also after the plot is turned", () => {
+  const rows = ["JP", "KR", "US", "DE"].flatMap((country, index) => [1, 2, 3].map(step => ({ country, sales: 10 * (index + 1) + step })));
+  const dots = orientation => chart().createCanvas().createData({ id: "d", values: rows })
+    .createDotPlot({ id: "plot", category: "country", value: "sales", orientation });
+  for (const [orientation, order] of [["vertical", "x"], ["horizontal", "y"]]) {
+    const unstated = dots(orientation).createOverlay({ id: "trend", source: "plot", type: "line" });
+    const stated = dots(orientation).createOverlay({ id: "trend", source: "plot", type: "line", orderBy: order });
+    assert.deepEqual(unstated.graphicSpec.objects.trend.items.map(item => item.properties),
+      stated.graphicSpec.objects.trend.items.map(item => item.properties), orientation);
+  }
+  const turned = dots("horizontal").createOverlay({ id: "trend", source: "plot", type: "line" }).editPlot({ orientation: "vertical" });
+  const direct = dots("vertical").createOverlay({ id: "trend", source: "plot", type: "line" });
+  assert.deepEqual(turned.graphicSpec.objects.trend.items.map(item => item.properties),
+    direct.graphicSpec.objects.trend.items.map(item => item.properties));
+  // A summary restated on the plot keeps the overlay.
+  assert.ok(dots("horizontal").createOverlay({ id: "trend", source: "plot", type: "line" })
+    .editEndpointPlot({ summary: "median" }).graphicSpec.objects.trend.items.length > 0);
 });
 test("facets rebuild the overlay independently inside each cell", () => {
   const p = bars({ color: { field: "group", layout: "stack" } })
@@ -241,4 +263,31 @@ test("line selection resolves final series membership and missing segments", () 
   assert.equal(connected[0].graphicIds.length, 1);
   assert.equal(broken[0].key, connected[0].key);
   assert.notEqual(broken[0].topology, connected[0].topology);
+});
+
+test("an overlay changes between line and points and keeps what was authored on it", () => {
+  const scatterRows = Array.from({ length: 12 }, (_, i) => ({ x: i, y: (i * 7) % 11 }));
+  const scatter = () => chart().createCanvas().createData({ id: "d", values: scatterRows })
+    .createScatterPlot({ id: "plot", x: "x", y: "y" });
+  const line = scatter().createOverlay({ id: "trend", source: "plot", line: { stroke: "red", opacity: 0.5 } });
+  const points = line.editOverlay({ target: "trend", type: "point" });
+  const layer = points.semanticSpec.layers.find(item => item.id === "trend");
+  assert.equal(layer.mark.type, "point");
+  assert.equal(points.graphicSpec.objects.trend.items.length, scatterRows.length);
+  // The overlay's own color moves from the line's stroke to the points' fill.
+  assert.deepEqual([...new Set(points.graphicSpec.objects.trend.items.map(item => item.properties.fill))], ["red"]);
+  assert.equal(points.markConfigs.trend.opacity, 0.5);
+  assert.equal(points.markConfigs.trend.stroke, undefined);
+  const back = points.editOverlay({ target: "trend", type: "line" });
+  assert.deepEqual(back.graphicSpec.objects.trend.items.map(item => item.properties),
+    line.graphicSpec.objects.trend.items.map(item => item.properties));
+  // Appearance stated with the type wins over the carried paint.
+  const curved = scatter().createOverlay({ id: "trend", source: "plot", type: "point", point: { fill: "teal" } })
+    .editOverlay({ target: "trend", type: "line", line: { curve: "monotone", stroke: "navy" } });
+  assert.equal(curved.markConfigs.trend.curve, "monotone");
+  assert.deepEqual([...new Set(curved.graphicSpec.objects.trend.items.map(item => item.properties.stroke))], ["navy"]);
+  assert.throws(() => line.editOverlay({ target: "trend", type: "point", line: { stroke: "red" } }), /^Error: Overlay appearance must match its type\. Pass `point`/);
+  const unchanged = line.editOverlay({ target: "trend" });
+  assert.deepEqual(unchanged.semanticSpec, line.semanticSpec);
+  assert.deepEqual(unchanged.graphicSpec, line.graphicSpec);
 });

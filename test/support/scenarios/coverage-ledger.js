@@ -1105,7 +1105,8 @@ export function summarizeScenarioFeatureCoverage({
       requirements: ledger.requirements.length,
       interactions: ledger.interactions.length,
       distributionWaivers: ledger.distributionWaivers?.length ?? 0,
-      optionPathExclusions: ledger.publicInventory.excludedOptionPaths ?? Object.freeze([])
+      optionPathExclusions: ledger.publicInventory.excludedOptionPaths ?? Object.freeze([]),
+      optionValueExclusions: ledger.publicInventory.restatedOptionValues ?? Object.freeze([])
     }),
     execution: Object.freeze({
       successfulScenarios: results.length,

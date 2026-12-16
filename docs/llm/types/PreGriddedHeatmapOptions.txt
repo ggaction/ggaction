@@ -2,5 +2,8 @@ export interface PreGriddedHeatmapOptions extends HeatmapBaseOptions {
   x: HeatmapCategoryPositionChannel;
   y: HeatmapCategoryPositionChannel;
   bin?: never;
-  color?: RectColorChannel;
+  /** Rows with a missing value: left out (`"skip"`, the default when some are) or refused (`"error"`). */
+  missing?: MissingPolicy;
+  /** A colour stated with `aggregate` is drawn from its rows summarized per cell first. */
+  color?: RectColorChannel | { field: string; fieldType?: "quantitative"; aggregate: AggregateOperation };
 }

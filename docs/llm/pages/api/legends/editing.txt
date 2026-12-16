@@ -1,5 +1,7 @@
 # Editing Legends
 
+Move, restyle, retitle, or remove a legend that a chart already has, including a legend shared by facets.
+
 ## Edit a facet parent legend
 
 Whole, focused and block editors and `removeLegend` also accept an existing shared
@@ -7,7 +9,11 @@ legend on a facet, row-column facet grid or field-repeat parent. Targets name so
 marks, and channel selectors keep their normal meaning. Declare a missing parent with
 `editFacetGuides({ legend: { position: "top-left" } })`; the complete placement and
 lifecycle contract is in [Facets and Field Repetition](../../../../api/composition/facets/#declare-a-legend-for-the-complete-facet).
-Concat parents do not support these operations.
+A concat parent has no legend of its own. A legend call appended to `hconcat` or
+`vconcat` with no view named is applied to every child view that accepts it:
+`editLegend({ position: "bottom" })` moves the legend in each child and
+`removeLegend()` removes it from each. See
+[Compositions of charts](../../../../editing-charts/#compositions-of-charts).
 
 ## Keep explicit title lines
 
@@ -35,13 +41,21 @@ all legend blocks owned by one target, such as color, size, and opacity:
 For example, after a target's legends exist, call
 `program.editLegendLayout({ position: "bottom-right", blockLayout: "row" })`
 to move the complete group inside that plot corner. A top or bottom row may be
-wider than the plot if it fits the declared Canvas. It retains every sample,
-font, symbol and block's own item direction. An in-plot group must fit entirely
-inside its plot inset. Insufficient space produces an error; no content is
-hidden, shrunk, wrapped into an unrequested row or moved to another edge.
+wider than the plot; on the default layout the Canvas grows to hold a
+`blockLayout: "row"` group that is wider than the Canvas. It retains every
+sample, font, symbol and block's own item direction. An in-plot group stays in
+the corner you chose and must fit entirely inside its plot inset: no content is
+hidden, shrunk, wrapped into an unrequested row or moved to another edge. On the
+default layout the Canvas grows by what the plot is missing; a facet whose
+shared legend is moved into its plots (`editLegend({ position: "top-left" })`
+on the facet) grows its cells the same way. With
+`layout: "strict"` or exact `plot: { width, height }` dimensions the call is
+rejected (`In-plot legend group does not fit the plot inset.`) and
+`getErrorDetails(error).plotShortfall` gives the missing width and height.
 An explicitly positioned group also keeps this rule when the Canvas uses inner
-plot sizing. Allocate more space with a separate `editCanvas` call before
-retrying; a failed group edit leaves both the placement and Canvas unchanged.
+plot sizing. Append `editCanvas({ width, height })` and then the group edit
+again, or choose an edge position; a failed group edit leaves both the
+placement and Canvas unchanged.
 
 The new fields opt into whole-target grouping. Omit `target` only when one
 eligible target is inferable. An established group supplies placement to later
@@ -57,7 +71,9 @@ and external row gap is 40.
 For a free anchor, use `program.editLegendLayout({ at: { x: 120, y: 40 } })`.
 The anchor measures the complete visible group, including borders and strokes,
 from the plot rectangle's origin. Negative finite coordinates are allowed when
-the group still fits the Canvas. Do not combine `at` with `position`, `align`,
+the group still fits the Canvas. An anchor that puts the group outside the
+Canvas is rejected with `reason: "canvas-overflow"` on every layout, because
+the position is yours. Do not combine `at` with `position`, `align`,
 or `offset` in the same call. A later explicit `position` clears the free
 anchor; an `at` edit replaces the edge anchor. Previously stored default
 alignment and offset do not conflict with a new free anchor. New free groups
@@ -66,13 +82,17 @@ Canvas, styles and content changes recompute the same requested placement.
 
 ## Updates and trace
 
-Legend creation and editing check the final occupied bounds against chart titles,
-Cartesian axis components and independent legend groups on the same edge.
-The check includes borders, strokes and rotated text. A categorical legend with
-its size companion counts as one group. Overlap is an error in either authoring
-order; provide more margin space or different offsets. Canvas and scale updates
-apply the same check after dependent guides have moved. A failed action leaves
-the earlier program unchanged.
+Legend creation and editing measure the final occupied bounds against chart
+titles, Cartesian axis components and independent legend groups on the same
+edge. The measurement includes borders, strokes and rotated text. A categorical
+legend with its size companion counts as one group. On the default layout an
+edge legend that would overlap another guide is placed clear of it, in either
+authoring order, and the plot gives up the room; you do not provide margin for
+it. With `createCanvas({ layout: "strict" })` the overlap is an error with
+`reason: "guide-collision"`, and a legend beyond the authored margin is an
+error with `reason: "canvas-overflow"`. Canvas and scale updates apply the same
+rule after dependent guides have moved. A failed action leaves the earlier
+program unchanged.
 
 When you omit an external legend's `offset`, its existing family gap follows
 any axis on the same edge. This applies to all four edges, including named
@@ -82,21 +102,43 @@ The categorical default gap remains 8 pixels; standalone continuous and size
 families retain 30 pixels. Borders participate in the occupied gap. Axis
 edits, removal and Canvas/data/scale replay recalculate the same placement.
 An explicit `offset`, including `0` or `8`, remains measured from the plot;
-free anchors, plot corners and `legacy-bottom` keep their own rules.
+free anchors, plot corners and `legacy-bottom` keep their own rules. On the
+default layout an explicit offset is a minimum: one that would put the legend
+on the axis of its edge draws the legend just past that axis, where it stands
+with no offset stated. This holds for one block and for a group of blocks
+(color with size) alike; with `layout: "strict"` the overlap is rejected.
+`offset: "auto"` gives the offset back, so the legend is drawn as it was before
+any offset was stated.
 
 A single top/bottom edge legend keeps its actual outer bounds aligned to the
 plot after content, border, style or Canvas changes. Its `offset` includes the
 border stroke, so adding a border preserves the requested plot-to-legend gap.
 Explicit `legacy-bottom` retains its fixed Canvas anchors.
 
-`editLegend()` updates one existing stable legend. Omit `target` when exactly
+`editLegend()` updates one stable legend. Omit `target` when exactly
 one legend target exists; otherwise pass its mark ID. It accepts content, layout and appearance changes supported by the resulting
 legend kind. Mark encodings and scales stay unchanged.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+When the mark has no legend, `editLegend` creates it from the same options, so
+`editLegend({ position: "bottom" })` works after `removeLegend()` and on a plot
+made with `guides: { legend: false }`. A mark with no field encoding that a
+legend could explain is rejected with `reason: "missing-resource"`; add the
+encoding first, for example `encodeColor({ field })`. `createLegend()` on a mark
+that already has its legend returns the chart unchanged, and
+`createLegend({ position })` revises that legend. A `createLegend` whose
+channels cover a block the mark already has, such as
+`createLegend({ channels: ["color", "shape"] })` after a color legend or
+`createLegend({ combine: "size-shape" })` after a size legend, replaces that
+block: the new block keeps the position, title, and styles you gave the old
+one and the request does not state. Blocks placed on one edge are grouped
+there. When the mark's blocks sit on different edges and must be grouped, the
+call is rejected with `optionPath: "position"` and names the edges; pass
+`position` to say where the group goes.
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ~~~javascript
-program.editLegend({
+const updated = program.editLegend({
   target: "points",
   position: "left",
   offset: 80,
@@ -114,7 +156,7 @@ position also requires `layout: "edge"` in that edit. A string title becomes exp
 inference, and `title: false` hides the concrete title without discarding the
 stored semantic title. A hidden categorical title contributes no height or inline
 gap to the grid or border. Changing its stored text style leaves the visible
-legend unchanged; restoration checks that the visible title fits. Legacy-bottom
+legend unchanged; a restored title takes the room it needs. Legacy-bottom
 sample positions stay fixed, with a border around the visible items. Gradient and opacity legends accept only their
 kind-compatible options. Both require center alignment at the left or right
 side. Gradient title placement accepts `titlePosition: "top" | "bottom"` through
@@ -124,21 +166,25 @@ Bottom titles follow the complete strip/tick/label bounds with a 12-pixel gap. E
 color and typography; use `labels.offset` for label spacing. Interval legends support the four edges and four plot corners and
 `layout: "edge"`; top/bottom grids also accept alignment, direction, columns
 and inline titles. Side positions require vertical flow, center alignment,
-a top title and one column. When changing position, omitted direction follows
-the new edge; explicitly stored columns/alignment/title placement remain and
-must be made compatible in the same edit. A horizontal opacity legend can switch to
+a top title and one column. Moving a legend resets the settings that do not
+apply on the new side: after `editLegend({ position: "right" })` a stored
+`align: "left"`, `titlePosition: "left"`, horizontal `direction`, and
+`layout: "legacy-bottom"` return to the side defaults (center, top, vertical,
+`"edge"`), while `columns`, spacing, styles, and the border are kept. Moving
+back does not restore them. A setting written in the same edit is checked as
+written, so `editLegend({ position: "right", align: "left" })` is rejected. A horizontal opacity legend can switch to
 `titlePosition: "left"`; unless spacing is supplied in the same edit, the
 inline mode selects its 8-pixel symbol-label and 20-pixel sample defaults.
 Editing an opacity sample radius, stroke width or text size recomputes item
 spacing from its visible bounds. `labels.offset` remains the gap outside the
-circle stroke. Hidden titles use no space; restoring a title checks the newly
-occupied bounds before returning a program.
+circle stroke. Hidden titles use no space; restoring a title lays out the newly
+occupied bounds again and grows the Canvas when they need more room.
 
 Standalone size legends support `title`, `count`, `labels`, `titleStyle`, border,
 and edge/corner layout through the same editing actions. On a Full program
 with an existing standalone size legend, this fragment edits its sampled content:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
 const edited = program.editLegend({
@@ -154,7 +200,7 @@ const restored = edited.editLegendTitle({ title: false })
 For continuous size, opacity, stroke-width, color-symbol and color/stroke-gradient legends, `values` replaces the
 automatic samples with exact values:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
 const exact = program.editLegend({ values: [10, 50, 100] });
@@ -198,14 +244,14 @@ The default offset is 30 and vertical item gap is 18. Side title and
 first sample centers are 20 and 52 pixels below the plot top. Thick side samples and large labels
 move down as needed to keep a 12-pixel gap below the title. Horizontal grids
 measure the thickest sample when allocating rows. Hidden titles do not occupy
-space; visible content and borders must fit the Canvas.
+space; with `layout: "strict"`, visible content and borders must fit the Canvas.
 
 For a line or rule with an existing stroke-width legend (fragment):
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `weightedLines`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `weightedLines` from that setup.
 
 ```javascript
-weightedLines.editLegend({
+const updated = weightedLines.editLegend({
   position: "top", layout: "edge", columns: 3,
   titlePosition: "left", count: 3, border: true
 });
@@ -218,7 +264,7 @@ Pass `channels` as the exact final content set for the entire target. This
 fragment requires a Full program with an existing legend and color, shape and
 size encodings on `points`:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```javascript
 const colorAndSize = program.editLegend({
@@ -278,10 +324,13 @@ A merged block moves through either member alias. `combine` is a whole-target co
 requires resetting them or supplying an explicit whole-group position.
 
 Use `editLegendBlock()` when one mark has several legend blocks and an edit
-must apply to only one of them. Both selectors are required: `target` is the
-owning mark ID and `channel` identifies the logical block.
+must apply to only one of them. `target` is the owning mark ID and `channel`
+identifies the logical block. Either may be left out when it has one reading:
+without `target` the chart's one legend is edited, as with `editLegend()`, and
+without `channel` the legend's one block. Where several could be meant, the
+refusal lists them in `candidates`.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```javascript
 const edited = program.editLegendBlock({
@@ -316,7 +365,7 @@ and restore the current base style.
 Use `labelMap` on a categorical block to change reader-facing names while
 preserving the typed raw domain and block order:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```javascript
 const localized = program.editLegendBlock({
@@ -356,10 +405,10 @@ An omitted stroke retains the existing unoutlined sample.
 Focused actions avoid constructing nested `editLegend()` options when only one
 legend component should change:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .editLegendLayout({ position: "left", offset: 12 })
   .editLegendLabels({ color: "#475569", fontSize: 11, format: ".2e" })
   .editLegendTitle({ title: "Country", fontWeight: 700 })
@@ -392,7 +441,9 @@ content spacing takes precedence over the corresponding old gap while active.
 When combining blocks with conflicting spacing policies, choose the resulting
 policy explicitly in the same whole edit. A split that would leave row padding
 on a gradient requires an explicit `rowPadding: "auto"` reset. No layout edit
-enlarges the Canvas or drops items to make content fit.
+drops items to make content fit. On the default layout an edit that needs more
+room than the Canvas has grows the Canvas; with `layout: "strict"` it is
+rejected.
 
 Legend label and title weights follow the shared
 [Canvas font-weight policy](../../../../api/marks/text/#font-weights).
@@ -402,18 +453,21 @@ Legend label and title weights follow the shared
 `removeLegend()` removes every legend block associated with one mark, including
 combined categorical and size blocks. Mark encodings and scales remain.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```javascript
 const withoutLegend = program.removeLegend({ target: "points" });
 ```
 
 `target` may be omitted when exactly one legend owner exists. Independent
-legend owners require an explicit target.
+legend owners require an explicit target. When the mark has no legend,
+`removeLegend()` returns the chart unchanged. A removed legend is not made
+again by a later field encoding; bring it back with `createLegend()` or
+`editLegend(...)`.
 
 Pass `channels` to remove only the selected content:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```javascript
 const withoutSize = program.removeLegend({
@@ -432,7 +486,8 @@ uses the same revision rules and also preserves a hidden legend title.
 
 Retained blocks are rematerialized when their layout depended on the removed
 content. `removeLegend` preserves mark encodings, scales, and unrelated blocks.
-A missing channel or an empty, duplicate, or unknown channel list is an error.
+An empty, duplicate, or unknown channel list is an error. Removing a channel
+that has no legend block returns the program unchanged.
 
 Use `removeLegend({ target: "points", channels: ["color"], suppress: true })`
 to keep deleted channels out of subsequent `createGuides()` calls, including
@@ -483,11 +538,11 @@ visibility. Whole-content replacement preserves both retained blocks' settings.
 
 Continuous size blocks accept exact numeric display maps, including keys not currently sampled:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "points"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```js
 // Fragment: program already owns a continuous size legend on points.
-program.editLegendBlock({
+const updated = program.editLegendBlock({
   target: "points", channel: "size",
   labelMap: [{ value: 3.14159, label: "0" }, { value: 10, label: "" }]
 });
@@ -501,11 +556,11 @@ reject this map. Values are compared exactly, so zero and negative zero are dupl
 
 Pass an even-length dash sequence on a legend border:
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```js
 // Fragment: program already owns one legend.
-program.editLegendBorder({ border: { strokeDash: [4, 2, 6, 1] } });
+const updated = program.editLegendBorder({ border: { strokeDash: [4, 2, 6, 1] } });
 ```
 
 The pattern continues around all four sides. Use `strokeDash: []` for a solid frame or `border: false`

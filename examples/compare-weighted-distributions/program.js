@@ -2,7 +2,7 @@ import { chart, hconcat } from "../../src/index.js";
 
 export function createWeightedDistributionsWorkflow() {
   const base = chart()
-    .createCanvas({ width: 360, height: 300, margin: 65 })
+    .createCanvas({ width: 360, height: 300 })
     .createData({ id: "observations", values: [
       { value: 1, weight: 1 }, { value: 2, weight: 3 }, { value: 4, weight: 2 }
     ] });

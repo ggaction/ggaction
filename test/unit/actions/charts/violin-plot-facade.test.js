@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveStoredSelection } from
   "../../../../src/materialization/selection/state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ category: "A", split: "early", value: 1 }),
@@ -128,7 +129,7 @@ test("creates and edits one-sided density placement", () => {
   assert.equal(right.markConfigs.half.violinPlot.density.side, "right");
 });
 
-test("suppresses a redundant category-color legend unless explicitly requested", () => {
+test("a category-color violin has its colour legend as every coloured mark does, unless guides.legend is false", () => {
   const automatic = base().createViolinPlot({
     x: "category",
     y: "value",
@@ -140,9 +141,16 @@ test("suppresses a redundant category-color legend unless explicitly requested",
     color: { field: "category" },
     guides: { legend: {} }
   });
+  const withheld = base().createViolinPlot({
+    x: "category",
+    y: "value",
+    color: { field: "category" },
+    guides: { legend: false }
+  });
 
-  assert.equal(automatic.semanticSpec.guides.legend, undefined);
-  assert.ok(explicit.semanticSpec.guides.legend.color);
+  assert.ok(automatic.semanticSpec.guides.legend.color);
+  assert.deepEqual(automatic.semanticSpec.guides.legend, explicit.semanticSpec.guides.legend);
+  assert.equal(withheld.semanticSpec.guides.legend, undefined);
 });
 
 test("preflights invalid positional, split, color, and appearance contracts atomically", () => {
@@ -163,9 +171,9 @@ test("preflights invalid positional, split, color, and appearance contracts atom
     () => before.createViolinPlot({
       x: "category",
       y: "value",
-      color: { field: "split" }
+      color: { field: "missing" }
     }),
-    /color must encode its category or split field/
+    /does not contain field "missing"/
   );
   assert.throws(
     () => before.createViolinPlot({
@@ -306,7 +314,9 @@ test("edits source, roles, split, orientation, scales, and density as one owner"
   const config = after.markConfigs.violins.violinPlot;
 
   assert.equal(owner.id, "violins");
-  assert.equal(owner.encoding.x.field, "value_value");
+  // The plot is made again from its request: its value column is named as
+  // the create action names it for the new value field.
+  assert.equal(owner.encoding.x.field, "measure_value");
   assert.equal(owner.encoding.y.field, "cohort");
   assert.equal(owner.encoding.color.field, "stage");
   assert.deepEqual([owner.encoding.x.scale, owner.encoding.y.scale], ["x", "y"]);
@@ -380,17 +390,18 @@ test("preflights incompatible violin role revisions atomically", () => {
     guides: false
   });
 
-  assert.throws(
-    () => before.editViolinPlot({ split: false }),
-    /cannot remove split while color encodes/
-  );
+  // Putting the split down puts down the colour that named it, as
+  // editPlot({ split: false }) does: the plot draws unsplit.
+  const unsplit = before.editViolinPlot({ split: false });
+  assert.equal(unsplit.markConfigs.violins.violinPlot.split, undefined);
+  assert.equal(unsplit.semanticSpec.layers[0].encoding.color, undefined);
   assert.throws(
     () => before.editViolinPlot({ x: "value", y: "split" }),
     /split field must differ/
   );
   assert.throws(
     () => before.editViolinPlot({ data: "missing" }),
-    /Unknown violin-plot data/
+    /data "missing" is not a dataset of this chart/
   );
   assert.equal(before.semanticSpec.layers[0].data, "violinsDensityData");
   assert.equal(before.markConfigs.violins.violinPlot.orientation, "vertical");
@@ -467,5 +478,5 @@ test("replays weighted automatic bandwidth from each facet source", () => {
   });
 
   assert.equal(bandwidths.length, 2);
-  assert.ok(Math.abs(bandwidths[1] / bandwidths[0] - 10) < 1e-12);
+  assertClose(bandwidths[1] / bandwidths[0], 10, { tolerance: 1e-12 });
 });

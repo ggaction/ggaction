@@ -71,7 +71,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"preserve\" | undefined"
+      "type": "\"center\" | \"middle\" | \"preserve\" | undefined"
     },
     {
       "name": "padding",
@@ -108,6 +108,11 @@
     "fitCanvas({ target?, align?, padding?, minPlotWidth?, minPlotHeight?, iterationLimit?, overflow? })"
   ],
   "snippet": "program.fitCanvas({ align: \"center\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown fitCanvas option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (padding, minPlotWidth, minPlotHeight, iterationLimit, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#fitcanvas"
 }

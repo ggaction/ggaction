@@ -1,3 +1,6 @@
+import { encodedProperty } from "./encodedProperty.js";
+import { restateEncodedField } from "./shared.js";
+import { valueOrField } from "../../core/diagnostics.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
 import { action } from "../../core/action.js";
 import {
@@ -13,8 +16,7 @@ import { validateContinuousColorConsumer, validateTickColorChannels } from
 import { validatePathGroupAppearance } from "../../materialization/marks/grouping.js";
 import { resolveColorReassignmentScaleOptions } from "./color/policy.js";
 import { validateRuleStroke } from "../../grammar/ruleAppearance.js";
-import { assertEncodingSelectionCompatibility } from
-  "../../materialization/selection/compatibility.js";
+import { assertEncodingReleasable, inferAppearanceFieldType } from "./shared.js";
 import {
   resolveColorScaleDefinition,
   resolveQuantitativeColorScaleDefinition
@@ -110,10 +112,11 @@ export const encodeStroke = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, OPTIONS, "encodeStroke");
+    args = restateEncodedField(this, args, "stroke", { types: MARK_TYPES, options: OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {
-      throw new Error("encodeStroke requires exactly one of value or field.");
+      throw valueOrField("encodeStroke");
     }
     if (hasValue && (
       args.fieldType !== undefined ||
@@ -130,6 +133,15 @@ export const encodeStroke = /* @__PURE__ */ action(
       MARK_TYPES,
       "stroke-capable mark"
     );
+    // The stroke of a line or tick is its colour: a constant stroke is the
+    // later statement and replaces a color encoding.
+    if (hasValue && ["line", "tick"].includes(layer.mark.type) &&
+        (layer.encoding?.color !== undefined || layer.conditionals?.color !== undefined)) {
+      throw encodedProperty(
+        "encodeStroke value cannot be combined with a color encoding; use encodeColor with value to replace it.",
+        layer, ["color"]
+      );
+    }
     validateTickColorChannels(layer, "stroke");
 
     if (hasValue) {
@@ -143,7 +155,7 @@ export const encodeStroke = /* @__PURE__ */ action(
           ._withMarkConfig(target, { ...this.markConfigs[target], stroke: value })
           .rematerializeRuleMark({ id: target });
       }
-      assertEncodingSelectionCompatibility(this, target, ["stroke"]);
+      assertEncodingReleasable(this, target, ["stroke"]);
       let next = hasStrokeLegend(this, target)
         ? this.removeLegend({ target, channels: ["stroke"] })
         : this;
@@ -157,7 +169,8 @@ export const encodeStroke = /* @__PURE__ */ action(
       return rematerializeEncoding(next, target, "stroke", undefined, layer);
     }
 
-    const fieldType = args.fieldType ?? "nominal";
+    const fieldType = args.fieldType ??
+      inferAppearanceFieldType(layer, sourceDataset?.values, args.field, "stroke", ["nominal", "quantitative"], args.scale);
     const dataset = applyRequestedItemMissingPolicy(layer, sourceDataset, args.field);
     const previous = layer.encoding?.stroke;
     const temporalUnit = resolveTemporalUnit(args, fieldType, previous);

@@ -1,3 +1,5 @@
+import { currentDataId } from "../../../selectors/datasets.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
@@ -16,6 +18,7 @@ import {
   normalizeStrokeDashPattern
 } from "../../../grammar/scales/index.js";
 import { deriveRuleValues, resolveRuleMode } from "../../../grammar/rules.js";
+import { centeredRuleSpan, boxRuleSpan, fixedRuleSpanSize } from "../../../grammar/ruleGeometry.js";
 import { resolveCoordinateBounds } from "../../../materialization/coordinateBounds.js";
 import { readRectItemGeometry } from "../../../grammar/roundedRect.js";
 import { findDataset } from "../../../selectors/datasets.js";
@@ -118,7 +121,7 @@ const createRuleMark = /* @__PURE__ */ action(
     const inherited = resolveLayeredMarkInheritance(this, args, "rule");
     const { data } = resolveMarkData(this, {
       ...args,
-      ...(args.data === undefined && this.context.currentData === undefined &&
+      ...(args.data === undefined && currentDataId(this) === undefined &&
         inherited?.data !== undefined ? { data: inherited.data } : {})
     });
     assertMarkAvailable(this, id);
@@ -175,10 +178,10 @@ const editRuleMark = /* @__PURE__ */ action(
       label: "rule mark"
     });
     validateMarkClipCoordinate(this, layer, args.clip ?? this.markConfigs[layer.id]?.clip);
-    const appearance = planRuleAppearance(args, layer);
+    const appearance = planRuleAppearance(args, layer, { replaces: true });
     if (appearance.length === 0 && Object.keys(strokeDetails).length === 0 &&
         !Object.hasOwn(args, "missing") && !Object.hasOwn(args, "clip") && !Object.hasOwn(args, "blend") && !Object.hasOwn(args, "shadow")) {
-      throw new Error("editRuleMark requires missing or an appearance change.");
+      throw nothingStated(new Error("editRuleMark requires missing or an appearance change."));
     }
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({
@@ -293,6 +296,22 @@ const rematerializeRuleMark = /* @__PURE__ */ action(
     const y1 = [];
     const x2 = [];
     const y2 = [];
+    // A box span follows the box drawn for the same row. The boxes are paired
+    // by the row they read, not by draw order: a highlight on the owner draws
+    // its selection last.
+    let boxes;
+    const boxOf = index => {
+      if (boxes === undefined) {
+        boxes = new Map();
+        const graphics = new Map((resolved.graphicSpec.objects[boxSpan]?.items ?? []).map(item => [item.id, item]));
+        for (const item of resolveMarkItems(resolved, boxSpan, "item")) {
+          for (const row of item.rows) {
+            if (row.data === layer.data) boxes.set(row.index, graphics.get(item.graphicIds[0]));
+          }
+        }
+      }
+      return boxes.get(index);
+    };
     for (let index = 0; index < derived.length; index += 1) {
       let startX;
       let startY;
@@ -316,34 +335,18 @@ const rematerializeRuleMark = /* @__PURE__ */ action(
         startY = endY = mapped.y[index];
       } else if (mode === "box-span") {
         const owner = resolved.graphicSpec.objects[boxSpan];
-        const item = owner?.items?.[index];
+        const item = boxOf(index) ?? owner?.items?.[index];
         const box = readRectItemGeometry({
           type: item?.type ?? owner?.type,
           properties: item?.properties
         });
         if (box === undefined) throw new Error(`Rule mark "${id}" requires box span owner "${boxSpan}".`);
         const pixels = resolved.markConfigs[boxSpan]?.boxPlot?.median?.width?.pixels;
-        if (layer.encoding?.x?.fieldType === "quantitative") {
-          startX = endX = mapped.x[index];
-          const height = pixels ?? box.height;
-          startY = box.y + (box.height - height) / 2;
-          endY = startY + height;
-        } else {
-          const width = pixels ?? box.width;
-          startX = box.x + (box.width - width) / 2;
-          endX = startX + width;
-          startY = endY = mapped.y[index];
-        }
+        const span=boxRuleSpan(mapped.x[index],mapped.y[index],layer.encoding?.x?.fieldType==="quantitative"?"vertical":"horizontal",box,pixels);
+        ({x1:startX,y1:startY,x2:endX,y2:endY}=span);
       } else if (mode === "fixed-span") {
-        if (fixedSpan.orientation === "horizontal") {
-          startX = mapped.x[index] - fixedSpan.size / 2;
-          endX = mapped.x[index] + fixedSpan.size / 2;
-          startY = endY = mapped.y[index];
-        } else {
-          startX = endX = mapped.x[index];
-          startY = mapped.y[index] - fixedSpan.size / 2;
-          endY = mapped.y[index] + fixedSpan.size / 2;
-        }
+        const span=centeredRuleSpan(mapped.x[index],mapped.y[index],fixedSpan.orientation,fixedRuleSpanSize(fixedSpan,resolved.resolvedScales));
+        ({x1:startX,y1:startY,x2:endX,y2:endY}=span);
       } else {
         startX = mapped.x[index];
         startY = mapped.y[index];

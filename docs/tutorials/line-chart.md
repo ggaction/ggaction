@@ -22,6 +22,12 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/{{ si
 
 ## Complete program
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
@@ -33,17 +39,12 @@ const rows = cars.filter(
   car =>
     typeof car.Year === "string" &&
     Number.isFinite(Date.parse(car.Year)) &&
-    Number.isFinite(car.Acceleration) &&
     typeof car.Origin === "string" &&
     car.Origin.length > 0
 );
 
 const program = chart()
-  .createCanvas({
-    width: 720,
-    height: 460,
-    margin: { top: 80, right: 170, bottom: 60, left: 80 }
-  })
+  .createCanvas({ width: 720, height: 460 })
   .createData({ id: "cars", values: rows })
   .createLinePlot({
     id: "trends",
@@ -69,9 +70,11 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The default layout makes room for the guides this chart draws.
+
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createLinePlot` | Line layer, temporal/aggregate positions, series appearance, scales, and guides | Sorted concrete series paths plus axes, grid, and combined legend |
 | `createTitle` | Chart title and subtitle text | Plot-aligned text graphics |
@@ -82,8 +85,14 @@ field and ordered domain, `createGuides` combines them into one legend.
 
 ## Change the curve
 
-Curve is line appearance rather than a semantic field encoding. It can be set
-inside the facade:
+Curve is line appearance rather than a field encoding. It can be set
+inside `createLinePlot`:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
 
 ```javascript
 .createLinePlot({
@@ -95,6 +104,12 @@ inside the facade:
 ```
 
 or edited after the complete chart exists:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
 
 ```javascript
 const smooth = program.editLineMark({
@@ -110,6 +125,12 @@ mean aggregation, grouping, scales, axes, and legend remain unchanged.
 
 Use named styles in a field scale when each series needs its own pattern:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const named = program.encodeStrokeDash({
   field: "Origin",
@@ -119,13 +140,19 @@ const named = program.encodeStrokeDash({
 
 Or replace the field mapping with one constant pattern:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `named` from that setup.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const dotted = named.encodeStrokeDash({ value: "dotted" });
 ```
 
 The second call removes stroke dash from the categorical legend while keeping
 any remaining color component. It also preserves the old named scale as an
-immutable semantic resource.
+immutable resource of the chart.
 
 ## Key action trace
 
@@ -152,8 +179,10 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-line-chart/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/cars-line-chart/`.
 - View the [complete chart program](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/cars-line-chart/program.js).
 - Continue with [Encodings](../api/encodings.md),
   [Guides](../api/guides.md), [Titles](../api/titles.md), and the
   [Basic Chart contract](../api/basic-charts.md#createlineplot).
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

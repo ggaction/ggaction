@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { region: "North", apples: 3, pears: 5 },
@@ -60,7 +61,7 @@ test("createFoldData uses defaults, supports empty input, and feeds ordinary mar
 
 test("createFoldData rejects invalid fields, aliases, types, and missing cells atomically", () => {
   const source = chart().createData({ id: "source", values: rows });
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   const invalid = [
     [{ fields: [] }, /non-empty array/],
     [{ fields: ["apples", "apples"] }, /unique/],
@@ -90,7 +91,7 @@ test("createFoldData rejects invalid fields, aliases, types, and missing cells a
     () => missing.createFoldData({ id: "long", fields: ["a"] }),
     /missing at row 1/
   );
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
 });
 
 test("createFoldData bounds field count and expanded output", () => {

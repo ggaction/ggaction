@@ -3,6 +3,8 @@
 제목과 범례의 충돌 검사는 단일 text와 줄바꿈 text collection의 실제 occupied bounds를 사용한다.
 같은 edge의 chart title/subtitle, axis component와 legend group 사이 실제 겹침은 작성 순서와 무관하게 거절한다. 서로 다른 edge의 block은 이 검사에서 비교하지 않는다.
 
+Geo shape/point/line field color and Geo point size reuse categorical, continuous, interval and size legend owners. A Geo point with both mappings infers separate color and size blocks. Their feature population and lifecycle are defined by [Geographic mappings](GEOMETRY.md#feature-color-and-size).
+
 ## Shared guide collision contract
 
 - Color/stroke/series/gradient/interval/size/opacity/strokeWidth의 네 edge에 같은 검증을 적용한다. 같은 target의 categorical+size는 하나의 group이며 retained border도 bounds에 포함한다.
@@ -12,7 +14,7 @@
 - 기본 간격의 생략 여부는 private `inferredOffset` boolean으로 보존하며 creation order, axis 편집·제거, Canvas replay, group과 저장·복원에서도 다시 계산한다. 이 marker가 없는 이전 snapshot은 고정 offset으로 보수적으로 읽는다. 잘못된 marker 타입은 저장·복원 시 거부한다.
 - 서로 독립적인 legend group과 title↔axis, title↔legend, axis↔legend의 strict intersection은 오류다. 경계가 닿는 것만으로는 오류가 아니다.
 - Create/edit와 Canvas/scale/dependent replay는 해당 aggregate의 최종 guide geometry를 검증한다. 실패 시 이전 program의 semantic/graphic/config/context/trace는 변하지 않는다.
-- 고정 outer Canvas에서 공간이 부족하면 margin 또는 offset을 명시적으로 바꿔야 한다. `createCanvas({ plot: { width, height } })`로 exact-inner sizing을 명시하면 축·범례·제목의 측정된 overflow만큼 outer margin과 Canvas가 확대되며 plot 크기는 보존한다. Legend group의 Canvas overflow도 같은 구조화된 진단으로 전달한다. 명시한 offset, free placement와 plot corner의 간격은 임의로 바꾸지 않는다. Public extension primitive의 의도된 overlay는 이 domain 검증에 포함하지 않는다.
+- 고정 outer Canvas가 `layout: "strict"`이면 공간 부족은 오류이며 margin 또는 offset을 명시적으로 바꿔야 한다. 기본 Canvas는 CORE.md의 "Guide space on a fixed Canvas"와 "Space refusals on a default Canvas" 순서로 방을 낸다(아래 "Legend space on a default Canvas"). `createCanvas({ plot: { width, height } })`로 exact-inner sizing을 명시하면 축·범례·제목의 측정된 overflow만큼 outer margin과 Canvas가 확대되며 plot 크기는 보존한다. Legend group의 Canvas overflow도 같은 구조화된 진단으로 전달한다. 명시한 offset, free placement와 plot corner의 간격은 임의로 바꾸지 않는다. Public extension primitive의 의도된 overlay는 이 domain 검증에 포함하지 않는다.
 - Chart title을 먼저 만들어도 bordered gradient/opacity를 생성·편집·재생성할 수 있으며, 동등한 최종 옵션은 title-last와 같은 graphicSpec/drawing order가 된다.
 - Evidence: `test/unit/actions/guides/guide-collisions.test.js`, packed Node consumer와 동일 artifact browser Canvas/SVG.
 - ✅ Side inferred clearance는 named/canonical Y axis의 실제 occupied bounds와 border/stroke를 포함하며 axis-first/legend-first, edit/remove, Canvas/data/scale/persistence, combined lane/group에서도 동일하다. Explicit offset과 무관한 edge의 기존 geometry/trace는 유지한다. Evidence: `test/unit/actions/guides/default-side-legend-offset.test.js`.
@@ -64,6 +66,16 @@ type TitleWrap = "word" | "character";
   The first selected channel owns legend order; each channel maps category values through its
   own scale. Different sets still reject. The specialized size-shape recipe retains its own
   stricter alignment contract. Area fill/stroke are separate selectable legend blocks.
+- Restated blocks: 새 block의 channels가 같은 target의 기존 block의 channels를 모두 덮으면(color legend 뒤의
+  `channels: ["color", "shape"]`, size legend 뒤의 `combine: "size-shape"` 등) 기존 block을 지우고 새 block으로
+  교체한다. 기존 block이 받은 설정 가운데 그 block 종류의 기본값과 다르고 이번 요청이 말하지 않은 것(position, title,
+  labels, layout 등)만 새 block이 이어받는다. Block identity(`target`, `kind`, `channels`, `scales`, `field`)는 새
+  요청이 정한다(`restateCategoricalLegend`, `src/actions/guides/legends/categorical/actions.js`).
+- Group anchor: 같은 edge·align에 놓인 block들은 default offset이 달라도 categorical block의 offset에서 한 group을
+  이룬다. 서로 다른 edge의 block을 묶어야 하면 기존 문장에 안내를 덧붙여 거부한다: `Legend blockLayout requires an
+  explicit anchor when existing blocks disagree. The legend blocks of "<target>" sit at bottom and right: pass position to
+  say where the group goes.` Details는 `code: "invalid-option"`, `optionPath: "position"`, `candidates`다.
+  Evidence: `test/unit/actions/guides/legend-restated-blocks.test.js`.
 - Continuous and discretized Arc fill participates in gradient/interval legend inference.
 - Evidence: `test/unit/actions/encodings/compound-color-regressions.test.js`.
 
@@ -77,7 +89,8 @@ type TitleWrap = "word" | "character";
 - Signature: `createLegend({ target?, channels?, representation?, position?, blockLayout?, at?, layout?, align?, direction?, columns?, offset?, titlePosition?, title?, symbol?, labels?, titleStyle?, itemGap?, rowPadding?, titlePadding?, border?, count?, values?, gradient?, order?, overflow? })`.
 - 모든 legend family의 `position`은 plot 내부 네 corner도 지원한다. Corner gradient는 vertical이며 sampled opacity는 vertical items를 사용한다. Offset은 painted border/content의
   plot 안쪽 간격이며 border padding을 추가 예약한다. 기본 vertical/1-column/top-title,
-  align center다. 전체 내용이 plot에 맞지 않으면 atomic 오류이며 outer lane은 예약하지 않는다.
+  align center다. 저자가 `columns`를 쓰지 않았으면 plot 높이에 맞춰 가장 적은 열로 감긴다. 열로 감아도 plot에 맞지
+  않으면 atomic 오류이며 outer lane은 예약하지 않는다(기본 Canvas에서는 Canvas가 커진다, 아래 순서).
 
 - `overflow.summarySymbol?: "first-hidden"`는 categorical line-only recipe에서만 허용한다.
   최종 정렬 domain의 첫 hidden value를 기존 symbol mapping으로 평가하여 summary row에
@@ -98,7 +111,7 @@ type TitleWrap = "word" | "character";
 - `blockLayout?: "row" | "column" | "wrap"`과 `at?: {x:Finite,y:Finite}`는 선택된 하나의 target이 소유한 모든 범례 block의 명시적 그룹 배치다. `direction`/`columns`는 각 block 내부 items만 다루며 group 배치가 sample·글꼴·심볼·순서를 바꾸지 않는다. Target이 모호하면 명시해야 하며 첫 resource를 선택하지 않는다.
 - 새 옵션 없는 기존 edge call은 기존 선택/배치를 보존한다. 새 옵션 또는 새 multi-corner가 group에 opt-in한다. 그룹의 effective placement는 target-owned group 설정이 권위이며 각 family의 intrinsic legacy position은 이를 덮어쓰지 않는다. Group의 새 member는 생략된 placement를 상속하며 명시적으로 충돌하는 anchor는 거부한다. Group layout edit는 전원을 원자적으로 옮긴다. `blockLayout`만 주었는데 기존 anchor가 여럿이면 새 position/at를 요구한다.
 - `row`는 occupied top을 맞춰 한 줄, `column`은 세로 stack, `wrap`은 edge별 기존 wrapping이다. Corner wrap은 inset 폭을 사용한다. Stable family order를 유지한다. 기존 side column/top-bottom wrap은 바꾸지 않고 새 multi-corner 기본은 row, 새 free group 기본은 column이다. Corner inset8, corner block gap24, external row gap40이며 명시적 group offset은 finite/nonnegative다. Corner로 새로 들어갈 때 offset 생략은8로 정규화하며 기존 member의 normalized8/30 차이를 충돌로 보지 않는다.
-- External row는 plot 폭을 넘을 수 있지만 모든 occupied content/border/stroke가 Canvas 안에 들어가야 한다. Corner group은 전체 union이 plot inset 안에 들어가야 한다. 공간 부족은 atomic error이며 자동 wrap·글꼴/심볼 축소·항목 생략·Canvas 확대·오른쪽 fallback을 하지 않는다.
+- External row는 plot 폭을 넘을 수 있지만 모든 occupied content/border/stroke가 Canvas 안에 들어가야 한다. Corner group은 전체 union이 plot inset 안에 들어가야 한다. `layout: "strict"`와 exact-inner `plot`에서 공간 부족은 atomic error다. 기본 Canvas는 plot에 모자란 폭·높이(`plotShortfall`)만큼 Canvas를 키운다. 어느 경우에도 글꼴/심볼 축소·항목 생략·오른쪽 fallback은 하지 않는다.
 - `at`는 occupied group top-left를 `(plot.left+x,plot.top+y)`에 고정한다. 유한한 음수도 Canvas 안에 들어가면 허용하며 누락/추가 key·NaN·Infinity는 거부한다. 같은 call의 position/align/offset과 충돌하지만 기존 normalized default는 충돌이 아니다. at edit는 edge anchor를 대체하고 position edit는 at를 해제한다. Group policy는 data/scale/Canvas/content/style 및 remove/recreate 재생을 통해 유지되며 입력/이전 program은 불변이다.
 - `target`: compatible mark ID; 생략하면 current 또는 유일한 eligible mark를 추론한다. Sequential gradient는
   point와 aggregate bar를 지원한다.
@@ -139,12 +152,17 @@ type TitleWrap = "word" | "character";
 - `align`: `"left" | "center" | "right"`, 기본 center. right와 left side position은
   모든 family에서 center만 허용한다. Gradient/opacity도 non-center side alignment를 거절한다. Horizontal non-center legend를 side로 옮길 때는 같은 edit에서 align center를 명시해야 한다.
 - `direction`: `"horizontal" | "vertical"`; top/bottom item-grid fill order는 기본 horizontal이다. Categorical left/right는 기본/필수 vertical이며 columns는 양의 정수, 기본1이다. titlePosition top만 허용한다. Horizontal direction/left title은 오류다. 기존 horizontal grid를 side로 옮길 때 열 수는 유지할 수 있고 titlePosition top으로 맞춘다. Evidence: `test/unit/actions/guides/categorical-side-options.test.js`.
-- `columns`: positive integer; categorical grid의 최대 열 수. Top/bottom에서 생략하면 한 row에 가능한 item을 두고 left/right에서 생략하면 한 열이다. Side는 domain 순서대로 열을 먼저 채우며 rowCount=ceil(itemCount/columns), 각 열은 그 열의 가장 넓은 label+symbol을 측정한다. 열 사이 간격은 itemGap, 행 center 간격은 기존 max(itemGap,itemHeight)를 유지한다. Combined side lane에서 여러 열 block은 내부 symbol/label 간격을 바꾸지 않고 함께 이동한다.
+- `columns`: positive integer; categorical grid의 최대 열 수. Top/bottom에서 생략하면 한 row에 가능한 item을 두고 left/right에서 생략하면 한 열이다.
+  생략한 경우의 줄바꿈(모든 legend family 공통, `resolveLegendItemLayout`): top/bottom의 한 row가 Canvas를 벗어나면 Canvas 안에 들어가는 가장 많은 열로 감아 여러 row가 된다(row 한계 = 정렬 기준에서 Canvas 가장자리까지의 폭 − 가장자리 4px − border). Left/right의 한 열이 Canvas 높이를 넘으면 들어가는 가장 적은 열로 감는다. 따라서 legend는 Canvas를 키우기 전에 먼저 감긴다. `columns`를 준 legend는 준 그대로이며 감지 않는다. In-plot legend에는 적용하지 않는다. Side는 domain 순서대로 열을 먼저 채우며 rowCount=ceil(itemCount/columns), 각 열은 그 열의 가장 넓은 label+symbol을 측정한다. 열 사이 간격은 itemGap, 행 center 간격은 기존 max(itemGap,itemHeight)를 유지한다. Combined side lane에서 여러 열 block은 내부 symbol/label 간격을 바꾸지 않고 함께 이동한다.
 - Categorical `layout`은 `"edge" | "legacy-bottom"`, default `"edge"`다. Bottom도 omission이면 reserved-margin grid다.
   기존 Canvas 하단 고정 single-row는 position bottom + layout legacy-bottom으로 명시한다. Labels y=height−28,
   title y=height−52이며 align/itemGap/recipe/styles/border를 지원한다. Columns, vertical direction, left title,
-  offset≠8은 edge에서만 지원한다. Legacy mode에서 다른 edge로 옮길 때 layout edge도 같은 edit에 명시한다.
-  기존 compact examples는 legacy-bottom으로 migration한다. Interval은 layout:"edge"를 지원하며 legacy-bottom은 거부한다. Stroke-width도 layout:"edge"를 지원한다. Size도 layout:"edge"를 지원한다. Gradient/opacity의 layout option은 아직 지원하지 않는다.
+  offset≠8은 edge에서만 지원한다. Legacy mode의 legend를 다른 edge로 옮기면 layout은 `edge`로 돌아간다(아래 "Legend space on a default Canvas"의 이동 규칙).
+  Measured layout에서는 Canvas 하단에 고정된 lane을 plot이 내준다. Plot의 bottom 예약은 따라 움직이는 guide(축)의 ink와 고정 lane의 높이를 더한 값이다.
+  기존 compact examples는 legacy-bottom으로 migration한다. `legacy-bottom`은 공개 문서의 값이 아니다: 저장된 program과
+  기존 호출이 읽히도록 받아들일 뿐이며 새 chart는 `edge`를 쓴다. 고정 title과 item row가 겹치면 margin으로 고칠 수
+  없으므로 `incompatible-resource`/`unsupported-request`와 `use: "editLegend"`(`editLegend({ layout: "edge" })`)로
+  거부한다(`test/unit/layout/legacy-bottom-refusal.test.js`). Interval은 layout:"edge"를 지원하며 legacy-bottom은 거부한다. Stroke-width도 layout:"edge"를 지원한다. Size도 layout:"edge"를 지원한다. Gradient/opacity의 layout option은 아직 지원하지 않는다.
 - `offset`: non-negative finite number, 기본 `8`; 명시하면 plot과 legend block 간 거리다. 외부 네 edge에서 생략한 기본값은 위 shared guide collision 계약의 실제 axis lane 뒤에 놓인다.
 - `titlePosition`: `"top" | "left" | "bottom"`, 기본 top. `"left"`는 horizontal categorical과 sampled opacity
   legend에서 title, symbol, label을 한 reading line으로 배치한다. Gradient는 top/bottom, side opacity는 top만 지원한다.
@@ -190,6 +208,7 @@ type TitleWrap = "word" | "character";
 - Opacity sample의 occupied radius는 radius+strokeWidth/2다. Labels.offset은 sample 외곽선과 label 사이 실제 거리이며 side의 -2px 보정은 없다. Side minimum pitch는 max(itemGap,occupied diameter,label font height), 첫 sample은 visible title 아래 gap12를 확보하고 최종 전체 occupied top은 plot.y다. Horizontal top-title sample center pitch는 max(56,itemGap*2,occupied diameter+itemGap,max label width+itemGap)이며 label은 sample bottom 뒤 offset, title은 sample top 앞12에 배치한다. Inline은 sample occupied diameter와 label width를 포함한 item 사이 itemGap을 둔다. Hidden title은 이 간격에서 제외한다. Shared side lane은 mirrored label의 center 거리를 절대값으로 보존해 큰 left opacity가 label column을 침범하지 않는다. Evidence: `test/unit/actions/guides/opacity-legend-spacing.test.js`, `test/contracts/opacity-legend-spacing.test.js`.
 - Gradient/opacity/interval의 hidden title은 occupied bounds와 background에 포함하지 않는다. 이 규칙은 color와 stroke gradient/interval에 동일하다. Inline opacity는 숨긴 title의 width/gap도 제거한다. Long hidden title을 저장한 채 작은 Canvas로 resize할 수 있지만 보이는 content 또는 title 복원이 넘치면 실패한다.
 - Sequential midpoint가 있으면 gradient strip은 mark와 같은 mapper로 value를 색에 대응한다. 자동 tick 위치는 value-linear이며 midpoint를 base count samples에 추가·deduplicate한다. 명시 values는 실제 수치 척도로 위치를 계산하고 midpoint/끝값을 삽입하지 않는다. Sample을 palette의 균등 위치로 오해하지 않는다. Evidence: `test/charts/color-midpoint/`, `test/unit/actions/scales/midpoint.test.js`.
+- Color/stroke gradient가 스스로 고른 tick label(`values` 없음)은 scale 종류와 방향에 상관없이 서로 4px 이상 떨어진다. 겹칠 label은 빠지고 같은 위치의 tick도 함께 빠진다. 균등 간격 sample(linear, midpoint 없음)은 처음과 끝을 남기고 2·3…개 간격으로 균등하게 솎고, 그 밖(log/pow/sqrt/symlog, midpoint)은 양 끝과 zero를 먼저 남긴 뒤 겹치지 않는 것만 더한다. `values`로 준 label은 가깝더라도 그대로 그린다(`automaticTickIndices`, `src/materialization/guides/legendGradient.js`). Evidence: `test/unit/actions/guides/gradient-label-spacing.test.js`, `test/unit/actions/guides/transformed-gradient-spacing.test.js`.
 - Symlog color/stroke gradient의 자동 tick은 변환 공간을 균등 샘플링하며 실제 domain 끝값을 유지한다. Signed domain의 zero가 내부 sample에 가장 가까우면 그 sample을 zero로 대체한다. Log/pow/sqrt는 기존 nice tick 후보를 유지한다. 자동 transformed gradient tick은 최종 label bounds 사이 최소4px를 확보하도록 겹치는 후보를 줄인다. 후보의 끝값과 zero를 우선하며 매우 짧은 strip은 한 label만 남을 수 있다. `count`와 sampling intent는 보존하고 gradient length/font/direction/scale/Canvas 변경 시 다시 계산한다. 명시 `values`는 가까워도 절대 생략·추가·변경하지 않는다. Sequential midpoint, positional axis 및 color-symbol sampling 정책은 변경하지 않는다. Evidence: `test/unit/actions/guides/transformed-gradient-spacing.test.js`, `test/unit/grammar/scales/transformed.test.js`.
 - Full의 scale family 전환은 compatible 네 edge gradient↔interval을 같은 transaction으로 재생성한다. 보존·오류·default 정책은 CORE editScale이 소유한다. Explicit hidden/auto title와 이후 focused editor도 정상 적용된다. Evidence: `test/unit/actions/scales/color-transitions.test.js`.
 - `gradient`: sequential color 또는 stroke 전용 `{ length?, thickness? }`, defaults `120`과 `12`.
@@ -238,6 +257,10 @@ type TitleWrap = "word" | "character";
 
 Canonical automatically named two-dimensional count fields infer the legend title `Count` using the Bin2D owner and its output-field contract, including when guide creation is deferred until after layering. Authored output aliases and explicit titles remain unchanged.
 
+- `combine`을 준 `createLegend`는 mark의 기존 범례가 결합 channel 중 일부를 이미 설명하면 `editLegend({combine})`처럼 그 범례를 고친다. `"size-shape"`는 color/shape series block의 shape와 독립 size block의 size를 하나의 fused block으로 옮기고, `"color-size"`는 기존 color 범례를 size와 결합하며, `"separate"`는 결합 block을 나눈다. 결합 block이 이미 설명하는 범례를 다시 만들면 새 block을 더하지 않고 기존 block을 고친다(singular guide rule). 결합 block이 덮는 block만 있는 size-shape는 기존 생성 경로로 대체하며 다른 block의 순서를 유지한다. 서로 다른 edge의 block을 결합하면서 `position`이 없으면 기존 typed refusal(`invalid-option`, `optionPath: "position"`, candidates)을 유지한다. 모든 block이 같은 edge(및 alignment)에 있으면 `createLegend`·`editLegend`의 결합 block도 그 edge에 놓는다.
+- `"size-shape"`의 `channels`는 `shape`와 `size`를 포함해야 하며 그 밖의 channel은 각자 block을 유지한다. 둘 중 하나가 없으면 `invalid-option`, `optionPath: "channels"`, candidates `["shape","size"]`로 거부한다.
+- Evidence: `test/unit/actions/guides/legend-combine-creation.test.js`.
+
 ### Formal values — `createLegend`
 
 - Implemented: `createLegend({ target?: UserId; channels?: readonly LegendChannel[]; representation?: "gradient" | "symbols"; position?: LegendPosition; blockLayout?: "row" | "column" | "wrap"; at?: { x: Finite; y: Finite }; layout?: "edge" | "legacy-bottom"; align?: LegendAlign; direction?: LegendDirection; columns?: PositiveInteger; offset?: NonNegativeFinite; titlePosition?: "top" | "left" | "bottom"; title?: NonEmptyString; symbol?: "auto" | LegendSymbolLayer | { layers: readonly LegendSymbolLayer[] }; labels?: LegendTextOptions; titleStyle?: TextStyle; itemGap?: PositiveFinite; rowPadding?: NonNegativeFinite; titlePadding?: NonNegativeFinite; border?: LegendBorder; count?: IntegerAtLeast2; values?: readonly number[]; gradient?: { length?: PositiveFinite; thickness?: PositiveFinite; opacity?: UnitInterval }; order?: "scale" | { values: readonly CategoryValue[] } | { channel: "x"|"y"|"theta" } } = {})`
@@ -246,6 +269,9 @@ Canonical automatically named two-dimensional count fields infer the legend titl
 
 ### Value coverage — `createLegend`
 
+- ✅ Covered: a block that covers an existing block's channels replaces it and keeps its told settings, a fused size-shape
+  block joins the blocks on its edge, and blocks on different edges refuse with `optionPath: "position"`
+  (`test/unit/actions/guides/legend-restated-blocks.test.js`).
 - ✅ Covered: 모든 Full/Basic 지원 family의 네 corner와 free occupied anchor, 3-block row, plot보다 넓은 external row의 Canvas fit, invalid/conflicting anchor 및 불변성 (`test/unit/actions/guides/grouped-legend-placement.test.js`, 독립 `test/oracles/legend-occupied.js`).
 - ✅ Covered: group 단일 owner, member inheritance, atomic anchor 전환, persisted state validation와 removal (`test/unit/actions/guides/legend-group-state.test.js`).
 
@@ -277,6 +303,8 @@ Canonical automatically named two-dimensional count fields infer the legend titl
   - ✅ Covered: `"horizontal" | "vertical"` top/bottom fill order and invalid value.
 - `columns`
   - ✅ Covered: omitted, positive integer representative, invalid zero/non-integer.
+  - ✅ Covered: 생략 시 top/bottom row와 left/right 열의 자동 줄바꿈, authored `columns` 보존
+    (`test/unit/actions/canvas/canvas-growth.test.js`).
 - `offset`
   - ✅ Covered: default `8`, zero/positive, negative/non-finite rejection.
 - `titlePosition`
@@ -362,7 +390,19 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 - Signature: `editLegend({ target?, channel?, channels?, representation?, position?, blockLayout?, at?, layout?, align?, direction?, columns?, offset?, titlePosition?, title?, symbol?, labels?, titleStyle?, itemGap?, rowPadding?, titlePadding?, border?, count?, values?, gradient?, order?, overflow? })`.
 - `target` selects an existing logical legend by mark ID. It may be omitted only when exactly one target owns all
   active blocks; independent targets are ambiguous.
+- Legend가 없을 때(생략된 target에 legend가 하나도 없거나, 명시한 mark에 legend가 없을 때)는 singular guide
+  lifecycle([`../README.md`](../README.md))에 따라 legend를 만든다. 위치가 inferred spacing을 정하므로 placement
+  option(`position`, `direction`, `layout`, `align`, `columns`, `titlePosition`, `blockLayout`, `at`)은 wrapped
+  `createLegend`에 그대로 넘기고, 나머지 option은 만든 legend에 대한 ordinary edit로 적용한다. 따라서
+  `editLegend({ position: "bottom" })`의 결과는 `createLegend({ position: "bottom" })`과 같다. Legend로 설명할
+  encoding이 없으면 `reason: "missing-resource"`로 거부하고 message에 필요한 encoding을 적는다.
 - At least one non-selector change is required. Mark encodings and scale bindings remain unchanged.
+- `channel`/`channels` 없이 layout option(`position`, `layout`, `align`, `direction`, `columns`, `offset`,
+  `titlePosition`, `itemGap`, `rowPadding`, `titlePadding`)만 쓴 요청은 target의 모든 block에 적용된다(legend가
+  서는 곳은 block 전체의 한 결정). 그 밖의 change를 categorical block이 여럿인 target에 쓰면
+  `code: "invalid-option"`, `reason: "ambiguous-legend-block"`, `optionPath: "channels"`, block channel
+  `candidates`, `use: "editLegendBlock"`로 거부한다. Evidence:
+  `test/unit/actions/guides/legend-for-every-mark.test.js`.
 - `channel?: LegendChannel` selects exactly one existing block of the resolved target. It cannot accompany
   `channels`, `blockLayout`, or `at`; it never creates, removes, or replaces content. Combined member aliases
   select the same block. Missing or ambiguous channels fail atomically, and a channel cannot disambiguate
@@ -385,12 +425,12 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 - Exact values survive legend layout/style/title, theme and Canvas replay. Scale, data, encoding or facet replay that makes a stored exact value invalid fails before returning a new program. Shared facets validate against the shared effective domain; independent facets require the values to fit every participating domain. A combined categorical+size target rejects root `values` until an explicit block selector chooses one sampled block.
 - Categorical `layout` omission은 stored edge/legacy-bottom을 보존한다. Style/title/border edit나 Canvas/scale/encoding replay가
   mode를 바꾸지 않는다. Explicit editLegend/editLegendLayout({layout})만 mode를 전환한다.
-- All legend families accept four edges and four plot corners. Left requires center alignment and vertical flow. Edge 변경 시 omitted direction은 새 edge의 default로 추론한다. `count` rematerializes an existing size block.
+- All legend families accept four edges and four plot corners. Left/right는 center alignment, vertical flow, top title이다. Edge 변경 시 omitted direction은 새 edge의 default로 추론하고, 새 edge에 적용되지 않는 저장된 설정은 초기화한다(아래 "Legend space on a default Canvas"의 이동 규칙). `count` rematerializes an existing size block.
 - Gradient의 titlePosition top/bottom은 createLegend/editLegend/editLegendLayout 모두 허용하고 left는 모두 거절한다. Side alignment와 titleStyle의 동일 validation/immutable rejection evidence는 `test/unit/actions/guides/legend-option-parity.test.js`다.
 - Gradient edits own `count` and `gradient`; opacity edits own `count`, `itemGap`, and a single point symbol recipe.
   Horizontal opacity edits also own `titlePosition`; entering `"left"` without explicit spacing selects the inline
   8-pixel symbol-label and 20-pixel sample defaults.
-  Interval edits own all four positions, layout:"edge", horizontal align/direction/columns/titlePosition, swatch recipe, text style와 title visibility. Side는 vertical, center align, top title, single column이며 columns1은 허용한다. Position 변경 시 omitted direction은 새 edge에 맞춰 추론한다. 다른 명시된 layout controls는 유지하며 incompatible side controls는 오류다.
+  Interval edits own all four positions, layout:"edge", horizontal align/direction/columns/titlePosition, swatch recipe, text style와 title visibility. Side는 vertical, center align, top title, single column이며 columns1은 허용한다. Position 변경 시 omitted direction은 새 edge에 맞춰 추론한다. 새 edge에 적용되는 layout controls는 유지하고, 적용되지 않는 저장된 align/titlePosition은 초기화한다. 같은 edit에 직접 쓴 incompatible side controls는 오류다.
   Kind-incompatible options fail before the prior program changes.
 - Standalone size edits own edge/corner/grid layout, border, `title`, `count`, `labels`, and `titleStyle`, including focused title/label/count actions. Continuous count is 2..10,000; discrete size legends reject explicit count and always materialize every interval. Custom/auto/hidden title and partial styles survive Canvas/scale/filter replay. Labels default to font12/normal and offset12 after the sample slot; titles to font13/600. Side 전체 occupied top은 plot.y이며 item pitch는 최소18이다. Equal-area scale mapping, formatter와 symbol defaults를 유지한다. Unrelated categorical targets never supply inherited appearance or placement. Basic creates size legends but does not expose editors. Symbol, gradient and order remain unsupported for standalone size.
 - Sampled size/stroke-width titleStyle accepts color/fontSize/fontFamily/fontWeight/align; offset belongs to labels.
@@ -402,18 +442,37 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 - Errors: missing/ambiguous target, empty/unknown edit, invalid title mode, incompatible options, invalid count/style,
   insufficient margin, and overlap with left y-axis guides.
 
+- `channel`과 whole-group `at`/`blockLayout`을 함께 주면 `invalid-option`, `reason: "group-placement"`, `optionPath`, `use: "editLegend"`로 거부한다. `channel`을 빼면 whole legend를 놓고, block 자체 anchor는 `position`으로 준다.
+- Block family에 없는 option(categorical의 `gradient`·`count`, continuous color가 없는 `representation`, point sample이 없는 `clipHeight`, 여러 block target의 `values`)은 `invalid-option`, `reason: "block-option"`, `optionPath`로 거부한다. `values`는 `use: "editLegendBlock"`을 준다.
+- Categorical block을 따르는(`inheritPosition`) size block은 whole-target 배치 편집(`position`·`layout`·`align`·`direction`·`columns`·`titlePosition`·`offset`)을 자기 config에도 기록한다. 따라서 categorical block을 제거해도 size block은 그 배치에 남는다. 자체 item 간격(`itemGap`)은 유지한다.
+
 ### Formal values — `editLegend`
 
 - Implemented: the signature above with `channel?: LegendChannel | "all"`, `title?: NonEmptyString | "auto" | false`, `channels?: readonly LegendChannel[]` for whole-target replacement, and `values?: readonly number[] | "auto"` for standalone sampled content.
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
+- 기본(adopted) layout에서 저자가 준 edge legend `offset`은 최소값이다: 같은 edge의 axis lane 안에 legend를 두게 되는 값은
+  inferred offset이 서는 자리(lane 끝 + 8)에 그린다. 이 규칙은 한 block과 여러 block의 group(color + size) 모두에 같다
+  (`resolveLegendAxisOffset`; 이전에는 group만 `guide-space`로 거부했다). Strict layout은 겹침 거부를 유지한다.
+- `offset: "auto"`는 legend offset을 layout에 돌려준다: 편집 대상 block마다 kind의 기본 offset(categorical 8, 그 밖 30,
+  in-plot 8)과 `inferredOffset:true`로 돌아가 axis lane에서 다시 측정한다. `alongOffset: "auto"`는 group의 along offset을
+  0으로 한다(group은 남는다). Facet parent legend(`editFacetParentLegend`)는 `"auto"`를 받지 않는다(미구현).
+- Facet의 shared legend를 plot 안(`top-left` 등)으로 옮기는 편집이 plot inset에 맞지 않으면 기본 layout에서 cell이
+  부족분(`plotShortfall`)을 column/row 수로 나눈 만큼 자란다(`recoverFacetPlotRoom`, 최대 4회). Strict layout과
+  exact plot은 거부를 유지한다.
+
 ### Value coverage — `editLegend`
 
+- ✅ Covered: `offset: "auto"`(전체/한 channel block), shared in-plot legend가 작은 facet을 키우는 경우와 strict 거부.
+  Evidence: `test/unit/actions/guides/guide-offset-reset.test.js`, `test/unit/actions/canvas/layout-status.test.js`.
 - ✅ Covered: point 7×7 content replacement, continuous/interval/size/opacity replacement, independent width owner, hidden titles, styles/order/recipe preservation, invalid/occupied content atomicity and Canvas replay.
 - Evidence: `test/unit/actions/guides/legend-content-editing.test.js` and content-editing pairs in `test/contracts/legend-content-render.test.js`.
 
 - ✅ Covered: inferred/explicit target and ambiguity/missing-target errors.
+- ✅ Covered: `position`만 바꾸는 이동에서 적용되지 않는 align/titlePosition/direction/legacy layout의 초기화, columns와
+  style의 유지, 같은 edit에 쓴 incompatible 설정의 거부, 모든 legend family. Evidence:
+  `test/unit/actions/guides/legend-move-settings.test.js`.
 - ✅ Covered: left combined categorical/size position, partial nested style/border/count edits, and exact primitive
   equivalence.
 - ✅ Covered: custom/hidden/auto title transitions and symbol recipe reconciliation.
@@ -435,11 +494,46 @@ and absent shared owners reject. Selected member removal follows native fused-bl
   `test/unit/actions/guides/stroke-width-legend.test.js`,
   `test/unit/actions/guides/legend-lifecycle.test.js`, and regression-scatterplot left-legend variant.
 
+### Legend space on a default Canvas
+
+기본 Canvas(`layout: "strict"`가 아님)에서 legend는 공간 때문에 거부되지 않는다.
+
+- 순서: authored margin → measured layout(legend가 감기고, plot보다 넓은 top/bottom block은 margin까지 뻗음) →
+  Canvas 성장. In-plot(corner) legend와 gradient group이 plot inset보다 크면 plot에 모자란 폭·높이
+  (`plotShortfall`)만큼 Canvas가 커진다. 자리는 저자가 준 corner 그대로다.
+- Legend 때문에 Canvas가 한쪽으로만 크게 커지면(성장 배율의 차이가 2배 초과) CORE.md의 요청 종횡비 후보가 적용된다.
+  160×120 Canvas의 60개 항목 legend는 한 열로 160×2648이 되는 대신 4:3 Canvas에서 여러 열(side, corner) 또는 여러
+  행(top/bottom)으로 감긴다. Label이 `Group name G <n>`이면 right 659×495, left 664×498, top 790×592, bottom 784×588,
+  top-left 760×570이고, `Group name <n>`이면 right 574×431, top 733×550이다.
+- 저자가 `columns`를 쓰지 않은 legend가 여러 열 또는 행으로 감기면 `inspectProgram().findings`에 `legend-wrapped`
+  finding이 생긴다.
+- Side(left/right)와 corner legend에 받을 수 없는 `align`(center 외), `direction`(vertical 외), `titlePosition`(top 외),
+  item legend의 `columns`(1 외)를 쓰면 기존 메시지 뒤에 `Leave <option> out, or place the legend above or below the plot: editLegend({ position: "bottom", <option>: <value> }).`
+  를 붙여 거부한다. Details는 `code: "invalid-value"`, `reason: "fixed-placement"`, `optionPath`, `use: "editLegend"`이며
+  안내한 호출은 그대로 받아들여진다(`src/actions/guides/legends/placement.js`,
+  `test/unit/actions/guides/legend-move-settings.test.js`).
+- 유지하는 거부: `layout: "strict"`, 열로 감아도 exact-inner `plot`에 들어가지 않는 in-plot legend
+  (`In-plot legend does not fit the plot; reduce its content or dimensions.` 뒤에 CORE.md의 `editCanvas` 안내,
+  `use: "editCanvas"`, `requiredPlot`), exact-inner `plot` Canvas에서 `at`과 명시적 `offset`으로 준 legend group의
+  자리가 Canvas를 벗어나는 경우(`requiresExplicitCanvas: true`).
+- 이동 규칙: `editLegend`/`editLegendLayout`로 `position`만 바꾸면 새 자리에 적용되지 않는 저장된 설정은 그 자리의
+  기본값으로 돌아간다. Side(left/right)와 corner로 가면 `align`은 center, `titlePosition`은 top, `direction`은
+  vertical이 되고 categorical `layout: "legacy-bottom"`은 `edge`가 된다. `columns`, `itemGap`, `offset`, label/title
+  style, border, symbol recipe는 유지한다. 다시 top/bottom으로 옮겨도 초기화된 값은 돌아오지 않는다.
+- 같은 edit에 직접 쓴 설정은 쓴 그대로 판단한다. `editLegend({ position: "right", align: "left" })`는
+  `Side legends currently require center alignment.`로, `titlePosition: "left"`는
+  `Side legends require a top title.`로 계속 거부한다.
+- Evidence: `test/unit/actions/guides/legend-move-settings.test.js`,
+  `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/actions/in-plot-legends.test.js`,
+  `test/unit/actions/guides/grouped-legend-placement.test.js`.
+
 ## `editLegendBlock`
 
-- Signature: `editLegendBlock({ target, channel, title?, values?, count?, order?, gap?, text?, symbol?, labelMap? })`.
-- Full 전용 H3 action이다. `target` mark ID와 현재 범례에 실제 존재하는 `channel`을 모두 명시해야 하며,
-  두 selector 외 최소 한 change가 필요하다. Basic에는 이 method가 없다.
+- Signature: `editLegendBlock({ target?, channel?, title?, values?, count?, order?, gap?, text?, symbol?, labelMap? })`.
+- Full 전용 H3 action이다. `target`을 생략하면 `editLegend`처럼 차트의 유일한 범례를 고르고(없으면 `missing-resource`,
+  여럿이면 `ambiguous-target`과 `candidates`), `channel`을 생략하면 그 범례의 유일한 block을 고른다(여럿이면
+  `ambiguous-target`과 channel `candidates`). 범례에 없는 channel은 `missing-resource`와 그 범례의 channel
+  `candidates`로 거절한다. 두 selector 외 최소 한 change가 필요하다. Basic에는 이 method가 없다.
 - Block identity는 graphic ID나 배열 위치가 아니라 정렬된 channel 집합이다. 따라서 merged
   color+shape block은 color와 shape 어느 channel로 선택해도 같은 title/text/symbol/gap state를 편집하고,
   순차 호출은 마지막 명시 객체로 교체한다. 별도 size/opacity/strokeWidth block은 sibling categorical
@@ -493,7 +587,7 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 
 ### Formal values — `editLegendBlock`
 
-- Implemented: `editLegendBlock({ target: UserId; channel: LegendChannel; title?: string; values?: readonly [number, ...number[]] | "auto"; count?: IntegerIn[2,10_000]; order?: readonly CategoryValue[]; gap?: NonNegativeFinite; text?: { fontSize?: PositiveFinite; fontFamily?: NonEmptyString; fontWeight?: FontWeight; color?: NonEmptyString }; symbol?: { size?: NonNegativeFinite; fill?: NonEmptyString; stroke?: NonEmptyString; strokeWidth?: NonNegativeFinite; opacity?: UnitInterval }; labelMap?: DisplayLabelMap | "auto" }): ChartProgram`.
+- Implemented: `editLegendBlock({ target?: UserId; channel?: LegendChannel; title?: string; values?: readonly [number, ...number[]] | "auto"; count?: IntegerIn[2,10_000]; order?: readonly CategoryValue[]; gap?: NonNegativeFinite; text?: { fontSize?: PositiveFinite; fontFamily?: NonEmptyString; fontWeight?: FontWeight; color?: NonEmptyString }; symbol?: { size?: NonNegativeFinite; fill?: NonEmptyString; stroke?: NonEmptyString; strokeWidth?: NonNegativeFinite; opacity?: UnitInterval }; labelMap?: DisplayLabelMap | "auto" }): ChartProgram`.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `editLegendBlock`
@@ -515,7 +609,7 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 ## `editLegendLayout`
 
 - Signature: `editLegendLayout({ target?, channel?, position?, blockLayout?, at?, layout?, align?, direction?, columns?, offset?, titlePosition?, itemGap?, rowPadding?, titlePadding? })`.
-- Layout-only facade이며 최소 한 layout change를 요구하고 wrapped `editLegend`를 호출한다.
+- Layout-only facade이며 최소 한 layout change를 요구하고 wrapped `editLegend`를 호출한다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md).
 
 ### Formal values — `editLegendLayout`
 
@@ -531,7 +625,7 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 ## `editLegendLabels`
 
 - Signature: `editLegendLabels({ target?, channel?, offset?, color?, fontSize?, fontFamily?, fontWeight?, format? })`.
-- Label style/format만 `editLegend({ labels })`로 전달한다. 최소 한 change가 필요하다. `format`은 continuous
+- Label style/format만 `editLegend({ labels })`로 전달한다. 최소 한 change가 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). `format`은 continuous
   family에서만 지원하고 explicit token의 결과가 겹치더라도 그대로 유지한다.
 
 ### Formal values — `editLegendLabels`
@@ -607,12 +701,14 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - Signature: `removeLegend({ target?, channels?, suppress? } = {})`.
 - `target`은 explicit mark ID 또는 unique existing legend owner로 resolve한다. Multiple owners는 `channels`가 한
   target에만 존재하더라도 explicit target을 요구해서 기존 target inference를 유지한다.
+- Legend가 하나도 없는 unit chart에서 `target`·`channels` 없는 호출은 program을 그대로 반환한다(singular guide lifecycle).
 - Omitted `channels`는 one stable mark target에 속한 모든 categorical, size, continuous color, interval, opacity와
   stroke-width block을 complete semantic/graphic/config resource 단위로 제거하는 기존 behavior다.
 - Explicit `channels`는 unique non-empty subset of
   `"color" | "stroke" | "strokeDash" | "strokeWidth" | "shape" | "size" | "opacity"`이며 matching content만
   제거한다. Combined categorical block의 일부 color/shape/strokeDash만 요청하면 남은 채널로 같은 범례를 재작성한다. 독립 stroke block은 stroke 요청으로만 제거한다.
-  마지막 채널을 제거하면 block을 삭제한다. Missing block, duplicate/unknown channel과 empty selection도 오류다.
+  마지막 채널을 제거하면 block을 삭제한다. Duplicate/unknown channel과 empty selection은 오류다. 요청한 channel의
+  block이 없으면 chart를 그대로 반환한다(LIFECYCLE.md).
 - Partial categorical 재작성은 title visibility/custom 또는 inferred title, labels/titleStyle, layout/border/order와 explicit recipe를 보존한다.
   Auto recipe는 남은 채널로 재추론한다. Category-to-color/shape/dash scale 배정은 변경하지 않는다.
   Categorical content는 retained sampled companions 앞에 생성하여 direct creation과 같은 drawing order를 유지한다.
@@ -635,6 +731,11 @@ config normalization과 rematerialization을 공유한다. Evidence:
   Concat은 기존 explicit child target dispatch를 사용하며 다른 child는 유지한다.
 - Evidence: `test/unit/actions/guides/legend-suppression.test.js` (불변성, 선택 채널, fused ownership,
   facet 전후 삭제, source/Canvas/encoding replay, concat, persistence, 명시적 복원).
+
+- 범례 block이 사라지면(`removeLegend`, `removeEncoding`, `editPlot({color:false})`) 남은 block은 그 block이 처음부터 없었던 것처럼 배치한다. Series+size, color+shape, gradient+size의 모든 edge에서 같고, gradient plot의 density legend도 hue 범례 제거 후 plot 옆(`right+50`)으로 돌아온다. Density legend가 있으면 side lane을 다시 계산한다. Evidence: `test/unit/actions/guides/legend-removal-relayout.test.js`.
+
+- Plot record가 있는 mark의 whole-target `removeLegend()`는 그 plot의 결정으로 `plots.<owner>.options.guides.legend = false`에 기록한다(request invariant `keepLegendDecision`). 이후 field encoding, `editPlot`, `switchMark`(polar↔Cartesian 포함)는 범례를 다시 만들지 않는다. 같은 mark의 범례가 다시 생기면(`createLegend`, `createGuides`) 기록을 거둔다. `channels` 일부 제거와 encoding과 함께 사라진 범례(`removeEncoding`)는 결정이 아니며, 다음 field가 범례를 가져온다. Rebuild는 plot이 여전히 encode하는 범례만 "작성자가 제거한 것"으로 본다. 같은 invariant는 plot의 범례가 남아 있는 채 자리를 옮긴 요청(`editLegend({ position })` 등)의 `position`을 `guides.legend.position`에 기록한다. 그래서 encoding과 함께 사라졌다가 다시 생긴 범례, `switchMark`·`editPlot`이 다시 그린 범례가 작성자가 고른 자리에 선다. 자리만 말하는 `guides.legend`는 범례가 설명할 encoding이 없는 plot에서는 범례를 요구하지 않는다(`resolveFacadeGuidePlan`). Rebuild가 되살린 범례는 같은 field의 범례일 때만 작성자가 지운 것으로 보고, 그 block의 channel만 지운다(같은 field를 color와 shape로 보이던 범례가 있던 plot의 새 color 범례는 남는다).
+- Field encoding이 가져오는 새 block은 mark의 범례가 공유하는 edge(및 alignment)나 group `at`에 합류한다. 그 자리에 들어가지 않으면 기본 자리(right)에 놓는다. Evidence: `test/unit/actions/guides/legend-decision-lifecycle.test.js`.
 
 ### Formal values — `removeLegend`
 
@@ -661,13 +762,23 @@ config normalization과 rematerialization을 공유한다. Evidence:
   inference, `{}`는 명시적 선택+inference, false는 opt-out이다.
 - Effect: applicable axes → grid → legend wrapped actions을 deterministic order로 호출한다. title은 guide가
   아니므로 포함하지 않는다.
-- Lifecycle: aggregate create-only다. 생성 뒤 변경과 제거는 axis, grid와 legend child action이 소유한다.
+- Lifecycle: aggregate create-only다. 생성 뒤 변경과 제거는 axis, grid와 legend child action이 소유하며, 한 번에 지우는
+  대칭 action은 `removeGuides`/`removeAxes`다.
   Generic `editGuides`는 의도적으로 없으며 aggregate에 별도 edit gap은 없다.
-- 인자 없이 자동 추론할 때 이미 저장된 axis, grid 또는 legend collection은 보존하고 아직 없는 applicable
-  collection만 생성한다. 따라서 high-level chart facade가 기본 axis/grid를 만든 뒤 새 appearance encoding을
-  추가하고 `createGuides()`를 호출하면 기존 guide를 다시 만들지 않고 새 legend만 생성한다. 명시적으로
-  전달한 branch object는 direct child의 strict create 계약을 유지한다.
-- 명시한 collection branch와 `createAxes`/leaf 같은 direct child 호출은 계속 strict create다. Chart facade의
+- 생략한 branch의 자동 추론은 guide 종류와 관계없이 한 규칙을 따른다: chart가 보이지 않는 applicable guide를
+  하나씩 만든다(axis는 channel별 x/y/theta/radius, grid는 방향별, legend는 mark별이며 다른 legend가 이미
+  보여 주는 scale만 쓰는 mark는 그 legend를 공유한다). 이미 있는 guide는 그대로
+  두며 다시 만들거나 옵션을 바꾸지 않는다. 그래서 제거된 axis, grid, legend는 모두 인자 없는 `createGuides()`로
+  돌아오고(예: `removeXAxis()` 뒤 x axis만 다시 생기고 y axis와 그 편집은 유지), facade가 만든 guide 뒤에 새
+  appearance encoding을 추가하면 새 legend만 생긴다. `removeLegend({ suppress: true })`로 제거한 legend는
+  suppression이 기억하므로 돌아오지 않는다. 다른 mark의 legend가 slot을 차지해 한 mark의 legend를 만들 수
+  없으면 그 mark는 건너뛰고 나머지를 만든다. 아무것도 없을 때 결과는 입력 program과 같다.
+  추론한 grid는 plot 생성 action의 기본값을 따른다: 격자를 요청할 때만 그리는 종류(strip, beeswarm, rug)의 layer는
+  grid 추론에서 빠지고, 생성 때 `guides.grid`를 요청한 plot은 다시 포함된다. 그래서 facade가 기본으로 그리는 것과
+  인자 없는 `createGuides()`가 되돌리는 것이 같다(`test/unit/actions/guides/inferred-grid-follows-plot-defaults.test.js`). 명시적으로 전달한
+  branch object는 direct child의 create 계약을 따른다.
+- 명시한 collection branch와 `createAxes`/leaf 같은 direct child 호출은 singular guide lifecycle([`../README.md`](../README.md))의
+  create 규칙을 따른다: 이미 있는 guide는 같은 binding이면 요청이 새로 말하는 것만 고치고, 없는 것은 만든다. Chart facade의
   component 단위 missing-only 보완과 호환성 검사는
   [공통 facade guide 계약](BASIC_CHARTS.md#facade-guide-reuse)이 소유한다.
 - Polar omission은 실제 저장된 theta/radius channel별 axis와 grid만 선택한다. Arc color encoding은
@@ -687,6 +798,9 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - `axes`, `grid`, `legend`
   - ✅ Covered: omission/applicability inference, `{}` explicit selection, nested options, `false` opt-out.
   - ✅ Covered: automatic progressive creation preserves stored collections and creates a newly applicable missing collection.
+  - ✅ Covered: each removed axis channel, grid direction and legend comes back alone for Cartesian, Polar and
+    distribution kinds; shown guides keep their edits; a suppressed legend stays removed; nothing missing leaves
+    the chart unchanged. Evidence: `test/unit/actions/guides/create-guides-restores-missing.test.js`.
   - ✅ Covered: theta-only arc의 theta axis/grid + color legend, radial guide absence.
   - ✅ Covered: unsupported/non-object values, no selected guide and ambiguous child errors.
   - ✅ Covered: all-three selection, nested forwarding and child order are executable; leaf actions own exhaustive
@@ -695,6 +809,43 @@ config normalization과 rematerialization을 공유한다. Evidence:
   - ✅ Covered: nested top/right axes and categorical left legend forwarding.
 - No proposal: title remains intentionally separate. New guide types should be added only with a concrete domain action.
 - Evidence: `test/unit/actions/guides/guide-collection-actions.test.js` and density/regression guide tests.
+
+## `removeAxes`
+
+- Signature: `removeAxes()`.
+- Chart가 보이는 모든 axis를 각 axis remover(`removeXAxis`, `removeYAxis`, `removeThetaAxis`, `removeRadialAxis`,
+  `removeParallelAxes`)로 지운다. 없는 axis는 건너뛰며 아무 axis도 없으면 program을 그대로 돌려준다.
+  각 remover가 자기 제거 결정을 기록하므로 지운 axis는 `editPlot`·`switchMark` rebuild를 건너 유지되고
+  `createGuides()`/`createAxes()`가 다시 만든다. Composition과 facet은 action wrapper의 unit dispatch를 따른다.
+
+### Formal values — `removeAxes`
+
+- Implemented: `removeAxes(): ChartProgram`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeAxes`
+
+- ✅ Covered: Cartesian/polar removal, absent no-op, persistence through editPlot/switchMark, createGuides restore.
+- Evidence: `test/unit/actions/guides/remove-guides-collection.test.js`.
+
+## `removeGuides`
+
+- Signature: `removeGuides({ axes?, grid?, legend? } = {})`.
+- `createGuides`의 대칭 제거다. 옵션 없음은 axis·grid·legend 모두, `true`로 지정한 kind가 있으면 그 kind만,
+  `false`는 그 kind를 남긴다. Axis는 `removeAxes`와 같은 remover, grid는 `removeGrid()`, legend는 legend target마다
+  `removeLegend({ target })`이다. 없는 guide는 건너뛰고 아무것도 없으면 program을 그대로 돌려준다. 지운 guide는 각
+  remover의 결정 기록으로 `editPlot`·`switchMark`를 건너 유지되며 `createGuides()`가 되돌린다. Boolean이 아닌 값은
+  `invalid-value`.
+
+### Formal values — `removeGuides`
+
+- Implemented: `removeGuides(options?: { axes?: boolean; grid?: boolean; legend?: boolean })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeGuides`
+
+- ✅ Covered: all kinds, selected kinds, kept kind, absent no-op, several legends, persistence and restore.
+- Evidence: `test/unit/actions/guides/remove-guides-collection.test.js`.
 
 ## `createTitle`
 
@@ -715,6 +866,11 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - `alongOffset`: finite signed logical pixel, 기본 `0`. Top/bottom의 title/subtitle 전체 block을 X 방향, left/right는 Y 방향으로 같은 양만큼 옮긴다. 양수는 right/down이며 기존 outward `offset`과 독립이다. 실제 bounds/guide 충돌 검증은 이동 후 적용하고 edit/reset/Canvas replay에서도 유지한다.
 - `gap`: non-negative finite number, 기본 `8`; title/subtitle 사이 거리다.
 - `maxWidth`: positive finite reading-axis width. 지정하면 wrapping이 활성화되고 `wrap` 기본값은 `"word"`다.
+  `maxWidth`를 생략한 left/right title은 자신이 따라 놓이는 Canvas 변의 길이에 맞춰 word wrap한다(unit chart는
+  Canvas height, composition과 facet parent는 합성 Canvas height). Canvas는 그 뒤에도 모자랄 때만 커진다. 이 wrap은
+  layout의 것이며 `titleConfig.maxWidth`로 저장하지 않는다. Top/bottom title의 기존 동작은 그대로다.
+  Evidence: `test/unit/actions/canvas/plot-space-growth.test.js`,
+  `test/unit/actions/composition/composed-space-fallbacks.test.js`.
 - `wrap`: `"word" | "character"`; `maxWidth` 없이 지정하면 오류다. word mode의 oversized token은
   character fallback을 사용하고 두 mode 모두 Unicode grapheme cluster를 보존한다. 결합 문자, 한글 자모 조합, emoji modifier·ZWJ·flag cluster를 나누지 않으며 cluster 하나가 maxWidth보다 넓어도 그대로 한 줄에 둔다.
   Boundary는 실행 환경의 `Intl.Segmenter` grapheme 정책을 사용하고 renderer는 저장된 concrete line만 그린다.
@@ -731,7 +887,10 @@ config normalization과 rematerialization을 공유한다. Evidence:
   제목과 부제에 독립 적용되고 text measurement key, wrapping, 편집, 저장/복원과 모든 renderer에 유지된다.
 - Effect: text만 semanticSpec에 저장하고 geometry/style은 concrete text graphics와 title config에 저장한다.
   wrapping은 shared deterministic text metric으로 materialization하고 renderer는 line break를 추론하지 않는다.
-  실제 rotated occupied bounds가 해당 margin에 맞지 않거나 same-edge guide와 겹치면 오류다.
+  실제 rotated occupied bounds가 해당 margin에 맞지 않거나 same-edge guide와 겹치면 오류다(strict). 기본 Canvas와
+  strict가 아닌 exact-inner `plot`에서는 authored `maxWidth`가 없는 긴 title이 CORE.md의 text frame에 맞춰
+  줄바꿈하고 margin이 커지며, 이 줄바꿈은 `title-wrapped` finding으로 보고한다. 음수 `offset`이 title을 plot 위나
+  Canvas 가장자리 밖으로 옮기면 성장 없이 `use: "editTitle"`과 맞는 offset을 안내해 거부한다(CORE.md).
 
 ### Formal values — `createTitle`
 
@@ -744,7 +903,8 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - `text`, `subtitle`
   - ✅ Covered: required non-empty title, subtitle omitted/present, empty/non-string rejection.
 - `position`
-  - ✅ Covered: omission→`"top"`, all four positions, rotation, align/offset, invalid value.
+  - ✅ Covered: omission→`"top"`, all four positions, rotation, align/offset, invalid value, `maxWidth` 없는 left/right
+    title의 Canvas 변 길이 wrap(unit, composition, facet).
 - `align`
   - ✅ Covered: `"left" | "center" | "right"`, default left, invalid value, asymmetric unit margins와
     facet child-plot union.
@@ -764,14 +924,19 @@ config normalization과 rematerialization을 공유한다. Evidence:
 ## `editTitle`
 
 - Signature: `editTitle({ text?, subtitle?, position?, align?, offset?, alongOffset?, gap?, maxWidth?, wrap?, lineHeight?, subtitleLineHeight?, titleStyle?, subtitleStyle? })`.
-- 기존 chart title이 필수이며 최소 한 option을 요구한다. Omitted property는 기존 값을 유지한다.
+- `titleStyle.fontSize`/`subtitleStyle.fontSize`만 바꾸는 edit는 저장된 `lineHeight`·`subtitleLineHeight`가 새 크기를
+  덮지 못할 때 저장된 leading 비율을 유지하도록 같은 비율로 키운다(shared `carryLineHeight`). 여전히 덮는 값은 유지하고,
+  같은 호출에서 덮지 못하는 줄 간격을 직접 지정하면 오류다.
+- 기존 chart title이 필수이며 최소 한 option을 요구한다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). Omitted property는 기존 값을 유지한다.
 - `text`와 string `subtitle`은 semantic text를 교체하고 `subtitle: false`는 semantic subtitle과 concrete
   subtitle graphics를 제거한다. 이후 string subtitle로 다시 만들 수 있다.
 - `titleStyle`과 `subtitleStyle`은 제공된 leaf만 기존 graphical config에 merge한다.
 - Layout/wrapping option은 stored complete config와 합친 뒤 `createTitle`과 동일한 contract로 검증한다.
 - Effect: semantic text edit와 graphical config update를 분리하고 wrapped `rematerializeTitle`을 호출한다.
   single text와 wrapped text collection, subtitle 존재 여부와 edge rotation 변화는 stale graphic 없이 reconcile한다.
-- Errors: missing title, empty/unknown edit, invalid value/dependency, insufficient margin와 same-edge collision.
+- Title이 없으면 singular guide lifecycle([`../README.md`](../README.md))에 따라 같은 option으로 `createTitle`에 위임한다
+  (`subtitle: false`는 생략과 같다). 이때 `text`가 없으면 `reason: "missing-resource"`로 거부한다.
+- Errors: text 없는 missing title, empty/unknown edit, invalid value/dependency, strict layout의 insufficient margin와 same-edge collision.
 
 ### Formal values — `editTitle`
 
@@ -779,9 +944,12 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
+- `offset`과 `alongOffset`은 `"auto"`를 받는다: 기본값(0)으로 돌아간다(AXES.md의 guide offset reset).
+
 ### Value coverage — `editTitle`
 
-- ✅ Covered: text/subtitle replacement, subtitle removal/restoration and empty edit rejection.
+- ✅ Covered: `offset`/`alongOffset` `"auto"` reset. Evidence: `test/unit/actions/guides/guide-offset-reset.test.js`.
+- ✅ Covered: text/subtitle replacement, subtitle removal/restoration and empty edit unchanged.
 - ✅ Covered: four-edge transition, partial nested style merge and existing wrapping-config merge.
 - ✅ Covered: single/collection reconciliation, rotation-property reconciliation, trace and immutability.
 - ✅ Covered: Canvas/edit action-order convergence, insufficient margin, guide collision and exact variant equivalence.
@@ -795,7 +963,7 @@ Along-offset evidence: `test/unit/actions/guides/title-along-offset.test.js`는 
 
 - Signature: `removeTitle()`.
 - Removes semantic title/subtitle, every concrete title graphic and stored title materialization config. It accepts
-  no options and requires an existing title resource.
+  no options. Without a title resource it returns the program unchanged (singular guide lifecycle).
 
 ### Formal values — `removeTitle`
 
@@ -809,7 +977,7 @@ Along-offset evidence: `test/unit/actions/guides/title-along-offset.test.js`는 
 
 ### Stroke-width item layout
 
-Full의 createLegend/editLegend/editLegendLayout은 position right/left/top/bottom, layout edge, align/direction/columns/titlePosition, offset/itemGap과 border를 지원한다. Side는 vertical/center/one column/top title이다. Default offset30, side itemGap18, line length32, label offset12와 기존 font/color/scale formatter를 유지한다. 공통 item layout 뒤 전체 occupied top을 plot.y에 맞춘다. Side에서 두꺼운 sample/큰 label/title이 기본 시작 좌표를 넘으면 title 아래 gap12를 확보하도록 첫 sample을 내린다. Horizontal은 maximum sample stroke width를 row height에 포함하며 각 sample stroke extent와 실제 visible labels/title을 Canvas bounds 및 border 계산에 포함한다. Hidden title은 제외하고 stored title은 보존한다. 생성·편집·Canvas/scale replay 모두 공간 부족을 오류로 반환한다.
+Full의 createLegend/editLegend/editLegendLayout은 position right/left/top/bottom, layout edge, align/direction/columns/titlePosition, offset/itemGap과 border를 지원한다. Side는 vertical/center/one column/top title이다. Default offset30, side itemGap18, line length32, label offset12와 기존 font/color/scale formatter를 유지한다. 공통 item layout 뒤 전체 occupied top을 plot.y에 맞춘다. Side에서 두꺼운 sample/큰 label/title이 기본 시작 좌표를 넘으면 title 아래 gap12를 확보하도록 첫 sample을 내린다. Horizontal은 maximum sample stroke width를 row height에 포함하며 각 sample stroke extent와 실제 visible labels/title을 Canvas bounds 및 border 계산에 포함한다. Hidden title은 제외하고 stored title은 보존한다. `layout: "strict"`에서는 생성·편집·Canvas/scale replay 모두 공간 부족을 오류로 반환하고, 기본 Canvas는 방을 낸다.
 
 Basic의 기존 export/encoding/family 경계는 유지한다. Width는 Full-only이며 새 direct action은 없다. Symbol recipe/gradient/order는 거부한다. TitleStyle의 offset도 거부하며 labels offset은 허용한다.
 
@@ -832,7 +1000,7 @@ Categorical+size create/edit/content replacement은 모든 edge를 허용하고 
 
 각 block의 실제 title/text/symbol/stroke/nested border bounds를 측정해 categorical→size 순서로 gap40을 두고 배치한다. Plot 폭을 넘으면 다음 outward row로 wrap한다. Top title/content 간격은12이며 sample보다 큰 label도 content 높이에 포함한다. Inline title은 content와 함께 이동한다. 두 block union을 categorical border로 둘러싸고, single combined group의 outer occupied bounds를 plot 폭의 align과 plot edge offset에 맞춘다. 여러 group이 있으면 결합 내부를 보존한 채 atomic block으로 기존 horizontal lane에 넣는다. Size graphics는 categorical 뒤, independent continuous companion 앞에 생성해 creation/content replay의 drawing order도 보존한다.
 
-Canvas overflow 또는 최종 chart title/x-axis guide와 교차하면 immutable failure다. Evidence: `test/unit/actions/guides/combined-legend-edges.test.js`, `test/contracts/combined-legend-edges.test.js`, packed consumer/browser 및 Cars replay. 다른 family의 전체 C2 collision/transition matrix 완료를 뜻하지 않는다.
+`layout: "strict"`에서 Canvas overflow 또는 최종 chart title/x-axis guide와 교차하면 immutable failure다. 기본 Canvas에서 plot 폭보다 넓은 두 block row는 measured layout에서 margin까지 뻗고, 그래도 모자라면 Canvas가 그 폭만큼 커진다. Evidence: `test/unit/actions/guides/combined-legend-edges.test.js`, `test/unit/actions/canvas/plot-space-growth.test.js`, `test/contracts/combined-legend-edges.test.js`, packed consumer/browser 및 Cars replay. 다른 family의 전체 C2 collision/transition matrix 완료를 뜻하지 않는다.
 
 ### 항목형 interval/stroke-width의 실제 sample spacing
 

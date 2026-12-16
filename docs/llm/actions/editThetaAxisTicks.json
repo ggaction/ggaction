@@ -103,6 +103,15 @@
     "editThetaAxisTicks({ target?, count?, values?, color?, lineWidth?, length? })"
   ],
   "snippet": "program.editThetaAxisTicks({ count: 5 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from createThetaAxisTicks): createThetaAxisTicks requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editThetaAxisTicks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (count, values, length, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editthetaaxisticks"
 }

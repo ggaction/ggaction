@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
@@ -19,7 +20,7 @@ import {partitionFixture} from "./primitive.program.js";
 import {samplePoints} from "./reference.js";
 
 const root=fileURLToPath(new URL("../../../",import.meta.url));
-const directory=path.join(root,".artifacts/test/png/charts/partition-backends/partition-layouts");
+const directory=testOutputPath("charts/partition-backends/partition-layouts");
 const hash=value=>createHash("sha256").update(value).digest("hex");
 const bytes=dataURL=>Buffer.from(dataURL.split(",")[1],"base64");
 async function decode(buffer){
@@ -36,7 +37,7 @@ function compareCalculation(actual,expected){
 test("renders public partition variants through native PNG, browser Canvas, SVG and vector PDF",async()=>{
   let server,browser;const evidence=[];await mkdir(directory,{recursive:true});
   try{
-    server=await startStaticServer(root);browser=await chromium.launch({headless:true});
+    server=await startStaticServer(root,{dependencies:"repository"});browser=await chromium.launch({headless:true});
     const opened=await openBrowserPage(browser,`${server.baseUrl}test/charts/partition-layouts/browser.html`,{waitFor:()=>document.getElementById("status").textContent==="Ready"});
     for(const variant of variants){
       const output=path.join(directory,variant.variant);await mkdir(output,{recursive:true});

@@ -38,7 +38,8 @@
     "createRadialAxisTitle"
   ],
   "editableVia": [
-    "editRadialAxis"
+    "editRadialAxis",
+    "removeRadialAxis"
   ],
   "supports": {
     "entryPoints": [
@@ -85,7 +86,7 @@
     {
       "name": "title",
       "required": false,
-      "type": "false | RadialTitleOptions | undefined"
+      "type": "string | false | RadialTitleOptions | undefined"
     },
     {
       "name": "scale",
@@ -117,6 +118,15 @@
     "createRadialAxis({ scale?, coordinate?, target?, angle?, title?, line?, ticksAndLabels? })"
   ],
   "snippet": "program.createRadialAxis({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createRadialAxis requires a stored radius encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadialAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, angle, line, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createradialaxis"
 }

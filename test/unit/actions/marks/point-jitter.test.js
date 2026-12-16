@@ -5,6 +5,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { describeAction } from "../../../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const ROWS = Object.freeze([
   Object.freeze({ id: "a", category: "A", group: "left", value: 2 }),
@@ -57,7 +58,7 @@ test("jitters both axes independently with one public call and unchanged semanti
   assert.equal(both.trace.children.length, base.trace.children.length + 1);
   assert.equal(both.trace.children.at(-1).op, "jitterPoints");
   assert.equal(both.materializationConfigs.jitters.points.resolved.itemCount, ROWS.length);
-  assert.equal(JSON.stringify(base), before);
+  assertStateUnchanged(base, before);
   assert.ok(describeAction(base, { action: "jitterPoints" }).parameterDefinitions
     .find(p => p.path === "channel").choices.includes("both"));
 });
@@ -98,9 +99,9 @@ test("retains both-axis jitter through keyed reordering, geometry edits, filteri
 });
 
 test("both-axis band jitter requires categorical slots on both axes and contains each glyph", () => {
-  const mixed = createProgram(), before = JSON.stringify(mixed);
+  const mixed = createProgram(), before = stateSnapshot(mixed);
   assert.throws(() => mixed.jitterPoints({ channel: "both", maxOffset: { band: .2 } }), /categorical position scale/);
-  assert.equal(JSON.stringify(mixed), before);
+  assertStateUnchanged(mixed, before);
   const base = chart().createCanvas({ width: 320, height: 240, margin: 30 }).createData({ values: ROWS })
     .createScatterPlot({ id: "points", x: { field: "category", fieldType: "nominal" },
       y: { field: "group", fieldType: "nominal" }, guides: false });

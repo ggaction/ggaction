@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { category: "A", series: "One", value: 1 }, { category: "A", series: "Two", value: 1 },
@@ -75,7 +76,7 @@ test("semantic content waits for a source and replays position changes", () => {
 
 test("invalid semantic content rejects without altering earlier state", () => {
   const p = pie().createTextMark();
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   for (const options of [{}, { field: "category", content: "category" }, { value: "A", content: "value" },
     { content: "unknown" }, { content: "share", normalizeBy: "category" },
     { content: "value", normalizeBy: "source" }, { value: 1, normalizeBy: "source" },
@@ -90,7 +91,7 @@ test("invalid semantic content rejects without altering earlier state", () => {
     if (value < 0) assert.throws(() => invalid.encodeText({ content: "share" }), /non-negative/);
     else assert.deepEqual(labels(invalid.encodeText({ content: "share" })), []);
   }
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("histogram labels use final segment counts and bin-local denominators", () => {

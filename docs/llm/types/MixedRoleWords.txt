@@ -1,0 +1,3 @@
+type MixedRoleWords<Words, OwnKeys extends PropertyKey> =
+  Words extends unknown ? Partial<Omit<Words, OwnKeys>> : never;
+/** A category and a value, standing vertical unless `orientation` turns them. */

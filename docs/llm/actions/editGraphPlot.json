@@ -100,12 +100,22 @@
       "name": "labels",
       "required": false,
       "type": "false | GraphLabelsOptions | undefined"
+    },
+    {
+      "name": "maxItems",
+      "required": false,
+      "type": "number | undefined"
     }
   ],
   "callPatterns": [
     "editGraphPlot({ target?, layout?, routes?, origin?, clip?, nodes?, edges?, labels? })"
   ],
   "snippet": "program.editGraphPlot({ target: \"networkPlot\", nodes: { radius: 8 } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGraphPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, layout, routes, origin, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editgraphplot"
 }

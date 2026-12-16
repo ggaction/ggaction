@@ -3,13 +3,64 @@ layout: default
 title: Waterfall Plots
 ---
 
-# Waterfall plots
+# Waterfall Plots
 
 Show ordered contributions, subtotals and totals as one bar per source row.
 Connectors show the running balance between stages. These Full entry actions
 use the same concrete graphics in Canvas, SVG, PNG and PDF.
 
 {% include chart-example.html id="waterfall" %}
+
+## Example with real data
+
+<!-- showcase-program:temperature-waterfall:start -->
+
+{% include chart-example.html id="temperature-waterfall" %}
+
+`createTemperatureWaterfall` builds this chart from real data. It receives the rows of `data/showcase/global-temperatures.csv` (NASA GISTEMP, public domain) with numeric fields parsed.
+Draw the returned program with `render` in a browser or `renderToPNG` in Node.
+
+```javascript
+import { chart } from "ggaction";
+
+// NASA GISTEMP annual (J-D) anomalies: the 2013 level plus each later year's change.
+export function createTemperatureWaterfall(temperatures) {
+  const years = temperatures
+    .filter(row => row.Year >= 2013 && row.Year <= 2022 && Number.isFinite(row["J-D"]))
+    .map(row => ({ year: row.Year, anomaly: row["J-D"] }));
+  const steps = years.map((row, index) => ({
+    id: String(row.year),
+    stage: index === 0 ? "2013 level" : String(row.year),
+    role: "delta",
+    value: index === 0 ? row.anomaly : Number((row.anomaly - years[index - 1].anomaly).toFixed(2))
+  }));
+  steps.push({ id: "total", stage: "2022 level", role: "total" });
+
+  return chart()
+    .createCanvas({ width: 900, height: 460 })
+    .createData({ id: "steps", keyField: "id", values: steps })
+    .createWaterfallPlot({
+      x: "stage",
+      role: "role",
+      value: "value",
+      width: { band: 0.65 },
+      // Leave room above the highest running total for its label.
+      yScale: { domain: [0, 1.2] },
+      labels: { content: "value", format: ".2f", fontSize: 12 },
+      guides: {
+        axes: { x: { title: false }, y: { title: { text: "Temperature anomaly (°C)" } } },
+        legend: false,
+        grid: { horizontal: true, vertical: false }
+      }
+    })
+    .createTitle({
+      text: "How the global temperature anomaly moved, 2013–2022",
+      subtitle: "Green bars warm the running total, red bars cool it · NASA GISTEMP annual means"
+    });
+}
+```
+
+<!-- showcase-program:temperature-waterfall:end -->
 
 ## `createWaterfallPlot`
 
@@ -67,6 +118,13 @@ Labels show `value` by default, or `end` or `category`. They use the ordinary
 Text formatter and font preparation, 6 logical pixels above the screen top of
 the bar. Defaults are sans-serif, size 12, normal weight and fill `#0f172a`.
 Allow space above the data domain or change clipping when labels need room.
+
+Overlays in one Cartesian frame must share one Y scale: pass the existing X and Y
+scale IDs, for example `x: { field, scale: { id: "x" } }` and `yScale: { id: "y" }`.
+Otherwise the action fails before changing the chart.
+
+A plot may generate at most 10,000 graphics: a bar per row, a connector between
+rows, and an optional label. Larger inputs fail before changing the chart.
 
 ## `editWaterfallPlot`
 

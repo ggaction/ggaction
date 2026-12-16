@@ -4,13 +4,15 @@ import assert from "node:assert/strict";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
+import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveFacetProgramLayout } from "../../../../src/materialization/facets.js";
 import { createRegionChart, createFacetHeaderRotation } from "../../../../examples/facet-header-rotation/program.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const rotation = { value: -90, unit: "degrees" };
 const headers = p => p.graphicSpec.objects[`${p.compositionSpec.id}-headers`].items.map(x => x.properties);
 const config = p => p.materializationConfigs.facets[p.compositionSpec.id].headers;
-const close = (a, b) => assert(Math.abs(a - b) < 1e-10, `${a} != ${b}`);
+const close = within(1e-10);
 function initial(column = {}) {
   return createRegionChart().facet({ field: "region", columns: 1,
     headers: { fontSize: 12, fontWeight: 400, column: { side: "left", offset: 35, ...column } } });
@@ -139,10 +141,15 @@ test("initial rotation is available to facet grids and field repetition", () => 
 });
 
 test("rotation preserves legacy Canvas anchors and rejects glyph overflow atomically", () => {
-  const p = createRegionChart().facet({ field: "region", columns: 1 });
+  const p = createRegionChart().editCanvas({ layout: "strict" }).facet({ field: "region", columns: 1 });
   const before = serializeProgram(p);
   assert.throws(() => p.editFacetHeaders({ rotation }), /space above every child plot/);
   assert.equal(serializeProgram(p), before);
+  // Unless the layout is exact, the rows part for a header the unit's margin cannot hold.
+  const flat = createRegionChart().facet({ field: "region", columns: 1 });
+  const turned = flat.editFacetHeaders({ rotation });
+  assert(headers(turned).every(x => x.rotation === -Math.PI / 2));
+  assert.ok(turned.graphicSpec.objects.canvas.properties.height > flat.graphicSpec.objects.canvas.properties.height);
   const roomy = createRegionChart()
     .editCanvas({ margin: { left: 50, top: 50, right: 15, bottom: 30 } })
     .facet({ field: "region", columns: 1, headers: { offset: 25 } });
@@ -152,8 +159,32 @@ test("rotation preserves legacy Canvas anchors and rejects glyph overflow atomic
 });
 
 test("outer margin reuse cannot hide an axis/header collision or an oversized label", () => {
+  // Panels that asked for exact layout keep the header where and as it was written.
+  const strict = createRegionChart().editCanvas({ layout: "strict" })
+    .facet({ field: "region", columns: 1, headers: { fontSize: 12, fontWeight: 400, column: { side: "left", offset: 35, rotation } } })
+    .editFacetGuides({ axes: "outer", legend: false })
+    .editCompositionLayout({ spacing: "plot", gap: 25 });
+  const exact = serializeProgram(strict);
+  assert.throws(() => strict.editFacetHeaders({ role: "column", offset: 0, rotation: { value: 45, unit: "degrees" } }), /space|guides|headers/);
+  assert.throws(() => strict.editFacetHeaders({ role: "column", labelMap: [{ value: "North", label: "A".repeat(60) }] }), /space|Canvas/);
+  assert.equal(serializeProgram(strict), exact);
+  // On the default layout the offset is the least distance and the label wraps
+  // to its panel: both are drawn clear of the axis text and of each other.
   const p = createFacetHeaderRotation(), before = serializeProgram(p);
-  assert.throws(() => p.editFacetHeaders({ role: "column", offset: 0, rotation: { value: 45, unit: "degrees" } }), /space|guides|headers/);
-  assert.throws(() => p.editFacetHeaders({ role: "column", labelMap: [{ value: "North", label: "A".repeat(60) }] }), /space|Canvas/);
+  const guides = current => Object.keys(current.graphicSpec.objects).filter(id => /_yAxis(Labels|Title)$/.test(id))
+    .map(id => resolveConcreteGraphicBounds(current.graphicSpec, id));
+  const clear = current => headers(current).map(properties => resolveTextBounds(properties)).every((header, index, all) =>
+    header.left >= -1e-6 && header.top >= -1e-6 &&
+    guides(current).every(guide => header.right <= guide.left + 1e-6 || header.left >= guide.right - 1e-6 ||
+      header.bottom <= guide.top + 1e-6 || header.top >= guide.bottom - 1e-6) &&
+    all.slice(0, index).every(other => header.bottom <= other.top + 1e-6 || header.top >= other.bottom - 1e-6));
+  const angled = p.editFacetHeaders({ role: "column", offset: 0, rotation: { value: 45, unit: "degrees" } });
+  assert.equal(config(angled).column.offset, 0);
+  assert.ok(clear(angled));
+  const long = p.editFacetHeaders({ role: "column", labelMap: [{ value: "North", label: "A".repeat(60) }] });
+  const wrapped = headers(long).find(properties => properties.text.startsWith("A"));
+  assert.equal(wrapped.text.replaceAll("\n", ""), "A".repeat(60));
+  assert.ok(wrapped.lines.length > 1);
+  assert.ok(clear(long));
   assert.equal(serializeProgram(p), before);
 });

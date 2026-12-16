@@ -16,7 +16,11 @@ export const cases = [{ id: "guides/prospective-numeric-axis-title-replay", asyn
     const before = serializeProgram(p), margin = { left: 47, top: 40, right: 7, bottom: 37 };
     const q = factory === chart ? p.editCanvas({ margin }) : build(margin);
     if (factory === chart) fullGeometry = q.graphicSpec;
-    else { assert.equal(p.editCanvas, undefined); assertEquivalentMeaning(q.graphicSpec, fullGeometry); }
+    else {
+      assert.equal(typeof p.editCanvas, "function");
+      assertEquivalentMeaning(q.graphicSpec, fullGeometry);
+      assertEquivalentMeaning(p.editCanvas({ margin }).graphicSpec, fullGeometry);
+    }
     assert.equal(q.graphicSpec.objects.yAxisTitle.properties.x, 11.2587890625);
     assert.equal(q.guideConfigs.axis.y.title.offset, title.offset);
     assert.equal(Object.hasOwn(q.context, "pendingMaterializationPlan"), false);
@@ -26,7 +30,7 @@ export const cases = [{ id: "guides/prospective-numeric-axis-title-replay", asyn
     assert.equal(png.width, 154); assert.equal(png.height, 177);
   }
   const createFramed = offset => chart()
-    .createCanvas({ width: 270, height: 295, margin: { left: 57, right: 13, top: 57, bottom: 38 } })
+    .createCanvas({ width: 270, height: 295, margin: { left: 57, right: 13, top: 57, bottom: 38 }, layout: "strict" })
     .createData({ values: [{ x: 0, y: 6 }, { x: 1, y: 10 }, { x: 2, y: 16 }] })
     .createLinePlot({ x: { field: "x", scale: { domain: [0, 2] } },
       y: { field: "y", scale: { domain: [5, 16] } }, guides: false })

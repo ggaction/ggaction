@@ -76,6 +76,15 @@
     "editGeoLODData({ target?, levels?, zoom? })"
   ],
   "snippet": "program.editGeoLODData({ target: \"regions\", zoom: 5 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit geometry id is required unless one eligible source exists.",
+      "fix": "Call details.use (createGeometryData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGeoLODData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, levels, zoom)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editgeoloddata"
 }

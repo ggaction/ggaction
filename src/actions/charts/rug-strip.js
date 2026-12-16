@@ -1,4 +1,7 @@
+import { exactlyOneOf, annotateError } from "../../core/diagnostics.js";
 import { applyPlotAnchor } from "../encodings/position/apply.js";
+import { drawsGridUnasked } from "./gridDefaults.js";
+import { placesOnly } from "../guides/facade.js";
 import { assertFacadePositionFrame } from "./frame.js";
 import { action } from "../../core/action.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
@@ -29,6 +32,7 @@ const STRIP_OPTIONS = Object.freeze([
   "id", "data", "coordinate", "x", "y", "color", "size", "shape", "point", "jitter", "guides", "missing"
 ]);
 const POINT_OPTIONS = Object.freeze([
+  "maxItems",
   "clip",   "radius", "shape", "fill", "opacity", "stroke", "strokeWidth",
   ...STROKE_STYLE_PROPERTIES
 ]);
@@ -75,7 +79,7 @@ function normalizeRugGuides(value, measure, operation) {
       throw new Error(`${operation} cannot create a grid for its constant anchor.`);
     }
     grid = { ...grid, [anchorGrid]: false };
-  } else if (grid === undefined) {
+  } else if (grid === undefined && !drawsGridUnasked(operation)) {
     grid = false;
   }
   return { axes, grid, legend: false };
@@ -92,7 +96,7 @@ export const createRugPlot = /* @__PURE__ */ action(
     const hasX = args.x !== undefined;
     const hasY = args.y !== undefined;
     if (hasX === hasY) {
-      throw new Error(`${operation} requires exactly one of x or y.`);
+      throw exactlyOneOf(`${operation} requires exactly one of x or y.`, ["x", "y"]);
     }
     const measure = hasX ? "x" : "y";
     const edge = args.edge;
@@ -192,7 +196,7 @@ function normalizeStripGuides(value, actualChannels, hasLegend, operation) {
     };
   }
   let grid = guides.grid;
-  if (grid === undefined) grid = false;
+  if (grid === undefined) grid = drawsGridUnasked(operation) ? undefined : false;
   else if (grid !== false) {
     if (!isPlainObject(grid)) {
       throw new TypeError(`${operation} guides.grid must be false or a plain object.`);
@@ -206,6 +210,8 @@ function normalizeStripGuides(value, actualChannels, hasLegend, operation) {
     }
     grid = anchorGrid === undefined ? { ...grid } : { ...grid, [anchorGrid]: false };
   }
+  // Where a legend stands asks for none when nothing is there to explain.
+  if (!hasLegend && placesOnly(guides.legend)) return { axes, grid, legend: false };
   if (!hasLegend && guides.legend !== undefined && guides.legend !== false) {
     throw new Error(`${operation} legend requires color, size, or shape.`);
   }
@@ -221,7 +227,7 @@ export const createStripPlot = /* @__PURE__ */ action(
   function (args = {}) {
     const operation = "createStripPlot";
     validateFacadeOptions(args, STRIP_OPTIONS, operation);
-    if (args.x === undefined) throw new Error(`${operation} requires x.`);
+    if (args.x === undefined) throw annotateError(new Error(`${operation} requires x.`), { code: "invalid-option", reason: "required-option", optionPath: "x", candidates: ["x"] });
     const id = resolveFacadeId(this, args.id, {
       defaultId: "stripPlot",
       operation

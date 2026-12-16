@@ -1,6 +1,9 @@
-import { unfilteredMarkDataset } from "../../../selectors/datasets.js";
+import { stepRequired } from "../../../core/diagnostics.js";
+import { categoryOrderDataset, unfilteredMarkDataset } from "../../../selectors/datasets.js";
+import { trailScaleValues } from "../../trail/plot.js";
 import { waterfallScaleValues } from "../../waterfall/plot.js";
 import { ohlcScaleValues } from "../../ohlc/plot.js";
+import { geoScaleValues } from "../../geo/appearance.js";
 import { findMarkFilterDataset } from "../../../selectors/datasets.js";
 import { readNominalField } from "../../../grammar/scales/fields.js";
 import { calendarScaleValues } from "../../calendar/scaleValues.js";
@@ -15,7 +18,7 @@ import {
   readConsumerFieldValues,
   requireConsumerDataset
 } from "./common.js";
-import { resolveMarkFamilyConsumerValues } from "./families.js";
+import { drawnGroupDataset, resolveMarkFamilyConsumerValues } from "./families.js";
 import { contourScaleValues } from "../../contour/scaleValues.js";
 import { CATEGORY_ORDER_CHANNELS, resolveCategoryOrder } from "../../../grammar/categoryOrder.js";
 import { resolveHistogramInput } from
@@ -28,6 +31,7 @@ export {
 } from "./seriesLayout.js";
 
 export function resolveConsumerValuesForDataset(program, consumer, dataset) {
+  if (consumer.layer.mark.type === "trail") return trailScaleValues(program, dataset, consumer.layer, consumer.encoding, consumer.channel);
   if (consumer.layer.mark.type === "waterfall") return waterfallScaleValues(dataset, consumer.layer, consumer.encoding, consumer.channel);
   if (consumer.layer.mark.type === "ohlc") return ohlcScaleValues(dataset, consumer.layer, consumer.encoding);
   const arc = resolveConditionalArcConsumer(program, consumer.layer, consumer.encoding, consumer.channel);
@@ -69,16 +73,16 @@ export function resolveConsumerValuesForDataset(program, consumer, dataset) {
     );
   }
   const scale = findScale(program, consumer.encoding.scale);
+  // A weighted binned position (x or y) reads the rows its weights keep.
   if (
     consumer.layer.mark.type === "bar" &&
-    consumer.channel === "x" &&
     consumer.encoding.bin !== undefined &&
     consumer.encoding.weight !== undefined
   ) {
     return resolveHistogramInput(dataset, consumer.encoding).values;
   }
   if (isDirectCategoricalConsumer(consumer)) {
-    return readConsumerFieldValues(program, consumer, dataset, scale);
+    return readConsumerFieldValues(program, consumer, drawnGroupDataset(program, consumer, dataset), scale);
   }
   const family = resolveMarkFamilyConsumerValues(program, consumer, dataset);
   return family.matched
@@ -87,6 +91,7 @@ export function resolveConsumerValuesForDataset(program, consumer, dataset) {
 }
 
 export function resolveConsumerValues(program, consumer) {
+  if (consumer.layer.mark.type === "geo") return geoScaleValues(program, consumer);
   if (consumer.layer.mark.type === "calendar") return calendarScaleValues(program, consumer);
   if (consumer.layer.mark.type === "contour") return contourScaleValues(program, consumer);
   return resolveConsumerValuesForDataset(
@@ -101,14 +106,18 @@ export function resolveConsumerCategoryOrder(program, consumer) {
   if (order === undefined) return undefined;
   if (!CATEGORY_ORDER_CHANNELS.includes(consumer.channel) ||
     !["nominal", "ordinal"].includes(consumer.encoding.fieldType)) {
-    throw new Error("Remove category order before assigning a non-categorical position.");
+    throw stepRequired("Remove category order before assigning a non-categorical position: removeCategoryOrder.", { reason: "category-order-not-kept", use: "removeCategoryOrder" });
   }
   const dataset = requireConsumerDataset(program, consumer);
   if (order.values !== undefined && findMarkFilterDataset(program, consumer.layer) !== undefined) {
     const source = unfilteredMarkDataset(program, consumer.layer);
-    const authored = resolveCategoryOrder(source.values, consumer.encoding.field, order);
+    const authored = resolveCategoryOrder(source.values, consumer.encoding.field, order, { strict: false });
     const visible = new Set(readNominalField(dataset.values, consumer.encoding.field));
     return Object.freeze(authored.filter(value => visible.has(value)));
   }
-  return resolveCategoryOrder(dataset.values, consumer.encoding.field, order);
+  const source = categoryOrderDataset(program, consumer.layer, dataset, order);
+  const authored = resolveCategoryOrder(source.values, consumer.encoding.field, order, { strict: false });
+  if (source === dataset) return authored;
+  const visible = new Set(readNominalField(dataset.values, consumer.encoding.field));
+  return Object.freeze(authored.filter(value => visible.has(value)));
 }

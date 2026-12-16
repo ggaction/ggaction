@@ -8,16 +8,65 @@ import test from "node:test";
 import { documentationPrograms, copyDocumentationSupportFiles } from "../../scripts/doc-snippets.js";
 import { assertDocumentationRendering, documentationEnvironment } from "../support/docs-runtime.js";
 import { docInputs, datasetValues } from "../support/docs-inputs.js";
+import { renderToSVG } from "../../src/renderers/svg.js";
+import { repositoryOutputPath } from "../support/test-output.js";
+import { writeExecutionReceipt } from "../support/docs-receipts.js";
+import { getErrorDetails } from "ggaction/diagnostics";
+import { inspectProgram } from "ggaction/inspection";
+
+// A behavioural sentence beside a snippet is checked here, from the snippet's own results.
+function assertDocumentedClaims(example, results) {
+  for (const check of example.checks ?? []) {
+    const named = name => {
+      assert.ok(results[name]?.graphicSpec, `${example.id}: claim names unknown result ${name}`);
+      return results[name];
+    };
+    if (check.drawsSame) {
+      const [left, right] = check.drawsSame;
+      assert.equal(renderToSVG(named(left)), renderToSVG(named(right)), `${example.id}: ${left} and ${right} must draw the same chart`);
+    } else if (check.items) {
+      const { result, mark, count } = check.items;
+      assert.equal(named(result).graphicSpec.objects[mark]?.items?.length, count, `${example.id}: ${result} draws ${count} ${mark} items`);
+    } else if (check.canvas) {
+      const { result, width, height } = check.canvas;
+      const { properties } = named(result).graphicSpec.objects.canvas;
+      assert.deepEqual({ width: properties.width, height: properties.height }, { width, height }, `${example.id}: ${result} Canvas size`);
+    } else if (check.canvasLargerThan) {
+      const [larger, smaller] = check.canvasLargerThan.map(name => named(name).graphicSpec.objects.canvas.properties);
+      assert.ok(larger.width * larger.height > smaller.width * smaller.height, `${example.id}: ${check.canvasLargerThan[0]} has the larger Canvas`);
+    } else if (check.refuses) {
+      // A claimed refusal: the test fails when the call is accepted.
+      const { result, action, options, reason, use } = check.refuses;
+      assert.throws(() => named(result)[action](options), error => {
+        const details = getErrorDetails(error) ?? {};
+        assert.equal(details.reason, reason, `${example.id}: ${result}.${action} refuses with ${reason}`);
+        if (use !== undefined) {
+          assert.equal(details.use, use, `${example.id}: ${result}.${action} names ${use}`);
+          assert.equal(typeof named(result)[use], "function", `${example.id}: ${use} exists`);
+        }
+        return true;
+      }, `${example.id}: ${result}.${action} must be refused as the page says`);
+    } else if (check.finding) {
+      // A claimed finding: the page says the call is accepted and reported.
+      const { result, reason } = check.finding;
+      const reasons = inspectProgram(named(result)).findings.map(finding => finding.reason);
+      assert.ok(reasons.includes(reason), `${example.id}: ${result} reports ${reason} (got ${JSON.stringify(reasons)})`);
+    } else assert.fail(`${example.id}: unknown documented claim ${JSON.stringify(check)}`);
+  }
+}
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const directory = path.join(root, ".artifacts/test/docs/programs");
+const directory = repositoryOutputPath("docs-programs");
 await mkdir(directory, { recursive: true });
 
-for (const example of await documentationPrograms()) {
+// Snippets paired with an HTML host build with Vite and run in Chromium; they
+// run with the browser suite (executable-browser-programs.test.js, listed
+// under the browser-runtime capability), so `npm test` needs no browser.
+for (const example of (await documentationPrograms()).filter(example => example.host !== "paired-html")) {
   test(`executes documented ${example.file} [${example.id ?? "primary"}] against its stated inputs`, async t => {
     let passed = false;
     const started = performance.now();
-    t.after(async () => writeFile(path.join(directory, example.file.replaceAll("/", "-") + (example.id ?? "primary") + ".json"), JSON.stringify({ id: example.id ?? example.file, file: example.file, sha256: example.sha256, rendering: example.rendering, status: passed ? "passed" : "failed", durationMs: performance.now() - started }, null, 2)));
+    t.after(async () => writeExecutionReceipt(directory, example, passed, started));
     const fixture = example.fixture ? docInputs[example.fixture] : {};
     assert.ok(fixture, `Unknown fixture ${example.fixture}`);
     const data = example.dataset ? datasetValues(example.dataset) : undefined;
@@ -45,13 +94,15 @@ for (const example of await documentationPrograms()) {
       }
       assert.ok(program?.graphicSpec?.objects?.canvas, `${name} must own a Canvas`);
       assert.ok(Object.values(program.graphicSpec.objects).some(object =>
-        (object.items?.length ?? 0) > 0 || ["line", "path", "circle", "rect", "text"].includes(object.type)
+        (object.items?.length ?? 0) > 0 || ["line", "path", "circle", "rect", "text", "weighted-blend"].includes(object.type) ||
+        (["circle-batch", "path-batch"].includes(object.type) && object.properties.x.length > 0)
       ), `${name} must materialize visible content`);
     }
     assertDocumentationRendering(example, result.__documentationEnvironment.canvas);
     if (example.expect) {
       for (const name of resultNames) assert.equal(result[name].graphicSpec.objects[example.expect.mark]?.items?.length, example.expect.items, `${name} documented mark cardinality`);
     }
+    assertDocumentedClaims(example, result);
     if (example.canonical) {
       const { file, exported, input } = example.canonical;
       const canonical = await import(pathToFileURL(path.join(root, file)));
@@ -80,11 +131,16 @@ test("marks tutorial and recipe snippets with explicit execution contracts", asy
   try {
     const programs = await documentationPrograms();
     const { inputs, consumers } = await prepareTutorials(temporary);
-    assert.equal(Object.keys(inputs).length, programs.length);
+    assert.equal(Object.keys(inputs).length, programs.filter(program => program.host !== "node").length);
     assert.equal(new Set(consumers.map(item => item.name)).size, programs.length);
     for (const [index, consumer] of consumers.entries()) {
       const source = await readFile(path.join(temporary, "tutorials", consumer.name, "main.js"), "utf8");
       assert.ok(source.includes(programs[index].code), consumer.name);
+      if (programs[index].html) {
+        const html = await readFile(path.join(temporary, "tutorials", consumer.name, "index.html"), "utf8");
+        assert.ok(html.includes(programs[index].html), consumer.name);
+        assert.equal(consumer.htmlSha256, programs[index].htmlSha256);
+      }
     }
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
@@ -120,6 +176,9 @@ test("snippet execution evidence must match the current code hash and pass statu
   assert.equal(snippetExecutionSummary([record], [receipt]).observedPassing, 1);
   assert.equal(snippetExecutionSummary([record], [{ ...receipt, sha256: "stale" }]).observedPassing, 0);
   assert.equal(snippetExecutionSummary([record], [{ ...receipt, status: "failed" }]).observedPassing, 0);
+  assert.equal(snippetExecutionSummary([{ ...record, htmlSha256: "host" }], [receipt]).observedPassing, 0);
+  assert.equal(snippetExecutionSummary([{ ...record, htmlSha256: "host" }], [{ ...receipt, htmlSha256: "old" }]).observedPassing, 0);
+  assert.equal(snippetExecutionSummary([{ ...record, htmlSha256: "host" }], [{ ...receipt, htmlSha256: "host" }]).observedPassing, 1);
   assert.equal(snippetExecutionSummary([record], []).registered, 1);
   assert.equal(snippetExecutionSummary([record], []).observedPassing, 0);
 });

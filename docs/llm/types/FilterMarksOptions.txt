@@ -3,6 +3,12 @@ export type FilterMarksOptions = {
   recompute?: boolean;
   /** Graph plots select node items; the default induced view preserves topology and layout. */
   target?: string;
+  /**
+   * How a filter joins the mark's earlier filters. Omitted: it replaces the
+   * earlier filter on the same field, channel or property and composes (AND)
+   * with filters on the others. "replace" drops every earlier filter;
+   * "compose" keeps them all.
+   */
   mode?: "replace" | "compose";
-} & MarkSelector;
+} & (MarkSelector | FilterConditionWords);
 /** Hide categorical final items independently of an existing user filter. */

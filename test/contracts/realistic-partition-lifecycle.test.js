@@ -8,6 +8,7 @@ import { realisticRecordView } from "../support/scenarios/realistic-data.js";
 import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
 import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { assertClose } from "../support/numeric-assertions.js";
 const datasets = ["tt-penguins", "tt-london-marathon-winners", "tt-astronauts", "tt-us-births", "tt-chocolate-ratings"];
 const witnesses = new Map(["createPartitionPlot", "editPartitionPlot"].map(name => [name, new Set()]));
 const paints = ["#2563eb",{type:"pattern",style:"diagonal",pitch:12,strokeWidth:2,foreground:"#2563eb",coordinateSpace:"plot"},
@@ -29,7 +30,7 @@ for (const dataset of datasets) for (const [index,recipe] of ["rectangular", "po
     cells:{fill:paints[index],opacity:.9,stroke:"white",strokeWidth:1,overrides:[{path,opacity:.75}]},
     labels:{content:"value",minWidth:8,minArcLength:12,fontSize:11,offset:[1,2],overrides:[{path,text:String(path[0])}]}});
    const before=serializeProgram(p),total=rows.reduce((sum,row)=>sum+row.value,0),layout=p.semanticSpec.resources.find(r=>r.kind==="layout");
-   assert.ok(Math.abs(layout.result.totalValue-total)<=Math.max(1,total)*1e-12);
+   assertClose(layout.result.totalValue, total, { tolerance: Math.max(1,total)*1e-12 });
    const ids=getMarkItems(p).map(item=>item.key).sort();
    const edited=p.editPartitionPlot({target:"plot",coordinate:"polar",focus:null,rootVisible:true,prunedSelection:"drop",orientation:"horizontal",
     reverseU:false,reverseV:false,padding:2,innerRadius:10,outerRadius:"auto",startAngle:0,sweep:360,direction:"clockwise",radiusPolicy:"equal-depth",

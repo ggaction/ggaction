@@ -1,5 +1,7 @@
 export type ParameterizedAggregateOperation =
+  /** `probability` is the documented name; `p` is read as the same value. */
   | { op: "quantile"; probability: number }
+  | { op: "quantile"; p: number }
   | {
       op: "first" | "last";
       orderBy: string;

@@ -33,7 +33,7 @@ test("builds the transformed-scale scatterplot with public actions", () => {
     "encodeX",
     "encodeY",
     "encodeColor",
-    "encodeRadius",
+    "encodePointRadius",
     "editPointMark",
     "createGuides",
     "createTitle"

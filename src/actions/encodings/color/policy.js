@@ -123,7 +123,7 @@ export function resolveColorLayout(layer, requested, barGrain, field) {
         : undefined
   );
 
-  if (["point", "line", "rect", "text"].includes(layer.mark.type) && layout !== undefined) {
+  if (["point", "line", "rect", "text", "geo"].includes(layer.mark.type) && layout !== undefined) {
     throw new Error(`Color layout is not supported for ${layer.mark.type} marks.`);
   }
   if (barGrain === BAR_GRAINS.centered && layout !== "overlay") {
@@ -132,6 +132,7 @@ export function resolveColorLayout(layer, requested, barGrain, field) {
   if (layer.mark.type === "area" && layout === "group") {
     throw new Error('Area color layout does not support "group".');
   }
+  if (layer.mark.type === "bar" && layout === "wiggle") throw new Error("Wiggle is supported only for vertical area series.");
   if (layer.mark.type === "bar" && layout === "center") {
     throw new Error("Centered bars are not supported.");
   }
@@ -154,7 +155,7 @@ export function resolveColorLayout(layer, requested, barGrain, field) {
 export function withColorLegendReassignment(program, layer, scale, apply) {
   const previous = findSemanticScale(program, layer.encoding?.color?.scale);
   if (previous === undefined || previous.id === scale.id) return apply(program);
-  const plans = planColorLegendTransitions(program, previous, scale.type, { channel: "color", target: layer.id });
+  const plans = planColorLegendTransitions(program, previous, scale.type, { channel: "color", target: layer.id, release: true });
   let next = program;
   for (const plan of plans) next = next.removeLegend({ target: layer.id, channels: ["color"] });
   next = apply(next);

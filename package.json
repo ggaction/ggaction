@@ -1,6 +1,6 @@
 {
   "name": "ggaction",
-  "version": "0.0.26",
+  "version": "0.0.29",
   "description": "Build charts through immutable, traceable graphical actions.",
   "license": "MIT",
   "author": "Hyeon Jeon",
@@ -97,6 +97,14 @@
     "./graph": {
       "types": "./types/graph.d.ts",
       "default": "./src/graph.js"
+    },
+    "./animation": {
+      "types": "./types/animation.d.ts",
+      "default": "./src/animation.js"
+    },
+    "./live": {
+      "types": "./types/live.d.ts",
+      "default": "./src/live.js"
     }
   },
   "scripts": {
@@ -108,6 +116,7 @@
     "test:docs": "node scripts/run-tests.js docs",
     "test:realistic": "node scripts/run-tests.js realistic",
     "test:browser": "node scripts/run-tests.js browser",
+    "test:installed": "node scripts/run-tests.js installed",
     "test:docs:built": "node scripts/check-built-docs.js _site",
     "test:docs:browser": "node scripts/test-built-docs.js _site",
     "test:coverage": "node scripts/run-tests.js coverage",
@@ -141,9 +150,10 @@
     "docs:signatures:check": "node scripts/generate-doc-signatures.js --check",
     "examples:index": "node scripts/generate-examples-readme.js",
     "examples:index:check": "node scripts/generate-examples-readme.js --check",
-    "docs:generate": "npm run contracts:relations && npm run docs:reference && npm run contracts:cards && npm run inspection:descriptors && npm run docs:provenance && npm run docs:workflows && npm run examples:index && npm run docs:capabilities && npm run docs:picker && npm run docs:scale-editors && npm run docs:actions && npm run docs:signatures && npm run docs:snippets && npm run docs:metadata && npm run docs:search && npm run docs:images && npm run docs:machine && npm run docs:llms",
+    "docs:generate": "node scripts/generate-docs.js",
+    "docs:check": "node scripts/generate-docs.js --check",
     "docs:build": "bundle exec jekyll build --source docs --destination _site --baseurl /ggaction",
-    "docs:verify": "npm run docs:preflight && npm run docs:generate && npm run test:docs && npm run docs:build && npm run test:docs:built && npm run test:docs:browser",
+    "docs:verify": "npm run docs:preflight && npm run docs:check && npm run test:docs && npm run docs:build && npm run test:docs:built && npm run test:docs:browser",
     "contracts:catalog": "node scripts/generate-action-catalog.js",
     "contracts:catalog:check": "node scripts/generate-action-catalog.js --check",
     "contracts:relations": "node scripts/generate-action-relationships.js",
@@ -192,7 +202,7 @@
     "yaml": "2.9.1"
   },
   "peerDependencies": {
-    "@modelcontextprotocol/sdk": "1.32.1",
+    "@modelcontextprotocol/sdk": "^1.32.1",
     "@napi-rs/canvas": "^1.0.2"
   },
   "peerDependenciesMeta": {
@@ -204,6 +214,8 @@
     }
   },
   "dependencies": {
-    "geographic-math": "npm:d3-geo@3.1.1"
+    "d3-array": "3.2.4",
+    "geographic-math": "npm:d3-geo@3.1.1",
+    "internmap": "2.0.3"
   }
 }

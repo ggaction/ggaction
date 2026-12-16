@@ -163,7 +163,7 @@ test("validates horizontal range prerequisites and shared scales", () => {
   );
   assert.throws(
     () => area.encodeXRange({ lower: "low", upper: "missing" }),
-    /must contain a finite number/
+    /is not a column of the data/
   );
   assert.throws(
     () => area

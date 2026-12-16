@@ -1,3 +1,7 @@
+import { annotateError, nothingStated, unresolvedResource } from "../../core/diagnostics.js";
+import { framePositionScaleId } from "./position/frameScale.js";
+import { isPlainObject } from "../../core/immutable.js";
+import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewNativePositionFrame } from "./position/resolve.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
@@ -5,6 +9,7 @@ import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
   findDataset,
+  findMarkFilterDataset,
   findLayer,
   hasDataset,
   resolveEligibleLayer
@@ -17,6 +22,7 @@ import { planDerivedDataRevision } from
   "../../materialization/dataProvenance.js";
 import { validateOptions } from "./shared.js";
 import { normalizeDensityPlacement } from "../../grammar/density.js";
+import { outputFieldList } from "../../grammar/outputFields.js";
 import { scaleEditPatch } from "../scales/patch.js";
 import { removeOwnedColorLegends } from "../guides/legends/remove.js";
 import { rebindDistributionGuides } from "../distributions/revision.js";
@@ -32,11 +38,11 @@ import {
 const OPTIONS = Object.freeze([
   "field", "target", "source", "groupBy", "bandwidth", "extent", "steps",
   "kernel", "normalization", "weight", "as", "densityChannel", "coordinate",
-  "valueScale", "densityScale", "placement"
+  "valueScale", "densityScale", "xScale", "yScale", "placement"
 ]);
 const EDIT_OPTIONS = Object.freeze([
   "target", "source", "field", "groupBy", "bandwidth", "extent", "steps",
-  "kernel", "normalization", "weight", "densityChannel", "valueScale", "placement"
+  "kernel", "normalization", "weight", "densityChannel", "valueScale", "xScale", "yScale", "placement"
 ]);
 const EDITABLE = Object.freeze(EDIT_OPTIONS.filter(option => option !== "target"));
 const SCALE_PROPERTIES = Object.freeze([
@@ -94,10 +100,8 @@ function findArea(program, requested) {
   const current = findLayer(program, program.context.currentMark);
   if (current !== undefined && areas.includes(current)) return current;
   if (areas.length === 1) return areas[0];
-  if (areas.length === 0) {
-    throw new Error("encodeDensity requires an eligible area mark.");
-  }
-  throw new Error("encodeDensity target is ambiguous; provide target.");
+  throw unresolvedResource(areas.length === 0 ? "encodeDensity requires an eligible area mark." : "encodeDensity target is ambiguous; provide target.",
+    areas.map(layer => layer.id), { optionPath: "target", make: "createAreaMark" });
 }
 
 function applyDensityPosition(program, layerId, definition, groupBy) {
@@ -115,6 +119,26 @@ function applyDensityPosition(program, layerId, definition, groupBy) {
     next = next.encodeGroup({ target: layerId, field: groupBy });
   }
   return next;
+}
+
+// A density names its scales for their roles (`valueScale`, `densityScale`)
+// and, as every other plot does, for the channel each stands on (`xScale`,
+// `yScale`): the channel word is the role's scale on that channel.
+export function densityScaleWords(args, densityChannel, operation) {
+  const roles = { [densityChannel]: "densityScale", [densityChannel === "x" ? "y" : "x"]: "valueScale" };
+  let read = args;
+  for (const channel of ["x", "y"]) {
+    const word = `${channel}Scale`;
+    if (!Object.hasOwn(args, word)) continue;
+    const role = roles[channel];
+    if (Object.hasOwn(args, role)) {
+      throw annotateError(new Error(`${operation} names the ${channel} scale twice, as ${word} and as ${role}: say it once.`),
+        { code: "invalid-option", reason: "option-renamed", optionPath: word, candidates: [role], use: operation });
+    }
+    const { [word]: said, ...rest } = read;
+    read = { ...rest, [role]: said };
+  }
+  return read;
 }
 
 export function resolveDensityCreation(program, layer, args) {
@@ -141,7 +165,11 @@ export function resolveDensityCreation(program, layer, args) {
   if (!["x", "y"].includes(densityChannel)) {
     throw new Error(`Unsupported densityChannel "${densityChannel}".`);
   }
-  const output = args.as ?? [`${field}_value`, `${field}_density`];
+  args = densityScaleWords(args, densityChannel, "encodeDensity");
+  // Output fields as a list [value, density] or by role { value, density },
+  // as the density data reads them.
+  const defaultOutput = [`${field}_value`, `${field}_density`];
+  const output = outputFieldList(args.as, ["value", "density"], defaultOutput) ?? defaultOutput;
   if (!Array.isArray(output) || output.length !== 2) {
     throw new TypeError("Density as must contain value and density field names.");
   }
@@ -149,8 +177,13 @@ export function resolveDensityCreation(program, layer, args) {
   if (hasDataset(program, derivedId)) {
     throw new Error(`Dataset "${derivedId}" already exists.`);
   }
+  // A scale the frame already has for a position is read as it stands; the
+  // defaults are those of a scale this density makes for itself.
+  const framed = (channel, said, fieldType = "quantitative") => said?.id !== undefined || (said !== undefined && !isPlainObject(said)) ? said
+    : (id => id === undefined ? said : { ...said, id })(
+      framePositionScaleId(program, { coordinate: args.coordinate ?? layer.coordinate, channel, fieldType }));
   const valueScale = resolveDensityScaleOptions(
-    args.valueScale,
+    framed(densityChannel === "x" ? "y" : "x", args.valueScale),
     { nice: false, zero: false },
     "Density valueScale", program
   );
@@ -168,14 +201,14 @@ export function resolveDensityCreation(program, layer, args) {
   }
   const densityScale = placement === undefined
     ? resolveDensityScaleOptions(
-        args.densityScale,
+        framed(densityChannel, args.densityScale),
         { nice: true, zero: true },
         "Density densityScale", program
       )
     : undefined;
   const placementScale = placement === undefined
     ? undefined
-    : resolveDensityCategoryScaleOptions(args.placement.scale);
+    : resolveDensityCategoryScaleOptions(framed(densityChannel, args.placement.scale, "nominal"));
 
   const dataArgs = {
     id: derivedId,
@@ -190,7 +223,7 @@ export function resolveDensityCreation(program, layer, args) {
       ? {}
       : { normalization: args.normalization }),
     ...(args.weight === undefined ? {} : { weight: args.weight }),
-    ...(args.as === undefined ? {} : { as: args.as }),
+    ...(args.as === undefined ? {} : { as: output }),
     ...(placement === undefined ? {} : { placement })
   };
   const definition = resolveDensityPositionDefinition({ layer: { densityChannel }, output, groupBy, placement,
@@ -206,6 +239,18 @@ const encodeDensity = /* @__PURE__ */ action(
   function (args = {}) {
     validateOptions(args, OPTIONS, "encodeDensity");
     const layer = findArea(this, args.target);
+    // Said again on an area that already draws a density, the encoder revises
+    // that density: what it leaves out stays, as with every other encoder.
+    if (isDensityArea(this, layer)) {
+      const fixed = Object.keys(args).filter(key => !EDIT_OPTIONS.includes(key));
+      if (fixed.length > 0) {
+        throw annotateError(new Error(
+          `Density area target "${layer.id}" already draws a density; ${fixed.join(", ")} can only be set when it is created. ` +
+          `Restate only ${EDITABLE.join(", ")}, or remove the mark and encode it again.`
+        ), { code: "invalid-option", resourceId: layer.id, optionPath: fixed[0], candidates: EDITABLE });
+      }
+      return this.editDensity({ ...args, target: layer.id });
+    }
     const { derivedId, groupBy, placement, dataArgs, definition } = resolveDensityCreation(this, layer, args);
     assertProgramSingleY(previewNativePositionFrame(this, { ...layer, data: derivedId }, args.coordinate, definition), { allowIncomplete: true });
     let next = placement === undefined
@@ -221,6 +266,12 @@ const encodeDensity = /* @__PURE__ */ action(
   }
 );
 
+function isDensityArea(program, layer) {
+  const filtered = findMarkFilterDataset(program, layer);
+  const dataset = findDataset(program, filtered?.source ?? layer.data);
+  return layer.mark?.type === "area" && dataset?.transform?.length === 1 && dataset.transform[0].type === "density";
+}
+
 function findDensityArea(program, requested) {
   const target = requested === undefined
     ? undefined
@@ -229,7 +280,9 @@ function findDensityArea(program, requested) {
     target,
     label: "density area",
     predicate(layer) {
-      const dataset = findDataset(program, layer.data);
+      // A filtered density area is still the density area behind its filter.
+      const filtered = findMarkFilterDataset(program, layer);
+      const dataset = findDataset(program, filtered?.source ?? layer.data);
       return layer.mark?.type === "area" &&
         dataset?.transform?.length === 1 &&
         dataset.transform[0].type === "density";
@@ -269,9 +322,12 @@ const editDensity = /* @__PURE__ */ action(
   function (args = {}) {
     validateOptions(args, EDIT_OPTIONS, "editDensity");
     if (!EDITABLE.some(option => Object.hasOwn(args, option))) {
-      throw new Error("editDensity requires at least one density option.");
+      throw nothingStated(new Error("editDensity requires at least one density option."));
     }
     const layer = findDensityArea(this, args.target);
+    const beneath = editBeneathMarkFilters(this, layer.id, "editDensity",
+      program => program.editDensity({ ...args, target: layer.id }));
+    if (beneath !== undefined) return beneath;
     const previous = findDataset(this, layer.data);
     const transform = previous.transform[0];
     const source = Object.hasOwn(args, "source")
@@ -301,6 +357,12 @@ const editDensity = /* @__PURE__ */ action(
     if (!["x", "y"].includes(densityChannel)) {
       throw new Error(`Unsupported densityChannel "${densityChannel}".`);
     }
+    args = densityScaleWords(args, densityChannel, "editDensity");
+    if (Object.hasOwn(args, "densityScale")) {
+      const word = `${densityChannel}Scale`;
+      throw annotateError(new Error(`editDensity revises the value scale; the density scale (${word}) is the ${densityChannel} scale of the chart.`),
+        { code: "invalid-option", reason: "unsupported-request", optionPath: word, use: `edit${densityChannel.toUpperCase()}Scale` });
+    }
     const changesDensityChannel = densityChannel !== currentDensityChannel;
     const categoryField = densityCategoryField(layer, transform, groupBy);
     const requestedPlacement = Object.hasOwn(args, "placement")
@@ -320,6 +382,9 @@ const editDensity = /* @__PURE__ */ action(
               ? {}
               : { side: transform.placement.side }),
             width: transform.placement.width,
+            ...(transform.placement.series === undefined
+              ? {}
+              : { series: transform.placement.series }),
             ...(transform.placement.split === undefined
               ? {}
               : { split: transform.placement.split })
@@ -333,6 +398,7 @@ const editDensity = /* @__PURE__ */ action(
       colorField === transform.groupBy;
     const availableColorFields = [
       groupBy,
+      requestedPlacement?.series?.field,
       requestedPlacement?.split?.field
     ].filter(Boolean);
     if (
@@ -433,7 +499,8 @@ const editDensity = /* @__PURE__ */ action(
           transform,
           requestedPlacement,
           args.placement,
-          args.valueScale
+          args.valueScale,
+          densityChannel
         );
         if (
           args.placement?.scale?.id !== undefined &&

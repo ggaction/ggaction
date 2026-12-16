@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../../../support/numeric-assertions.js";
 
 import { loadCars } from "../../../support/data.js";
 import {
@@ -21,12 +22,7 @@ function tCritical(degreesOfFreedom, confidence) {
   return value;
 }
 
-function assertApproximately(actual, expected, tolerance = 1e-12) {
-  assert.ok(
-    Math.abs(actual - expected) <= tolerance,
-    `Expected ${actual} to be within ${tolerance} of ${expected}.`
-  );
-}
+const assertApproximately = within(1e-12);
 
 test("locks the cars Origin acceleration confidence intervals independently", () => {
   const intervals = createMeanConfidenceIntervalReference(loadCars(), {

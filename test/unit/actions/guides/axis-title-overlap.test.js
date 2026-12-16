@@ -5,7 +5,7 @@ import{serializeProgram,deserializeProgram}from'../../../../src/persistence.js';
 import{renderToSVG}from'../../../../src/renderers/svg.js';import{renderToPNGBuffer}from'../../../../src/renderers/png.js';import{renderToPDFBuffer}from'../../../../src/renderers/pdf.js';import{createCanvas,loadImage}from'@napi-rs/canvas';
 const rows=Object.freeze(Array.from({length:10},(_,i)=>Object.freeze({rank:i+1,group:'An intentionally long category '+(i+1),panel:i%2?'B':'A'})));
 const labels=Object.freeze({fontSize:14,overlap:'allow'}),title=Object.freeze({text:'Group',fontSize:11,offset:80,overlap:'allow'});
-const base=(factory=chart)=>factory().createCanvas({width:500,height:220,margin:{left:320,right:20,top:20,bottom:60}}).createData({id:'raw',values:rows}).createScatterPlot({x:'rank',y:{field:'group',fieldType:'nominal'},guides:false});
+const base=(factory=chart)=>factory().createCanvas({ layout: "strict",width:500,height:220,margin:{left:320,right:20,top:20,bottom:60}}).createData({id:'raw',values:rows}).createScatterPlot({x:'rank',y:{field:'group',fieldType:'nominal'},guides:false});
 const full=(factory=chart)=>base(factory).createAxes({x:false,y:{ticksAndLabels:{labels},title}});
 const primitive=()=>base().createAxes({x:false,y:{ticksAndLabels:{labels},title:{text:'Group',fontSize:11,offset:300}}}).editGraphics({target:'yAxisTitle',property:'x',value:240});
 const cfg=p=>p.guideConfigs.axis.y.title;

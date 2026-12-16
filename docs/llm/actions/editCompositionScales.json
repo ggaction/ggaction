@@ -68,6 +68,11 @@
     "editCompositionScales({ share, target? })"
   ],
   "snippet": "program.editCompositionScales({ share: { y: true } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editCompositionScales requires a composition ChartProgram.",
+      "fix": "Call details.use (hconcat)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editcompositionscales"
 }

@@ -1,3 +1,4 @@
+import { exactlyOneOf } from "../core/diagnostics.js";
 import { validateNonEmptyString } from "../core/validation.js";
 import { readCategoricalLineColor, validateCategoricalColorConsumer } from "./scales/colorConsumers.js";
 import {
@@ -22,11 +23,11 @@ export function pathGroupFields(layer) {
       throw new Error(`Path group on mark "${layer.id}" must be nominal.`);
     }
     if (Object.hasOwn(group, "field") && Object.hasOwn(group, "fields")) {
-      throw new Error("Path group requires exactly one of field or fields.");
+      throw exactlyOneOf("Path group requires exactly one of field or fields.", ["field", "fields"]);
     }
     return normalizeGroupFields(group.fields ?? group.field);
   }
-  if (layer.mark?.type !== "line") return [];
+  if (!["line", "trail"].includes(layer.mark?.type)) return [];
   const color = ["nominal", "ordinal"].includes(layer.encoding?.color?.fieldType)
     ? layer.encoding.color.field : undefined;
   const dash = layer.encoding?.strokeDash?.field;

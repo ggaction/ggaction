@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { value: 0, id: "a" },
@@ -65,7 +66,7 @@ test("createBinData supports maxBins, steps, empty-bin omission, and resolved pr
 
 test("createBinData rejects invalid bin policies and input atomically", () => {
   const source = chart().createData({ id: "source", values: rows });
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   const invalid = [
     [{ field: "value", maxBins: 2, step: 1 }, /only one/],
     [{ field: "value", boundaries: [0, 2, 1] }, /strictly increasing/],
@@ -85,7 +86,7 @@ test("createBinData rejects invalid bin policies and input atomically", () => {
     () => mixed.createBinData({ id: "bins", field: "value" }),
     /finite number at row 1/
   );
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
 });
 
 test("createBinData produces values directly consumable by ranged marks", () => {

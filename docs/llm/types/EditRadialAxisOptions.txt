@@ -1,4 +1,4 @@
 export interface EditRadialAxisOptions
   extends Omit<EditPolarAxisOptions, "title"> {
-  title?: false | VisibleGuide<RadialTitleOptions>;
+  title?: false | string | VisibleGuide<RadialTitleOptions>;
 }

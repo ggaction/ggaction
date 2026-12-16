@@ -63,7 +63,11 @@ test("replays regression data independently in every shared-scale facet cell", (
     );
   });
 
-  const operations = program.children["facet-cell-1"].trace.children.at(-1)
+  // The cell is derived by the latest facet (here the replay of the per-cell
+  // Canvas statement said to the facet source).
+  const lastDerivation = node => (node.children ?? []).reduce((found, child) => lastDerivation(child) ?? found,
+    undefined) ?? (node.op === "facet" ? node : undefined);
+  const operations = lastDerivation(program.children["facet-cell-1"].trace.children.at(-1))
     .children.map(node => node.op);
   assert.equal(operations.filter(op => op === "replayDerivedData").length, 1);
   assert.equal(operations.filter(op => op === "rebindLayerData").length, 3);

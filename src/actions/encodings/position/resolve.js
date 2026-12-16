@@ -1,16 +1,21 @@
 import { statisticalReferencePositions } from "../../../grammar/statisticalReference.js";
+import { unavailableField, annotateError, offerAlternatives } from "../../../core/diagnostics.js";
 import { findLayer } from "../../../selectors/layers.js";
+import { statedFieldType } from "./statedType.js";
 import { validatePositionSource } from "../../../grammar/positionPolicies/source.js";
 import { assertProgramSingleY } from "../../../materialization/frameState.js";
 import { positionBindings } from "../../../core/encodingBindings.js";
 import { conditionalPositionTemplate } from "../../../core/encodingBindings.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
+import { binnedPositionChannel, crossPositionChannel } from "../../../grammar/binnedPosition.js";
 import { findSemanticScale } from "../../../selectors/scales.js";
+import { findDataset } from "../../../selectors/datasets.js";
 import { readAreaEndpoint, normalizeAreaBound } from "../../../grammar/areaEndpoints.js";
 import { readLinePosition } from "../../../grammar/lineMissing.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { getPositionCoordinateDefaults } from "../../../grammar/coordinates.js";
 import {
+  inferFieldTypeOfValues,
   isNominalValue,
   readNominalField,
   readQuantitativeField,
@@ -24,6 +29,7 @@ import { applyRequestedItemMissingPolicy } from
   "../../../grammar/itemMissing.js";
 import { resolvePositionScaleDefinition, resolvePositionScaleId } from "../../scales/definitions.js";
 import { findCoordinate } from "../../../selectors/coordinates.js";
+import { framePositionScale } from "./frameScale.js";
 import {
   resolveReassignmentScaleOptions,
   resolveTarget,
@@ -159,8 +165,12 @@ export function previewPositionSequence(program, layer, dataset, positions, { co
 // deferred materialization draft runs. The request owner is also used by the
 // ordinary resolver; values/domains remain validated by that ordinary path.
 export function previewPositionIdentityFrame(program, layer, channel, payloads, options) {
-  const plans = payloads.map(args => {
-    const requested = resolvePositionScaleRequest(layer, channel, args);
+  const dataset = findDataset(program, layer.data);
+  const plans = payloads.map(payload => {
+    const args = statePositionRequest(layer, channel, payload, dataset,
+      { authored: statedFieldType(program, layer, channel) });
+    const requested = resolvePositionScaleRequest(layer, channel, args, program,
+      args.fieldType ?? layer.encoding?.[channel]?.fieldType ?? "quantitative");
     const id = resolvePositionScaleId(channel, requested);
     return { layer, coordinate: resolvePositionCoordinate(program, channel, layer, args.coordinate),
       scale: { ...findSemanticScale(program, id), id }, hasField: Object.hasOwn(args, "field"),
@@ -169,8 +179,16 @@ export function previewPositionIdentityFrame(program, layer, channel, payloads, 
   return previewPositionEncodingFrame(program, channel, plans, options);
 }
 
-function resolvePositionScaleRequest(layer, channel, args) {
-  return resolveReassignmentScaleOptions(layer.encoding?.[channel], Object.hasOwn(args, "scale") ? args.scale : {});
+// A position that names no scale keeps the one it has, else reads the one its
+// frame already uses; only an empty frame gives it a scale of its own.
+function resolvePositionScaleRequest(layer, channel, args, program, fieldType) {
+  const requested = resolveReassignmentScaleOptions(layer.encoding?.[channel], Object.hasOwn(args, "scale") ? args.scale : {});
+  if (program === undefined || requested === null || typeof requested !== "object" || requested.id !== undefined) return requested;
+  const coordinate = layer.coordinate ?? args.coordinate ??
+    (program.semanticSpec.coordinates.filter(value => value.type === "cartesian").length === 1
+      ? program.semanticSpec.coordinates.filter(value => value.type === "cartesian")[0].id : undefined);
+  const id = framePositionScale(program, coordinate, channel, layer.id, fieldType);
+  return id === undefined ? requested : { ...requested, id };
 }
 
 export function previewNativePositionFrame(program, layer, requestedCoordinate, bindings) {
@@ -179,7 +197,11 @@ export function previewNativePositionFrame(program, layer, requestedCoordinate, 
   for (const [channel, value] of Object.entries(bindings)) {
     const { scale, coordinate: ignored, ...binding } = value;
     void ignored;
-    encoding[channel] = { ...binding, scale: resolvePositionScaleId(channel.endsWith("2") ? channel[0] : channel, scale) };
+    const position = channel.endsWith("2") ? channel[0] : channel;
+    // A binding that names no scale reads the frame's, as an encoding does.
+    const shared = scale?.id === undefined
+      ? framePositionScale(program, coordinate.id, position, layer.id, binding.fieldType) : undefined;
+    encoding[channel] = { ...binding, scale: shared ?? resolvePositionScaleId(position, scale) };
   }
   const updated = { ...layer, coordinate: coordinate.id, encoding };
   const exists = findLayer(program, layer.id) !== undefined;
@@ -191,6 +213,9 @@ export function previewNativePositionFrame(program, layer, requestedCoordinate, 
         ? [...program.semanticSpec.coordinates, coordinate] : program.semanticSpec.coordinates
     } };
 }
+
+// Marks that stand on a band: a date names the band it stands on.
+const BAND_POSITION_MARKS = Object.freeze(["bar", "rect"]);
 
 function inferDatumFieldType(datum, operation) {
   if (Number.isFinite(datum)) return "quantitative";
@@ -205,9 +230,10 @@ function validateCoordinateFamily(layer, channel, operation) {
   );
   const existing = incompatible.filter(name => layer.encoding?.[name] !== undefined || layer.conditionals?.[name] !== undefined);
   if (existing.length > 0) {
-    throw new Error(
+    // A plot drawn on the other axes is redrawn as a kind that has these.
+    throw offerAlternatives(annotateError(new Error(
       `${operation} cannot mix ${channel} with ${existing.join("/")} position encodings on layer "${layer.id}".`
-    );
+    ), { code: "incompatible-resource", reason: "unsupported-request", target: layer.id }), ["switchMark"]);
   }
 }
 
@@ -240,6 +266,79 @@ export function resolvePositionCoordinate(program, channel, layer, requestedId) 
   return { id, type: defaults.type };
 }
 
+// A position request is read against what the mark already says and against
+// its data, never against how the chart happened to be built. Options said
+// alone keep the encoded field or datum with its type, and an unstated type
+// that would read numbers is the type of a field that holds none.
+// The binned encoding a bar position measures, when `channel` is the cross
+// position of a bar binned along the other one.
+function binnedBarMeasure(layer, channel) {
+  const binned = layer.mark.type === "bar" ? binnedPositionChannel(layer) : undefined;
+  return binned !== undefined && channel === crossPositionChannel(binned) ? layer.encoding[binned] : undefined;
+}
+
+// A bar stands on one position and measures the other. A number field named
+// without a type on the position opposite a summary names what the bars
+// stand on, so it is read as categories, as the `category` role word reads it: `createBarPlot({ x: "year",
+// y: { field, aggregate } })` draws one bar a year, in either order of calls.
+function summarizedBarMeasure(encoding) {
+  return encoding?.fieldType === "quantitative" && encoding.aggregate !== undefined && encoding.bin === undefined;
+}
+function barStandingType(layer, channel, inferred) {
+  if (inferred !== "quantitative" || layer.mark.type !== "bar") return inferred;
+  const cross = crossPositionChannel(channel);
+  return cross !== undefined && summarizedBarMeasure(layer.encoding?.[cross]) ? "nominal" : inferred;
+}
+// The position a summary stated on `channel` makes the bars stand on: one
+// that holds a number field nobody typed and nothing summarizes.
+function barStandingPosition(program, layer, channel, args) {
+  if (layer.mark.type !== "bar" || args.aggregate === undefined || args.aggregate === false ||
+      (args.bin !== undefined && args.bin !== false)) return undefined;
+  const cross = crossPositionChannel(channel);
+  const opposite = cross === undefined ? undefined : layer.encoding?.[cross];
+  if (typeof opposite?.field !== "string" || opposite.fieldType !== "quantitative" ||
+      opposite.aggregate !== undefined || opposite.bin !== undefined ||
+      layer.encoding?.[`${cross}2`] !== undefined || layer.encoding?.[`${channel}2`] !== undefined ||
+      program.markConfigs?.[layer.id]?.boxPlot !== undefined || statedFieldType(program, layer, cross)) return undefined;
+  return { channel: cross, field: opposite.field, fieldType: "nominal" };
+}
+
+export function statePositionRequest(layer, channel, args, dataset, { authored = true } = {}) {
+  const previous = layer.encoding?.[channel];
+  let stated = args;
+  // A count keeps the encoded field wherever the mark needs one to count by:
+  // `encodeY({ aggregate: "count" })` after a sum counts the same field, as
+  // `editPlot({ aggregate: "count" })` does. It keeps none where the count
+  // has a position of its own to follow: a bar binned along the other
+  // position counts that position's bins, and an arc's radius counts rows.
+  const counts = args.aggregate === "count" && layer.mark.type === "arc" && channel !== "theta" ||
+    binnedBarMeasure(layer, channel) !== undefined;
+  if (!Object.hasOwn(args, "field") && !Object.hasOwn(args, "datum") && previous !== undefined && !counts) {
+    if (previous.field !== undefined) stated = { ...args, field: previous.field };
+    else if (Object.hasOwn(previous, "datum")) stated = { ...args, datum: previous.datum };
+  }
+  if (stated.fieldType !== undefined || typeof stated.field !== "string") return stated;
+  if (previous?.field === stated.field && previous.fieldType !== undefined) {
+    return { ...stated, fieldType: previous.fieldType };
+  }
+  // A summary's type describes its output, which the request already implies.
+  if (["aggregate", "bin"].some(key => (Object.hasOwn(stated, key) ? stated[key] : previous?.[key]) !== undefined)) return stated;
+  // An arc's angle is a measure unless it counts or sums.
+  const values = layer.mark.type === "arc" ? undefined : barStandingType(layer, channel,
+    inferFieldTypeOfValues(dataset?.values, stated.field, { temporal: !BAND_POSITION_MARKS.includes(layer.mark.type) }));
+  if (values === undefined) return stated;
+  // A rule has no default type: its field states one or the request must.
+  if (layer.mark.type === "rule") return { ...stated, fieldType: values };
+  // A type the author stated is kept while it can read the field: numbers
+  // read as any type and categories take any text, but text is no measure
+  // and only dates lie on a time axis. A type the library inferred for the
+  // field before is inferred again for this one (statedType.js).
+  if (previous?.fieldType !== undefined && !authored) return { ...stated, fieldType: values };
+  const kept = previous?.fieldType ?? "quantitative";
+  return values === "quantitative" || kept === values || ["nominal", "ordinal"].includes(kept)
+    ? stated : { ...stated, fieldType: values };
+}
+
 export function resolvePositionEncoding(program, channel, args, operation) {
   validateOptions(args, POSITION_ENCODING_OPTIONS, operation);
   validatePositionChannel(channel);
@@ -258,17 +357,19 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   validatePositionChannel(channel);
   const target = layer.id;
   const previous = layer.encoding?.[channel];
+  args = statePositionRequest(layer, channel, args, sourceDataset,
+    { authored: statedFieldType(program, layer, channel) });
   if (isSourceOwnedText(layer)) {
     throw new Error(`${operation} cannot replace source-owned Text positions; edit the source, use dx/dy, or create independent Text with data.`);
   }
   if (
     Object.hasOwn(args, "weight") &&
     !(layer.mark.type === "arc" && channel === "theta") &&
-    !(layer.mark.type === "bar" && channel === "x" &&
+    !(layer.mark.type === "bar" && crossPositionChannel(channel) !== undefined &&
       (args.bin !== undefined || previous?.bin !== undefined))
   ) {
       throw new Error(
-        `${operation} weight is supported only for arc theta encoding or histogram x encoding.`
+        `${operation} weight is supported only for arc theta encoding or a binned histogram position.`
       );
   }
   if (Object.hasOwn(args, "mapping") && (layer.mark.type !== "arc" || channel !== "radius")) {
@@ -293,15 +394,21 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
       : layer.mark.type === "arc" && channel === "theta" &&
           ["count", "sum"].includes(args.aggregate)
         ? "nominal"
-        : "quantitative"
+        // A field named without a type has the type of its values. A field
+        // being summarized or binned is a measure whatever it holds, and an
+        // arc's angle is one unless it counts or sums (the rule above).
+        : (hasField && typeof args.field === "string" && args.aggregate === undefined && args.bin === undefined &&
+            layer.mark.type !== "arc"
+            ? barStandingType(layer, channel, inferFieldTypeOfValues(sourceDataset?.values, args.field,
+                { temporal: !BAND_POSITION_MARKS.includes(layer.mark.type) }))
+            : undefined) ?? "quantitative"
   );
   const fieldType = requestedFieldType === "nominal"
     ? "nominal"
     : validateFieldType(requestedFieldType);
-  const xEncoding = layer.encoding?.x;
-  const field = layer.mark.type === "bar" && channel === "y" &&
-    xEncoding?.bin !== undefined && args.field === undefined
-    ? xEncoding.field
+  const binnedMeasure = binnedBarMeasure(layer, channel);
+  const field = binnedMeasure !== undefined && args.field === undefined
+    ? binnedMeasure.field
     : args.field;
   const dataset = hasField
     ? applyRequestedItemMissingPolicy(layer, sourceDataset, field)
@@ -316,7 +423,7 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   if (layer.mark.type === "bar" && program.markConfigs[target]?.boxPlot === undefined) {
     if (fieldType === "quantitative" && dataset.values.length > 0 &&
       !dataset.values.some(row => Object.hasOwn(row, field))) {
-      throw new Error(`${operation} field "${field}" does not exist in the dataset.`);
+      throw unavailableField(`${operation} field "${field}" does not exist in the dataset.`, dataset.values, field);
     }
     if (fieldType === "quantitative") {
       validateAggregateFieldValues(dataset.values, field, fieldType);
@@ -337,17 +444,22 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
       effectiveArgs[property] = previous[property];
     }
   }
+  // A weight belongs to the sum or the bins it weighs: it stays while they do.
   if (
     !Object.hasOwn(effectiveArgs, "weight") &&
-    effectiveArgs.aggregate === "sum" &&
+    (effectiveArgs.aggregate === "sum" ||
+      (layer.mark.type === "bar" && channel === "x" && effectiveArgs.bin !== undefined && effectiveArgs.bin !== false)) &&
     previous !== undefined &&
     Object.hasOwn(previous, "weight")
   ) {
     effectiveArgs.weight = previous.weight;
   }
+  const standing = barStandingPosition(program, layer, channel, effectiveArgs);
+  const policyLayer = standing === undefined ? layer : { ...layer, encoding: { ...layer.encoding,
+    [standing.channel]: { ...layer.encoding[standing.channel], fieldType: standing.fieldType } } };
   const policy = resolveMarkPositionPolicy({
     program,
-    layer: ["line", "area", "bar", "arc"].includes(layer.mark.type) ? conditionalPositionTemplate(layer, ["x", "y", "x2", "y2", "theta", "radius"]) : layer,
+    layer: ["line", "area", "bar", "arc"].includes(layer.mark.type) ? conditionalPositionTemplate(policyLayer, ["x", "y", "x2", "y2", "theta", "radius"]) : policyLayer,
     dataset,
     channel,
     args: effectiveArgs,
@@ -357,7 +469,8 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   const aggregateOutput = isAggregate(policy.aggregate) && !(
     layer.mark.type === "arc" && channel === "theta"
   );
-  const requestedScale = resolvePositionScaleRequest(layer, channel, args);
+  const requestedScale = resolvePositionScaleRequest(layer, channel, args, program,
+    aggregateOutput ? "quantitative" : fieldType);
   const resolvedScale = resolvePositionScaleDefinition(
     program,
     channel,
@@ -475,6 +588,7 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
     scale,
     coordinate: resolvePositionCoordinate(program, channel, layer, args.coordinate),
     clearRadialMapping,
+    ...(standing === undefined ? {} : { standing }),
     ...policy
   };
 }

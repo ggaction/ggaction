@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { assertClose } from "../../support/numeric-assertions.js";
 import { parsePaintColor, parseContinuousColor, paintColorCSS } from "../../../src/grammar/color.js";
 import { validateFillPaint } from "../../../src/grammar/paint.js";
 
 function close(actual, expected) {
-  for (const key of ["r", "g", "b", "a"]) assert.ok(Math.abs(actual[key] - expected[key]) < 1e-14, `${key}: ${actual[key]} != ${expected[key]}`);
+  assertClose(actual, expected, { tolerance: 1e-14 });
   assert.ok(Object.isFrozen(actual));
 }
 
@@ -57,8 +58,10 @@ test("alpha lowering is explicit, finite and preserves fractional RGB channels",
   for (const opacity of [NaN, Infinity, -1, 1.1, "1"]) assert.throws(() => paintColorCSS("red", opacity), /opacity/);
 });
 
-test("legacy scale and solid paint validation do not inherit the new color vocabulary", () => {
-  for (const input of ["rebeccapurple", "transparent", "#3698", "rgba(1,2,3,.5)", " red "]) {
+test("a ramp takes every named color a paint takes, and no paint-only syntax", () => {
+  // A CSS color name a fill takes is a color a ramp takes.
+  assert.deepEqual(parseContinuousColor("rebeccapurple"), { r: .4, g: .2, b: .6 });
+  for (const input of ["transparent", "#3698", "rgba(1,2,3,.5)", " red "]) {
     assert.throws(() => parseContinuousColor(input), /Unsupported continuous color/);
     assert.equal(validateFillPaint(input), input);
   }

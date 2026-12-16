@@ -11,17 +11,27 @@ title: Box Plot Recipe
 
 {% include runnable-recipe-note.html %}
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.
+
+<!-- snippet-context:end -->
+
 ```javascript
-import { chart } from "ggaction";
+import { chart, render } from "ggaction";
+
+const cars = await fetch("/cars.json").then(response => response.json());
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createBoxPlot({
-    x: { field: "category", fieldType: "nominal" },
-    y: { field: "value" },
+    x: { field: "Origin", fieldType: "nominal" },
+    y: { field: "Miles_per_Gallon" },
     guides: { legend: false }
   });
+
+render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
 ## You must decide
@@ -40,10 +50,12 @@ const program = chart()
 
 Use `whisker: { type: "minmax" }` for observed minimum and maximum whiskers
 without an outlier layer. Use `editBoxPlot` to revise statistics, width, or
-component appearance through the stable box-plot owner.
+component appearance through the box plot.
 
 ## Continue
 
 [Box-plot API](../api/box-plots.md) ·
 [Bar marks](../api/marks/bar.md) ·
 [Error bars](../api/error-bars.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

@@ -1,5 +1,7 @@
 # Statistical Data Transforms
 
+Compute regression fits, densities, and other statistics from a dataset, as new rows a chart can draw.
+
 ## `createRegressionData({ id, source?, x, y, groupBy?, method?, degree?, span?, confidenceMethod?, level?, confidence?, interval?, predict?, missing? })`
 
 This heading shows common options. For the full callable contract and all branches, see [`createRegressionData`](../../../../reference/actions/charts-data/#createregressiondata) and the [exact declarations](../../../../reference/types/).
@@ -7,10 +9,10 @@ This heading shows common options. For the full callable contract and all branch
 Create deterministic regression predictions from an existing dataset. This is
 an advanced data action used by higher-level regression chart actions.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createRegressionData({
+const updated = program.createRegressionData({
   id: "regressionData",
   x: "Displacement",
   y: "Acceleration",
@@ -64,7 +66,7 @@ explicit existing **linear** regression dataset. Both options are required.
 It reuses the existing fit and does not infer a source from the current dataset.
 This advanced data action is available in the full entry.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `source: "fit"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "fit"`.
 
 ```javascript
 import { chart } from "ggaction";
@@ -100,10 +102,10 @@ and authoring trace remain unchanged, although serialized bytes can increase.
 Create immutable grouped interval-summary rows independently from an error-bar
 mark.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createIntervalData({
+const updated = program.createIntervalData({
   id: "accelerationIntervals",
   field: "Acceleration",
   groupBy: "Origin"
@@ -140,10 +142,10 @@ or endpoint is not representable throws a `RangeError` atomically.
 Create an immutable kernel-density dataset. This is an advanced data
 action used by higher-level density-chart encodings.
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createDensityData({
+const updated = program.createDensityData({
   id: "accelerationDensity",
   field: "Acceleration",
   groupBy: "Origin",

@@ -1,0 +1,1 @@
+export type CreateTrailPlotOptions = WithRoleWords<CreateTrailPlotOwnOptions & PlotSeriesRoleWords<"split">, "y" | "theta" | "radius", { readonly value: PlotMeasureRole }>;

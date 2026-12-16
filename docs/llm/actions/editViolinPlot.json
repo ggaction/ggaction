@@ -23,7 +23,8 @@
     "owns": [],
     "idOptions": [
       "target",
-      "data"
+      "data",
+      "coordinate"
     ]
   },
   "authoringRoles": [
@@ -31,8 +32,11 @@
     "H3"
   ],
   "wraps": [
-    "editDensity",
     "editSemantic",
+    "removeMark",
+    "removeScale",
+    "createViolinPlot",
+    "editYAxisLine",
     "editYAxisTicks",
     "editYAxisLabels",
     "editYAxisTitle"
@@ -54,6 +58,10 @@
     {
       "input": "data",
       "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "coordinate",
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -65,6 +73,11 @@
     "allowsEmpty": false
   },
   "options": [
+    {
+      "name": "color",
+      "required": false,
+      "type": "false | ViolinPlotColorOptions | undefined"
+    },
     {
       "name": "target",
       "required": false,
@@ -94,12 +107,32 @@
       "name": "density",
       "required": false,
       "type": "(Omit<ViolinPlotDensityOptions, \"weight\"> & { weight?: false | StatisticalWeight | undefined; }) | undefined"
+    },
+    {
+      "name": "coordinate",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "area",
+      "required": false,
+      "type": "ViolinPlotAreaOptions | undefined"
+    },
+    {
+      "name": "guides",
+      "required": false,
+      "type": "false | CartesianCategoricalGuideOptions | undefined"
     }
   ],
   "callPatterns": [
-    "editViolinPlot({ target?, data?, x?, y?, split?, density? })"
+    "editViolinPlot({ target?, data?, coordinate?, color?, x?, y?, split?, density? })"
   ],
-  "snippet": "program.editViolinPlot({ x: \"x\" })",
-  "errors": [],
+  "snippet": "program.editViolinPlot({ color: \"#f28e2b\" })",
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editViolinPlot requires a violin plot.",
+      "fix": "Call details.use (createViolinPlot)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editviolinplot"
 }

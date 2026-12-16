@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const ROWS = Object.freeze([
   Object.freeze({ id: "a", category: "A", value: 2, series: "one" }),
@@ -91,10 +92,22 @@ test("rejects role and packing mistakes without changing the source program", ()
     { x: "value", y: { field: "series", fieldType: "nominal" }, packing: { seed: 1 } },
     { x: "value", y: { field: "series", fieldType: "nominal" }, packing: { maxOffset: { band: 0.7 } } },
     { x: "value", y: { field: "series", fieldType: "nominal" }, packing: { padding: -1 } },
-    { x: { field: "value", scale: false }, y: { field: "series", fieldType: "nominal" } },
-    { x: "value", y: { field: "category", fieldType: "ordinal" }, point: { radius: 20 } }
+    { x: { field: "value", scale: false }, y: { field: "series", fieldType: "nominal" } }
   ]) {
     assert.throws(() => source.createBeeswarmPlot(options));
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
+});
+
+test("points too large to pack grow the Canvas, and an exact layout refuses them", () => {
+  const options = { x: "value", y: { field: "category", fieldType: "ordinal" }, point: { radius: 20 } };
+  const source = base();
+  const before = stateSnapshot(source);
+  const grown = source.createBeeswarmPlot(options);
+  assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 420, height: 300 });
+  assert.ok(grown.graphicSpec.objects.canvas.properties.width > 420);
+  assertStateUnchanged(source, before);
+
+  const strict = base().editCanvas({ layout: "strict" });
+  assertRefusedUntouched(strict, () => strict.createBeeswarmPlot(options), /cannot avoid glyph overlap/);
 });

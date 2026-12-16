@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ year: "2000-01-01", otherYear: "2005-01-01", value: 10 }),
@@ -27,9 +28,7 @@ function assertAligned(program) {
   const commands = program.graphicSpec.objects.trend.items[0].properties.commands;
   assert.equal(commands.length, bars.length);
   bars.forEach((bar, index) => {
-    assert.ok(Math.abs(
-      bar.properties.x + bar.properties.width / 2 - commands[index].x
-    ) < 1e-9);
+    assertClose(bar.properties.x + bar.properties.width / 2, commands[index].x, { tolerance: 1e-9 });
     assert.equal(bar.properties.y, commands[index].y);
   });
 }
@@ -147,9 +146,9 @@ test("aligns rule and text annotations on a shared temporal bar scale", () => {
   const text = annotated.graphicSpec.objects.eventLabels.items[0].properties;
 
   assert.equal(annotated.resolvedScales.x.bandwidth, bandwidth);
-  assert.ok(Math.abs(rule.x1 - barCenter) < 1e-9);
-  assert.ok(Math.abs(rule.x2 - barCenter) < 1e-9);
-  assert.ok(Math.abs(text.x - barCenter) < 1e-9);
+  assertClose(rule.x1, barCenter, { tolerance: 1e-9 });
+  assertClose(rule.x2, barCenter, { tolerance: 1e-9 });
+  assertClose(text.x, barCenter, { tolerance: 1e-9 });
 });
 
 test("rejects a shared temporal scale with different field meaning", () => {

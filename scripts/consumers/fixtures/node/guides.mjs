@@ -92,7 +92,8 @@ export const cases = [
   { id: "guides/create-canvas", async run() {
 for (const factory of [chart,basicChart]) {
       const rows=Array.from({length:10},(_,i)=>({rank:i+1,group:"An intentionally long category "+(i+1)}));
-      const base=factory().createCanvas({width:500,height:220,margin:{left:320,right:20,top:20,bottom:60}})
+      // The strict layout reports an overlap; the default layout makes room for it.
+      const base=factory().createCanvas({width:500,height:220,margin:{left:320,right:20,top:20,bottom:60},layout:"strict"})
         .createData({values:rows}).createScatterPlot({x:"rank",y:{field:"group",fieldType:"nominal"},guides:false});
       const labels={fontSize:14,overlap:"allow"};
       assert.throws(()=>base.createAxes({x:false,y:{ticksAndLabels:{labels},title:{text:"Group",fontSize:11,offset:80}}}),/title overlaps the axis labels/);
@@ -143,7 +144,7 @@ for (const factory of [chart,basicChart]) for(const channel of ["color","stroke"
       assert.deepEqual(numeric.graphicSpec.objects.rugPlot.items.map(i=>i.properties.stroke),["#0000ff","#800080","#ff0000"]);
       assert.ok(numeric.graphicSpec.objects.colorGradientStrips.items.every(i=>i.properties.fill===i.properties.stroke&&i.properties.strokeWidth===0));
       assert.deepEqual(numeric.semanticSpec.datasets[0].values,tickRows);
-      assert.throws(()=>numeric.encodeStroke({value:"green"}),/Tick color and stroke cannot coexist/);
+      assert.equal(numeric.encodeStroke({value:"green"}).semanticSpec.layers[0].encoding.color,undefined);
       assert.deepEqual(deserializeProgram(serializeProgram(numeric)).graphicSpec,numeric.graphicSpec);
       assert.ok((await renderToPNGBuffer(numeric)).buffer.length>100);assert.ok((await renderToPDFBuffer(numeric)).buffer.length>100);
       assert.equal(basicChart().createTickMark,undefined);
@@ -874,7 +875,7 @@ assert.deepEqual(orderedPie.resolvedScales.theta.domain, ["C", "A", "B"]);
 assert.deepEqual(orderedPie.resolvedScales.color.domain, ["A", "B", "C"]);
 assert.deepEqual(orderedPie.graphicSpec.objects.colorLegendLabels.items.map(item => item.properties.text), ["C", "A", "B"]);
 assert.deepEqual(orderedPie.editLegend({ order: "scale" }).guideConfigs.legend.color.domain, ["A", "B", "C"]);
-assert.throws(() => orderedPie.removeEncoding({ channel: "theta" }), /Reset linked legend/);
+assert.throws(() => orderedPie.removeEncoding({ channel: "theta" }), /cannot remove the theta position of mark "piePlot": the mark needs it to be drawn/);
   } },
   { id: "guides/create-canvas-14", async run() {
 for (const [operation, mapping] of [["createRosePlot", "area"], ["createRadialBarPlot", "radius-length"]]) {
@@ -1175,7 +1176,7 @@ for (const create of [chart, basicChart]) for (const position of ["top", "bottom
   } },
   { id: "guides/create-canvas-22", async run() {
 {
-      const source = chart().createCanvas({ width: 1200, height: 1000, margin: 300 })
+      const source = chart().createCanvas({ width: 1200, height: 1000, margin: 300, layout: "strict" })
         .createData({ values: [{ x: 0, y: 0, m: 0 }, { x: 10, y: 10, m: 10 }] })
         .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" })
         .encodeColor({ field: "m", fieldType: "quantitative" });

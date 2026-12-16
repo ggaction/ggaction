@@ -4,10 +4,12 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveSingleSideLegendPlacement } from "../../../../src/layout/legendLane.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const families = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 function base(kind, factory = chart, top = 200) {
-  let p = factory().createCanvas({ width: 1200, height: 1100,
+  let p = factory().createCanvas({ layout: "strict", width: 1200, height: 1100,
     margin: { left: 400, right: 400, top, bottom: 200 } })
     .createData({ values: [{ x: 0, y: 0, m: 1, g: "A" }, { x: 10, y: 10, m: 10, g: "B" }] });
   p = kind === "strokeWidth" ? p.createLineMark() : p.createPointMark();
@@ -24,7 +26,7 @@ function bounds(p) {
     .filter(id => id.includes("Legend") || id.startsWith("colorGradient")));
 }
 function aligned(p, top = 200) {
-  assert.ok(Math.abs(bounds(p).top - top) < 1e-8, JSON.stringify(bounds(p)));
+  assertClose(bounds(p).top, top, { tolerance: 1e-8, message: JSON.stringify(bounds(p)) });
 }
 
 test("single side legends align their complete occupied top in Full and Basic", () => {
@@ -44,7 +46,7 @@ test("single side legends align their complete occupied top in Full and Basic", 
         assert.deepEqual(p.rematerializeSideLegendLane().graphicSpec, p.graphicSpec);
       }
     }
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
 });
 
@@ -74,8 +76,11 @@ test("chart titles do not set the side legend anchor and final overflow is atomi
   const p = source.createTitle({ text: "Chart heading" }).createLegend();
   aligned(p);
   assert.deepEqual(p.graphicSpec, source.createLegend().createTitle({ text: "Chart heading" }).graphicSpec);
-  const before = JSON.stringify(p);
-  assert.throws(() => p.editCanvas({ height: 250, margin: { bottom: 20 } }), /margin|Canvas|space/);
-  assert.equal(JSON.stringify(p), before);
+  const before = stateSnapshot(p);
+  // A Canvas too short for one column wraps the legend into two; one too short for a row is refused by exact layout.
+  const short = p.editCanvas({ height: 250, margin: { bottom: 20 } });
+  assert.equal(new Set(short.graphicSpec.objects.colorLegendLabels.items.map(item => item.properties.y)).size, 1);
+  assert.throws(() => p.editCanvas({ height: 230, margin: { bottom: 20 } }), /margin|Canvas|space/);
+  assertStateUnchanged(p, before);
   assert.throws(() => resolveSingleSideLegendPlacement({ side: "top" }), /left or right/);
 });

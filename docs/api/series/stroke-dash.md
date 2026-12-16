@@ -5,6 +5,8 @@ title: Stroke Dash Encoding
 
 # Stroke Dash Encoding
 
+Dash lines and rules by a field, so each series gets its own pattern, or give every series one pattern.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## `encodeStrokeDash(options)`
@@ -14,14 +16,14 @@ to every series.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeStrokeDash({ field: "Origin" });
+const dashedByOrigin = program.encodeStrokeDash({ field: "Origin" });
 
-program.encodeStrokeDash({ value: "dotted" });
+const dotted = program.encodeStrokeDash({ value: "dotted" });
 ```
 
 | Option | Type | Default |
@@ -62,12 +64,12 @@ only numeric patterns.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeStrokeDash({
+const updated = program.encodeStrokeDash({
   field: "Origin",
   scale: { range: ["solid", "dashed", "dotted"] }
 });

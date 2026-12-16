@@ -159,6 +159,15 @@
     "createContourMark({ id?, coordinate?, target?, outline?, shadow?, geometry?, mode?, x? })"
   ],
   "snippet": "program.createContourMark({ geometry: \"surface\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit contour id is required unless one eligible resource exists.",
+      "fix": "Call details.use (createContourData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createContourMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, geometry, coordinate, mode, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createcontourmark"
 }

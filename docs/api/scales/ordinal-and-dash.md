@@ -5,6 +5,8 @@ title: Ordinal and Stroke Dash Scales
 
 # Ordinal and Stroke Dash Scales
 
+Set the order and the values of categories: which categories a band, point, color, or dash scale shows, in which order, and what each one gets.
+
 {% include chart-example.html id="line" lead=true %}
 
 ## Discrete and ordinal scales
@@ -30,12 +32,12 @@ retain the fourteen named shapes; custom polygons require an explicit range.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: {
     domain: ["USA", "Europe", "Japan"],
@@ -55,12 +57,12 @@ even-length array of non-negative finite numbers that is not entirely zero.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeStrokeDash({
+const updated = program.encodeStrokeDash({
   field: "Origin",
   scale: { range: ["solid", "dashed", [8, 3]] }
 });

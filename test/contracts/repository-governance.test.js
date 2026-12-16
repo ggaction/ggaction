@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -47,4 +48,67 @@ test("keeps automated dependency updates bounded to reviewable non-major changes
   assert.equal((dependabot.match(/version-update:semver-major/g) ?? []).length, 3);
   assert.match(dependabot, /npm-minor-and-patch/);
   assert.match(dependabot, /- minor[\s\S]*- patch/);
+});
+
+// Test and script output belongs in `.artifacts/` or the system temp
+// directory. A new top-level entry is a deliberate decision made here.
+const ROOT_ENTRIES = Object.freeze([
+  ".gitattributes", ".github", ".gitignore", ".ruby-version", "AGENTS.md", "CHANGELOG.md",
+  "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "Gemfile", "Gemfile.lock", "LICENSE", "README.md",
+  "SECURITY.md", "THIRD_PARTY_NOTICES", "agent_docs", "benchmarks", "context7.json", "data", "docs",
+  "examples", "knowledge", "licenses", "llms.txt", "package-lock.json", "package.json", "scripts",
+  "src", "study", "test", "types"
+]);
+
+test("keeps generated output out of the tracked repository root", t => {
+  const listed = spawnSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  if (listed.status !== 0) {
+    t.skip("not a git checkout");
+    return;
+  }
+  const entries = [...new Set(listed.stdout.split("\0").filter(Boolean).map(file => file.split("/")[0]))].sort();
+  assert.deepEqual(entries.filter(entry => !ROOT_ENTRIES.includes(entry)), []);
+});
+
+test("writes installed-consumer fixture output outside the working directory", () => {
+  const directory = path.join(root, "scripts/consumers/fixtures/node");
+  for (const file of readdirSync(directory).filter(name => name.endsWith(".mjs"))) {
+    const source = readFileSync(path.join(directory, file), "utf8");
+    assert.doesNotMatch(source, /\b(?:writeFile|writeFileSync|mkdir|mkdirSync|appendFile)\(\s*["'`][^"'`$]/,
+      `${file} writes a path relative to the working directory`);
+  }
+});
+
+// A test writes its files under a folder test/support/test-output.js gives
+// it: its own temporary folder, or a new folder inside the repository when a
+// page is served or a module imports "ggaction". Fixed `.artifacts` paths let
+// two runs (or two files) read each other's half-written output. The files
+// below name `.artifacts` as data, not as where a test writes.
+const ARTIFACT_PATH_OWNERS = Object.freeze({
+  "test/support/test-output.js": "the one place test output folders are named",
+  "test/support/artifact-schema.js": "the approved PNG gallery root (npm run test:render)",
+  "test/support/failure-artifacts.js": "the failure evidence folder CI uploads",
+  "test/contracts/release-workflow.test.js": "asserts workflow upload paths",
+  "test/contracts/repository-governance.test.js": "this rule",
+  "test/contracts/native-capability-completion.test.js": "paths inside a temporary fixture repository",
+  "test/contracts/verification-evidence.test.js": "paths inside a temporary fixture repository",
+  "test/unit/support/failure-artifacts.test.js": "paths inside a temporary fixture repository",
+  "test/contracts/realistic-direct-lifecycle-coverage-recipes.test.js": "reads the realistic scenario runner's audit",
+  "test/contracts/realistic-statistical-facade-coverage-recipes.test.js": "reads the realistic scenario runner's audit"
+});
+const ARTIFACT_PATH = /(["'`/])\.artifacts(?=[/"'`])/;
+
+test("test output folders come from test/support/test-output.js", t => {
+  const listed = spawnSync("git", ["ls-files", "-z", "--", "test"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (listed.status !== 0) {
+    t.skip("not a git checkout");
+    return;
+  }
+  const files = listed.stdout.split("\0").filter(file => /\.(?:m?js)$/.test(file));
+  const offenders = files.filter(file => !(file in ARTIFACT_PATH_OWNERS) &&
+    existsSync(path.join(root, file)) && ARTIFACT_PATH.test(readFileSync(path.join(root, file), "utf8")));
+  assert.deepEqual(offenders, [], "write test output under testOutputPath()/repositoryOutputPath() (test/support/test-output.js)");
+  for (const file of Object.keys(ARTIFACT_PATH_OWNERS)) {
+    assert.ok(ARTIFACT_PATH.test(readFileSync(path.join(root, file), "utf8")), `${file} no longer names .artifacts: remove it from the list`);
+  }
 });

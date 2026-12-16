@@ -1,5 +1,16 @@
-const NUMERIC_FORMAT = /^\.(0?\d|1[0-2])(f|%|e)$/;
-const GROUPED_NUMERIC_FORMAT = /^,(?:\.(0?\d|1[0-2])f)?$/;
+// The numeric format subset every format option reads, in the common
+// format-specifier order: an optional currency `$`, an optional `,` grouping,
+// an optional `.precision` (0..12) and a type (`f` fixed, `%` percent, `e`
+// exponent). A type or a grouping is required: `$,.0f`, `,.1f`, `.0%`, `$,`.
+const NUMERIC_SPECIFIER = /^(\$)?(,)?(?:\.(0?\d|1[0-2]))?([f%e])?$/;
+
+function numericSpecifier(format) {
+  const match = typeof format === "string" ? NUMERIC_SPECIFIER.exec(format) : null;
+  if (match === null || (match[2] === undefined && match[4] === undefined)) return undefined;
+  const type = match[4] ?? "f";
+  return { currency: match[1] !== undefined, grouping: match[2] !== undefined, type,
+    precision: match[3] !== undefined ? Number(match[3]) : match[4] === undefined ? 0 : 6 };
+}
 const WEEKDAY_NAMES = Object.freeze(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
 const TIME_DIRECTIVES = new Set(["Y", "m", "d", "b", "a", "H", "M", "S", "L", "%"]);
 const MONTH_NAMES = Object.freeze([
@@ -34,19 +45,18 @@ export function validateValueFormat(format, label = "Label format", {
   ) {
     if (allowDecimalsObject) return format;
   }
-  if (typeof format === "string" && (
-    NUMERIC_FORMAT.test(format) || GROUPED_NUMERIC_FORMAT.test(format) || isUtcValueFormat(format)
-  )) {
+  if (numericSpecifier(format) !== undefined || isUtcValueFormat(format)) {
     return format;
   }
   const numericCandidate = typeof format === "string"
-    ? format.match(/^,?\.(\d+)(f|%|e)$/)
+    ? format.match(/^\$?,?\.(\d+)(f|%|e)?$/)
     : undefined;
   if (numericCandidate && Number(numericCandidate[1]) > 12) {
     throw new RangeError(`${label} numeric format supports at most 12 decimals.`);
   }
   throw new TypeError(
-    `${label} must be auto${allowDecimalsObject ? ", { decimals }," : ","} or a supported format string (numeric or UTC).`
+    `${label} must be auto${allowDecimalsObject ? ", { decimals }," : ","} or a supported format string: ` +
+    `numeric ([$][,][.precision][f|%|e], such as "$,.0f" or ".1%") or UTC ("%Y-%m-%d").`
   );
 }
 
@@ -105,20 +115,15 @@ export function formatValue(value, {
     throw new TypeError(`${label} "${typeof resolved === "string" ? resolved : "decimals"}" requires a finite number.`);
   }
   if (typeof resolved === "object") return value.toFixed(resolved.decimals);
-  const grouped = resolved.match(GROUPED_NUMERIC_FORMAT);
-  if (grouped) {
-    const precision = grouped[1] === undefined ? 0 : Number(grouped[1]);
-    return new Intl.NumberFormat("en-US", { useGrouping: true, minimumFractionDigits: precision, maximumFractionDigits: precision }).format(value);
+  const { currency, grouping, type, precision } = numericSpecifier(resolved);
+  const scaled = type === "%" ? value * 100 : value;
+  if (!Number.isFinite(scaled)) {
+    throw new RangeError(`${label} percent format overflow.`);
   }
-  const match = resolved.match(NUMERIC_FORMAT);
-  const precision = Number(match[1]);
-  if (match[2] === "f") return value.toFixed(precision);
-  if (match[2] === "%") {
-    const percentage = value * 100;
-    if (!Number.isFinite(percentage)) {
-      throw new RangeError(`${label} percent format overflow.`);
-    }
-    return `${percentage.toFixed(precision)}%`;
-  }
-  return value.toExponential(precision);
+  const magnitude = Math.abs(scaled);
+  const digits = type === "e" ? magnitude.toExponential(precision)
+    : grouping ? new Intl.NumberFormat("en-US", { useGrouping: true, minimumFractionDigits: precision, maximumFractionDigits: precision }).format(magnitude)
+    : magnitude.toFixed(precision);
+  const negative = scaled < 0;
+  return `${negative ? "-" : ""}${currency ? "$" : ""}${digits}${type === "%" ? "%" : ""}`;
 }

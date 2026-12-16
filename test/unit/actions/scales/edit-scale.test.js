@@ -2,10 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import {
-  assertAtomicFailures,
-  requireTestScale
-} from "../../../support/program-state.js";
+import { assertAtomicFailures, assertStateUnchanged, requireTestScale, stateSnapshot } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: -5, y: 1, group: "a" }),
@@ -166,8 +164,9 @@ test("rejects invalid, empty, unknown, incompatible, and ambiguous edits atomica
   const base = pointProgram();
   const ambiguous = base._clone({ context: {} });
   const invalidOptions = { id: "x", reverse: "yes" };
+  assert.deepEqual(base.editScale({ id: "x" }).semanticSpec.scales, base.semanticSpec.scales,
+    "an edit that states nothing changes nothing");
   assertAtomicFailures(base, [
-    { operation: () => base.editScale({ id: "x" }), error: /at least one/ },
     {
       operation: () => base.editScale({ id: "missing", reverse: true }),
       error: /Unknown scale/
@@ -196,13 +195,13 @@ test("unbound ordinal editing uses the same palette range validation as creation
   const initial={palette:{name:"viridis",count:5,extent:[0.1,0.9]}};
   const revised={palette:{name:"magma",count:7,extent:[0.08,0.92]}};
   const original=chart().createScale({id:"unbound",type:"ordinal",domain:[1,"1",true],range:initial});
-  const before=JSON.stringify(original.semanticSpec);
-  const input=JSON.stringify(revised);
+  const before=stateSnapshot(original.semanticSpec);
+  const input=stateSnapshot(revised);
   const edited=original.editScale({id:"unbound",range:revised});
   assert.deepEqual(requireTestScale(edited,"unbound").range,revised);
   assert.deepEqual(requireTestScale(edited,"unbound").domain,[1,"1",true]);
-  assert.equal(JSON.stringify(original.semanticSpec),before);
-  assert.equal(JSON.stringify(revised),input);
+  assertStateUnchanged(original.semanticSpec, before);
+  assertStateUnchanged(revised, input);
   assert.deepEqual(requireTestScale(original,"unbound").range,initial);
   assertAtomicFailures(original,[
     {operation:()=>original.editScale({id:"unbound",range:{palette:{name:"viridis",count:0}}}),error:/positive|count/i},
@@ -223,7 +222,7 @@ test("position-bound discrete scales still reject palette ranges atomically", ()
 test("Basic keeps palette range creation and the Full-only generic edit boundary", () => {
   const original=basicChart().createScale({id:"color",type:"ordinal",domain:[1,"1",true],
     range:{palette:{name:"viridis",count:5,extent:[0.1,0.9]}}});
-  assert.equal(typeof original.editScale,"undefined");
+  assert.equal(hasAction(original, "editScale"), false);
   const attached=original.createCanvas({width:400,height:300,margin:40})
     .createData({values:[{x:0,y:1,group:1},{x:1,y:2,group:"1"},{x:2,y:3,group:true}]})
     .createPointMark({id:"points"}).encodeX({field:"x"}).encodeY({field:"y"})

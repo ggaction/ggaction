@@ -1,3 +1,5 @@
+import { stepRequired, annotateError } from "../../core/diagnostics.js";
+import { encodedProperty, releaseEncoding } from "./encodedProperty.js";
 import { conditionalBranchRequest } from "./conditionalRequest.js";
 import { clearPlotPositionChannel } from "./position/apply.js";
 import { assertPositionEncodingFrame, isPositionEncodingEntry, resolvePositionEncoding } from "./position/resolve.js";
@@ -59,9 +61,14 @@ function topology(layer, channel) {
 
 function encodeConditional(program, original, channel, args) {
   validateOptionObject(args, ["target", "conditions", "otherwise"], method(channel));
-  if (!Object.hasOwn(args, "otherwise") || args.otherwise === undefined) throw new TypeError("Conditional encoding requires otherwise.");
+  if (!Object.hasOwn(args, "otherwise") || args.otherwise === undefined) throw annotateError(new TypeError("Conditional encoding requires otherwise."),
+    { code: "invalid-option", reason: "required-option", optionPath: "otherwise", candidates: ["otherwise"] });
   const types = markTypes(channel);
   const { id: target, layer, dataset } = resolveTarget(program, args.target, types, "conditional mark");
+  // A conditional radius is the later statement about point size: it replaces a size encoding.
+  if (channel === "pointRadius" && (layer.encoding?.size !== undefined || layer.conditionals?.size !== undefined)) {
+    return encodeConditional(releaseEncoding(program, target, "size"), original, channel, { ...args, target });
+  }
   const inspected = normalizeConditionalEncoding({ conditions: args.conditions, otherwise: args.otherwise });
   limit(dataset.values.length * (inspected.nodes + inspected.definition.conditions.length + 1), EXPRESSION_LIMITS.rowWork, "conditionalWork");
   const parameterInputs = inspected.parameters.map(id => {
@@ -88,9 +95,10 @@ function encodeConditional(program, original, channel, args) {
   if (channel === "color" && layer.derivedBindings?.overlay?.inheritColor) baseline = baseline.editSemantic({
     property: `layer[${target}].derivedBindings.overlay`, value: { ...layer.derivedBindings.overlay, inheritColor: false }
   });
-  const previewBaseline = createDeferredEncodingProgram(baseline)
-    ._withoutMaterializationConfig(["selections"])
-    ._withoutMaterializationConfig(["highlights"]);
+  const preview = createDeferredEncodingProgram(baseline)._withoutMaterializationConfig(["highlights"]);
+  // Geo style actions preflight their other feature channels before writing.
+  // Their exact selection inputs remain available while graphical work is deferred.
+  const previewBaseline = layer.mark.type === "geo" ? preview : preview._withoutMaterializationConfig(["selections"]);
   let coordinate;
   let enabledStroke;
   const normalized = normalizeConditionalEncoding(inspected.definition, {
@@ -161,7 +169,7 @@ function encodeConditional(program, original, channel, args) {
   const guides = Object.entries(program.guideConfigs.legend ?? {}).some(([kind, config]) =>
     config.target === target && legendBlockChannels(kind, config).includes(channel));
   if (guides && conditionalLegendLayer(requireLayer(next, target), [channel]).encoding?.[channel]?.scale === undefined) {
-    throw new Error("Remove the existing legend before replacing its encoding with constant conditional branches.");
+    throw stepRequired("Remove the existing legend before replacing its encoding with constant conditional branches: removeLegend.", { use: "removeLegend" });
   }
   next = applyLayerDataRematerialization(next, target);
   next = applyDetachedScaleRematerialization(next, [layer]);
@@ -174,11 +182,15 @@ export function registerConditionalEncodingActions(ProgramClass) {
     if (original === undefined) continue;
     ProgramClass.prototype[name] = action(getWrappedActionMetadata(original), function (args = {}) {
       if (this.semanticSpec.layers.some(layer => layer.conditionals !== undefined)) {
-        const layer = resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === kind.toLowerCase(), label: `${kind} mark` });
+        const layer = resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === kind.toLowerCase(), label: `${kind} mark`,
+          makes: [`create${kind}Mark`] });
         for (const channel of Object.keys(layer.conditionals ?? {})) {
           if (["text", "dx", "dy"].includes(channel)) continue;
           const property = channel === "color" ? (kind === "Line" || kind === "Tick" ? "stroke" : "fill") : channel === "pointRadius" ? "radius" : channel;
-          if (Object.hasOwn(args, property)) throw new Error(`Mark ${property} conflicts with conditional ${channel}; replace or remove that encoding first.`);
+          if (Object.hasOwn(args, property)) {
+            const message = `Mark ${property} conflicts with conditional ${channel}; replace or remove that encoding first.`;
+            throw channel === "pointRadius" ? new Error(message) : encodedProperty(message, layer, [channel]);
+          }
         }
       }
       return invokeWrappedActionImplementation(original, this, args);

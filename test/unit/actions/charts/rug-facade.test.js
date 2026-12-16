@@ -2,6 +2,7 @@ import { assertEquivalentMeaning } from "../../../support/identity-equivalence.j
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { value: 2, date: "2024-01-01" },
@@ -81,7 +82,7 @@ test("targets an explicit Cartesian coordinate when several are available", () =
 
 test("rejects ambiguous measures, incompatible edges and anchor guides atomically", () => {
   const source = base();
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   for (const options of [
     { edge: "bottom" },
     { x: "value", y: "value", edge: "bottom" },
@@ -93,6 +94,6 @@ test("rejects ambiguous measures, incompatible edges and anchor guides atomicall
     { x: "value", edge: "bottom", guides: { legend: {} } }
   ]) {
     assert.throws(() => source.createRugPlot(options));
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
 });

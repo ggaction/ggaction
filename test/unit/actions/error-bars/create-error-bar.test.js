@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { loadCars } from "../../../support/data.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const canvas = Object.freeze({
   width: 720,
@@ -43,7 +44,7 @@ test("groups statistical intervals on a quantitative independent axis in both or
       assert.equal(program.graphicSpec.objects[layer.id].items.length, 2);
     }
   }
-  assert.equal(JSON.stringify(base), before);
+  assertStateUnchanged(base, before);
 });
 
 test("creates the canonical vertical interval and wrapped cap hierarchy", () => {

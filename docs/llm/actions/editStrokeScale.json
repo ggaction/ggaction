@@ -25,7 +25,7 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editScale"
@@ -154,6 +154,15 @@
     "editStrokeScale({ target, whitePoint?, gamma?, domain?, range?, palette?, type?, unknown? })"
   ],
   "snippet": "program.editStrokeScale({ target: \"points\", palette: \"set1\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": editStrokeScale requires target.",
+      "fix": "Call details.use (encodeStroke)."
+    },
+    {
+      "error": "code \"ambiguous-resource\", reason \"ambiguous-target\" at \"target\": editStrokeScale requires target.",
+      "fix": "Pass one of details.candidates (bars)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editstrokescale"
 }

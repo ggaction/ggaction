@@ -4,6 +4,7 @@ import {
   resolveBarOrientation
 } from "../../grammar/bars/policy.js";
 import {
+  APPEARANCE_MARK_TYPES,
   CARTESIAN_POSITION_CHANNELS,
   POLAR_POSITION_CHANNELS
 } from "../../core/vocabulary.js";
@@ -47,30 +48,32 @@ function positionalApplicability(program, layers, channels) {
   ));
 }
 
+// The channels a legend explains on each kind of mark, by the recipe that draws
+// its entries: categories and measures by colour, stroke, shape or dash. Size,
+// stroke width and opacity have sampled recipes of their own (below).
+const LEGEND_CHANNELS = Object.freeze({
+  point: Object.freeze(["color", "stroke", "shape"]),
+  line: Object.freeze(["color", "stroke", "strokeDash"]),
+  ...Object.fromEntries(["bar", "area", "arc", "rect", "ohlc", "waterfall", "trail"]
+    .map(type => [type, Object.freeze(["color", "stroke"])])),
+  rule: Object.freeze(["stroke"]),
+  tick: Object.freeze(["stroke"])
+});
+
+// A field encoding on a channel that has a legend recipe for its mark is
+// explained by a legend whenever the chart shows guides. Whether colouring
+// brings a legend therefore depends on the mark and the channel only, never on
+// which create action drew the marks or what else they encode.
 export function hasInferableLegend(program, layers = program.semanticSpec.layers) {
   return layers.some(layer =>
     !isHorizonLayer(program, layer) && (
       isOpacityLegendLayer(layer) ||
-      (layer.mark?.type === "point" &&
-        layer.encoding?.size?.scale !== undefined) ||
-      (layer.mark?.type === "point" &&
-        layer.encoding?.stroke?.scale !== undefined) ||
-      (layer.mark?.type === "point" &&
-        layer.encoding?.color?.scale !== undefined &&
-        (layer.encoding?.shape?.scale !== undefined ||
-          ["sequential", "log", "sqrt", "symlog", "quantize", "quantile", "threshold"].includes(
-            findSemanticScale(program, layer.encoding.color.scale)?.type
-          ))) ||
-      (layer.mark?.type === "line" &&
-        ["color", "stroke", "strokeDash"].some(
-          channel => layer.encoding?.[channel]?.scale !== undefined
-        )) ||
-      (["bar", "area", "arc", "rect", "ohlc", "waterfall"].includes(layer.mark?.type) &&
-        ["color", "stroke"].some(
-          channel => layer.encoding?.[channel]?.scale !== undefined
-        )) ||
-      (["rule", "tick"].includes(layer.mark?.type) &&
-        layer.encoding?.stroke?.scale !== undefined)
+      (APPEARANCE_MARK_TYPES.encodeStrokeWidth.includes(layer.mark?.type) &&
+        layer.encoding?.strokeWidth?.scale !== undefined) ||
+      (layer.mark?.type === "point" && layer.encoding?.size?.scale !== undefined) ||
+      (LEGEND_CHANNELS[layer.mark?.type] ?? []).some(
+        channel => layer.encoding?.[channel]?.scale !== undefined
+      )
     )
   );
 }

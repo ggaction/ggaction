@@ -29,12 +29,18 @@
     "H3"
   ],
   "wraps": [
-    "editYAxisLabels",
     "editYAxisLine",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle",
+    "editYAxisTicks",
+    "editYAxisLabels",
     "editYAxisTitle"
   ],
   "editableVia": [
-    "editYAxis"
+    "editYAxis",
+    "removeYAxis"
   ],
   "supports": {
     "entryPoints": [
@@ -51,6 +57,10 @@
     {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "offset",
+      "strategy": "documented-auto"
     }
   ],
   "completionRequirements": {
@@ -80,7 +90,7 @@
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "position",
@@ -110,13 +120,18 @@
     {
       "name": "title",
       "required": false,
-      "type": "false | VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
+      "type": "string | false | VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
     }
   ],
   "callPatterns": [
     "editYAxis({ target?, visible?, underlay?, offset?, position?, line?, ticks?, labels? })"
   ],
   "snippet": "program.editYAxis({ position: \"left\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editYAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, position, line, ticks, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#edityaxis"
 }

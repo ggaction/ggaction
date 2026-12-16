@@ -4,12 +4,14 @@ import { chart } from "../../../../src/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
 import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = ["Alpha category", "Beta category", "Gamma category"].map((category, i) => ({ category, value: i + 1 }));
 function source(automatic = false) {
   return chart().createCanvas(automatic
     ? { plot: { width: 300, height: 300 } }
-    : { width: 800, height: 800, margin: 250 })
+    : { width: 800, height: 800, margin: 250, layout: "strict" })
     .createData({ values: rows })
     .createScatterPlot({ x: { field: "category", fieldType: "nominal" }, y: "value", guides: false });
 }
@@ -20,7 +22,7 @@ function assertOutside(program, channel, position, offset = 7) {
   const [key, edge, direction] = keys[position];
   for (const item of collection.items) {
     const bounds = resolveTextBounds(item.properties, program.materializationConfigs.textMetrics);
-    assert.ok(Math.abs(direction * (bounds[key] - edge) - offset) < 1e-8, `${position} label stays ${offset}px outside its plot edge`);
+    assertClose(direction * (bounds[key] - edge), offset, { tolerance: 1e-8, message: `${position} label stays ${offset}px outside its plot edge` });
   }
 }
 
@@ -36,10 +38,10 @@ for (const automatic of [false, true]) {
           const ticks = program.graphicSpec.objects.xAxisTicks.items;
           for (const [i, label] of labels.entries()) {
             const b = resolveTextBounds(label.properties, program.materializationConfigs.textMetrics);
-            assert.ok(Math.abs((b.left + b.right) / 2 - ticks[i].properties.x1) < 1e-8, "vertical glyphs are centered over their tick");
+            assertClose((b.left + b.right) / 2, ticks[i].properties.x1, { tolerance: 1e-8, message: "vertical glyphs are centered over their tick" });
           }
         }
-        assert.equal(JSON.stringify(base), before);
+        assertStateUnchanged(base, before);
       });
     }
   }
@@ -61,10 +63,8 @@ test("focused edits, mirrored positions, scale and Canvas replay preserve rotate
   assertOutside(edited, "x", "bottom");
   const mirrored = edited.editXAxis({ position: "top" });
   assertOutside(mirrored, "x", "top");
-  assert.equal(JSON.stringify(initial), before);
-  const snapshot = JSON.stringify(edited);
-  assert.throws(() => edited.editXAxisLabels({ offset: 400 }), /labels do not fit/);
-  assert.equal(JSON.stringify(edited), snapshot);
+  assertStateUnchanged(initial, before);
+  assertRefusedUntouched(edited, () => edited.editXAxisLabels({ offset: 400 }), /labels do not fit/);
   assert.ok(resolveConcreteGraphicBounds(edited.graphicSpec, "xAxisLabels").bottom <= 800);
 });
 
@@ -75,7 +75,7 @@ test("all output adapters consume the same outward-anchored rotated labels", asy
   const { renderToPDFBuffer } = await import("../../../../src/renderers/pdf.js");
   const { createMockCanvasContext, findCanvasCalls } = await import("../../../support/canvas.js");
   const p = source().createXAxis({ title: false, ticksAndLabels: { labels: { rotation: -Math.PI / 2, fontSize: 10, offset: 7 } } });
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   const svg = renderToSVG(p);
   assert.match(svg, /text-anchor="end"/);
   assert.match(svg, /dominant-baseline="middle"/);
@@ -89,5 +89,5 @@ test("all output adapters consume the same outward-anchored rotated labels", asy
   assert.deepEqual([png.width, png.height, pdf.width, pdf.height], [800, 800, 800, 800]);
   assert.equal(png.buffer.subarray(1, 4).toString(), "PNG");
   assert.equal(Buffer.from(pdf.buffer).subarray(0, 4).toString(), "%PDF");
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });

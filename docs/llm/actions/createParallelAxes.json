@@ -34,8 +34,8 @@
     "editSemantic"
   ],
   "editableVia": [
-    "editParallelAxis",
-    "removeParallelAxes"
+    "removeParallelAxes",
+    "editParallelAxis"
   ],
   "supports": {
     "entryPoints": [
@@ -76,6 +76,15 @@
     "createParallelAxes({ target?, coordinate? })"
   ],
   "snippet": "program.createParallelAxes({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": Parallel axes require target when one Parallel layer cannot be inferred.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createParallelAxes option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, coordinate)."
+    }
+  ],
   "route": "/reference/actions/guides/#createparallelaxes"
 }

@@ -25,6 +25,12 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/{{ si
 
 ## Complete program
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart, render } from "ggaction";
 
@@ -33,11 +39,7 @@ if (!response.ok) throw new Error(`Failed to load gapminder data: ${response.sta
 const gapminder = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 480,
-    margin: { top: 90, right: 150, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 760, height: 480 })
   .createData({ values: gapminder })
   .createErrorBand({
     x: { field: "year", fieldType: "temporal" },
@@ -66,9 +68,11 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The default layout makes room for the guides this chart draws.
+
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createErrorBand` | Immutable year × cluster interval rows, one area layer, and boundary layers | Six closed bands with explicit lower and upper paths |
 | `encodeColor` | Shared nominal cluster scale | One fill per cluster |
@@ -85,18 +89,29 @@ Place the interval definition on x and the independent position on y to create
 a horizontal band. Pass `boundaries: {}` to add lower and upper line paths, or
 provide shared stroke, width, dash, opacity, and curve options:
 
+This variant reuses the `gapminder` rows loaded above:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
 ```javascript
-program.createErrorBand({
-  x: { field: "value", extent: "ci" },
-  y: { field: "date", fieldType: "temporal" },
-  curve: "cardinal",
-  boundaries: {
-    stroke: "#25364d",
-    strokeWidth: 1.4,
-    strokeDash: [6, 3],
-    opacity: 0.8
-  }
-});
+const horizontal = chart()
+  .createCanvas({ width: 640, height: 420 })
+  .createData({ values: gapminder })
+  .createErrorBand({
+    x: { field: "life_expect", extent: "ci" },
+    y: { field: "year" },
+    curve: "cardinal",
+    boundaries: {
+      stroke: "#25364d",
+      strokeWidth: 1.4,
+      strokeDash: [6, 3],
+      opacity: 0.8
+    }
+  });
 ```
 
 ## Key action trace
@@ -116,6 +131,8 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/gapminder-error-band/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/gapminder-error-band/`.
 - Read the exact [error-band options](../api/error-bands.md).
 - Use [Data](../api/data.md) when interval rows are needed independently.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

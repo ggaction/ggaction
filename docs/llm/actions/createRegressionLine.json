@@ -169,6 +169,15 @@
     "createRegressionLine({ id, data, x, y, coordinate, xScale, yScale, target? })"
   ],
   "snippet": "program.createRegressionLine({ id: \"regression-line-1\", data: \"data-1\", x: \"x\", y: \"y\", coordinate: \"coordinate-1\", xScale: \"x-scale\", yScale: \"y-scale\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Regression line id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRegressionLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, x, y, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createregressionline"
 }

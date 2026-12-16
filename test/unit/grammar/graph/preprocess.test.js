@@ -3,8 +3,9 @@ import test from "node:test";
 import { prepareGraphMetricVectors } from "../../../../src/grammar/graph/preprocess.js";
 import { graphMetricPair } from "../../../../src/grammar/graph/metrics.js";
 import { directPopulationColumns } from "../../../oracles/graphMetrics.js";
+import { within } from "../../../support/numeric-assertions.js";
 const prepare = (vectors, options = {}) => prepareGraphMetricVectors(vectors, { metric: "euclidean", ...options });
-const close = (a, b) => assert.ok(Math.abs(a - b) <= 1e-12 * Math.max(1, Math.abs(b)), `${a} != ${b}`);
+const close = within(1e-12, { relative: true });
 
 test("standardization uses population statistics and maps constant columns to zero", () => {
   const rows = [[1, 8], [3, 8]], prepared = prepare(rows, { preprocess: "standardize" });

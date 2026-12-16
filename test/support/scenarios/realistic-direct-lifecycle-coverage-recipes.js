@@ -18,6 +18,7 @@ import {
 } from "./realistic-guide-scale-recipes.js";
 import { appendHierarchicalFacadeCoverage, appendHierarchicalPaletteRangeCoverage } from
   "./realistic-hierarchical-facade-matrix.js";
+import { cellCanvas } from "./facet-cell-canvas.js";
 
 const PROFILES = Object.freeze([Object.freeze({ id: "maximal" })]);
 const REQUIRED_REPETITIONS = 5;
@@ -985,6 +986,16 @@ function buildSelectionCoverage(factors) {
   return finish(vconcat({ id: "selectionPanels", programs: panels }), factors.dataset, "Selection, filtering, and highlight lifecycle coverage");
 }
 
+function pointPositionsForRemoval(program, target, channel) {
+  return ["theta", "radius"].includes(channel)
+    ? program
+        .encodeR({ target, field: "positiveY", scale: { id: `remove-r-${channel}` } })
+        .encodeTheta({ target, field: "angle", scale: { id: `remove-theta-${channel}` } })
+    : program
+        .encodeX({ target, field: "positiveX", scale: { id: `remove-base-x-${channel}` } })
+        .encodeY({ target, field: "positiveY", scale: { id: "y" } });
+}
+
 function baseEncodingForRemoval(program, target, channel) {
   if (channel === "color") return program.encodeColor({ target, field: "group" });
   if (channel === "stroke") return program.encodeStroke({ target, field: "group" });
@@ -1016,6 +1027,12 @@ function baseEncodingForRemoval(program, target, channel) {
     });
   }
   throw new Error(`Unknown removal channel ${channel}.`);
+}
+
+function ruleAxisForRemoval(program, target, channel, axis) {
+  return axis === "x"
+    ? program.encodeX({ target, field: "lower", fieldType: "quantitative", scale: { id: `remove-x-${channel}` } })
+    : program.encodeY({ target, field: "position", fieldType: "quantitative", scale: { id: "removalOrderY" } });
 }
 
 function buildRemovalCoverage(factors) {
@@ -1055,9 +1072,11 @@ function buildRemovalCoverage(factors) {
           target, field: "positiveY", scale: { id: "y" }
         });
     } else if (["x2", "y2"].includes(channel)) {
-      program = program.createRuleMark({ id: target, data: "removalMaterialRows" })
-        .encodeX({ target, field: "lower", fieldType: "quantitative", scale: { id: `remove-x-${channel}` } })
-        .encodeY({ target, field: "position", fieldType: "quantitative", scale: { id: "removalOrderY" } });
+      // A rule drawn between two positions needs its end, so the end is
+      // removed while the rule has only the axis it spans; the other axis and
+      // the end come back after the removal.
+      program = program.createRuleMark({ id: target, data: "removalMaterialRows" });
+      program = ruleAxisForRemoval(program, target, channel, channel === "x2" ? "x" : "y");
     } else if (["group", "strokeDash"].includes(channel)) {
       program = program.createLineMark({ id: target, data: "removalMaterialRows" })
         .encodeX({ target, field: "positiveX", scale: { id: `remove-x-${channel}` } })
@@ -1078,22 +1097,20 @@ function buildRemovalCoverage(factors) {
             .encodeY({ target, field: "category", fieldType: "nominal", scale: { id: "removalCategoryY", type: "band" } });
     } else {
       program = program.createPointMark({ id: target, data: "removalMaterialRows" });
-      if (["theta", "radius"].includes(channel)) {
-        program = program
-          .encodeR({ target, field: "positiveY", scale: { id: `remove-r-${channel}` } })
-          .encodeTheta({ target, field: "angle", scale: { id: `remove-theta-${channel}` } });
-      } else {
-        program = program
-          .encodeX({
-            target, field: "positiveX", scale: { id: `remove-base-x-${channel}` }
-          })
-          .encodeY({
-            target, field: "positiveY", scale: { id: "y" }
-          });
-      }
+    }
+    // A position a drawn point needs is refused removal (the point would draw
+    // nothing), so such a position is removed while the point still lacks its
+    // companion, the one state in which the removal leaves nothing undrawn.
+    // The point gets both positions back after the removal.
+    const ruleEnd = ["x2", "y2"].includes(channel);
+    const neededPosition = ["theta", "radius", "x", "y"].includes(channel);
+    if (!neededPosition && program.semanticSpec.layers.find(layer => layer.id === target)?.mark?.type === "point") {
+      program = pointPositionsForRemoval(program, target, channel);
     }
     program = baseEncodingForRemoval(program, target, channel)
       .removeEncoding({ target, channel });
+    if (neededPosition) program = pointPositionsForRemoval(program, target, channel);
+    if (ruleEnd) program = ruleAxisForRemoval(program, target, channel, channel === "x2" ? "y" : "x");
     // A lifecycle removal is followed by a source-backed replacement so the
     // final chart retains material geometry while the root trace still proves
     // the public removal transition for every channel.
@@ -1382,7 +1399,7 @@ function buildStatisticalCoverage(factors) {
       outliers: index % 2 === 0,
       box: { fill: "#fcd34d", opacity: 0.7, stroke: "#92400e", strokeWidth: 1.2 },
       median: { stroke: "#451a03", strokeWidth: 2 },
-      outlier: { shape: "diamond", radius: 3.5, opacity: 0.8 }
+      outlier: { shape: "diamond", radius: 3.5, opacity: 0.8, fill: "#7c2d12" }
     }).editBoxPlot({
       target: "boxOwner",
       data: "analysisRows",
@@ -1640,8 +1657,25 @@ function buildDerivedEncodingCoverage(factors) {
       yScale: scale(["linear", "pow", "sqrt", "symlog"][index % 4], `histogram-y-${index}`, index + 1)
     });
   }
+  // The drawn histogram restated in the orientation it already has.
+  program = program.encodeHistogram({ target: "histogramOwner", orientation: "vertical" });
 
   panels.set("histogramOwner", program);
+  // Horizontal bars bin the measure along y, on a logarithmic scale, and count
+  // along x. A drawn histogram is not turned by encodeHistogram, so this one is
+  // encoded horizontal from the start.
+  program = initial.createBarMark({ id: "histogramOwner-horizontal", data: "analysisRows" })
+    .encodeHistogram({
+      target: "histogramOwner-horizontal",
+      field: "positiveY",
+      orientation: "horizontal",
+      binBoundaries: boundaries,
+      stack: "zero",
+      coordinate: "main",
+      xScale: scale("linear", "histogram-horizontal-count", 1),
+      yScale: scale("log", "histogram-horizontal-value", 0)
+    });
+  panels.set("histogramOwner-horizontal", program);
   for (const [index, type] of quantitativeTypes.entries()) {
     const target = index === 0 ? "densityOwner" : `densityOwner-${type}`;
     program = initial.createAreaMark({
@@ -2096,6 +2130,13 @@ function buildMiscellaneousCoverage(factors) {
       target: "orderedBars", field: "positiveY", fieldType: "quantitative",
       aggregate: "sum", scale: { id: "ordered-values", type: "linear", zero: true }
     })
+    // Ordered by the median first; the mean ordering stated after it is the one drawn.
+    .orderCategories({
+      target: "orderedBars",
+      channel: "x",
+      by: { field: "positiveY", aggregate: "median" },
+      direction: "ascending"
+    })
     .orderCategories({
       target: "orderedBars",
       channel: "x",
@@ -2204,7 +2245,7 @@ function buildMiscellaneousCoverage(factors) {
       x: 0.76,
       y: 0.9,
       fontWeight: 700
-    });
+    }).editAnnotation({target:"directAnnotation",text:"Authentic source projection",x:0.75,y:0.9,dx:3,dy:-3});
 
   panels.push({ id: "bindingPoints", program });
   program = base
@@ -2375,7 +2416,7 @@ function facetCoverageLayout(rows) {
 function buildFacetCoverage(factors) {
   const { view, program: initial } = createBase(factors.dataset, "facet");
   const layout = facetCoverageLayout(view.rows);
-  const program = initial.editCanvas(layout.canvas).createPointMark({
+  const program = initial.editCanvas(cellCanvas(layout.canvas)).createPointMark({
     id: "facetPoints", data: "analysisRows", opacity: 0.7
   }).encodeX({
     target: "facetPoints", field: "positiveX", fieldType: "quantitative",
@@ -2704,7 +2745,7 @@ const MISCELLANEOUS_RECIPE = makeRecipe({
     "createTimeUnitData", "createIntervalData", "orderCategories",
     "createSummaryData", "createBinData", "createFoldData", "createComputedData",
     "createStackData", "bindMarkData", "removeMarkFilter", "createReferenceLine",
-    "createReferenceBand", "createMarkLabels", "createAnnotation", "createPiePlot",
+    "createReferenceBand", "createMarkLabels", "createAnnotation", "editAnnotation", "createPiePlot",
     "createRosePlot", "createRadialBarPlot", "createDensityPlot", "createHorizonPlot",
     "editViolinPlot", "applyTheme", "removeTheme", "fitCanvas",
     "encodeParallelCoordinates", "createGuides"

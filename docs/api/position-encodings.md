@@ -7,9 +7,10 @@ title: Position Encodings
 
 {% include chart-example.html id="scatterplot" lead=true %}
 
-Choose the position family from the semantic mark and field relationship. All
-position actions infer the current mark, use or create a compatible coordinate,
-resolve a channel scale, and explicitly materialize the affected graphics.
+Position encodings place marks by a field: along x and y, around a circle, or
+across parallel axes. Choose the family from the mark and the kind of field; each
+action finds the current mark, makes the coordinate and scale it needs, and
+redraws what moved.
 
 Line aggregation groups exact observed independent-axis values and series.
 Quantitative positions remain continuous and sorted numerically; they do not
@@ -33,7 +34,7 @@ custom guide styles are preserved.
 | Action | Supported marks | Field types | Important modes |
 | --- | --- | --- | --- |
 | `encodeX` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or bin |
-| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count |
+| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin |
 | `encodeX2` / `encodeY2` | area, ranged bar, rect, rule | area/ranged bar/rect/rule: matching primary | secondary field; rule, area, and rect also accept datum |
 | `encodeTheta` | point, line, arc | point/line: quantitative, temporal, ordinal, nominal; arc: quantitative, ordinal, nominal | arc maps direct quantitative values, category counts, or category-weighted sums to proportional sectors |
 | `encodeR` | point, line, arc | point/line/arc: quantitative | radial position; arc combines it with a categorical theta band |
@@ -75,8 +76,25 @@ areas, signed values, duplicate group/x rows, or missing positions.
 ## Shared inference
 
 - `target` defaults to the current compatible mark.
+- `field` is needed the first time a channel is encoded. After that, a call
+  that names neither `field` nor `datum` keeps the encoded one and changes only
+  what it states: `encodeY({ aggregate: "mean" })`, `encodeX({ fieldType:
+  "ordinal" })`, or `encodeY({ scale: { domain: [0, 100] } })`. `aggregate:
+  "count"` has no field and does not inherit one.
+- Encoding a channel again with a field of another kind changes the mark's own
+  scale to match, as if the chart had been built with that field: a text field
+  on a scatter plot's x gives a category axis. A scale that other marks also
+  read keeps its type; the call is rejected with reason `shared-scale` and the
+  message says to pass `scale: { id: "<new id>" }`. When marks sharing an axis
+  measure different things, the inferred axis title names each, joined by
+  ` / `.
 - `coordinate` uses the layer coordinate, then the documented `main`
   Cartesian or `polar` Polar default for the requested channel family.
+- `fieldType` defaults to the type the channel already has, then to the type of the field's values:
+  numbers are `"quantitative"`, text is `"nominal"`, and date text (`YYYY-MM-DD`, with or without a time) is
+  `"temporal"` on a line, area, point, rule, tick or text mark and `"nominal"` on a bar or rect, which stand on a band.
+  A field that mixes numbers with text stays quantitative, so the error names the row that does not fit.
+  A summarized or binned field (`aggregate`, `bin`) and an arc channel keep their own rule.
 - Scale IDs default to their channel names: `x`, `y`, `theta`, `radius`, `xOffset`, and `yOffset`.
 - Automatic continuous y ranges run bottom-to-top. Discrete y positions run
   top-to-bottom so horizontal categories follow domain order.
@@ -88,12 +106,12 @@ areas, signed values, duplicate group/x rows, or missing positions.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeTheta({ field: "angle" })
   .encodeR({ field: "distance" })
   .encodePointRadius({ value: 3 });
@@ -128,12 +146,12 @@ category and encode either annular area or radial length. This fragment assumes
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createArcMark({ innerRadius: 0.5 })
   .encodeTheta({ field: "category", fieldType: "nominal" })
   .encodeR({ field: "value", aggregate: "sum", mapping: "area" })
@@ -169,17 +187,19 @@ another aggregate Arc must be separated before this transition.
 
 Rule positions use the same `encodeX` and `encodeY` actions and accept exactly
 one of `field` or `datum`. Datum-only rules infer finite numbers as quantitative
-and other supported scalar values as nominal. Field rules, temporal data, and
-ambiguous values require an explicit `fieldType`:
+and other supported scalar values as nominal. A field rule reads its type from
+the field's values like any other mark. Temporal datum values, ambiguous
+values, a field whose values state no single type, and field `encodeX2`/`encodeY2`
+endpoints require an explicit `fieldType`:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createRuleMark()
   .encodeX({ datum: 15 })
   .encodeY({ datum: 20 })

@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "statistics",
   "summary": "Creates a Gradient plot owner that defers geometry and guides until compatible x/y roles are available.",
-  "signature": "createGradientPlot(options?: TargetedOptions<GradientPlotOptions>): ChartProgram;",
+  "signature": "createGradientPlot(options?: TargetedOptions<CreateGradientPlotOptions>): ChartProgram;",
   "intents": [
     "create gradient plot",
     "create",
@@ -40,6 +40,9 @@
     "encodeY"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark",
     "editGradientPlot"
   ],
   "supports": {
@@ -88,7 +91,7 @@
     {
       "name": "target",
       "required": false,
-      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+      "type": "string | undefined"
     },
     {
       "name": "data",
@@ -98,12 +101,12 @@
     {
       "name": "x",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "coordinate",
@@ -139,6 +142,31 @@
       "name": "guides",
       "required": false,
       "type": "false | GradientPlotGuideOptions | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     }
   ],
   "callPatterns": [
@@ -146,6 +174,15 @@
     "createGradientPlot({ id?, data? })"
   ],
   "snippet": "program.createGradientPlot({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\" (from encodeY): Point position encoding does not support aggregate.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGradientPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, data, x, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#creategradientplot"
 }

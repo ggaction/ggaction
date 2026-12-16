@@ -11,6 +11,8 @@ import { getMarkItems, inspectProgram } from "../../../src/inspection.js";
 import { resolveMarkItems, resolveMarkSourceItems } from "../../../src/materialization/selection/policies/index.js";
 import { resolveGraphPlot } from "../../../src/materialization/graph/plot.js";
 import { createGraph } from "../../../examples/graph-plots/program.js";
+import { hasAction } from "../../../src/core/programActions.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const nodes = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }, { id: "c", label: "Gamma" }];
 const edges = [{ id: "ab", from: "a", to: "b", weight: 2 }, { id: "parallel", from: "a", to: "b", weight: 3 }, { id: "loop", from: "a", to: "a", weight: 1 }];
@@ -32,9 +34,13 @@ test("graph plots retain distinct node, parallel-edge, loop and arrow identities
   assert.deepEqual(graphics(p).filter(item => item.type === "text").map(item => item.properties.text), ["Alpha", "Beta", "Gamma"]);
   assert.equal(getMarkItems(p).length, 6);
   assert.equal(exportAccessibleData(p).views[0].rows.length, 6);
+  const accessible = exportAccessibleData(p, { format: "items", target: "graphPlot" }).views[0].items;
+  assert.deepEqual(accessible.map(item => [item.key, item.role, item.fields]), items.map(item => [item.key, item.role, item.fields]));
+  assert.deepEqual(accessible.filter(item => item.role === "node").map(item => item.fields.degree), [4, 2, 0]);
+  assert.deepEqual(accessible.filter(item => item.role === "edge").map(item => item.fields.weight), [2, 3, 1]);
   assert.equal(renderToSVG(deserializeProgram(serializeProgram(p))), renderToSVG(p));
   assert.deepEqual(createTransitionScene(deserializeProgram(serializeProgram(p)), { format: "canvas" }), createTransitionScene(p, { format: "canvas" }));
-  assert.equal(typeof basicChart().createGraphPlot, "undefined");
+  assert.equal(hasAction(basicChart(), "createGraphPlot"), false);
   assert.deepEqual(p.trace.children.at(-1).children.map(node => node.op), ["editSemantic", "editSemantic", "editSemantic", "materializeGraphPlot"]);
 });
 
@@ -71,7 +77,7 @@ test("plot edits and Canvas reflow preserve the stored solver result", () => {
   const p = base(), layout = resource(p, "layout"), q = p.editCanvas({ width: 600 });
   assert.equal(resource(q, "layout"), layout);
   const before = graphics(p).find(item => item.type === "circle"), after = graphics(q).find(item => item.type === "circle");
-  assert.ok(Math.abs(after.properties.x - before.properties.x - 100) < 1e-10);
+  assertClose(after.properties.x - before.properties.x, 100, { tolerance: 1e-10 });
   const styled = p.editGraphPlot({ origin: [20, 30], clip: true, nodes: { overrides: [{ key: "a", fill: "orange" }] }, labels: false, edges: { arrows: false } });
   assert.equal(resource(styled, "layout"), layout); assert.equal(graphics(styled).length, 6);
   assert.deepEqual(styled.graphicSpec.objects.graphPlot.clip, { x: 0, y: 0, width: 400, height: 300 });
@@ -84,7 +90,7 @@ test("plot edits and Canvas reflow preserve the stored solver result", () => {
 test("scalar label and style failures preflight without mutating trace or state", () => {
   const p = base(), snapshot = serializeProgram(p), trace = p.trace;
   for (const run of [
-    () => p.editGraphPlot({}), () => p.editGraphPlot({ labels: { field: "missing" } }),
+    () => p.editGraphPlot({ labels: { field: "missing" } }),
     () => p.editGraphPlot({ labels: { offset: [0] } }), () => p.editGraphPlot({ nodes: { radius: -1 } }),
     () => p.editGraphPlot({ nodes: { overrides: [{ key: "missing" }] } }),
     () => p.editGraphPlot({ nodes: { overrides: [{ key: "a" }, { key: "a" }] } }),

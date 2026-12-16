@@ -4,6 +4,7 @@ import { chart, hconcat, vconcat } from '../../../../src/index.js';
 import { compositionPlotBounds, prepareCompositionSnapshots } from '../../../../src/materialization/composition.js';
 import { resolveConcreteGraphicBounds } from '../../../../src/grammar/schemas/graphicBounds.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
+import { within } from "../../../support/numeric-assertions.js";
 
 const rows = Array.from({ length: 18 }, (_, i) => ({ year: 2000 + i % 6, value: i + 1,
   other: i * 2 + 5, third: 20 - i, region: ['North', 'South', 'West'][i % 3] }));
@@ -13,7 +14,7 @@ const unit = (margin = 160) => chart().createCanvas({ plot: { width: 220, height
 const gap = (plot, frame, side) => side === 'right' ? frame.x - plot.x - plot.width
   : side === 'left' ? plot.x - frame.x - frame.width
   : side === 'top' ? plot.y - frame.y - frame.height : frame.y - plot.y - plot.height;
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
+const close = within(1e-6);
 
 for (const position of ['left', 'right', 'top', 'bottom']) {
   test(`shared ${position} legend offset is plot-relative, independent of spare child margins`, () => {
@@ -89,18 +90,26 @@ test('nested shared guide collection does not accumulate empty legend lanes', ()
 });
 
 test('explicit in-plot legend coordinates remain relative to the shared plot origin', () => {
+  // The neighbour leaves out its own colour legend: p's placed legend is the
+  // one the composition shares.
   const p = unit(240).editLegend({ at: { x: 20, y: 25 } })
-    .createAdjacentPlot({ id: 'q', source: 'p', position: 'bottom', share: { color: true }, plot: { action: 'createScatterPlot' } });
+    .createAdjacentPlot({ id: 'q', source: 'p', position: 'bottom', share: { color: true },
+      plot: { action: 'createScatterPlot', options: { guides: { legend: false } } } });
   const { legendFrames } = prepareCompositionSnapshots(p), legendFrame = legendFrames.get('composition-shared-color-legend'), plot = compositionPlotBounds(p);
   close(legendFrame.x - plot.x, 20);
   close(legendFrame.y - plot.y, 25);
 });
 
-test('explicit offsets reject an actual neighbouring axis collision without mutating the inputs', () => {
+test('an explicit offset that meets a neighbouring axis is the least distance, without mutating the inputs', () => {
   const a = unit(240).editLegend({ offset: 1 });
   const b = unit(240).editYAxis({ position: 'right' });
   const before = [serializeProgram(a), serializeProgram(b)];
-  assert.throws(() => hconcat({ programs: [{ id: 'a', program: a }, { id: 'b', program: b }],
-    share: { color: true }, align: 'plot' }), /Shared composition legend overlaps retained/);
+  const p = hconcat({ programs: [{ id: 'a', program: a }, { id: 'b', program: b }], share: { color: true }, align: 'plot' });
+  const { legendFrames, retainedBounds } = prepareCompositionSnapshots(p);
+  const frame = legendFrames.get('composition-shared-color-legend');
+  const legend = { left: frame.x, right: frame.x + frame.width, top: frame.y, bottom: frame.y + frame.height };
+  assert.ok(gap(compositionPlotBounds(p), frame, 'right') > 1, 'the legend moved out past the axis it would stand on');
+  assert.ok(retainedBounds.every(other => !(legend.left < other.right && legend.right > other.left &&
+    legend.top < other.bottom && legend.bottom > other.top)), 'and stands on nothing the views draw');
   assert.deepEqual([serializeProgram(a), serializeProgram(b)], before);
 });

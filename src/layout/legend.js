@@ -14,13 +14,16 @@ export function legendLabelLineHeight(fontSize) {
   return fontSize * 1.2;
 }
 
-export function resolveLegendGrid(config, width, count, symbolHeight, profile) {
-  const labels = config.domain.map(formatVisibleText);
-  const itemWidths = labels.map(
+function legendItemWidths(config, width, profile) {
+  return config.domain.map(formatVisibleText).map(
     label => width + config.labels.offset +
       measureLegendTextWidth(label, config.labels, profile)
   );
-  const columnCount = Math.min(config.columns ?? count, count);
+}
+
+// Where each item sits in a grid of `columnCount` columns, and how wide that is.
+function arrangeLegendGrid(config, itemWidths, columnCount) {
+  const count = itemWidths.length;
   const rowCount = Math.ceil(count / columnCount);
   const columnWidths = [];
   const cells = Array.from({ length: count }, (_, index) => {
@@ -33,9 +36,28 @@ export function resolveLegendGrid(config, width, count, symbolHeight, profile) {
     );
     return cell;
   });
-  const actualColumns = columnWidths.length;
   const gridWidth = columnWidths.reduce((sum, value) => sum + value, 0) +
-    config.itemGap * Math.max(0, actualColumns - 1);
+    config.itemGap * Math.max(0, columnWidths.length - 1);
+  return { cells, columnWidths, gridWidth, rowCount };
+}
+
+// A legend along the top or bottom edge is one row while that row fits. A row
+// wider than `limit` wraps into the most columns that do fit, so the legend
+// grows down its edge instead of past the Canvas. An authored `columns` is
+// kept as written and never reaches here.
+export function fittingLegendColumns(config, width, limit, profile) {
+  const itemWidths = legendItemWidths(config, width, profile);
+  for (let columns = itemWidths.length; columns > 1; columns -= 1) {
+    if (arrangeLegendGrid(config, itemWidths, columns).gridWidth <= limit) return columns;
+  }
+  return 1;
+}
+
+export function resolveLegendGrid(config, width, count, symbolHeight, profile) {
+  const labels = config.domain.map(formatVisibleText);
+  const itemWidths = legendItemWidths(config, width, profile);
+  const columnCount = Math.min(config.columns ?? count, count);
+  const { cells, columnWidths, gridWidth, rowCount } = arrangeLegendGrid(config, itemWidths, columnCount);
   const rowHeight = Math.max(
     config.labels.fontSize,
     symbolHeight, ...labels.map(label => resolveLegendTitleText(label, config.labels, profile).height)

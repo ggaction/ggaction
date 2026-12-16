@@ -26,7 +26,7 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editDerivedData"
@@ -48,7 +48,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -62,13 +62,14 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "partitionBy",
@@ -92,9 +93,18 @@
     }
   ],
   "callPatterns": [
-    "editWindowData({ target, dependents?, partitionBy?, sortBy?, operations?, temporalUnit? })"
+    "editWindowData({ target?, dependents?, partitionBy?, sortBy?, operations?, temporalUnit? })"
   ],
   "snippet": "program.editWindowData({ target: \"windowed\", operations: [{ op: \"rowNumber\", as: \"rowNumber\" }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editWindowData requires target.",
+      "fix": "Call details.use (createWindowData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editWindowData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, partitionBy, sortBy, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editwindowdata"
 }

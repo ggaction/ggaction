@@ -59,8 +59,10 @@ export async function testMcpConsumer(directory) {
     installedCards.get("editLegendBlock")?.signature !==
       "editLegendBlock(options: TargetedOptions<EditLegendBlockOptions>): ChartProgram;" ||
     installedCards.get("editLegendBlock")?.supports.entryPoints.join(",") !== "default" ||
+    // `target` is optional in the declaration: the one legend block is found
+    // when the chart has one, so the card says the current unique one or an error.
     installedCards.get("editLegendBlock")?.inference.find(entry =>
-      entry.input === "target")?.strategy !== "explicit" ||
+      entry.input === "target")?.strategy !== "explicit-current-unique-or-error" ||
     installedCards.get("editLegendBlock")?.callPatterns.some(pattern =>
       pattern.includes("symbol")) !== true
   ) {
@@ -271,7 +273,8 @@ export async function testMcpConsumer(directory) {
     }
     const resources = await client.listResources();
     if (
-      resources.resources.length !== 9 ||
+      // The same bounded list test/contracts/compact-mcp.test.js pins; no docs page.
+      resources.resources.length !== 11 ||
       resources.resources.some(resource => resource.uri.startsWith("ggaction://docs/"))
     ) {
       throw new Error("Installed MCP resource discovery is not bounded.");

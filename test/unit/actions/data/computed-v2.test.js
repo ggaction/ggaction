@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { normalizeComputedTransform, validateComputedTransform } from "../../../../src/grammar/computed.js";
 import { inspectExpressionV2 } from "../../../../src/grammar/expressionAst.js";
 import { resolveComputedEnvironment } from "../../../../src/materialization/expressionInputs.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const literal = value => ({ type: "literal", value });
 const field = name => ({ type: "field", name });
@@ -65,14 +66,14 @@ test("computed v2 distinguishes literal dotted names and optional nested field p
 
 test("computed v2 preflights inactive references and typed fields on empty data", () => {
   const source = chart().createData({ id: "source", values: [], schema: { fields: [{ name: "x", storageType: "string" }] } });
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   assert.throws(() => source.createComputedData({ id: "collision", as: "x", expression: expression(literal(1)) }), /already exists/);
   for (const root of [
     { type: "if", condition: literal(true), then: literal(1), else: field("missing") },
     { type: "if", condition: literal(true), then: literal(1), else: parameter("missing") },
     binary("add", field("x"), literal(1))
   ]) assert.throws(() => source.createComputedData({ id: "bad", as: "value", expression: expression(root) }));
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
   const valid = source.createComputedData({ id: "empty", as: "value", expression: expression(literal(false)) });
   assert.deepEqual(valid.semanticSpec.datasets.at(-1).values, []);
   assert.equal(valid.materializationConfigs.calculations.datasets.empty.evaluatedRows, 0);

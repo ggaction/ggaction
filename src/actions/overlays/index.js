@@ -11,11 +11,13 @@ import { editMarkGraphic } from "../marks/shared.js";
 import { rematerializeHighlightBaseline } from "../marks/lifecycle.js";
 import { detachOverlay } from "./snapshot.js";
 import { validateOptionObject } from "../../core/validation.js";
+import { nothingStated } from "../../core/diagnostics.js";
 import { requestedStrokeDetails, STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { resolveDirectionValues } from "../../grammar/direction.js";
 import { resolveConditionalValues } from "../../materialization/conditionalValues.js";
 import { resolveMarkSourceItems } from "../../materialization/selection/policies/index.js";
 import { getLayerScaleIds } from "../../materialization/marks/index.js";
+import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
 
 function positionBindings(program, id, source) {
   let next = program.editSemantic({ property: `layer[${id}].data`, value: source.data });
@@ -143,7 +145,7 @@ const createOverlay = /* @__PURE__ */ closedAction({
   const binding = normalizeOverlayBinding({ source: source.id, basis: args.basis ?? "visibleItems", mode: "follow",
     series: args.series ?? "source", missing: args.missing ?? "break",
     inheritColor: args[type]?.[type === "line" ? "stroke" : "fill"] === undefined,
-    ...(args.orderBy === undefined ? type === "point" && source.mark.type === "point" ? { orderBy: "x" } : {} : { orderBy: args.orderBy }) });
+    ...(args.orderBy === undefined ? {} : { orderBy: args.orderBy }) });
   resolveOverlayGeometry(this, binding);
   const id = resolveFacadeId(this, args.id, { defaultId: "overlay", operation: "createOverlay" });
   let next = this[type === "line" ? "createLineMark" : "createPointMark"]({
@@ -156,22 +158,55 @@ const createOverlay = /* @__PURE__ */ closedAction({
 });
 
 const editOverlay = /* @__PURE__ */ closedAction({
-  op: "editOverlay", description: "Edit the source, series, ordering, or gaps of a linked overlay."
-}, ["target", "source", "series", "missing", "orderBy", "follow"], function (args = {}) {
+  op: "editOverlay", description: "Edit the source, series, ordering, gaps, or mark type of a linked overlay."
+}, ["target", "source", "series", "missing", "orderBy", "follow", "type", "line", "point"], function (args = {}) {
   const layer = resolveEligibleLayer(this, { target: args.target,
     predicate: layer => Boolean(layer.derivedBindings?.overlay), label: "overlay" });
-  if (!Object.keys(args).some(key => key !== "target")) throw new Error("editOverlay requires an edit.");
+  if (!Object.keys(args).some(key => key !== "target")) throw nothingStated(new Error("editOverlay requires an edit."));
   if (args.follow !== undefined && typeof args.follow !== "boolean") throw new TypeError("Overlay follow must be boolean.");
   if (args.follow === false) {
     if (Object.keys(args).some(key => !["target", "follow"].includes(key))) throw new Error("Detach cannot be combined with source edits.");
     return detachOverlay(this, layer);
   }
-  const { target, follow, ...patch } = args;
+  const { target, follow, type: requestedType, line, point, ...patch } = args;
+  const current = layer.mark.type === "point" ? "point" : "line";
+  const type = requestedType ?? current;
+  if (!["line", "point"].includes(type)) throw new Error("Overlay type must be line or point.");
+  const appearance = type === "line" ? line : point;
+  if ((type === "line" ? point : line) !== undefined) {
+    throw new Error(`Overlay appearance must match its type. Pass \`${type}\` options for type "${type}", or state the other type.`);
+  }
+  if (appearance !== undefined) validateOptionObject(appearance, ["clip", "opacity", "stroke", "strokeWidth", ...STROKE_STYLE_PROPERTIES,
+    ...(type === "line" ? ["curve", "tension", "closed"] : ["shape", "fill"])], `editOverlay ${type}`);
   const binding = normalizeOverlayBinding({ ...layer.derivedBindings.overlay, ...patch });
   if (binding.source === layer.id) throw new Error("An overlay cannot follow itself.");
   resolveOverlayGeometry(this, binding);
-  return this.editSemantic({ property: `layer[${layer.id}].derivedBindings.overlay`, value: binding })
-    .rematerializeOverlay({ id: layer.id });
+  if (type === current && appearance === undefined) {
+    return this.editSemantic({ property: `layer[${layer.id}].derivedBindings.overlay`, value: binding })
+      .rematerializeOverlay({ id: layer.id });
+  }
+  // Another mark type, or new appearance: the overlay is taken down with what
+  // was authored on it and put up again, as an overlay is when its source is
+  // replaced. Paint stated in this request wins over the carried paint.
+  const detached = detachOwnerIntent(this, layer.id);
+  const { source, basis, series, missing, orderBy } = binding;
+  // An overlay's own color is the stroke of a line and the fill of points: a
+  // stated color moves to the key the new type reads it from. A line's width
+  // and a point's outline mean different things and stay behind.
+  const look = { ...(appearance ?? {}) };
+  const revised = Object.keys(look);
+  if (type !== current) {
+    const was = this.markConfigs[layer.id] ?? {};
+    const [from, to] = current === "line" ? ["stroke", "fill"] : ["fill", "stroke"];
+    if (was[from] !== undefined && !Object.hasOwn(look, to)) look[to] = was[from];
+    revised.push("stroke", "strokeWidth", "fill");
+  }
+  const next = detached.program.removeMark({ target: layer.id }).createOverlay({
+    id: layer.id, source, type, basis, series, missing,
+    ...(orderBy === undefined ? {} : { orderBy }),
+    ...(Object.keys(look).length === 0 ? {} : { [type]: look })
+  });
+  return reattachOwnerIntent(next, detached.intent, "editOverlay", { revised: [...new Set(revised)] });
 });
 
 export function registerOverlayActions(ProgramClass) {

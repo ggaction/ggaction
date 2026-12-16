@@ -7,9 +7,10 @@ import {fileURLToPath} from "node:url";
 import {chromium} from "playwright";
 import {startStaticServer} from "../support/static-server.js";
 import {openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence} from "../support/browser.js";
+import { repositoryOutputPath } from "../support/test-output.js";
+import { assertClose } from "../support/numeric-assertions.js";
 const root=fileURLToPath(new URL("../../",import.meta.url));
-test("Browser Canvas and SVG use the same top-title alignment without viewing pixels",async()=>{
-  await mkdir(path.join(root,".artifacts"),{recursive:true});const directory=await mkdtemp(path.join(root,".artifacts/legend-align-"));let server,browser;
+test("Browser Canvas and SVG use the same top-title alignment without viewing pixels",async()=>{const directory=repositoryOutputPath("legend-align");let server,browser;
   try{
     await writeFile(path.join(directory,"index.html"),'<!doctype html><canvas aria-label="Aligned legend title"></canvas><div id="svg"></div><p id="status">Ready</p>');
     server=await startStaticServer(root, { dependencies: "repository" });browser=await chromium.launch({headless:true});
@@ -26,7 +27,7 @@ test("Browser Canvas and SVG use the same top-title alignment without viewing pi
         records.push({align,anchor:node.getAttribute('text-anchor'),painted,ink:{left:corners[0].x,right:corners[1].x},concrete:p.graphicSpec.objects.colorLegendTitle.properties});
       }return records;
     });
-    for(const r of records){assert.equal(r.anchor,{left:'start',center:'middle',right:'end'}[r.align]);assert.equal(r.painted.textAlign,r.align);assert.ok(Math.abs(r.painted.x-r.concrete.x)<1e-4);assert.ok(r.ink.left>=0&&r.ink.right<=700);}
+    for(const r of records){assert.equal(r.anchor,{left:'start',center:'middle',right:'end'}[r.align]);assert.equal(r.painted.textAlign,r.align);assertClose(r.painted.x, r.concrete.x, { tolerance: 1e-4 });assert.ok(r.ink.left>=0&&r.ink.right<=700);}
     assertNoBrowserErrors(opened.errors,'legend title alignment');await opened.page.close();
   } catch (error) { await saveBrowserEvidence(browser, error); throw error; }finally{await closeBrowserWithEvidence(browser);await server?.close();await rm(directory,{recursive:true,force:true});}
 });

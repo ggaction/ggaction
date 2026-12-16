@@ -5,6 +5,8 @@ title: Attached Mark Labels
 
 # Attached Mark Labels
 
+Write a label beside each bar, point, line end, or sector, from a field or a fixed text.
+
 {% include chart-example.html id="edit-selected-labels" lead=true %}
 
 [Family overview](./text.md) · [Exact action lookup](./../../reference/actions.md)
@@ -15,7 +17,7 @@ Create final-item labels in one call, then use the lower text actions to refine 
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `target: "piePlot-labels"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "piePlot-labels"`.
 
 <!-- snippet-context:end -->
 
@@ -36,13 +38,32 @@ Use `source` to choose explicitly. The default ID is `<source>-labels`; addition
 label layers on the same source require explicit IDs. Each label uses the source's
 final visual item, so aggregated marks do not get duplicate labels for input rows.
 
-Omitting `field`, `value`, and `content` selects `content: "value"` for a supported
-Bar or Arc. Use `content: "category"` or `"share"` for other semantic content, `field`
-for raw/common fields, or `value` for a constant. These choices are exclusive.
-Point, Line, Rule, and Rect labels require a field or constant. A Line source
-creates one label at the final coordinate of each series and reads explicit fields
-from that final ordered row. Format defaults to
-`"auto"`; shares need an explicit percent format to display percentages.
+`createMarkLabels()` with no `field`, `value`, or `content` works on every plot.
+The label shows what the mark is there to show:
+
+| Source | Default label |
+| --- | --- |
+| Bar, Arc | `content: "value"`, the drawn quantity |
+| Line, Trail, Area with a series | the series name, at the end of each series |
+| Line, Trail, Area without a series | the plotted quantity where the path ends |
+| Point, Rule, Tick | the plotted quantity (`y`, else `x`) |
+| Rect (heatmap cell) | the quantity the cell is shaded by |
+
+A plot that draws a range around a centre line (box, gradient, raincloud) is labelled
+at that line, so the labels read the medians. A plot whose other marks sit beside its
+owner (a regression line over points) is labelled at the owner. Name `source` to label
+another member of the plot instead.
+
+Use `content: "category"` or `"share"` for other semantic content, `field` for a field
+of the source, or `value` for a constant. These choices are exclusive. A path source
+creates one label at the final coordinate of each series. A field the path summarizes
+(`y: { field, aggregate }`) reads the summary at that end; any other field reads the
+final ordered row. An Area label sits at the measured edge of an overlaid band and in
+the middle of a stacked or ranged one.
+
+Format defaults to `"auto"`: a number prints as written when that is short and
+otherwise keeps four significant digits (`24.33`, not `24.333333333333332`). Shares
+need an explicit percent format to display percentages.
 
 Text is centered horizontally and vertically at the existing source anchor. Use
 `baseline: "bottom", dy: -4` to place labels above an endpoint, or other ordinary
@@ -63,7 +84,7 @@ selection ID with `selection`:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `source: "bars"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "bars"`.
 
 <!-- snippet-context:end -->
 
@@ -105,7 +126,7 @@ Replace the complete membership request for an existing attached label layer:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `labeled`. Resource selectors used here: `target: "piePlot-labels"`; `selection: "focus"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `labeled` from that setup. It refers to `target: "piePlot-labels"`; `selection: "focus"`.
 
 <!-- snippet-context:end -->
 
@@ -137,7 +158,7 @@ Attach the label position to the meaning of the source geometry:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `labeled`. Resource selectors used here: `target: "piePlot-labels"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `labeled` from that setup. It refers to `target: "piePlot-labels"`.
 
 <!-- snippet-context:end -->
 
@@ -186,7 +207,7 @@ Use exactly one explicit selector:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `labeled`. Resource selectors used here: `target: "piePlot-labels"`; `source: "piePlot"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `labeled` from that setup. It refers to `target: "piePlot-labels"`; `source: "piePlot"`.
 
 <!-- snippet-context:end -->
 
@@ -206,3 +227,39 @@ and label-target selection/highlight state. Source-target interaction remains. I
 another retained resource refers to a requested label, the complete operation fails
 before any label is removed. Later source encoding/style, scale, Canvas, and theme
 edits do not recreate removed labels.
+
+## Geographic sources
+
+In Full, `createMarkLabels` and `createTextMark({ source })` accept geographic
+shape, point, line and graticule marks. Pass an explicit `field` or `value`. One
+label follows each currently visible feature's projected centroid, even when
+the feature has several concrete parts. Null geometry and clipped centroids
+have no visible label. Graticules expose `axis` and numeric `value` fields.
+
+Use the existing `select` or named `selection` options to choose source items.
+Geometry, joined table values, detail level and projection edits update the
+labels while preserving original feature keys and actual joined rows. A coarser
+LOD label retains aliases for the original keys; its hit target remains the
+current visible label. Native styles, prepared fonts, dx/dy and collision layout
+work as usual. Center is the supported semantic placement anchor. Other
+boundary anchors and generic Cartesian Text clipping do not apply. For color,
+use constant fill or `inheritColor` from the source, as with other attached labels.
+
+The [geographic tutorial](../../tutorials/geographic-marks.md#label-feature-fields-and-graticules)
+uses the shared executable feature and graticule examples. A fixed geographic
+annotation continues to identify one explicit position or original feature.
+
+The standalone geographic example uses the same action for feature names and
+generated longitude values:
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Copy the linked geographic-marks example program and fixture into a geographic-marks folder beside this module.
+
+<!-- snippet-context:end -->
+
+```js
+import { createGeographicMarks } from "./geographic-marks/program.js";
+const featureLabels = createGeographicMarks("labels");
+const gridLabels = createGeographicMarks("grid-labels");
+```

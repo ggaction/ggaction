@@ -62,7 +62,8 @@ test("all inferred rules recompute subsets, including empty results, under their
 test("replace, compose, explicit induced switch and removal reevaluate the original graph recipe", () => {
   const p = base(), q = p.filterMarks({ ...keep, recompute: true });
   assert.equal(q.filterMarks(keep).graphicSpec, q.graphicSpec);
-  assert.throws(() => q.filterMarks({ field: "key", op: "eq", value: "c" }), /mode/);
+  // A filter said again on the same field replaces the earlier one without a mode.
+  assert.deepEqual(keys(q.filterMarks({ field: "key", op: "eq", value: "c" })), ["c"]);
   const replaced = q.filterMarks({ field: "key", op: "eq", value: "b", mode: "replace" });
   assert.deepEqual(keys(replaced), ["b"]);
   assert.equal(replaced.semanticSpec.datasets.length, 2);
@@ -123,7 +124,10 @@ test("candidate MST projects valid original endpoints and refreshes candidate re
 
 test("invalid policy, binding changes and unsupported targets reject atomically", () => {
   const p = base({ rule: "knn", features: ["x"], metric: "euclidean", options: { k: 2 } }), before = serializeProgram(p);
-  assert.throws(() => p.filterMarks({ field: "x", op: "eq", value: 0, recompute: true }));
+  // A node attribute is selected by its plain name as by `attribute:<name>`.
+  const byName = p.filterMarks({ field: "x", op: "eq", value: 0, recompute: true });
+  assert.deepEqual(keys(byName), keys(p.filterMarks({ field: "attribute:x", op: "eq", value: 0, recompute: true })));
+  assert.deepEqual(keys(byName), ["a"]);
   assert.throws(() => p.filterMarks({ field: "key", op: "oneOf", values: ["a", "b"], recompute: true }), /k/);
   for (const recompute of [null, 1, "true", undefined]) assert.throws(() => p.filterMarks({ ...keep, recompute }), /boolean/);
   assert.equal(serializeProgram(p), before);

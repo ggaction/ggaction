@@ -21,12 +21,11 @@ Use the [Getting Started browser module](../getting-started.md), the full packag
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function authoringStages() {
   const base = chart()
-    .createCanvas({ width: 400, height: 300, margin: 65 })
+    .createCanvas({ width: 400, height: 300 })
     .createData({ id: "observations", values: [
       { x: 1, y: 3 }, { x: 2, y: 5 }, { x: 3, y: 4 }
     ] });
@@ -66,7 +65,7 @@ own values. Neither revision repeats the dataset or positional decisions.
 Appending an edit preserves when a design decision changed. Authoring the same
 final style in the initial constructor can produce the same graphics, but its
 trace records an initial choice instead of a later revision. Repeated edits of
-this point-opacity property use the latest value; other owners, including theme
+this point-opacity property use the latest value; other sources, including theme
 and field encodings, keep their documented compatibility and precedence rules.
 
 `composed` is a separate construction alternative: `createPointMark`, `encodeX`,
@@ -109,12 +108,12 @@ createScatterPlot
 └─ encodeY
 ```
 
-Nested style, scale, and materialization calls are omitted here for readability.
+Nested style, scale, and drawing calls are omitted here for readability.
 Inspect `authoringStages().highLevel.trace` for the retained tree. In `styled`,
 that whole top-level `createScatterPlot` call remains before the new refinement
 calls. Renderers draw the resulting `graphicSpec`; they do not execute the trace.
 
-The [extension primitives](../extension/action-authoring.md) express semantic
+The [extension primitives](../extension/action-authoring.md) express chart-meaning
 and concrete graphical transitions. Changing a primitive graphic directly does
 not revise the domain intent, so later rematerialization may rebuild it.
 Ordinary revisions should use the domain action that owns the decision and its
@@ -131,8 +130,8 @@ An action may have several tags, and a call may skip tags when it delegates.
 | --- | --- | --- |
 | H0 | Complete charts and repeated/composed chart structure | `createScatterPlot`, `createHistogram`, `facet` |
 | H1 | Statistical or composite tasks | `createSummaryData`, `createECDFData`, `createMarkLabels` |
-| H2 | Marks, encodings, scales, coordinates, bindings | `createPointMark`, `encodeX`, `editScale`, `bindMarkData` |
-| H3 | Presentation and guide components | `editPointMark`, `createAxes`, `editXAxisTicks`, `applyTheme` |
+| H2 | Creating data, marks, encodings, scales, coordinates, bindings | `createData`, `createPointMark`, `encodeX`, `createScale`, `bindMarkData` |
+| H3 | Canvas, presentation, guides, and every change to an existing part (edit, revision, removal) | `createCanvas`, `createAxes`, `editPointMark`, `editScale`, `editPlot`, `reviseData` |
 | H4 | Extension primitives | `editSemantic`, `createGraphics`, `editGraphics` |
 
 Role tags, API layers, and packages answer different questions. API layers label
@@ -147,3 +146,5 @@ composition.
 [Action design principles](../extension/action-authoring.md#design-an-authoring-action) ·
 [Authoring conventions](../concepts/authoring-conventions.md) ·
 [Action traces](../concepts/actions-and-trace.md) · [Choose a chart](../api/chart-picker.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

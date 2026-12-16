@@ -92,6 +92,15 @@
     "createComputedData({ id, as, expression, source?, target? })"
   ],
   "snippet": "program.createComputedData({ id: \"ratios\", as: \"ratio\", expression: { op: \"divide\", left: { field: \"part\" }, right: { field: \"whole\" } } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Computed dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createComputedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, as, expression)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createcomputeddata"
 }

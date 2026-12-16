@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { assertChartProgramsEquivalent } from "../../../support/chart-equivalence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = ["A", "B"].flatMap((group, g) => [1, 2].flatMap(x =>
   [0, 1].map(delta => ({ group, x, y: 2 + g * 5 + x + delta, weight: g + 1 }))));
@@ -48,8 +49,10 @@ test("Point scalar opacity cannot invalidate its field legend or highlight basel
     .createLegend({ channels: ["opacity"] })
     .highlightMarks({ select: { field: "group", op: "eq", value: "B" }, opacity: .9 });
   const before = JSON.stringify(program);
-  assert.throws(() => program.editPointMark({ opacity: .4 }), /conflicts with a field encoding/);
-  assert.equal(JSON.stringify(program), before);
+  const edited = program.editPointMark({ opacity: .4 });
+  assert.equal(edited.semanticSpec.layers[0].encoding.opacity, undefined);
+  assert.equal(edited.guideConfigs.legend?.opacity, undefined);
+  assertStateUnchanged(program, before);
   const constant = program.encodeOpacity({ value: .4 });
   assert.equal(constant.guideConfigs.legend?.opacity, undefined);
   assert.deepEqual(constant.graphicSpec.objects.scatterPlot.items.map(item => item.properties.opacity),
@@ -60,9 +63,11 @@ test("Point scalar opacity cannot invalidate its field legend or highlight basel
 
 test("ErrorBand fill replacement is explicit in both directions and reset restores field eligibility", () => {
   const colored = coloredBand();
-  const before = JSON.stringify(colored);
-  assert.throws(() => colored.editErrorBand({ fill: "black", statistics: { extent: "ci" } }), /color encoding/);
-  assert.equal(JSON.stringify(colored), before);
+  const before = stateSnapshot(colored);
+  const replaced = colored.editErrorBand({ fill: "black" });
+  assert.deepEqual(fills(replaced), ["black", "black"]);
+  assert.equal(replaced.guideConfigs.legend?.color, undefined);
+  assertStateUnchanged(colored, before);
   const constant = colored.removeEncoding({ channel: "color" }).editErrorBand({ fill: "black" });
   assert.deepEqual(fills(constant), ["black", "black"]);
   assert.equal(constant.guideConfigs.legend?.color, undefined);

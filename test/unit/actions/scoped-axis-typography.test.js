@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../src/index.js";
 import { chart as basicChart } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const theme = { base: "light", tokens: { axisLabel: "red", axisTitle: "blue",
   axisLabelFontFamily: "serif", axisTitleFontFamily: "monospace",
@@ -12,7 +13,7 @@ const rows = [{ x: 1, y: 2, group: "A" }, { x: 2, y: 3, group: "B" }];
 const base = (factory = chart) => factory().createCanvas({ width: 900, height: 600, margin: 160 }).createData({ values: rows });
 const complete = p => {
   const plot = p.createScatterPlot({ x: "x", y: "y", color: "group" });
-  return typeof plot.createTitle === "function" ? plot.createTitle({ text: "Chart" }) : plot;
+  return hasAction(plot, "createTitle") ? plot.createTitle({ text: "Chart" }) : plot;
 };
 const text = (p, id) => p.graphicSpec.objects[id].properties ?? p.graphicSpec.objects[id].items[0].properties;
 
@@ -86,7 +87,7 @@ test("scoped typography validates font tokens atomically", () => {
 
 test("initial scoped fonts participate in fixed-margin layout validation", () => {
   for (const factory of [chart, basicChart]) {
-    const source = factory().createCanvas({ width: 300, height: 200, margin: 24 })
+    const source = factory().createCanvas({ layout: "strict", width: 300, height: 200, margin: 24 })
       .createData({ values: rows });
     const plot = (p, labels) => p.createScatterPlot({ x: "x", y: "y", guides: {
       axes: { x: { title: false, ticksAndLabels: { labels } }, y: false },

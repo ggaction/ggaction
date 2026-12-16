@@ -1,3 +1,4 @@
+import { stepRequired } from "../core/diagnostics.js";
 import { normalizeMarkVisibility } from "../grammar/markVisibility.js";
 import { conditionalLegendLayer } from "./legendEncodings.js";
 import { findMarkVisibilityDataset, requireDataset } from "../selectors/datasets.js";
@@ -7,7 +8,7 @@ export function validateVisibilityBinding(layer, input) {
   for (const channel of visibility.channels) {
     const encoding = resolved.encoding?.[channel];
     if (encoding?.field !== visibility.field || !["nominal", "ordinal"].includes(encoding.fieldType) || !encoding.scale) {
-      throw new Error("Remove mark visibility before changing its categorical encoding binding.");
+      throw stepRequired("Remove mark visibility before changing its categorical encoding binding: removeMarkVisibility.", { use: "removeMarkVisibility" });
     }
   }
   return visibility;

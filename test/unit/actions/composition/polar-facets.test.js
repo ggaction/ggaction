@@ -1,3 +1,4 @@
+import { assertStateUnchanged } from "../../../support/program-state.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -42,7 +43,7 @@ test("facets Polar points with shared or independent theta/r domains", () => {
     child.resolvedScales.radius.domain), [[1, 2], [10, 20]]);
   assert.deepEqual(Object.values(shared.children).map(child =>
     child.graphicSpec.objects.points.items.length), [2, 2]);
-  assert.equal(JSON.stringify(base), before);
+  assertStateUnchanged(base, before);
 });
 
 test("facets Polar points on a grid and rejects outer Polar axes atomically", () => {

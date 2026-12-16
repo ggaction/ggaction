@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";import test from "node:test";
 import {bendPartitionPoint} from "../../../src/grammar/hierarchy/partitionBend.js";
 import {bendReference} from "../../oracles/partition-mapping.js";
-const options={width:2*Math.PI,height:1,innerRadius:0,outerRadius:1,sweep:2*Math.PI},close=(a,b,tolerance=1e-11)=>assert.ok(Math.abs(a-b)<tolerance,`${a} != ${b}`);
+import { assertClose } from "../../support/numeric-assertions.js";
+const options={width:2*Math.PI,height:1,innerRadius:0,outerRadius:1,sweep:2*Math.PI},close=(a,b,tolerance=1e-11)=>assertClose(a, b, { tolerance: tolerance, message: `${a} != ${b}` });
 test("anchors canonical bend center and exact endpoint branches",()=>{
  for(const bend of[0,Number.MIN_VALUE,1e-16,1e-8,.25,.5,.9,1])assert.deepEqual(bendPartitionPoint({u:.5,v:.5,bend},options),{x:0,y:.5});
  assert.deepEqual(bendPartitionPoint({u:.75,v:1,bend:0},options),{x:Math.PI/2,y:1});const end=bendPartitionPoint({u:.75,v:1,bend:1},options);close(end.x,1);close(end.y,0);

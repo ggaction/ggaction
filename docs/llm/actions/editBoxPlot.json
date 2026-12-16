@@ -23,7 +23,8 @@
     "owns": [],
     "idOptions": [
       "target",
-      "data"
+      "data",
+      "coordinate"
     ]
   },
   "authoringRoles": [
@@ -31,10 +32,9 @@
     "H3"
   ],
   "wraps": [
-    "editSemantic",
-    "encodeStroke",
-    "encodeStrokeWidth",
-    "editErrorBar"
+    "removeMark",
+    "removeScale",
+    "createBoxPlot"
   ],
   "editableVia": [
     "editBoxPlot"
@@ -62,6 +62,10 @@
     {
       "input": "median",
       "strategy": "documented-auto"
+    },
+    {
+      "input": "coordinate",
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -73,6 +77,11 @@
     "allowsEmpty": false
   },
   "options": [
+    {
+      "name": "color",
+      "required": false,
+      "type": "string | false | { field: string; fieldType?: \"nominal\" | \"ordinal\" | undefined; scale?: NonPointCategoricalColorScaleOptions | undefined; palette?: Palette | undefined; } | { ...; } | undefined"
+    },
     {
       "name": "summary",
       "required": false,
@@ -91,12 +100,12 @@
     {
       "name": "x",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "whisker",
@@ -126,13 +135,28 @@
     {
       "name": "outlier",
       "required": false,
-      "type": "(StrokeStyleDetails & { shape?: PointShape | undefined; radius?: number | undefined; opacity?: number | undefined; }) | undefined"
+      "type": "(StrokeStyleDetails & { fill?: string | undefined; shape?: PointShape | undefined; radius?: number | undefined; opacity?: number | undefined; }) | undefined"
+    },
+    {
+      "name": "coordinate",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "guides",
+      "required": false,
+      "type": "false | BoxPlotGuideOptions | undefined"
     }
   ],
   "callPatterns": [
-    "editBoxPlot({ target?, data?, summary?, x?, y?, whisker?, width?, outliers? })"
+    "editBoxPlot({ target?, data?, coordinate?, color?, summary?, x?, y?, whisker? })"
   ],
   "snippet": "program.editBoxPlot({ data: \"data-1\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": No box-plot owner is available.",
+      "fix": "Call details.use (createBoxPlot)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editboxplot"
 }

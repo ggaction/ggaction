@@ -378,8 +378,10 @@
         guideComparisons.push([program.graphicSpec,
           guideSource.createLegend(options).createTitle(guideTitle).graphicSpec]);
         const overlap = { position: "top", text: "AXIS", offset: 40, fontSize: 24 };
-        for (const attempt of [() => program.createXAxisTitle(overlap),
-          () => guideSource.createXAxisTitle(overlap).createLegend(options)]) {
+        // Exact layout refuses guides that would overlap; the default makes room for them.
+        const exact = guideSource.editCanvas({ layout: "strict" });
+        for (const attempt of [() => exact.createTitle(guideTitle).createLegend(options).createXAxisTitle(overlap),
+          () => exact.createXAxisTitle(overlap).createLegend(options)]) {
           try { attempt(); } catch (error) { if (/overlap.*margin space/.test(error.message)) guideRejects += 1; else throw error; }
         }
         const edited = program.editLegend({ border: false }).editLegend({ border: true }).editCanvas({ width: 1240 });

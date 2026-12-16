@@ -1,5 +1,7 @@
+import { hasAction } from "../../core/programActions.js";
 import { withRetainedFacetDomains } from "../../materialization/facetScaleContext.js";
 import { action, closedAction } from "../../core/action.js";
+import { nothingThere } from "../../core/diagnostics.js";
 import { noOptions } from "../../core/validation.js";
 import { normalizeTextMetricProfile } from "../../core/textMetricProfile.js";
 import { rematerializeTypography } from "../../materialization/typography.js";
@@ -7,7 +9,7 @@ import { validateFontMetricBindings, inheritFontMetricResources } from "../../ma
 import { readPreparedTextMetrics } from "../../resources/textMetrics.js";
 
 function metricsProgram(parent, child) {
-  return typeof child.applyTextMetrics === "function" ? child : new parent.constructor({
+  return hasAction(child, "applyTextMetrics") ? child : new parent.constructor({
     ...child, actionSequence: child._actionSequence
   });
 }
@@ -45,7 +47,6 @@ export const applyTextMetrics = /* @__PURE__ */ closedAction(
     if (supplied && (Object.hasOwn(args, "prepared") || Object.hasOwn(args, "requestToken"))) throw new TypeError("Text metrics require either a profile or prepared metrics and requestToken.");
     const profile = supplied ? normalizeTextMetricProfile(args.profile)
       : readPreparedTextMetrics(this, args.prepared, args.requestToken);
-    applyTextMetricProfile(this, profile);
     return applyTextMetricProfile(this, profile);
   }
 );
@@ -54,8 +55,7 @@ export const removeTextMetrics = /* @__PURE__ */ action(
   { op: "removeTextMetrics", description: "Restore estimated text layout.", scope: "any" },
   function (args = {}) {
     noOptions(args, "removeTextMetrics");
-    if (this.materializationConfigs.textMetrics === undefined) throw new Error("removeTextMetrics requires an active profile.");
-    applyTextMetricProfile(this, undefined);
+    if (this.materializationConfigs.textMetrics === undefined) throw nothingThere("removeTextMetrics requires an active profile.");
     return applyTextMetricProfile(this, undefined);
   }
 );

@@ -36,7 +36,8 @@
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [
@@ -85,6 +86,15 @@
     "editYAxisLine({ target?, color?, lineWidth?, position? })"
   ],
   "snippet": "program.editYAxisLine({ color: \"#f28e2b\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\" (from createYAxisLine): Axis line requires scale \"y\" on the y channel.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editYAxisLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, position, color, lineWidth)."
+    }
+  ],
   "route": "/reference/actions/guides/#edityaxisline"
 }

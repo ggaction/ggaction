@@ -4,16 +4,23 @@ import path from "node:path";
 
 import { build } from "vite";
 
-export const BROWSER_BUNDLE_GZIP_LIMITS = Object.freeze({
-  ggaction: 743_900, // Native mark ownership and conditional category order: Node20/24 743,860 bytes.
-  "ggaction/basic": 398_300, // Combined creation paths and frame policy: Node20/24 398,278 bytes.
-  "ggaction/svg": 25_000,
-  "ggaction/graph": 44_000, // Shared region predicate validation: 43,572 gzip bytes.
-  "ggaction/interaction": 112_900 // Combined LOD/current hit frames and node movement: Node20 112,814.
-});
+import { sizeCeilings } from "./size-ceilings.js";
+
+// Gzip ceilings of a minimal production Vite build per entry. They are not
+// written here: each is the size the last release measured (the maximum over
+// Node 20, 22 and 24, recorded in scripts/release-sizes.json) plus the margin
+// stated in scripts/size-ceilings.js, so ordinary changes may grow a bundle a
+// little without editing anything. A change that needs more fails
+// test:package: make the bundle smaller, or change the margin as a reviewed
+// policy decision. After each release scripts/record-release-sizes.js records
+// the new sizes. agent_docs/SECOND_ARCHITECTURE.md shows the same table, and
+// documentation-truth.test.js keeps the two equal.
+export const BROWSER_BUNDLE_GZIP_LIMITS = sizeCeilings().browserBundleGzipBytes;
 
 function minimalBrowserSource(specifier) {
-  if (specifier === "ggaction/graph") return `import { prepareGraphEdgeRoutes, computeGraphEdgeRoutes, createGraphRouteExecutor } from "ggaction/graph"; globalThis.graphRoutes = { prepareGraphEdgeRoutes, computeGraphEdgeRoutes, createGraphRouteExecutor };`;
+  if (specifier === "ggaction/live") return `import { chart } from "ggaction/live"; globalThis.liveChart = chart;`;
+  if (specifier === "ggaction/animation") return `import * as animation from "ggaction/animation"; globalThis.chartAnimation = animation;`;
+  if (specifier === "ggaction/graph") return `import * as graph from "ggaction/graph"; globalThis.chartGraph = graph;`;
   if (specifier === "ggaction/interaction") return `import { createInteractionSession } from "ggaction/interaction"; globalThis.createChartInspection = createInteractionSession;`;
   if (specifier === "ggaction/svg") {
     return `

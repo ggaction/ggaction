@@ -29,14 +29,16 @@
     "H3"
   ],
   "wraps": [
-    "editGraphics"
+    "editGraphics",
+    "editYAxisLabels"
   ],
   "editableVia": [
     "editYAxisTicks"
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [
@@ -60,6 +62,10 @@
   "inference": [
     {
       "input": "strokeDashMap",
+      "strategy": "documented-auto"
+    },
+    {
+      "input": "alongOffset",
       "strategy": "documented-auto"
     },
     {
@@ -104,7 +110,7 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "target",
@@ -136,6 +142,15 @@
     "editYAxisTicks({ target?, color?, lineWidth?, length?, strokeDash?, strokeDashMap?, alongOffset?, position? })"
   ],
   "snippet": "program.editYAxisTicks({ color: \"#f28e2b\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\" (from createYAxisTicks): Axis ticks require a supported resolved scale and Canvas bounds.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editYAxisTicks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, position, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#edityaxisticks"
 }

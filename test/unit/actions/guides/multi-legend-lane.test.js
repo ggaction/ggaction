@@ -11,6 +11,7 @@ import { HORIZONTAL_LEGEND_TITLE_ELEMENT_GAP } from
   "../../../../src/layout/legendLane.js";
 import { HORIZONTAL_LEGEND_BLOCK_GAP } from
   "../../../../src/layout/legendLane.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 1, y: 2, group: "A", amount: 4, alpha: 0.2 }),
@@ -20,7 +21,7 @@ const rows = Object.freeze([
 
 function base({ height = 520, left = 70, right = 230 } = {}) {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height,
       margin: { top: 40, right, bottom: 60, left }
@@ -79,7 +80,7 @@ function laneCoordinates(program) {
 
 function horizontalBase(position, options = {}) {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 620,
       margin: {
@@ -217,7 +218,7 @@ test("fails atomically when a second block cannot fit", () => {
 
 test("aligns gradient and opacity recipes in the same side lane", () => {
   const program = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 600,
       margin: { top: 40, right: 230, bottom: 60, left: 70 }
@@ -247,7 +248,7 @@ test("orders independent interval and stroke-width recipes by layer", () => {
     { x: 2, y: 6, group: "B", amount: 16, weight: 10 }
   ];
   const program = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 600,
       margin: { top: 40, right: 230, bottom: 60, left: 70 }
@@ -288,9 +289,7 @@ for (const position of ["top", "bottom"]) {
       color.left,
       70
     );
-    assert.ok(Math.abs(
-      opacity.left - color.right - HORIZONTAL_LEGEND_BLOCK_GAP
-    ) < 1e-9);
+    assertClose(opacity.left - color.right, HORIZONTAL_LEGEND_BLOCK_GAP, { tolerance: 1e-9 });
   });
 
   test(`converges ${position} coordinates across authoring order`, () => {
@@ -326,9 +325,7 @@ for (const position of ["top", "bottom"]) {
     const opacity = horizontalBounds(program, "opacity");
     const objects = program.graphicSpec.objects;
     const lineY = objects.colorLegendTitle.properties.y;
-    assert.ok(Math.abs(
-      opacity.left - color.right - HORIZONTAL_LEGEND_BLOCK_GAP
-    ) < 1e-9);
+    assertClose(opacity.left - color.right, HORIZONTAL_LEGEND_BLOCK_GAP, { tolerance: 1e-9 });
     assert.equal(objects.opacityLegendTitle.properties.y, lineY);
     assert.equal(centers(program, "colorLegendSymbols").length, 3);
     assert.equal(
@@ -360,7 +357,7 @@ test("replays top lanes after Canvas edits", () => {
   });
   const direct = createHorizontal(
     chart()
-      .createCanvas({
+      .createCanvas({ layout: "strict",
         width: 820,
         height: 660,
         margin: { top: 270, right: 80, bottom: 60, left: 80 }
@@ -403,7 +400,7 @@ test("converges horizontal lanes across legend, scale, and Canvas edits", () => 
 
 test("aligns top gradient and opacity recipes in one row", () => {
   const program = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 620,
       margin: { top: 280, right: 70, bottom: 60, left: 70 }
@@ -431,14 +428,12 @@ test("aligns top gradient and opacity recipes in one row", () => {
     gradient.left,
     70
   );
-  assert.ok(Math.abs(
-    opacity.left - gradient.right - HORIZONTAL_LEGEND_BLOCK_GAP
-  ) < 1e-9);
+  assertClose(opacity.left - gradient.right, HORIZONTAL_LEGEND_BLOCK_GAP, { tolerance: 1e-9 });
 });
 
 function createThreeFamilyHorizontal(position) {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 620,
       margin: {
@@ -517,7 +512,7 @@ for (const position of ["top", "bottom"]) {
 
 test("restores a retained horizontal block after removing its sibling target", () => {
   const encoded = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 620,
       margin: { top: 250, right: 70, bottom: 60, left: 70 }

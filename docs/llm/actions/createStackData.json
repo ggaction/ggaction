@@ -110,6 +110,15 @@
     "createStackData({ category, group, value, id?, source?, target?, mode?, as? })"
   ],
   "snippet": "program.createStackData({ id: \"stacked\", category: \"category\", group: \"series\", value: \"amount\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Stack category must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createStackData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, category, group, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createstackdata"
 }

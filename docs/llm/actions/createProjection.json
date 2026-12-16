@@ -184,6 +184,15 @@
     "createProjection({ id, type, target?, fit?, scalePx?, translatePx?, precisionPx?, reflectX? })"
   ],
   "snippet": "program.createProjection({ id: \"projection\", type: \"mercator\", centerDeg: [0, 0] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Projection id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createProjection option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, type, centerDeg, rotateDeg, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createprojection"
 }

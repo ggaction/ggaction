@@ -43,7 +43,8 @@
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [
@@ -61,6 +62,14 @@
     }
   ],
   "inference": [
+    {
+      "input": "margin",
+      "strategy": "documented-auto"
+    },
+    {
+      "input": "layout",
+      "strategy": "documented-auto"
+    },
     {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
@@ -92,7 +101,7 @@
     {
       "name": "margin",
       "required": false,
-      "type": "number | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number>> | undefined"
+      "type": "number | \"auto\" | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number | \"auto\">> | undefined"
     },
     {
       "name": "responsive",
@@ -103,6 +112,11 @@
       "name": "plot",
       "required": false,
       "type": "false | { width: number; height: number; } | undefined"
+    },
+    {
+      "name": "layout",
+      "required": false,
+      "type": "\"auto\" | \"strict\" | undefined"
     },
     {
       "name": "plotBorder",
@@ -116,9 +130,14 @@
     }
   ],
   "callPatterns": [
-    "editCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, plotBorder? })"
+    "editCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, layout? })"
   ],
   "snippet": "program.editCanvas({ width: 640 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editCanvas option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (width, height, background, margin, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editcanvas"
 }

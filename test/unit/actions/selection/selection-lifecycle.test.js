@@ -292,10 +292,8 @@ test("rejects missing, ambiguous, invalid, and empty lifecycle requests atomical
     () => base.editMarkSelection({ selection: "low" }),
     /exactly one|operator/
   );
-  assert.throws(
-    () => base.removeMarkHighlight({ selection: "low" }),
-    /no highlight assignment/
-  );
+  // A selection that highlights nothing has no highlight to remove.
+  assert.deepEqual(base.removeMarkHighlight({ selection: "low" }).materializationConfigs, base.materializationConfigs);
   assert.throws(() => base.removeMarkSelection(), /ambiguous/);
   assert.throws(
     () => base.removeMarkSelection({ selection: "low", extra: true }),

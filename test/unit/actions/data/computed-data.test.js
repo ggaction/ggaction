@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const ratio = {
   op: "divide",
@@ -66,7 +67,7 @@ test("createComputedData rejects malformed and non-finite calculations atomicall
     id: "source",
     values: [{ part: 1, whole: 0 }]
   });
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   const invalid = [
     [{ as: "part", expression: { field: "part" } }, /already exists/],
     [{ as: "x", expression: { field: "missing" } }, /does not contain field/],
@@ -112,7 +113,7 @@ test("createComputedData rejects malformed and non-finite calculations atomicall
     () => source.createComputedData({ id: "large", as: "x", expression: large }),
     /128 nodes/
   );
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
 });
 
 test("createComputedData owns expressions and feeds quantitative encodings", () => {

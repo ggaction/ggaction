@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 3,
+  "name": "removeReferenceLine",
+  "layer": "user-facing",
+  "domain": "marks",
+  "summary": "Remove one note of the kind the matching create action made, through removeMark.",
+  "signature": "removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;",
+  "intents": [
+    "remove reference line",
+    "remove",
+    "delete",
+    "graphical mark",
+    "mark appearance",
+    "reference line",
+    "threshold"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing reference line"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark"
+  ],
+  "editableVia": [],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing reference line"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    }
+  ],
+  "callPatterns": [
+    "removeReferenceLine({ target? })"
+  ],
+  "snippet": "program.removeReferenceLine({})",
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeReferenceLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
+  "route": "/reference/actions/marks/#removereferenceline"
+}

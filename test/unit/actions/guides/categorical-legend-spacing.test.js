@@ -4,6 +4,7 @@ import {chart} from "../../../../src/index.js";
 import {chart as basicChart} from "../../../../src/basic.js";
 import {POINT_SHAPES} from "../../../../src/grammar/pointShapes.js";
 import {resolveConcreteGraphicBounds} from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const edges=["left","right","top","bottom"];
 const rows=Array.from({length:6},(_,i)=>({x:i,y:i,g:String(Math.floor(i/2)),m:i}));
@@ -107,13 +108,15 @@ test("categorical sample spacing survives shared opacity and combined size place
 test("fixed legacy rows reject overlap and overflow while hidden titles release their space",()=>{
   for(const kind of ["color","line","shape"]) {
     const source=base(kind),options={position:"bottom",layout:"legacy-bottom",border:true};
-    const p=source.createLegend(options),before=JSON.stringify(p);assertSpacing(p,kind);
+    const p=source.createLegend(options),before=stateSnapshot(p);assertSpacing(p,kind);
     for(const patch of [{labels:{fontSize:80}},{titleStyle:{fontSize:80}},{border:{padding:50}},
       {symbol:kind === "line"?{lineWidth:100}:{layers:[{type:"point",size:80}]}}]) {
       assert.throws(()=>p.editLegend(patch),/space|margin/);
-      assert.equal(JSON.stringify(p),before);
+      assertStateUnchanged(p, before);
     }
-    assert.throws(()=>p.editCanvas({margin:{bottom:20}}),/margin/);
+    // A bottom margin too small for the fixed rows is refused on a strict Canvas only: otherwise the plot gives the rows their lane.
+    assert.throws(()=>p.editCanvas({layout:"strict",margin:{bottom:20}}),/margin/);
+    assertSpacing(p.editCanvas({margin:{bottom:20}}),kind);
     const hidden=p.editLegendTitle({title:false}).editLegendTitle({fontSize:1000});assertSpacing(hidden,kind);
     assert.throws(()=>hidden.editLegendTitle({title:"auto"}),/space|margin/);
     assert.deepEqual(hidden.removeLegend().createLegend(options).graphicSpec,p.graphicSpec);

@@ -9,6 +9,8 @@ import {
 } from "../../../../src/layout/canvas.js";
 
 import { resolveSingleHorizontalLegendPlacement } from "../../../../src/layout/legendLane.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const canvas = { width: 100, height: 80 };
 
@@ -50,14 +52,15 @@ test("Canvas errors retain their message and expose only recoverable overflow", 
     reason: "canvas-overflow",
     canvasOverflow: { top: 0, right: 0, bottom: 0, left: 4 }
   });
-  assert.equal(getErrorDetails(canvasOverflowError("Invalid geometry.", [], canvas)), undefined);
+  // Without a measurable overflow it is still a guide-space failure.
+  assert.deepEqual(getErrorDetails(canvasOverflowError("Invalid geometry.", [], canvas)), { reason: "guide-space" });
 });
 
 test("Measured guide failures permit immutable retries preserving a small inner plot", () => {
   const labels = ["Long category label alpha", "Long category label beta"];
-  const source = chart().createCanvas({ width: 130, height: 130, margin: 50 })
+  const source = chart().createCanvas({ layout: "strict", width: 130, height: 130, margin: 50 })
     .createData({ values: labels.flatMap((x, i) => labels.map((y, j) => ({ x, y, z: i + j }))) });
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   const create = program => program.createHeatmap({
     x: "x", y: "y", color: { field: "z", fieldType: "quantitative" },
     guides: {
@@ -75,7 +78,8 @@ test("Measured guide failures permit immutable retries preserving a small inner 
     catch (error) {
       const detail = getErrorDetails(error);
       assert.equal(detail?.reason, "canvas-overflow", error.message);
-      assert.equal(detail.code, "action-failed");
+      // A built-in refusal has a specific code: lack of room is incompatible-resource.
+      assert.equal(detail.code, "incompatible-resource");
       const overflow = detail.canvasOverflow;
       const margin = candidate.materializationConfigs.canvas.margin;
       const outer = candidate.graphicSpec.objects.canvas.properties;
@@ -90,9 +94,9 @@ test("Measured guide failures permit immutable retries preserving a small inner 
   assert.ok(result);
   assert.ok(failures > 0);
   const bounds = resolveGraphicBounds(result);
-  assert.ok(Math.abs(bounds.width - 30) < 1e-9);
-  assert.ok(Math.abs(bounds.height - 30) < 1e-9);
-  assert.equal(JSON.stringify(source), before);
+  assertClose(bounds.width, 30, { tolerance: 1e-9 });
+  assertClose(bounds.height, 30, { tolerance: 1e-9 });
+  assertStateUnchanged(source, before);
   assert.deepEqual(create(candidate).graphicSpec, result.graphicSpec);
 });
 
@@ -110,7 +114,8 @@ test("Horizontal legend overflow includes the final placement rather than its lo
 });
 
 test("Title overflow is recoverable but an explicitly misplaced title is not", () => {
-  const source = chart().createCanvas({ width: 150, height: 150, margin: 40 });
+  // Both are refusals of exact layout; the default grows the Canvas for either.
+  const source = chart().createCanvas({ width: 150, height: 150, margin: 40, layout: "strict" });
   assert.throws(() => source.createTitle({ text: "A very long title extending beyond the canvas" }), error => {
     assert.ok(getErrorDetails(error)?.canvasOverflow.right > 0);
     return true;

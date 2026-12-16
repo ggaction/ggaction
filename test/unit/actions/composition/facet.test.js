@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart, hconcat, render } from "../../../../src/index.js";
+import { getErrorDetails } from "../../../../src/diagnostics.js";
+import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { createMockCanvasContext, findCanvasCalls } from
   "../../../support/canvas.js";
 
@@ -12,9 +14,10 @@ const rows = Object.freeze([
   Object.freeze({ x: 40, y: 40, group: "B", category: 4 })
 ]);
 
-function pointBase() {
+// The Canvas is the whole figure: two 220 by 160 cells and their gap.
+function pointBase(layout = {}) {
   return chart()
-    .createCanvas({ width: 220, height: 160, margin: 20 })
+    .createCanvas({ width: 456, height: 160, margin: 20, ...layout })
     .createData({ values: rows })
     .createPointMark()
     .encodeX({ field: "x", scale: { nice: false, zero: false } })
@@ -30,7 +33,8 @@ function facetCanvasChildren(program) {
 }
 
 test("facets one direct-source point chart into immutable shared-scale children", () => {
-  const base = pointBase();
+  // Two 220 by 160 cells, their gap and the shared legend beside them.
+  const base = pointBase({ width: 606 });
   const faceted = base.facet({
     field: "group",
     guides: { legend: "shared" }
@@ -94,12 +98,21 @@ test("facets one direct-source point chart into immutable shared-scale children"
     ["category", "4", "6", "8"]
   );
 
+  // The unit takes its share of the figure, the cells are retained, and the
+  // figure is shared again once the legend has taken its room.
   const facetTrace = faceted.trace.children.at(-1);
   assert.equal(facetTrace.op, "facet");
   assert.deepEqual(facetTrace.children.map(node => node.op), [
-    "useProgram", "useProgram", "materializeComposition"
+    "editCanvas", "useProgram", "useProgram", "materializeComposition", "editFacetSource"
   ]);
-  const childOps = faceted.children["facet-cell-1"].trace.children.at(-1)
+  for (const child of Object.values(faceted.children)) {
+    assert.deepEqual(child.graphicSpec.objects.canvas.properties, { width: 220, height: 160, background: "white" });
+  }
+  // The cells were derived again inside the facet's last share: the
+  // derivation is the innermost facet step of the child's trace.
+  const lastDerivation = node => (node.children ?? []).reduce((found, child) => lastDerivation(child) ?? found,
+    undefined) ?? (node.op === "facet" ? node : undefined);
+  const childOps = lastDerivation(faceted.children["facet-cell-1"].trace.children.at(-1))
     .children.map(node => node.op);
   assert.ok(childOps.includes("filterData"));
   assert.ok(childOps.includes("rebindLayerData"));
@@ -139,13 +152,16 @@ test("creates, edits, and removes one parent-owned facet title", () => {
   assert.deepEqual(removed.semanticSpec.title, {});
   assert.equal(removed.titleConfig, undefined);
   assert.equal(removed.graphicSpec.objects.chartTitle, undefined);
-  assert.ok(removed.graphicSpec.objects.canvas.properties.height < originalHeight);
+  // The title's room returns to the cells: the figure keeps its size.
+  assert.equal(removed.graphicSpec.objects.canvas.properties.height, originalHeight);
+  const cellHeight = program => Object.values(program.children)[0].graphicSpec.objects.canvas.properties.height;
+  assert.ok(cellHeight(removed) > cellHeight(faceted));
 });
 
 test("aligns facet titles to the union of child plots instead of the parent Canvas", () => {
   const base = chart()
     .createCanvas({
-      width: 220,
+      width: 456,
       height: 160,
       margin: { top: 20, right: 10, bottom: 20, left: 40 }
     })
@@ -173,12 +189,14 @@ test("aligns facet titles to the union of child plots instead of the parent Canv
   assert.equal(centered.graphicSpec.objects.chartTitle.properties.x, 243);
   assert.equal(left.graphicSpec.objects.chartTitle.properties.x, 40);
   assert.equal(right.graphicSpec.objects.chartTitle.properties.x, 446);
-  assert.equal(relaid.graphicSpec.objects.chartTitle.properties.x, 253);
+  // Padding takes its room from the cells: each is 200 wide, its plot 150.
+  assert.equal(relaid.graphicSpec.objects.canvas.properties.width, 456);
+  assert.equal(relaid.graphicSpec.objects.chartTitle.properties.x, 233);
   assert.deepEqual(
     relaid.graphicSpec.objects["facet-headers"].items.map(item =>
       item.properties.x
     ),
-    [135, 371]
+    [125, 341]
   );
   assert.notEqual(centered.graphicSpec.objects.chartTitle.properties.x, 228);
 });
@@ -202,11 +220,13 @@ test("promotes an existing unit title to the facet parent", () => {
 });
 
 test("edits facet headers and layout without changing retained children", () => {
+  // Each cell is stated to be 220 by 160, so the figure is what the cells and
+  // its layout make, and a layout edit keeps the cells.
   const faceted = pointBase().facet({
     field: "group",
     columns: 1,
     padding: 4
-  });
+  }).editCanvas({ width: 220, height: 160, target: { childPath: [], facetSource: true } });
   const children = faceted.children;
   const edited = faceted
     .editFacetHeaders({ fontSize: 14, color: "#123456", offset: 7 })
@@ -246,13 +266,17 @@ test("rejects clipped facet headers and shared legends atomically", () => {
       group: "This is a tremendously long facet header that should overlap its neighbour B"
     })
   ]);
-  const headerBase = chart()
-    .createCanvas({ width: 120, height: 100, margin: 10 })
+  // Exact layout refuses a unit its headers do not fit; the default widens the unit for them.
+  const headerUnit = layout => chart()
+    .createCanvas({ width: 120, height: 100, margin: 10, ...(layout === undefined ? {} : { layout }) })
     .createData({ values: headerRows })
     .createPointMark()
     .encodeX({ field: "x", scale: { nice: false, zero: false } })
     .encodeY({ field: "y", scale: { nice: false, zero: false } })
     .encodeRadius({ value: 2 });
+  const headerBase = headerUnit("strict");
+  const widened = headerUnit().facet({ field: "group", gap: 0, padding: 0, guides: { legend: false } });
+  assert.ok(Object.values(widened.children)[0].graphicSpec.objects.canvas.properties.width > 120);
   assert.throws(
     () => headerBase.facet({
       field: "group",
@@ -264,7 +288,7 @@ test("rejects clipped facet headers and shared legends atomically", () => {
   );
   assert.equal(headerBase.compositionSpec, undefined);
 
-  const validFacet = pointBase().facet({ field: "group" });
+  const validFacet = pointBase({ layout: "strict" }).facet({ field: "group" });
   assert.throws(
     () => validFacet.editFacetHeaders({ fontSize: 100 }),
     /Facet headers require sufficient non-overlapping space/
@@ -274,6 +298,14 @@ test("rejects clipped facet headers and shared legends atomically", () => {
       .properties.fontSize,
     12
   );
+  // Unless the layout is exact, a header taller than the unit's margin takes
+  // its room from the cells, and the figure keeps its size.
+  const flat = pointBase({ height: 340 }).facet({ field: "group" });
+  const tall = flat.editFacetHeaders({ fontSize: 100 });
+  const cellHeight = program => Object.values(program.children)[0].graphicSpec.objects.canvas.properties.height;
+  assert.equal(tall.graphicSpec.objects["facet-headers"].items[0].properties.fontSize, 100);
+  assert.deepEqual(tall.graphicSpec.objects.canvas.properties, flat.graphicSpec.objects.canvas.properties);
+  assert.ok(cellHeight(tall) <= cellHeight(flat) - 100);
 
   const legendRows = Object.freeze(Array.from({ length: 20 }, (_, index) =>
     Object.freeze({
@@ -283,11 +315,12 @@ test("rejects clipped facet headers and shared legends atomically", () => {
       kind: `Very long category ${index}`
     })
   ));
-  const legendBase = chart()
+  const legendUnit = layout => chart()
     .createCanvas({
       width: 160,
       height: 120,
-      margin: { top: 30, right: 15, bottom: 15, left: 15 }
+      margin: { top: 30, right: 15, bottom: 15, left: 15 },
+      ...(layout === undefined ? {} : { layout })
     })
     .createData({ values: legendRows })
     .createPointMark()
@@ -295,14 +328,29 @@ test("rejects clipped facet headers and shared legends atomically", () => {
     .encodeY({ field: "y", scale: { nice: false, zero: false } })
     .encodeRadius({ value: 2 })
     .encodeColor({ field: "kind", fieldType: "nominal" });
+  const legendBase = legendUnit("strict");
   assert.throws(
     () => legendBase.facet({
       field: "facet",
       guides: { legend: "shared" }
     }),
-    /Facet shared legend requires more space/
+    error => {
+      assert.match(error.message, /Facet shared legend requires more space/);
+      const details = getErrorDetails(error);
+      assert.equal(details.reason, "canvas-overflow");
+      assert.ok(details.canvasOverflow.bottom > 0);
+      return true;
+    }
   );
   assert.equal(legendBase.compositionSpec, undefined);
+  // Unless the layout is exact, the composed Canvas is as wide and as tall as
+  // the shared legend. The legend holds the figure's height, so the cells keep
+  // theirs rather than shrinking to no purpose.
+  const held = legendUnit().facet({ field: "facet", guides: { legend: "shared" } });
+  const composed = held.graphicSpec.objects.canvas.properties;
+  const legend = resolveConcreteGraphicBounds(held.graphicSpec, `${held.compositionSpec.id}-legend`);
+  assert.ok(legend.bottom > 120 && legend.bottom <= composed.height && legend.right <= composed.width);
+  assert.ok(Object.values(held.children)[0].graphicSpec.objects.canvas.properties.height >= 120);
 });
 
 test("renders an empty-string facet value with a stable visible header", () => {
@@ -359,10 +407,7 @@ test("validates facet scope, sources, guides, and structural edits atomically", 
     }),
     /not available on a facet/
   );
-  assert.throws(
-    () => faceted.editFacetHeaders(),
-    /requires at least one change/
-  );
+  assert.deepEqual(faceted.editFacetHeaders().graphicSpec, faceted.graphicSpec, "an edit that states nothing changes nothing");
   const titled = hconcat({ programs: [base, base] }).createTitle({ text: "Overview" });
   assert.equal(titled.semanticSpec.title.text, "Overview");
   assert.equal(titled.children["view-1"].semanticSpec.title.text, undefined);

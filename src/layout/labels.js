@@ -1,4 +1,6 @@
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
+import { annotateError } from "../core/diagnostics.js";
+import { canvasOverflowError } from "./canvas.js";
 import {
   resolveTextBounds,
   textBoundsFitCanvas,
@@ -162,6 +164,7 @@ export function assertMarkLabelPlacementSupport({ markType, coordinateType, inte
         : `Point does not support mark label anchor "${anchor}".`
     );
   }
+  if (markType === "geo" && anchor === "center") return placement;
   if (markType === "line") {
     throw new Error("Line labels retain the endpoint API and do not accept semantic placement objects.");
   }
@@ -582,7 +585,7 @@ function overlapPairs(items, account) {
   return pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(pair => pair.map(id => items[id].id));
 }
 
-export function resolveLabelLayout({ items, bounds, ...options } = {}, profile) {
+export function resolveLabelLayout({ items, bounds, ...options } = {}, profile, accountWork) {
   if (!Array.isArray(items)) {
     throw new TypeError("Label layout requires an item array.");
   }
@@ -592,7 +595,10 @@ export function resolveLabelLayout({ items, bounds, ...options } = {}, profile) 
   for (const item of items) validateItem(item, ids);
   const candidates = enumerateLabelOffsets(policy);
   let work = 0;
-  const account = amount => validateWorkLimit(work += amount, "Label layout work");
+  const account = amount => {
+    validateWorkLimit(work += amount, "Label layout work");
+    accountWork?.(amount);
+  };
   account(items.length);
   const base = items.map(item => ({
     id: item.id,
@@ -674,7 +680,11 @@ export function assertPolarTextLayout({ canvas, items, label, deferCanvasFit = f
   }
   if (outside || overlap) {
     const verb = label.endsWith("labels") ? "require" : "requires";
-    throw new Error(`${label} ${verb} sufficient non-overlapping Canvas space.`);
+    const message = `${label} ${verb} sufficient non-overlapping Canvas space.`;
+    // Text that overlaps needs a larger circle; text that only leaves the
+    // Canvas names by how much, so the room can be made exactly.
+    throw overlap ? annotateError(new Error(message), { reason: "label-overlap" })
+      : canvasOverflowError(message, bounds, dimensions);
   }
 }
 

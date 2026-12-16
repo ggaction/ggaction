@@ -1,3 +1,4 @@
+import { fixedPlacementError } from "../placement.js";
 import { legendThemeGap } from "../../../theme/state.js";
 import { normalizeLegendOverflow, validateLegendOverflow } from "../../../../grammar/legendOverflow.js";
 export { normalizeLegendOverflow } from "../../../../grammar/legendOverflow.js";
@@ -9,7 +10,7 @@ import { LEGEND_TITLE_STYLE_KEYS, validateLegendTitleAlignment } from "../../../
 import { PLOT_LEGEND_POSITIONS, isPlotLegend } from "../../../../layout/legend.js";
 import { validateOptionObject } from "../../../../core/validation.js";
 import { CATEGORICAL_LEGEND_CHANNELS } from "../../../../core/vocabulary.js";
-import { normalizeRecipe } from "./recipes.js";
+import { normalizeRecipe } from "../../../../grammar/legendSymbolRecipe.js";
 import {
   nonEmptyString,
   nonNegative,
@@ -160,16 +161,16 @@ export function normalizeOptions(args, kind, { internalSymbol = false, theme } =
     throw new Error(`Unsupported legend alignment "${align}".`);
   }
   if ((side || inside) && align !== "center") {
-    throw new Error(inside ? "In-plot legends require center alignment." : "Side legends currently require center alignment.");
+    throw fixedPlacementError(inside ? "In-plot legends require center alignment." : "Side legends currently require center alignment.", "align", align);
   }
   if (!["horizontal", "vertical"].includes(direction)) {
     throw new Error(`Unsupported legend direction "${direction}".`);
   }
   if (side && direction !== "vertical") {
-    throw new Error("Side legends require vertical direction.");
+    throw fixedPlacementError("Side legends require vertical direction.", "direction", direction);
   }
   if ((side || inside) && titlePosition !== "top") {
-    throw new Error(inside ? "In-plot legends require a top title." : "Side legends require a top title.");
+    throw fixedPlacementError(inside ? "In-plot legends require a top title." : "Side legends require a top title.", "titlePosition", titlePosition);
   }
   if (columns !== undefined && (!Number.isInteger(columns) || columns <= 0)) {
     throw new RangeError("Legend columns must be a positive integer.");

@@ -1,3 +1,5 @@
 export interface RemoveMarkOptions {
   target?: string;
 }
+
+/** Selects one note of the remover's kind; omission removes the one made last, or the only one. */

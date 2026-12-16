@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { createCarsDensityAreaValues } from
   "../../../charts/cars-density-area/reference-values.js";
 import { loadCars } from "../../../support/data.js";
 import { linearPathCommands } from "../../../support/path.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function carsWithEra() {
   return loadCars().map(row => {
@@ -187,7 +189,7 @@ test("encodes category-placed density with exact approved violin geometry", () =
     for (let index = 0; index < 80; index += 1) {
       const left = commands[index];
       const right = commands[159 - index];
-      assert.ok(Math.abs((center - left.x) - (right.x - center)) < 1e-9);
+      assertClose((center - left.x), (right.x - center), { tolerance: 1e-9 });
       assert.equal(left.y, right.y);
     }
   });
@@ -233,7 +235,8 @@ test("supports split and horizontal categorical-density placement", () => {
   assert.equal(split.graphicSpec.objects.violins.items.length, 6);
   const colored = split.encodeColor({ field: "era" });
   assert.deepEqual(colored.encodeGroup({ field: "Origin" }).graphicSpec, colored.graphicSpec);
-  assert.equal(colored.removeEncoding({ channel: "x" }).graphicSpec.objects.violins.items.length, 0);
+  assert.throws(() => colored.removeEncoding({ channel: "x" }), error =>
+    getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "editDensity");
   assert.throws(() => colored.encodeGroup({ fields: ["Origin", "era"] }), /editDensity/);
   assert.deepEqual(
     split.semanticSpec.datasets[1].transform[0].resolved.splitDomain,

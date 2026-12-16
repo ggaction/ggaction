@@ -18,6 +18,9 @@ function program(payload = image) { return { graphicSpec: { objects: {
   canvas: { type: "canvas", properties: { width: 60, height: 40, background: "white" } },
   image: { type: "image", properties: { image: payload, x: 10, y: 10, width: 40, height: 20, opacity: 0.5 } }
 }, order: ["canvas", "image"] } }; }
+const otherBytes = Buffer.from(svg.replace("#ff0000", "#00ff00"));
+const otherImage = { ...image, contentHash: createHash("sha256").update(otherBytes).digest("hex"), byteLength: otherBytes.length,
+  payload: { encoding: "base64", data: otherBytes.toString("base64") } };
 const fake = { image: {}, width: 20, height: 10, originClean: true };
 const native = { decode: async ({ bytes }) => { const image = await loadImage(bytes); return { image, width: image.width, height: image.height, originClean: true }; } };
 const code = expected => error => error.assetCode === expected;
@@ -38,16 +41,19 @@ test("renders retained bytes in Canvas, SVG, PNG and PDF and restores a graphic 
   const restored = deserializeGraphic(serializeGraphic(p));
   assert.equal(renderToSVG(restored), output);
   assert.deepEqual((await renderToPNGBuffer(restored)).buffer, png.buffer);
-  assert.throws(() => render(restored, canvas.getContext("2d"), { images }), code("stale-result"));
+  // Prepared images are keyed by their content: a restored copy drawing the same images reads them.
+  const again = createCanvas(1, 1);
+  render(restored, again.getContext("2d"), { images });
+  assert.deepEqual(await again.encode("png"), await canvas.encode("png"));
 });
 
-test("preflights authentic handles, exact graphic identity, dimensions and decoder availability before clearing", async () => {
+test("preflights authentic handles, the prepared images, dimensions and decoder availability before clearing", async () => {
   const p = program(), context = createMockCanvasContext();
   const before = structuredClone(context.canvas);
   assert.throws(() => render(p, context), code("preparation-required"));
   assert.throws(() => render(p, context, { images: {} }), /authentic/);
   const images = await prepareImageRendering(p, { decode: () => fake });
-  assert.throws(() => render(program(), context, { images }), code("stale-result"));
+  assert.throws(() => render(program(otherImage), context, { images }), code("stale-result"));
   assert.throws(() => render(p, context, { images }), /drawImage/);
   context.drawImage = () => { throw new Error("not expected"); };
   delete p.graphicSpec.objects.image.properties.width;
@@ -127,7 +133,10 @@ test("prepares exact Canvas scenes, preserves offline payloads, and rejects chan
   assert.deepEqual(await canvas.encode("png"), (await renderToPNGBuffer(p)).buffer);
   const mutable = structuredClone(scene), prepared = await prepareImageRendering(mutable, native);
   renderTransitionScene(mutable, canvas.getContext("2d"), { images: prepared });
+  // A frame that moves the same image keeps its preparation; one that draws another image is stale.
   mutable.nodes[1].properties.x += 1;
+  renderTransitionScene(mutable, createCanvas(1, 1).getContext("2d"), { images: prepared });
+  mutable.nodes[1].properties.image = otherImage;
   const context = createMockCanvasContext(); context.drawImage = () => {};
   assert.throws(() => renderTransitionScene(mutable, context, { images: prepared }), code("stale-result"));
   assert.equal(context.calls.length, 0);

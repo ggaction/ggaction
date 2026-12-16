@@ -1,4 +1,4 @@
-type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
+export type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
   lower: string;
   upper: string;
   target?: string;

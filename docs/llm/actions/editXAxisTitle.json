@@ -37,7 +37,8 @@
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [
@@ -66,6 +67,10 @@
     {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "alongOffset",
+      "strategy": "documented-auto"
     }
   ],
   "completionRequirements": {
@@ -85,12 +90,12 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "overlap",
@@ -151,7 +156,16 @@
   "callPatterns": [
     "editXAxisTitle({ target?, alongOffset?, align?, overlap?, baseline?, text?, position?, at? })"
   ],
-  "snippet": "program.editXAxisTitle({ alongOffset: 1 })",
-  "errors": [],
+  "snippet": "program.editXAxisTitle({ alongOffset: \"auto\" })",
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\" (from createXAxisTitle): Axis title text cannot be inferred for scale \"x\".",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editXAxisTitle option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, text, position, at, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editxaxistitle"
 }

@@ -1,5 +1,6 @@
 import { axisGraphicIds } from "../../../materialization/guides/resources.js";
 import { isLabelRelativeTitleOffset } from "../../../grammar/axisTextPlacement.js";
+import { axisTargetArgs } from "../../../selectors/axes.js";
 
 export const AXIS_COMPONENTS = Object.freeze(["line", "ticks", "labels", "title"]);
 
@@ -32,10 +33,10 @@ export function assertRemovableAxisComponent(program, channel, component, operat
 }
 
 export function removeAxisComponent(program, channel, component, axisId = channel) {
-  if (component === "labels" && isLabelRelativeTitleOffset(program.guideConfigs.axis?.[axisId]?.title?.offset) &&
-      program.context.pendingRelativeTitleAxis !== axisId) {
-    throw new Error("Remove the label-relative axis title together with its labels.");
-  }
+  // A title measured from these labels stays: it is measured from the axis
+  // once they are gone, and restated below so it stands there.
+  const relativeTitle = component === "labels" && isLabelRelativeTitleOffset(program.guideConfigs.axis?.[axisId]?.title?.offset) &&
+    program.context.pendingRelativeTitleAxis !== axisId ? program.guideConfigs.axis[axisId].title.offset : undefined;
   const id = axisComponentId(channel, component, axisId);
   let next = program;
   if (component === "title" && next.semanticSpec.guides.axis?.[axisId]?.title !== undefined) {
@@ -44,5 +45,8 @@ export function removeAxisComponent(program, channel, component, axisId = channe
   if (next.graphicSpec.objects[id] !== undefined) {
     next = next.editGraphics({ target: id, remove: true });
   }
-  return next._withoutMaterializationConfig(["guides", "axis", axisId, component]);
+  next = next._withoutMaterializationConfig(["guides", "axis", axisId, component]);
+  if (relativeTitle === undefined || next.graphicSpec.objects[axisComponentId(channel, "title", axisId)] === undefined) return next;
+  return next[`edit${channel === "x" ? "X" : "Y"}AxisTitle`]({
+    ...(axisId === channel ? {} : axisTargetArgs(axisId, channel)), offset: relativeTitle });
 }

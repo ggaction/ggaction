@@ -29,9 +29,19 @@
   "authoringRoles": [
     "H3"
   ],
-  "wraps": [],
+  "wraps": [
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle",
+    "editYAxisLine",
+    "editYAxisTicks",
+    "editYAxisLabels",
+    "editYAxisTitle"
+  ],
   "editableVia": [
-    "editLegend"
+    "editLegend",
+    "removeLegend"
   ],
   "supports": {
     "entryPoints": [
@@ -141,7 +151,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "direction",
@@ -228,6 +238,11 @@
     "createLegend({ target?, clipHeight?, combine?, representation?, layout?, overflow?, order?, channels? })"
   ],
   "snippet": "program.createLegend({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from createCategoricalLegend): createLegend found no mark with a color or stroke encoding to describe.",
+      "fix": "Call details.use (encodeColor)."
+    }
+  ],
   "route": "/reference/actions/guides/#createlegend"
 }

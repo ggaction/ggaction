@@ -87,6 +87,15 @@
     "createData({ values, id?, keyField?, keyFields?, keys?, schema? })"
   ],
   "snippet": "program.createData({ values: [{ category: \"A\", value: 1 }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"duplicate-id\", reason \"duplicate-id\" at \"id\": createData requires an explicit dataset id because its default is ambiguous.",
+      "fix": "Call details.use (reviseData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, values, schema, keyField, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createdata"
 }

@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -61,7 +62,7 @@ export const editParallelScale = /* @__PURE__ */ action(
       "editParallelScale"
     );
     if (!editable.some(property => Object.hasOwn(args, property))) {
-      throw new Error("editParallelScale requires at least one editable property.");
+      throw nothingStated(new Error("editParallelScale requires at least one editable property."));
     }
     const patch = Object.fromEntries(Object.entries(args).filter(
       ([property]) => !["target", "dimension"].includes(property)

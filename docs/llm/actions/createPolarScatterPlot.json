@@ -38,7 +38,10 @@
     "encodeR",
     "encodePointRadius"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "removeMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"
@@ -114,12 +117,32 @@
     {
       "name": "point",
       "required": false,
-      "type": "Omit<StrokeStyleDetails & { clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }, \"clip\"> | undefined"
+      "type": "Omit<StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }, \"clip\"> | undefined"
     },
     {
       "name": "guides",
       "required": false,
       "type": "false | PolarPointGuideOptions | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "target",
@@ -132,6 +155,15 @@
     "createPolarScatterPlot({ theta, radius, color?, size?, shape?, guides? })"
   ],
   "snippet": "program.createPolarScatterPlot({ theta: \"angle\", radius: \"distance\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createPolarScatterPlot theta must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createPolarScatterPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, theta, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createpolarscatterplot"
 }

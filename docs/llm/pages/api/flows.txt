@@ -1,4 +1,4 @@
-# Flow data and Sankey layouts
+# Flow Data and Sankey Layouts
 
 Use explicit node and edge tables to show how quantities move between named
 entities. Build a flow graph, store a layout, then draw links and nodes as
@@ -7,6 +7,77 @@ separate marks. These actions are available from the Full `ggaction` entry point
 The [flow tutorial](../../../tutorials/flows/) uses the same executable program as the
 browser example and renderer tests. All renderers consume the same concrete
 rectangles, text and closed ribbons.
+
+## Example with real data
+
+`createPenguinSankey` builds this chart from real data. It receives the rows of `data/showcase/penguins.csv` (palmerpenguins, CC0) with numbers parsed and `NA` read as `null`.
+Draw the returned program with `render` in a browser or `renderToPNG` in Node.
+
+```javascript
+import { chart } from "ggaction";
+
+const SPECIES_COLORS = { Adelie: "#f97316", Chinstrap: "#a855f7", Gentoo: "#0d9488" };
+
+// Every penguin flows from its species to the island it was measured on, then to its sex.
+export function createPenguinSankey(penguins) {
+  const nodes = new Map();
+  const links = new Map();
+  const node = (id, name, fill) => {
+    if (!nodes.has(id)) nodes.set(id, { id, name, fill });
+  };
+  const link = (from, to, fill) => {
+    const id = `${from}→${to}`;
+    if (!links.has(id)) links.set(id, { id, from, to, count: 0, fill });
+    links.get(id).count += 1;
+  };
+  for (const penguin of penguins) {
+    const species = `species:${penguin.species}`;
+    const island = `island:${penguin.island}`;
+    const sex = `sex:${penguin.sex ?? "unrecorded"}`;
+    const fill = SPECIES_COLORS[penguin.species];
+    node(species, penguin.species, fill);
+    node(island, `${penguin.island} Island`, "#64748b");
+    node(sex, penguin.sex ? penguin.sex[0].toUpperCase() + penguin.sex.slice(1) : "Not recorded", "#94a3b8");
+    link(species, island, fill);
+    link(island, sex, "#94a3b8");
+  }
+  const nodeRows = [...nodes.values()];
+  const linkRows = [...links.values()];
+
+  return chart()
+    .createCanvas({ width: 900, height: 520 })
+    .createData({ id: "nodes", keyField: "id", values: nodeRows })
+    .createData({ id: "links", keyField: "id", values: linkRows })
+    .createFlowData({
+      id: "flow",
+      nodes: "nodes",
+      edges: "links",
+      nodeKey: "id",
+      edgeKey: "id",
+      source: "from",
+      target: "to",
+      value: "count",
+      attributes: ["name"]
+    })
+    .layoutFlow({
+      id: "layout",
+      method: "dag",
+      options: { width: 680, height: 410, nodeWidth: 16, nodePadding: 22, order: "barycentric", iterations: 16 }
+    })
+    .createFlowLinks({
+      links: { opacity: 0.45, overrides: linkRows.map(row => ({ key: row.id, fill: row.fill })) }
+    })
+    .createFlowNodes({
+      clip: false,
+      nodes: { overrides: nodeRows.map(row => ({ key: row.id, fill: row.fill })) },
+      labels: { content: { field: "name" }, fontSize: 13, fontWeight: 600, outline: { color: "#ffffff", width: 3 } }
+    })
+    .createTitle({
+      text: "344 Palmer penguins by species, island and sex",
+      subtitle: "Gentoo live only on Biscoe and Chinstrap only on Dream · link width is the number of birds"
+    });
+}
+```
 
 ## `createFlowData`
 
@@ -75,7 +146,7 @@ General graph layouts use the separate `layoutGraph` action.
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `width`, `height` | `600`, `400` | Positive finite layout dimensions |
-| `nodeWidth` | `16` | Positive node extent along the flow direction |
+| `nodeWidth` | `16` | Positive node extent along the flow direction, at most the layout width (or height when vertical) |
 | `nodePadding` | `8` | Nonnegative gap between nodes in a column |
 | `align` | `"justify"` | `"left"`, `"right"`, `"center"`, or `"justify"` |
 | `order` | `"input"` | Input order, `"barycentric"`, or an explicit complete typed-key array |
@@ -177,6 +248,9 @@ result. Invalid edits preserve the earlier program.
 Flow marks support item inspection, source-row lineage, selection/highlighting,
 Canvas and coordinate rematerialization, snapshots, and composition with other
 charts through `hconcat` and `vconcat`, including exact child-target edits.
+When a version 2 [edge route](../../../api/edge-routes/#explicit-bounded-execution) depends on a flow
+resource, call `editFlowData` through `prepareGraphEdgeRoutes({kind:"update", edit:{action, args}})`
+and [`applyGraphEdgeRoutesUpdate`](../../../api/edge-routes/#applygraphedgeroutesupdate); a direct call fails.
 Automatic `facet` and `repeatCharts` partitioning is incompatible with flow marks:
 the node and edge tables require coordinated partition rules, so these actions
 reject the input without changing it. Node items expose `key`, `value`, `incoming`, `outgoing` and `imbalance`;

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { chart as basicChart } from "../../src/basic.js";
 import { chart as editableChart } from "../../src/index.js";
 
 const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
@@ -14,12 +13,8 @@ function quickStartProgram() {
     { displacement: 86, acceleration: 16.4, origin: "Japan" }
   ];
 
-  return basicChart()
-    .createCanvas({
-      width: 640,
-      height: 400,
-      margin: { top: 30, right: 130, bottom: 60, left: 70 }
-    })
+  return editableChart()
+    .createCanvas({ width: 640, height: 400 })
     .createData({ values: observations })
     .createScatterPlot({
       x: "displacement",
@@ -101,10 +96,17 @@ test("keeps the README revision branches immutable and independently traced", ()
 
 test("keeps the executable revision example immediately after Quick Start", () => {
   assert.match(readme, /^### Branch revisions without mutation$/m);
-  assert.match(
-    readme,
-    /import \{ chart as editableChart \} from "ggaction";/
-  );
+  // The Quick Start program is made with the full entry, so the calls the
+  // README appends to it run.
+  assert.match(readme, /import \{ chart, render \} from "ggaction";/);
+  assert.match(readme, /const checkpoint = chart\(\)/);
+  const revised = quickStartProgram()
+    .editTitle({ text: "Displacement and acceleration" })
+    .editLegend({ position: "bottom" });
+  assert.equal(revised.trace.children.at(-1).op, "editLegend");
+  assert.deepEqual([revised.graphicSpec.objects.canvas.properties.width,
+    revised.graphicSpec.objects.canvas.properties.height], [640, 400]);
+  assert.match(readme, /const revised = program\n/);
   assert.match(
     readme,
     /const outlined = checkpoint\.editPointMark\(\{[\s\S]*strokeWidth: 2[\s\S]*\}\);/

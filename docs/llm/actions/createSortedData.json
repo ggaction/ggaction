@@ -86,6 +86,15 @@
     "createSortedData({ id, sortBy, source?, target? })"
   ],
   "snippet": "program.createSortedData({ id: \"sorted\", sortBy: [{ field: \"group\" }, { field: \"value\", order: \"descending\", nulls: \"last\" }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Sorted dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createSortedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, sortBy)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createsorteddata"
 }

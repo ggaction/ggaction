@@ -105,6 +105,15 @@
     "encodeOpacity({ target?, conditions: [{ when, value }], otherwise })"
   ],
   "snippet": "program.encodeOpacity({ value: 0.8 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeOpacity requires exactly one of value or field.",
+      "fix": "Pass one of details.candidates (field, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeOpacity option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (value, field, target, fieldType, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodeopacity"
 }

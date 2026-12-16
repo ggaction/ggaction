@@ -33,7 +33,7 @@ test("literal filter and selection values are not interpreted as field names", (
   assert.equal(describeAction(program, { action: "createStackData" }).parameterDefinitions.find(p => p.path === "value").kind, "field");
 });
 
-test("describeAction reports supported and incompatible checks without execution", () => {
+test("describeAction reports supported and incompatible checks by running the call", () => {
   const program = pointProgram();
   const supported = describeAction(program, {
     action: "encodeShape",
@@ -48,7 +48,11 @@ test("describeAction reports supported and incompatible checks without execution
   const canvas = describeAction(program, { action: "createCanvas" });
 
   assert.equal(supported.applicability, "supported");
-  assert.equal(supported.checks.find(check => check.name === "execution").status, "not_run");
+  assert.equal(supported.checks.find(check => check.name === "execution").status, "passed");
+  const staticOnly = describeAction(program, { action: "encodeShape", target: { kind: "mark", id: "points" },
+    options: { field: "x" }, execute: false });
+  assert.equal(staticOnly.applicability, "unverified");
+  assert.equal(staticOnly.checks.find(check => check.name === "execution").status, "not_run");
   assert.equal(missing.applicability, "incompatible");
   assert.equal(missing.findings[0].reason, "field-unavailable");
   assert.equal(canvas.applicability, "supported");
@@ -90,7 +94,10 @@ test("comparison preserves exact scalar values, sparse arrays and changed immuta
   for (const value of [NaN, Infinity, -Infinity, -0, undefined, null, 1, "1"]) {
     const before = make(value);
     assert.equal(comparePrograms(before, deserializeProgram(serializeProgram(before))).equivalence, "equal");
-    assert.equal(comparePrograms(before, make(value)).equivalence, "different");
+    // The same calls make the same chart: what differs between two runs
+    // (when each was made) is no part of what is compared.
+    assert.equal(comparePrograms(before, make(value)).equivalence, "equal");
+    assert.equal(comparePrograms(before, make(value === 1 ? 2 : 1)).equivalence, "different");
     assert.equal(comparePrograms(before, before._withContext({ note: "unchanged" })).equivalence, "equal");
   }
   assert.equal(comparePrograms(make(-0), make(0)).equivalence, "different");
@@ -206,4 +213,24 @@ test('plot field inspection follows source roles and explicit replacement data, 
   const composed = hconcat({ programs: [{ id: 'left', program }, { id: 'right', program: pointProgram() }] });
   assert.equal(describeAction(composed, { action: 'editECDFPlot', target: { kind: 'mark', id: 'curve', childPath: ['left'] }, options: { field: 'other' } }).applicability, 'supported');
   assert.equal(program.trace.children.length, before);
+});
+
+test("inspectProgram says when a Canvas grew from the size its author requested", () => {
+  const rows = Array.from({ length: 12 }, (_, index) => ({ name: `Row ${index}`, value: index }));
+  const fits = chart().createCanvas({ width: 640, height: 400 }).createData({ values: rows }).createTablePlot({ columns: ["name", "value"] });
+  assert.deepEqual(inspectProgram(fits).findings, []);
+  const grown = chart().createCanvas({ width: 640, height: 300 }).createData({ values: rows }).createTablePlot({ columns: ["name", "value"] });
+  const { width, height } = grown.graphicSpec.objects.canvas.properties;
+  const [finding, ...others] = inspectProgram(grown).findings;
+  assert.deepEqual(others, []);
+  assert.deepEqual({ severity: finding.severity, code: finding.code, reason: finding.reason },
+    { severity: "info", code: "canvas-grown", reason: "guide-space" });
+  assert.ok(finding.message.startsWith(`The Canvas grew from the requested 640×300 to ${width}×${height} `));
+  assert.match(finding.message, /editCanvas\(\{ layout: "strict" \}\)/);
+  // Inside a composition the finding names the child, and a target elsewhere leaves it out.
+  const composed = hconcat({ programs: [grown, fits] });
+  const [nested] = inspectProgram(composed).findings;
+  assert.match(nested.message, /^The Canvas of child "view-1" grew from the requested 640×300 /);
+  assert.deepEqual(inspectProgram(composed, { target: { kind: "mark", id: "table", childPath: ["view-2"] } }).findings
+    .filter(item => item.code === "canvas-grown"), []);
 });

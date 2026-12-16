@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const rows = [
   { category: "A", value: 1 }, { category: "A", value: 2 }, { category: "A", value: 9 },
@@ -30,7 +31,7 @@ for (const options of [{}, { density: false }, { summary: false }, { points: fal
     for (const id of owner(replayed).ownedChildIds) {
       assert.ok(replayed.graphicSpec.objects[id].items.every(item => item.properties.fill === "#101010"));
     }
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
     const mapped = p.encodeColor({ target: "plot", field: "category", scale: { range: ["red", "blue"] } });
     for (const id of owner(mapped).ownedChildIds) {
       assert.equal(mapped.semanticSpec.layers.find(layer => layer.id === id).encoding.color.field, "category");
@@ -47,7 +48,7 @@ test("parent observation filtering recomputes density, box statistics and raw po
   assert.equal(p.graphicSpec.objects.plotCloud.items.length, 2);
   assert.notDeepEqual(p.graphicSpec.objects.plotSummary, before.graphicSpec.objects.plotSummary);
   assert.equal(p.trace.children.at(-1).op, "filterMarks");
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
   assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
   const styled = p.encodeColor({ target: "plot", value: "red" }).editRaincloudPlot({ target: "plot", side: "after" });
   assert.deepEqual(owner(styled).sourceFilter, owner(p).sourceFilter);
@@ -60,8 +61,10 @@ test("parent observation filtering recomputes density, box statistics and raw po
 
 test("parent filter composition, replacement and ranked grouped selection preserve the raw population", () => {
   const p = base().filterMarks({ target: "plot", field: "category", op: "eq", value: "A" });
-  assert.throws(() => p.filterMarks({ target: "plot", field: "value", op: "gte", value: 2 }), /replace.*compose/);
   const composed = p.filterMarks({ target: "plot", field: "value", op: "gte", value: 2, mode: "compose" });
+  // A filter on another field joins the earlier one without a mode.
+  const joined = p.filterMarks({ target: "plot", field: "value", op: "gte", value: 2 });
+  assert.deepEqual(dataset(joined, owner(joined).source).values, dataset(composed, owner(composed).source).values);
   assert.deepEqual(dataset(composed, owner(composed).source).values, rows.slice(1, 3));
   const replaced = composed.filterMarks({ target: "plot", field: "category", op: "eq", value: "B", mode: "replace" });
   assert.deepEqual(dataset(replaced, owner(replaced).source).values, rows.slice(3));
@@ -105,7 +108,8 @@ test("changing the category role carries its inherited color mapping to the new 
   assert.deepEqual(q.resolvedScales[owner(q).color.scale.id].domain, ["M", "F"]);
   const fixed = p.encodeColor({ target: "plot", value: "red" }).editRaincloudPlot({ target: "plot", category: "cohort" });
   assert.deepEqual(owner(fixed).color, { value: "red" });
-  assert.throws(() => p.editRaincloudPlot({ target: "plot", category: "cohort", color: "category" }), /category field/);
+  // A raincloud has no series: a colour by another field than its category is refused.
+  assert.throws(() => p.editRaincloudPlot({ target: "plot", category: "cohort", color: "category" }), /has no series/);
 });
 
 function referencesBase() {

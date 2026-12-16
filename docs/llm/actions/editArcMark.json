@@ -142,6 +142,11 @@
     "editArcMark({ target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow?, innerRadius?, padAngle? })"
   ],
   "snippet": "program.editArcMark({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editArcMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, blend, innerRadius, padAngle, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editarcmark"
 }

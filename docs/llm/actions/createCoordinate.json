@@ -88,6 +88,11 @@
     "createCoordinate({ id?, target?, type?, layers?, projection? })"
   ],
   "snippet": "program.createCoordinate({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createCoordinate option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, type, layers, projection)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createcoordinate"
 }

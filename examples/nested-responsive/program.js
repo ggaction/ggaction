@@ -23,7 +23,11 @@ export function createNestedResponsive() {
   const panels = source.facet({ field: "panel", columns: 2, spacing: "content",
     gap: { x: 24, y: 32 }, headers: { anchor: "view", rotation: 0.2 },
     guides: { axes: "outer", legend: { position: "right", border: { color: "#334155", lineWidth: 1 } } }
-  }).createTitle({ text: "Regional detail" });
+  })
+    // Each panel is 340 by 300: a size said to the facet source is the size of
+    // each cell, and the figure grows with its cells.
+    .editCanvas({ width: 340, height: 300, target: { childPath: [], facetSource: true } })
+    .createTitle({ text: "Regional detail" });
   return hconcat({ id: "report", programs: [
     { id: "panels", program: panels },
     { id: "overview", program: source.createTitle({ text: "All regions" }) }

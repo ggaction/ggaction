@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../core/diagnostics.js";
 import { action } from "../../../core/action.js";
 import { validateOptionObject } from "../../../core/validation.js";
 
@@ -10,7 +11,7 @@ function makeFocusedLegendEdit({ name, options, map }) {
     function (args = {}) {
       validateOptionObject(args, ["target", "channel", ...options], name);
       if (!options.some(option => Object.hasOwn(args, option))) {
-        throw new Error(`${name} requires at least one component change.`);
+        throw nothingStated(new Error(`${name} requires at least one component change.`));
       }
       return this.editLegend(map(args));
     }

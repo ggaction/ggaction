@@ -839,8 +839,8 @@ const INDEPENDENT_LIFECYCLE_PANELS = [
     createErrorBar: 21, editErrorBar: 4, createErrorBand: 20,
     editErrorBand: 1, editBoxPlot: 10, editGradientPlot: 10
   } },
-  { family: "derived-encoding", owner: "horizonOwner", count: 15, operations: {
-    encodeHorizon: 6, editHorizon: 6, encodeHistogram: 5,
+  { family: "derived-encoding", owner: "horizonOwner", count: 16, operations: {
+    encodeHorizon: 6, editHorizon: 6, encodeHistogram: 7,
     encodeDensity: 8, editDensity: 7
   } },
   { family: "regression", owner: "regressionOwner", count: 12, operations: {
@@ -849,7 +849,7 @@ const INDEPENDENT_LIFECYCLE_PANELS = [
     editRegressionBand: 10, editRegressionLine: 9
   } },
   { family: "miscellaneous", owner: "bindingPoints", count: 9, operations: {
-    createTimeUnitData: 45, bindMarkData: 1, orderCategories: 1
+    createTimeUnitData: 45, bindMarkData: 1, orderCategories: 2
   } }
 ];
 
@@ -2094,7 +2094,7 @@ test(DERIVED_SWEEP_TEST_NAME, () => {
             directProgramTrace(program).filter(value =>
               value.op === "encodeHistogram"
             ).length,
-            5,
+            7,
             `${dataset} histogram variants`
           );
           assert.equal(metadata.analysisQuestion, DERIVED_ENCODING_ANALYSIS_QUESTION);

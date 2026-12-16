@@ -1,0 +1,1 @@
+export type MissingDropWord = "skip" | "drop" | "drop-row" | "omit" | "break";

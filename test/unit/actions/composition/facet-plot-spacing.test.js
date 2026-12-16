@@ -6,9 +6,11 @@ import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 
-function source() {
-  return chart().createCanvas({ width: 200, height: 140,
-    margin: { left: 80, right: 20, top: 20, bottom: 20 }
+// The Canvas is the whole figure: two 200 by 140 cells whose plots stand 5
+// apart, under a lane for their headers.
+function source(layout) {
+  return chart().createCanvas({ width: 305, height: 162,
+    margin: { left: 80, right: 20, top: 20, bottom: 20 }, ...(layout === undefined ? {} : { layout })
   }).createData({ values: [{ group: "A", x: 1, y: 1 }, { group: "B", x: 2, y: 2 }] })
     .createScatterPlot({ x: "x", y: "y", guides: false });
 }
@@ -47,27 +49,38 @@ test("Overlapping child Canvas extents cannot paint over adjacent plots", () => 
   assert.match(renderToSVG(result), /fill="transparent"/);
 });
 
-test("Plot spacing refuses insufficient header gaps and invalid modes", () => {
+test("An exact layout refuses a plot gap its headers do not fit, and the default parts the plots", () => {
   const base = source();
-  assert.throws(() => base.facet({ field: "group", spacing: "plot", columns: 1, gap: 5 }), /too small for the facet headers/);
-  const result = base.facet({ field: "group", spacing: "plot", columns: 1, gap: 30 });
-  const { layout } = resolveFacetProgramLayout(result);
-  const [a, b] = layout.children;
-  const ap = resolveGraphicBounds(result.children[a.id]);
-  const bp = resolveGraphicBounds(result.children[b.id]);
-  assert.equal(b.y + bp.y - a.y - ap.y - ap.height, 30);
+  const rowGap = result => {
+    const { layout } = resolveFacetProgramLayout(result);
+    const [a, b] = layout.children;
+    const ap = resolveGraphicBounds(result.children[a.id]);
+    const bp = resolveGraphicBounds(result.children[b.id]);
+    return b.y + bp.y - a.y - ap.y - ap.height;
+  };
+  assert.throws(() => source("strict").facet({ field: "group", spacing: "plot", columns: 1, gap: 5 }), /too small for the facet headers/);
+  // The gap is the least the plots stand apart: the header between them takes the room it needs.
+  const parted = base.facet({ field: "group", spacing: "plot", columns: 1, gap: 5 });
+  assert.equal(parted.compositionSpec.gap, 5);
+  assert.ok(rowGap(parted) > 5 && rowGap(parted) < 30);
+  assert.equal(rowGap(base.facet({ field: "group", spacing: "plot", columns: 1, gap: 30 })), 30);
   assert.throws(() => base.facet({ field: "group", spacing: "invalid" }), /Unknown facet spacing/);
 });
 
 test("Outer guides free internal space while retained guides cannot overlap adjacent plots", () => {
-  const base = chart().createCanvas({ plot: { width: 100, height: 100 } })
+  const unit = layout => chart().createCanvas({ plot: { width: 100, height: 100 }, ...(layout === undefined ? {} : { layout }) })
     .createData({ values: [{ group: "A", x: 1, y: 1000 }, { group: "B", x: 2, y: 2000 }] })
     .createScatterPlot({ x: "x", y: "y", guides: { axes: { x: false, y: {} } } });
+  const base = unit();
   const result = base.facet({ field: "group", spacing: "plot", gap: 5, guides: { axes: "outer" } });
   assert.equal(plotGap(result), 5);
   assert.match(renderToSVG(result), /<svg/);
-  assert.throws(() => base.facet({ field: "group", spacing: "plot", gap: 5, guides: { axes: "each" } }),
+  assert.throws(() => unit("strict").facet({ field: "group", spacing: "plot", gap: 5, guides: { axes: "each" } }),
     /too small for the retained facet guides/);
+  // Unless the layout is exact, the plots part for the axis each of them keeps.
+  const each = base.facet({ field: "group", spacing: "plot", gap: 5, guides: { axes: "each" } });
+  assert.ok(plotGap(each) > 5);
+  assert.equal(each.compositionSpec.gap, 5);
 });
 
 test("Grid and repeated charts retain plot spacing through source and header edits", () => {

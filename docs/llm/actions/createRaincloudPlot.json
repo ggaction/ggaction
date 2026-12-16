@@ -36,9 +36,14 @@
   "wraps": [
     "createViolinPlot",
     "createBoxPlot",
-    "createBeeswarmPlot"
+    "createBeeswarmPlot",
+    "createIntervalPlot",
+    "createStripPlot"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark",
     "editRaincloudPlot"
   ],
   "supports": {
@@ -76,7 +81,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "id",
@@ -139,6 +144,26 @@
       "type": "false | CartesianCategoricalPointGuideOptions | undefined"
     },
     {
+      "name": "x",
+      "required": false,
+      "type": "RaincloudPositionRole | undefined"
+    },
+    {
+      "name": "y",
+      "required": false,
+      "type": "RaincloudPositionRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -149,6 +174,15 @@
     "createRaincloudPlot({ category, value, density?, summary?, points?, color?, guides? })"
   ],
   "snippet": "program.createRaincloudPlot({ category: { field: \"category\", fieldType: \"nominal\" }, value: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"role-missing\" at \"category\": createRaincloudPlot requires category and value.",
+      "fix": "Pass one of details.candidates (category, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRaincloudPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createraincloudplot"
 }

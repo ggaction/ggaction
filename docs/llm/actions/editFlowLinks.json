@@ -92,6 +92,11 @@
     "editFlowLinks({ target?, coordinate?, layout?, clip?, links? })"
   ],
   "snippet": "program.editFlowLinks({ layout: \"layout\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editFlowLinks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, layout, coordinate, links, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editflowlinks"
 }

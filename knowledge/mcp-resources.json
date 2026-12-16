@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "packageVersion": "0.0.26",
+  "packageVersion": "0.0.29",
   "overview": {
     "title": "ggaction compact authoring overview",
     "text": "Use search_ggaction with the exact user chart request, up to 500 characters per query; retain longer requests in host context, split into bounded tasks, and reconcile every original requirement; do not append dataset contents or code scaffolding. The result contains exact authoring imports, chart() initialization, non-duplicated createCanvas and createData prerequisites, syntax-valid immutable steps with deterministic runtime dependencies closed, ordered actionPlan entries, applied options, explicit placeholder bindings, unmatched requirements, canonical routes, terminal unsupported constraints, and open unresolved decisions. Do not treat template field names as inferred dataset facts. Do not preload the full documentation. Read an action card when one exact action needs more detail. Read only the resource URIs attached to unresolved entries; unsupported entries are terminal and require no documentation read. The server is read-only and never executes chart code. Resolved packets still require runtime validation. After an execution error, retain the prior program and inspect diagnostics; the latest unresolved-resource allowlist is not expanded by execution failure. Public documentation access is a separate host capability."
@@ -53,6 +53,18 @@
       "title": "Horizontal chart composition as SVG",
       "summary": "Composes complete programs horizontally before serializing the parent program to SVG.",
       "query": "put charts side by side and export svg"
+    },
+    {
+      "id": "revise-bar-chart",
+      "title": "Change an existing bar chart",
+      "summary": "Appends edits to the caller's program: editPlot turns the bars, orderCategories sorts them and removeLegend takes the legend away. Pass the chart's snapshot as program to learn its plot ids.",
+      "query": "make the chart horizontal, sort the bars descending and remove the legend"
+    },
+    {
+      "id": "revise-scatter-chart",
+      "title": "Switch the mark of an existing chart",
+      "summary": "Appends edits to the caller's program: switchMark changes the mark, encodeColor adds a color variable and removeRegression removes a fitted line.",
+      "query": "switch the bars to points, color them by region and remove the regression line"
     }
   ],
   "docs": [

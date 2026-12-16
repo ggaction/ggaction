@@ -26,7 +26,7 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editScale"
@@ -98,6 +98,11 @@
     "editShapeScale({ id?, target?, type?, domain?, range?, unknown? })"
   ],
   "snippet": "program.editShapeScale({ range: [\"circle\", \"diamond\"] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editShapeScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editshapescale"
 }

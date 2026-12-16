@@ -3,7 +3,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildRuntimeSignatureSection } from "./generate-doc-signatures.js";
-import { authoringRoles } from "./action-card-metadata.js";
 import { explicitActionPages } from "./doc-action-entries.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -233,7 +232,7 @@ export async function buildDocActionReference() {
     .map(([name, url]) => {
       const markdownUrl = url.replace(/^\/reference\//, "./").replace(/\/#/, ".md#");
       const action = actionByName.get(name);
-      return `| [\`${name}\`](${markdownUrl}) | ${authoringRoles(action).join(", ")} | ${action.layer} | ${action.domain} |`;
+      return `| [\`${name}\`](${markdownUrl}) | ${action.layer} | ${action.domain} |`;
     })
     .join("\n");
   outputs.set("reference/actions.md", [
@@ -245,7 +244,7 @@ export async function buildDocActionReference() {
     "",
     "# Action Reference",
     "",
-    "Every direct action accepts one option object and returns a new immutable `ChartProgram`. Choose a task family for readable behavior, defaults, inference, and errors; use the exact lookup when you already know the action name. H0–H4 are [catalog role tags](../tutorials/hierarchical-authoring.md#catalog-role-tags), not grammar levels or trace depths. An action's relative hierarchy comes from the smaller actions it composes. The API-layer labels `user-facing`, `advanced`, and `primitive` independently describe exposure.",
+    "Every direct action takes no argument or one option object, as its signature shows, and returns a new immutable `ChartProgram`. Choose a task family for readable behavior, defaults, inference, and errors; use the exact lookup when you already know the action name. The API-layer labels `user-facing`, `advanced`, and `primitive` describe exposure.",
     "",
     '<div class="docs-entry-grid docs-entry-grid--two">',
     cards,
@@ -261,8 +260,8 @@ export async function buildDocActionReference() {
     '  <span class="docs-action-filter__status" aria-live="polite"></span>',
     "</div>",
     "",
-    "| Action | Authoring role | API layer | Domain |",
-    "| --- | --- | --- | --- |",
+    "| Action | API layer | Domain |",
+    "| --- | --- | --- |",
     actionRows,
     ""
   ].join("\n"));

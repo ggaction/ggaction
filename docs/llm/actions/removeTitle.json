@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "legend_and_title",
   "summary": "Remove the complete chart title and subtitle resource.",
-  "signature": "removeTitle(): ChartProgram;",
+  "signature": "removeTitle(options?: ScopedTargetOptions): ChartProgram;",
   "intents": [
     "remove title",
     "remove",
@@ -20,7 +20,9 @@
       "existing chart title"
     ],
     "owns": [],
-    "idOptions": []
+    "idOptions": [
+      "target"
+    ]
   },
   "authoringRoles": [
     "H3"
@@ -36,7 +38,12 @@
     ]
   },
   "units": [],
-  "inference": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
   "completionRequirements": {
     "state": "contextual",
     "requires": [
@@ -44,11 +51,22 @@
     ],
     "allowsEmpty": false
   },
-  "options": [],
-  "callPatterns": [
-    "removeTitle()"
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "ActionTargetList | ScopedActionTarget | undefined"
+    }
   ],
-  "snippet": "program.removeTitle()",
-  "errors": [],
+  "callPatterns": [
+    "removeTitle({ target? })"
+  ],
+  "snippet": "program.removeTitle({})",
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\": removeTitle does not accept options.",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/guides/#removetitle"
 }

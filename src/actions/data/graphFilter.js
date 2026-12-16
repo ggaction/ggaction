@@ -2,13 +2,14 @@ import { closedAction } from "../../core/action.js";
 import { requireLayer } from "../../selectors/layers.js";
 import { activeGraphFilter, graphRecomputeOwners } from "../../selectors/graphFilters.js";
 import { normalizeMarkSelector } from "../../grammar/markSelection.js";
+import { restateMarkFilter } from "../../grammar/markFilter.js";
 import { validateGraphPlotDefinition } from "../../grammar/graph/plot.js";
 import { normalizeGraphSubsetTransform, deriveGraphSubsetRows } from "../../grammar/graph/subset.js";
 import { resolveGraphPlot } from "../../materialization/graph/plot.js";
 import { createInferredGraphResource } from "../../materialization/graph/inferredResource.js";
 import { prepareGraphResource, writePreparedGraphResource } from "../graphs/layouts.js";
 import { withPreviewDerivedDataset } from "../primitives/semanticAction.js";
-import { requireMaterializedDataset, hasDataset } from "../../selectors/datasets.js";
+import { requireMaterializedDataset, nextGeneratedDatasetId } from "../../selectors/datasets.js";
 import { resolveGraphLayerResources } from "../../selectors/graphs.js";
 import { resolveInputReference } from "../../selectors/resources.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
@@ -34,14 +35,6 @@ function inferredRevision(program, graph, data) {
     definition: graph.options.definition });
 }
 
-function nextSubsetId(program, layer) {
-  const base = `${layer.id}GraphSubset`;
-  if (!hasDataset(program, base)) return base;
-  let revision = 2;
-  while (hasDataset(program, `${base}${revision}`)) revision++;
-  return `${base}${revision}`;
-}
-
 function recomputeView(program, layer, selectors) {
   const previous = activeGraphFilter(program, layer)?.recompute;
   const { graph, nodesData } = resolveGraphLayerResources(program, layer);
@@ -56,7 +49,7 @@ function recomputeView(program, layer, selectors) {
   const selected = resolveGraphPlot(baseline, baseLayer, baseline.materializationConfigs.marks[layer.id].graphPlot);
   const transform = normalizeGraphSubsetTransform(graph.options.definition.nodeKey,
     selected.items.filter(item => item.role === "node").map(item => item.fields.key));
-  const id = nextSubsetId(program, layer), values = deriveGraphSubsetRows(source.values, transform);
+  const id = nextGeneratedDatasetId(program, `${layer.id}GraphSubset`), values = deriveGraphSubsetRows(source.values, transform);
   let preview = withPreviewDerivedDataset(program, { id, source: source.id, transform, values });
   preview = withView(preview, layer, { selectors, recompute: { source: source.id, dataset: id } });
   const plan = prepareGraphResource(preview, inferredRevision(preview, graph, requireMaterializedDataset(preview, id)));
@@ -80,8 +73,7 @@ function filterGraphPlot(program, layer, selector, mode, recompute) {
   const enabled = recompute ?? (previous?.recompute !== undefined);
   const same = previous !== undefined && canonicalJSON(encodeValue(previous.selectors.at(-1))) === canonicalJSON(encodeValue(normalized));
   if (same && enabled === (previous.recompute !== undefined)) return program;
-  if (previous !== undefined && !same && mode === undefined) throw new Error('Repeated filterMarks requires mode "replace" or "compose".');
-  const selectors = previous === undefined || mode === "replace" ? [normalized] : same ? previous.selectors : [...previous.selectors, normalized];
+  const selectors = same && mode !== "replace" ? previous.selectors : restateMarkFilter(previous?.selectors, normalized, mode);
   return enabled ? recomputeView(program, layer, selectors) : restoreView(program, layer, { selectors });
 }
 

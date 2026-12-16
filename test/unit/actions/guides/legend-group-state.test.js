@@ -6,10 +6,12 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { validateLegendGroupState } from "../../../../src/grammar/legendGroups.js";
 import { collectGuideConfigReferences } from "../../../../src/core/resourceReferences.js";
 import { getErrorDetails } from "../../../../src/core/diagnostics.js";
+import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const values = [{ x: 1, y: 2, g: "A", n: 1 }, { x: 2, y: 3, g: "B", n: 2 }];
-function base() {
-  return chart().createCanvas({ width: 1000, height: 900, margin: { left: 200, right: 300, top: 200, bottom: 200 } })
+function base(width = 1000) {
+  return chart().createCanvas({ width, height: 900, margin: { left: 200, right: 300, top: 200, bottom: 200 } })
     .createData({ id: "data", values }).createPointMark({ id: "points" })
     .encodeX({ field: "x" }).encodeY({ field: "y" }).encodeColor({ field: "g" })
     .encodeSize({ field: "n" }).encodeOpacity({ field: "n" });
@@ -24,7 +26,7 @@ test("group intent is immutable, single-owned and inherited by newly created mem
   at.x = 900;
   assert.deepEqual(group(q), { placement: { at: { x: 20, y: 30 } }, blockLayout: "column" });
   assert.equal(group(q).members, undefined);
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   assert.ok(Object.isFrozen(group(q).placement.at));
   const refs = collectGuideConfigReferences(q);
   assert.ok(refs.some(r => r.kind === "mark" && r.id === "points" && r.path.includes("legendGroups")));
@@ -36,7 +38,7 @@ test("explicit group transitions preserve policy and reject conflicting new memb
   const snapshot = JSON.stringify(p);
   assert.throws(() => p.createLegend({ channels: ["size"], position: "bottom-right" }), /conflicts/);
   assert.throws(() => p.createLegend({ channels: ["size"], blockLayout: "column" }), /conflicts/);
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   const q = p.createLegend({ channels: ["size"] }).editLegendLayout({ at: { x: 0, y: 0 } });
   assert.deepEqual(group(q), { placement: { at: { x: 0, y: 0 } }, blockLayout: "row" });
   const r = q.editLegendLayout({ position: "bottom-left" });
@@ -99,7 +101,7 @@ test("ambiguous target groups require an explicit target and failed opt-in leave
     .encodeColor({ field: "g" }).createLegend({ channels: ["color"] });
   const before = JSON.stringify(p);
   assert.throws(() => p.editLegendLayout({ at: { x: 0, y: 0 } }), /target|ambiguous/);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
   const q = p.editLegendLayout({ target: "points", at: { x: 20, y: 20 } });
   assert.ok(q.guideConfigs.legendGroups.points);
   assert.equal(q.guideConfigs.legendGroups.other, undefined);
@@ -213,7 +215,7 @@ function independentSharedFrame(program) {
 
 function assertSharedAnchor(program, placement) {
   const { plot, legend } = independentSharedFrame(program);
-  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} versus ${expected}`);
+  const close = within(1e-8);
   if (placement.at !== undefined) {
     close(legend.left - plot.left, placement.at.x);
     close(legend.top - plot.top, placement.at.y);
@@ -228,9 +230,12 @@ function assertSharedAnchor(program, placement) {
   }
 }
 
+// The Canvas is the whole figure: two 1000 wide cells and their gap.
+const PAIR = 2 * 1000 + 16;
+
 test("explicit shared facet and repeat promotion use every canonical group anchor and offset", () => {
   for (const position of ["left", "right", "top", "bottom"]) for (const offset of [10, 60]) {
-    const source = base().createLegend({ channels: ["color"], position, offset, blockLayout: "row" });
+    const source = base(PAIR).createLegend({ channels: ["color"], position, offset, blockLayout: "row" });
     for (const q of [source.facet({ field: "g", guides: { legend: "shared" } }),
       source.repeatCharts({ channel: "x", fields: ["x", "y"], guides: { legend: "shared" } })]) {
       assertSharedAnchor(q, { position, offset });
@@ -239,7 +244,7 @@ test("explicit shared facet and repeat promotion use every canonical group ancho
     }
   }
   for (const placement of [{ at: { x: 10, y: 20 } }, { position: "bottom-right" }, { position: "top-left" }]) {
-    const source = base().createLegend({ channels: ["color"], ...placement, blockLayout: "row" });
+    const source = base(PAIR).createLegend({ channels: ["color"], ...placement, blockLayout: "row" });
     const q = source.facet({ field: "g", guides: { legend: "shared" } });
     assertSharedAnchor(q, placement);
     assertSharedAnchor(q.editCompositionLayout({ gap: 20 }), placement);

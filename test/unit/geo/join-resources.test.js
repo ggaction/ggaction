@@ -8,6 +8,7 @@ import { getMarkItems, inspectProgram, comparePrograms } from "../../../src/insp
 import { getErrorDetails } from "../../../src/core/diagnostics.js";
 import { resolveGraphicBounds } from "../../../src/layout/canvas.js";
 import { resolveStoredSelection } from "../../../src/materialization/selection/state.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const source = (codes = ["B", "A", "C"], dx = 0) => ({ type: "FeatureCollection", features: codes.map((code, i) => ({
   type: "Feature", id: code, properties: { code, value: "geometry" }, geometry: { type: "Point", coordinates: [20 + i * 20 + dx, 40] }
@@ -32,7 +33,7 @@ test("joined geometry retains source identity and stores exact typed input corre
   assert.equal(joined.result.diagnostics.coverage, 2 / 3);
   assert(joined.provenance.sourceRows.every(row => row.role === "geo-join" && row.data === "table"));
   assert.doesNotThrow(() => inspectProgram(p, { target: { kind: "geometry", id: "joined" } }));
-  assert.equal(typeof basic().createGeoJoinData, "undefined"); assert.equal(typeof basic().editGeoJoinData, "undefined");
+  assert.equal(hasAction(basic(), "createGeoJoinData"), false); assert.equal(hasAction(basic(), "editGeoJoinData"), false);
   assert.deepEqual(deserializeProgram(serializeProgram(p)).semanticSpec, p.semanticSpec);
 });
 
@@ -87,7 +88,8 @@ test("join edits preserve omitted inputs and fail atomically for duplicate or cy
   const q = p.editGeoJoinData({ geometryKey: "id" });
   assert.equal(resource(q).revision, 1); assert.equal(resource(q, "map").revision, 1);
   assert.deepEqual(resource(q).result.rowMap, [1, 0, null]);
-  for (const action of [() => p.editGeoJoinData({}), () => p.editGeoJoinData({ dataKey: undefined }),
+  assert.deepEqual(p.editGeoJoinData({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  for (const action of [() => p.editGeoJoinData({ dataKey: undefined }),
     () => p.editGeoJoinData({ geometry: "joined" }), () => p.editGeometryData({ target: "joined", values: source() }),
     () => p.createGeoJoinData({ id: "joined", ...options }),
     () => p.reviseData({ source: "table", id: "bad", values: [{ code: "A" }, { code: "A" }] })]) {

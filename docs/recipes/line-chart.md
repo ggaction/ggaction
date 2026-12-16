@@ -11,16 +11,27 @@ title: Line Chart Recipe
 
 {% include runnable-recipe-note.html %}
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.
+
+<!-- snippet-context:end -->
+
 ```javascript
-import { chart } from "ggaction";
+import { chart, render } from "ggaction";
+
+const cars = await fetch("/cars.json").then(response => response.json());
 
 const program = chart()
-  .createCanvas({ margin: { right: 140 } })
-  .createData({ values })
+  .createCanvas()
+  .createData({ values: cars })
   .createLinePlot({
-    x: { field: "date", fieldType: "temporal" },
-    y: { field: "value", aggregate: "mean" }
+    x: { field: "Year", fieldType: "temporal" },
+    y: { field: "Acceleration", aggregate: "mean" },
+    color: "Origin"
   });
+
+render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
 ## You must decide
@@ -30,7 +41,7 @@ const program = chart()
 - Whether the line is one series or grouped by a nominal field
 
 For multiple series, add `color: "group"`, `groupBy: "group"`, or
-`strokeDash: { field: "group" }` to the facade call.
+`strokeDash: { field: "group" }` to the `createLinePlot` call.
 
 ## The library infers
 
@@ -40,13 +51,19 @@ For multiple series, add `color: "group"`, `groupBy: "group"`, or
 - Linear interpolation unless `line: { curve }` selects another curve
 - Axes, horizontal grid, and a right-side categorical legend when applicable
 
-Every materialized series needs at least two points. Reserve right margin for a
-legend or pass `createLegend({ position: "bottom", offset: 70 })` with enough
-bottom margin for the x-axis title and legend. Adjust that explicit offset to
-the authored axis labels and title.
+A series with a single point keeps its place and draws no segment. The default
+layout makes room for the right-side legend. To move the
+legend below the plot, append `editLegend({ position: "bottom" })`; it is
+placed under the x-axis title without an offset or a larger bottom margin.
 
 Use `line: { curve: "step" }` during creation for midpoint steps, or edit an existing
 line without changing its encodings:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
 
 ```javascript
 const smooth = program.editLineMark({
@@ -58,6 +75,12 @@ const smooth = program.editLineMark({
 To overlay a trend on compatible aggregate bars, add the line after the bar
 encodings. The line infers the shared fields, scales, and aggregate, so no
 second `encodeY` call is needed:
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Import chart from ggaction and supply the cars, rows, intervalRows, or values fixture described by this section. Each chain owns its Canvas.
+
+<!-- snippet-context:end -->
 
 ```javascript
 const layered = chart().createCanvas()
@@ -78,3 +101,5 @@ The accepted curve vocabulary is `linear`, `step`, `step-before`, `step-after`,
 [Basic Charts](../api/basic-charts.md#createlineplot) ·
 [Temporal line positions](../api/position/temporal.md) ·
 [Series encodings](../api/series-encodings.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

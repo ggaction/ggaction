@@ -116,6 +116,15 @@
     "createYAxisTicksAndLabels({ target?, scale?, position?, count?, rounding?, values?, ticks?, labels? })"
   ],
   "snippet": "program.createYAxisTicksAndLabels({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": Y guide \"y\" requires one explicit Cartesian coordinate.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createYAxisTicksAndLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, scale, position, count, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createyaxisticksandlabels"
 }

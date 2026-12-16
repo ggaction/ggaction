@@ -27,7 +27,7 @@ function mapValue(value, domain, range) {
 
 function niceStep(span, count = 5) {
   const rough = span / count;
-  const power = 10 ** Math.floor(Math.log10(rough));
+  const power = Number(`1e${Math.floor(Math.log10(rough))}`);
   const fraction = rough / power;
   return ([1, 2, 3, 5, 10].find(value => value >= fraction) ?? 10) * power;
 }

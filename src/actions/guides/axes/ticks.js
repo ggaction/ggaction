@@ -1,3 +1,6 @@
+import { annotateError } from "../../../core/diagnostics.js";
+import { resolveAxisTickGeometry } from "../../../grammar/axisGeometry.js";
+import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { selectCartesianAxis, axisTargetArgs } from "../../../selectors/axes.js";
 import { axisGraphicIds } from "../../../materialization/guides/resources.js";
@@ -8,6 +11,7 @@ import { withGuideLayoutValidation } from "../../../materialization/guides/layou
 import { applyMaterializationPlan } from "../../../materialization/planner.js";
 import { planAxisTickGridRematerialization } from "../../../materialization/scaleGuideDependencies.js";
 import { action } from "../../../core/action.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateGeneratedItemLimit,
@@ -22,18 +26,10 @@ import {
   mapOrdinalPositionValues
 } from "../../../grammar/scales/index.js";
 import { numericExtent } from "../../../grammar/numeric.js";
-import {
-  DEFAULT_TICK_COUNT,
-  inferHistogramBoundaries,
-  valuesFromTickConfig
-} from "../tickValues.js";
+import { DEFAULT_TICK_COUNT, inferHistogramBoundaries } from "../tickValues.js";
 import { DEFAULT_COLORS } from "../../../theme/defaults.js";
 import { validateTickRounding } from "../../../grammar/ticks.js";
-import {
-  defaultAxisPosition,
-  resolveAxisTickGeometry,
-  validateAxisPosition
-} from "./policy.js";
+import { defaultAxisPosition, validateAxisPosition } from "./policy.js";
 import { findCanvasGraphic, resolvePlotGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 
@@ -93,7 +89,11 @@ function geometry(program, channel, config, axisId = channel) {
     !["linear", "time", "ordinal", "band", "point"].includes(scale?.type) &&
     !isTransformedScaleType(scale?.type)
   ) || !bounds) throw new Error("Axis ticks require a supported resolved scale and Canvas bounds.");
-  if (discrete && config.mode !== "values") throw new Error("Discrete axis ticks require explicit or inferred values, not count.");
+  if (discrete && config.mode !== "values") {
+    throw annotateError(new Error(`Discrete axis ticks require explicit or inferred values, not count. The ${channel} axis ` +
+      `shows categories, one tick each: pass values to choose which, or set count on the ${channel === "x" ? "y" : "x"} axis.`),
+    { reason: "discrete-axis", channel });
+  }
   const domain = scale.domain;
   const values = valuesFromTickConfig(program, config);
   validateGeneratedItemLimit(values.length, "Tick value count");
@@ -172,6 +172,7 @@ export function resolveAxisTickEditConfig(program, channel, args, axisId = chann
     if (!Object.hasOwn(args, "rounding")) delete config.rounding;
   } else delete config.values;
   validateConfig(channel, config);
+  if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(program.resolvedScales[config.scale], config.values, "Tick", program);
   return config;
 }
 
@@ -179,10 +180,13 @@ function makeEdit(channel) {
   const op = channel === "x" ? "editXAxisTicks" : "editYAxisTicks";
   return action({ op, description: `Edit concrete ${channel}-axis ticks.` }, withGuideLayoutValidation(function (args = {}) {
     validateOptions(args, op, false);
+    const requested = args;
     const selected = selectCartesianAxis(this, channel, args, { create: false });
     const axisId = selected.id; args = selected.options;
     const id = axisGraphicIds(channel, axisId)[1];
-    if (this.graphicSpec.objects[id]?.type !== "line") throw new Error(`${op} requires existing axis ticks.`);
+    if (this.graphicSpec.objects[id]?.type !== "line") {
+      return this[channel === "x" ? "createXAxisTicks" : "createYAxisTicks"](requested);
+    }
     const config = resolveAxisTickEditConfig(this, channel, args, axisId);
     const previous = this.guideConfigs.axis?.[axisId]?.ticks;
     const explicitMode = Object.hasOwn(args, "values") || Object.hasOwn(args, "count");
@@ -199,9 +203,10 @@ function makeEdit(channel) {
     }
     // Structural dependency plans own grids during a scale/role handoff.
     const explicitSelection = explicitMode || Object.hasOwn(args, "rounding");
+    // Ticks and labels share one sample decision; the sibling labels follow it.
     return explicitSelection ? applyMaterializationPlan(next,
       planAxisTickGridRematerialization(next, channel, axisId, {
-        syncLabels: Object.hasOwn(config, "rounding") || Object.hasOwn(previous, "rounding")
+        syncLabels: next.context.deferAxisLabelSync !== axisId
       })) : next;
   }));
 }
@@ -219,7 +224,10 @@ function makeCreate(channel) {
     const existingGuide = this.semanticSpec.guides.axis?.[axisId]?.scale;
     if (existingGuide && existingGuide !== scale) throw new Error(`${op} conflicts with the existing axis scale.`);
     const id = axisGraphicIds(channel, axisId)[1];
-    if (this.graphicSpec.objects[id]) throw new Error(`${op} requires missing axis ticks.`);
+    if (this.graphicSpec.objects[id]) {
+      throw duplicateGuide(`${op} requires missing axis ticks.`, channel === "x" ? "editXAxisTicks" : "editYAxisTicks",
+        guideBinding(this, "axis", axisId, "ticks"));
+    }
     const resolvedScale = this.resolvedScales[scale];
     const labels = this.guideConfigs.axis?.[axisId]?.labels;
     const inheritedSelection = labels?.rounding !== undefined && !Object.hasOwn(args, "values")
@@ -235,7 +243,9 @@ function makeCreate(channel) {
       inferredValues === undefined ? args : { ...args, values: inferredValues };
     const config = patchGuideDash({ scale, position: defaultAxisPosition(channel), length: DEFAULTS.length, color: DEFAULTS.color, lineWidth: DEFAULTS.lineWidth, ...options, inferredValues: inferredValues !== undefined, mode: Object.hasOwn(options, "values") ? "values" : "count" }, args);
     if (config.mode === "values") delete config.count; else config.count ??= DEFAULTS.count;
-    validateConfig(channel, config); geometry(this, channel, config, axisId);
+    validateConfig(channel, config);
+    if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(resolvedScale, config.values, "Tick", this);
+    geometry(this, channel, config, axisId);
     assertAxisFrame(previewAxisFrame(this, channel, axisId, { scale }, { ticks: true }));
     const next = this.editSemantic({ property: `guide.axis.${axisId}.scale`, value: scale })
       .createGraphics({

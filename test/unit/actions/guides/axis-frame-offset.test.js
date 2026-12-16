@@ -71,7 +71,9 @@ test("component recreation, scale/Canvas refresh, persistence and facets retain 
   assert.deepEqual(restored.graphicSpec, p.graphicSpec);
   assert.equal(restored.editCanvas({ height: 900 }).graphicSpec.objects.xAxisLine.properties.y1, 720);
   assert.equal(restored.editScale({ id: "x", domain: [0, 20] }).graphicSpec.objects.xAxisLine.properties.y1, 620);
-  const facet = restored.facet({ field: "panel", guides: { axes: "each", legend: false } });
+  // Each cell is stated to be the unit's 900 by 800 Canvas.
+  const facet = restored.facet({ field: "panel", guides: { axes: "each", legend: false } })
+    .editCanvas({ width: 900, height: 800, target: { childPath: [], facetSource: true } });
   for (const child of Object.values(facet.children)) {
     assert.equal(child.guideConfigs.axis.x.frame.offset, 20);
     assert.equal(child.graphicSpec.objects.xAxisLine.properties.y1, 620);
@@ -81,11 +83,18 @@ test("component recreation, scale/Canvas refresh, persistence and facets retain 
 
 test("invalid frame edits and malformed persisted frames reject atomically", () => {
   const p = base().createXAxis(), before = serializeProgram(p);
-  for (const offset of [-1, NaN, Infinity, undefined, null, "20", 10000]) {
+  // null is the reset marker, read as "auto" (option-neighbouring-words.test.js).
+  for (const offset of [-1, NaN, Infinity, undefined, "20"]) {
     assert.throws(() => p.editXAxis({ offset }));
     assert.throws(() => base().createXAxis({ offset }));
   }
-  assert.throws(() => base().editXAxis({ offset: 20 }), /existing/);
+  // An offset past the Canvas is refused under exact layout; the default grows the Canvas to hold it.
+  const strict = base().editCanvas({ layout: "strict" });
+  assert.throws(() => strict.createXAxis().editXAxis({ offset: 10000 }));
+  assert.throws(() => strict.createXAxis({ offset: 10000 }));
+  assert.deepEqual(p.editXAxis({ offset: 10000 }).materializationConfigs.canvas.requestedSize, { width: 900, height: 800 });
+  // An axis that is not there and is told where to stand is made there.
+  assert.deepEqual(base().editXAxis({ offset: 20 }).guideConfigs.axis.x.frame, { offset: 20 });
   const envelope = JSON.parse(before), state = decodeValue(envelope.payload);
   state.materializationConfigs.guides.axis.x.frame = { offset: -1 };
   envelope.payload = encodeValue(state);

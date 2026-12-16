@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(create = chart) {
   return create().createCanvas({ width: 640, height: 600,
@@ -60,13 +61,18 @@ test("legend recreation after encoding removal preserves the explicit mode", () 
 
 test("invalid and incompatible layout requests fail atomically", () => {
   const original = base().createLegend({ channels: ["color"], position: "bottom", layout: "legacy-bottom" });
-  const snapshot = JSON.stringify(original);
-  for (const patch of [{ layout: "unknown" }, { layout: null }, { position: "right" },
+  const snapshot = stateSnapshot(original);
+  for (const patch of [{ layout: "unknown" }, { layout: null },
     { columns: 2 }, { direction: "vertical" }, { titlePosition: "left" }, { offset: 12 }]) {
     assert.throws(() => original.editLegend(patch), /layout|requires/);
   }
+  // A legend that leaves the bottom leaves the layout that exists only there.
+  for (const position of ["right", "top", "top-left"]) {
+    const moved = original.editLegend({ position }).guideConfigs.legend.color;
+    assert.deepEqual([moved.position, moved.layout], [position, "edge"]);
+  }
   assert.throws(() => base().createLegend({ layout: "legacy-bottom" }), /requires position/);
-  assert.equal(JSON.stringify(original), snapshot);
+  assertStateUnchanged(original, snapshot);
   assert.equal(original.editLegend({ layout: "edge", columns: 2 }).guideConfigs.legend.color.columns, 2);
 });
 

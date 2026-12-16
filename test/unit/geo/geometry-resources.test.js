@@ -5,6 +5,7 @@ import { chart as basic } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { encodeValue, decodeValue } from "../../../src/persistence/codec.js";
 import { inspectProgram, comparePrograms } from "../../../src/inspection.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const feature = (id, x = 0) => ({ type: "Feature", id, properties: { code: id }, geometry: { type: "Point", coordinates: [x, 1] } });
 const values = (...ids) => ({ type: "FeatureCollection", features: ids.map(id => feature(id)) });
@@ -23,7 +24,7 @@ test("geometry source creation, exact stored restoration and keyed edit preserve
   assert.notEqual(comparePrograms(base, next).equivalence, "equal");
   assert.ok(comparePrograms(base, next).changes.some(change => change.resource.kind === "geometry" && change.operation === "modify"));
   assert.doesNotThrow(() => inspectProgram(next, { target: { kind: "geometry", id: "places" } }));
-  assert.equal(typeof basic().createGeometryData, "undefined");
+  assert.equal(hasAction(basic(), "createGeometryData"), false);
 });
 
 test("generated geometry keys survive option edits and reset on whole-value replacement", () => {
@@ -52,7 +53,8 @@ test("TopoJSON stores the inferred object and switching an object allocates new 
 
 test("geometry errors remain atomic across identity policy, syntax, budgets and incompatible resource kinds", () => {
   const base = create(values("a"), { featureKey: "id" }), serialized = serializeProgram(base);
-  for (const patch of [{}, { values: undefined }, { featureKey: "other" }, { values: values("a", "a") },
+  assert.deepEqual(base.editGeometryData({}).graphicSpec, base.graphicSpec, "an edit that states nothing changes nothing");
+  for (const patch of [{ values: undefined }, { featureKey: "other" }, { values: values("a", "a") },
     { values: { type: "Point", coordinates: [0, 0] } }, { coordinateKind: "unknown" }, { limits: { maxFeatures: 0 } },
     { values: { type: "Feature", id: "a", properties: {}, geometry: { type: "Polygon", coordinates: [[[0, 0], [1, 0], [1, 1]]] } } }]) {
     assert.throws(() => base.editGeometryData(patch)); assert.equal(serializeProgram(base), serialized);

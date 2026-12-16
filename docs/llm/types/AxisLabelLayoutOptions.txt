@@ -1,9 +1,13 @@
 export interface AxisLabelLayoutOptions {
-  /** Legacy numbers are radians; structured values make radians or degrees explicit. */
+  /** A bare number is radians (at most one full turn); `{ value, unit }` states radians or degrees. */
   rotation?: RotationInput;
   /** Wrap each label to this measured width; false removes an existing wrap policy. */
   maxWidth?: number | false;
-  /** Both modes keep grapheme clusters intact; hard breaks preserve line spacing. */
+  /**
+   * Both modes keep grapheme clusters intact; hard breaks preserve line spacing.
+   * Without `maxWidth`, each label wraps at the room it has along the axis: its
+   * band, or the gap to its neighbour.
+   */
   wrap?: "word" | "character";
   lineHeight?: number;
   /** Defaults to error; allow stores an intentional label-label overlap policy. */

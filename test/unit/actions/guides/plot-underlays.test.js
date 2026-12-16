@@ -63,7 +63,13 @@ test('grid ranks, later marks, later axis parts and border object replacement re
   assert.ok(order(withPoint).indexOf('extra')<order(withPoint).indexOf('horizontalGridLines'));
   const ticks=p.createXAxisTicksAndLabels({values:['a','b']});
   assert.ok(order(ticks).indexOf('xAxisLabels')<order(ticks).indexOf('barPlot'));
-  const replaced=p.editCanvas({plotBorder:{color:'red'}});
+  // A partial border object patches the authored one (it keeps its underlay);
+  // `false` takes the border away, and a new object then starts afresh.
+  const patched=p.editCanvas({plotBorder:{color:'red'}});
+  assert.equal(patched.materializationConfigs.canvas.plotBorder.underlay,true);
+  assert.equal(patched.materializationConfigs.canvas.plotBorder.color,'red');
+  assert.ok(order(patched).indexOf('plotBorder')<order(patched).indexOf('barPlot'));
+  const replaced=p.editCanvas({plotBorder:false}).editCanvas({plotBorder:{color:'red'}});
   assert.equal(replaced.materializationConfigs.canvas.plotBorder.underlay,undefined);
   assert.ok(order(replaced).indexOf('plotBorder')>order(replaced).indexOf('barPlot'));
   assert.equal(p.editCanvas({width:260}).materializationConfigs.canvas.plotBorder.underlay,true);

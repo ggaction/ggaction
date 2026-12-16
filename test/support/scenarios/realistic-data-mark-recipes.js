@@ -866,7 +866,7 @@ function buildPointLabels(factors) {
       miterLimit: 4
     })
     .editPointMark({target:"observations",clip:true,shape:{polygon:[{x:0,y:-1},{x:1,y:1},{x:-1,y:1}],normalization:"area"}})
-    .editPointMark({target:"observations",clip:false,shape:factors.shape});
+    .editPointMark({target:"observations",clip:false,shape:factors.shape,maxItems:100000});
   if (factors.strokeRemoval) {
     program = program.editPointMark({ target: "observations", stroke: false });
   }
@@ -1704,7 +1704,10 @@ function observeFactorEffects(config, program, factors) {
         "labelAxis", "labelBounds", "labelPadding", "maxDisplacement", "leader"
       ].includes(factor)
         ? `applied-layout-policy:layoutLabels.${factor}`
-        : `final-semantic-or-graphic:${config.id}:${factor}`
+        // factorIsObserved reads the calls the factor chose (several factors
+        // choose between authoring paths meant to draw the same chart), so
+        // the evidence names the call, not a final-chart difference.
+        : `applied-call:${config.id}:${factor}`
     })));
 }
 

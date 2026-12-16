@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const edges = ["left", "right", "top", "bottom"];
 const kinds = ["color", "line", "shape", "gradient", "interval", "size", "width", "opacity", "combined"];
@@ -61,7 +62,7 @@ function assertFit(p) {
 for (const kind of kinds) test(`${kind} legends converge across every edge and lifecycle operation`, () => {
   const base = source(kind);
   for (const position of edges) for (const border of [false, true]) {
-    const opts = options(kind, position, border), p = base.createLegend(opts), before = JSON.stringify(p);
+    const opts = options(kind, position, border), p = base.createLegend(opts), before = stateSnapshot(p);
     assertFit(p);
     assertEquivalent(p.removeLegend().createLegend(opts), p);
     assertEquivalent(p.editLegendLabels({ fontSize: 18 }), base.createLegend({ ...opts, labels: { fontSize: 18 } }));
@@ -73,7 +74,7 @@ for (const kind of kinds) test(`${kind} legends converge across every edge and l
     for (const edge of edges) {
       assertEquivalent(p.editLegendLayout(layout(kind, edge)), base.createLegend(options(kind, edge, border)));
     }
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
 });
 

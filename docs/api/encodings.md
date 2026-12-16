@@ -7,21 +7,70 @@ title: Encodings
 
 {% include chart-example.html id="regression" lead=true %}
 
-Encoding actions connect data fields or constants to chart channels. Ordinary
-authors choose the relationship; ggaction infers a unique target, coordinate,
-scale ID, and field type when the stored program makes that choice safe.
+An encoding connects a data field, or a constant, to a visual channel such as
+x, y, color, or size. You name the field; ggaction picks the mark, the scale,
+and the field type when only one choice makes sense. To change an encoding
+later, call the same encoder again: the appended call replaces the earlier one.
+
+Full [geographic marks](geometry.md#map-feature-fields-to-color-and-size) share ordinary color and point-area encodings. Feature properties, joined table fields and active LOD levels use the same scales and legends.
 
 ## Reassign an existing encoding
 
-Calling an available field encoding again can replace settings on its bound
+Calling an encoder again replaces what the earlier call said for that channel:
+append it, and the chart draws as if the new value had been there from the
+start. Calling an available field encoding again can also replace settings on its bound
 scale. In `ggaction/basic`, same-type reassignment uses the same validation and
 mark, axis, grid, and legend updates as Full. Every shared consumer must remain
 valid; failure preserves the earlier program and caller data.
 
 In Full, changing color between categorical and continuous fields updates the
 matching legend family together with the mark, including when a new scale ID is
-provided. Compatible label/title styles and placement are retained. Incompatible
-family-specific legend settings still require removing and recreating that legend.
+provided. Compatible label/title styles and placement are retained. Settings
+only the old family has, such as `columns` or `itemGap` on a categorical legend
+or `count` on a gradient, are dropped when the color takes a new field: the new
+legend is laid out as its family is, where you placed the old one. Changing the
+scale type of the same field with `editColorScale({ type })` does the same: the
+legend that type takes is drawn where you placed the old one, and the settings
+it cannot show wait. `inspectProgram` reports them as `legend-setting-waiting`,
+and they come back when the color has a legend of their family again:
+
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Run this standalone ES module; all data and imports are included.
+
+<!-- snippet-context:end -->
+
+```javascript
+import { chart } from "ggaction";
+import { inspectProgram } from "ggaction/inspection";
+
+const rows = [
+  { country: "JP", segment: "retail", sales: 10, growth: 0.1 },
+  { country: "JP", segment: "online", sales: 30, growth: 0.4 },
+  { country: "KR", segment: "retail", sales: 20, growth: 0.2 },
+  { country: "KR", segment: "online", sales: 25, growth: 0.3 }
+];
+const base = chart().createCanvas({ width: 640, height: 400 }).createData({ values: rows });
+
+// The appended call replaces the statistic: sumBars draws what sumFromStart draws.
+const meanBars = base.createBarPlot({ x: "country", y: { field: "sales", aggregate: "mean" } });
+const sumBars = meanBars.encodeY({ field: "sales", aggregate: "sum" });
+const sumFromStart = base.createBarPlot({ x: "country", y: { field: "sales", aggregate: "sum" } });
+
+// A two-column categorical legend follows the color to a continuous field as a gradient.
+const recolored = base
+  .createScatterPlot({ x: "sales", y: "growth", color: "segment" })
+  .editLegend({ columns: 2 })
+  .encodeColor({ field: "growth", fieldType: "quantitative" });
+
+// A new scale type for the same field draws the legend that type takes;
+// the gradient's count waits for a gradient legend.
+const gradient = base
+  .createScatterPlot({ x: "sales", y: "growth", color: "growth" })
+  .editLegend({ count: 4 });
+const quantized = gradient.editColorScale({ type: "quantize" });
+console.log(inspectProgram(quantized).findings.map(finding => finding.reason)); // ["legend-setting-waiting"]
+```
 
 Basic still has no public `editScale`, focused scale editors, or legend editors.
 Scale-type transitions require Full, or a new scale ID in Basic. Saving a Basic
@@ -39,7 +88,7 @@ encoder's usual payload without `target`. The first true predicate wins; opacity
 
 <!-- snippet-context:start -->
 
-> **Executable complete.** The displayed program imports chart and supplies its inline data and parameter.
+> **Runnable complete example.** The displayed program imports chart and supplies its inline data and parameter.
 
 <!-- snippet-context:end -->
 
@@ -72,7 +121,7 @@ scales stay live until the encoding is replaced or removed.
 
 Field branches contribute their complete final-item populations to automatic
 scale domains. Conditions select values without filtering the input population. Use a
-[parameterized data filter](../data-updates.md) to change statistical input.
+[parameterized data filter](data/filtering.md#filter-with-a-parameter) to change statistical input.
 Categorical color, stroke, shape and dash domains retain their source appearance
 order, including when aggregation changes the order of the displayed items.
 Appearance on paths and aggregate marks requires one branch value and one predicate result per
@@ -124,7 +173,7 @@ The tables below are generated from the same reviewed capability registry used b
 | Action | Supported marks | Field types | Important modes |
 | --- | --- | --- | --- |
 | `encodeX` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or bin |
-| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count |
+| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin |
 | `encodeX2` / `encodeY2` | area, ranged bar, rect, rule | area/ranged bar/rect/rule: matching primary | secondary field; rule, area, and rect also accept datum |
 | `encodeTheta` | point, line, arc | point/line: quantitative, temporal, ordinal, nominal; arc: quantitative, ordinal, nominal | arc maps direct quantitative values, category counts, or category-weighted sums to proportional sectors |
 | `encodeR` | point, line, arc | point/line/arc: quantitative | radial position; arc combines it with a categorical theta band |
@@ -152,8 +201,8 @@ The tables below are generated from the same reviewed capability registry used b
 
 | Action | Marks | Field types | Scale family | Item grain and units |
 | --- | --- | --- | --- | --- |
-| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; remove explicit radius first |
-| `encodeShape` | point | nominal | ordinal | row-owned point; conflicts with explicit constant shape |
+| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; replaces a constant radius |
+| `encodeShape` | point | nominal | ordinal | row-owned point; replaces a constant shape |
 | `encodeOpacity` | point, line, area, rule, bar, rect | quantitative or constant | linear for field; none for constant | point/rule/rect item, complete Line/Area series, or final bar cell; values within one series/cell must agree |
 | `encodeStrokeWidth` | line, rule | quantitative or constant | linear, log, sqrt, pow, symlog for field; none for constant | complete line series or rule item; width in logical pixels |
 | `encodeStrokeDash` | line, rule | nominal or constant | ordinal for field; none for constant | complete line series or rule item; series values must agree |
@@ -198,7 +247,7 @@ line, bar, area, arc, rect and text; size supports point marks.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -218,8 +267,8 @@ const variable = fixed.encodeColor({ field: "group" })
 `encodeStroke` likewise accepts constant colors or field mappings. Field-driven
 Line/Area appearance must still be unambiguous within each series; fixed values
 work without requiring a suitable field. `encodeRadius` remains a direct radius
-assignment and rejects an active size mapping; use `encodeSize({ value })` for
-an atomic switch to constant area.
+assignment; said after an active size mapping it replaces that mapping and its
+legend. Use `encodeSize({ value })` to state a constant area instead.
 
 
 For an aggregate bar with no existing group or layout, coloring the same
@@ -236,7 +285,7 @@ create a scale or legend. `0` points up and positive values rotate clockwise.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resource selectors used here: `target: "ticks"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "ticks"`.
 
 <!-- snippet-context:end -->
 
@@ -284,8 +333,8 @@ grid rejects the whole request without changing the earlier program.
 `encodeDensity` derives immutable kernel-density rows and authors the value and
 density positions together. It infers a Gaussian kernel, automatic bandwidth
 and extent, 100 samples, and vertical density placement. `groupBy`, `kernel`,
-`normalization`, categorical placement, side, and two-value split remain
-available through its exact action contract.
+`normalization`, categorical placement, side, two-value split, and a per-series
+placement (`placement.series`) remain available through its exact action contract.
 `steps` is at most 10,000, the complete grouped output is at most 10,000 rows,
 and density work is limited to 10,000,000 source-row/sample units.
 
@@ -316,7 +365,7 @@ without deleting its named scale, source dataset, or coordinate:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `encodedPoints` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -332,13 +381,41 @@ The closed channel list is `x`, `y`, `x2`, `y2`, `xOffset`, `yOffset`,
 secondary endpoint and offset. Grouped-bar color removal clears its generated
 offset, and matching legends, axes, or grids are removed only when they no
 longer have a valid consumer.
+Removing `color` from a mark coloured by a constant (`encodeColor({ value })`)
+draws it in its default colour again.
 
 The action rebuilds complete marks from an empty concrete baseline. An
 incomplete mark remains empty and can be completed later by the ordinary
 encoding action using the retained scale. If a stored selection directly reads
 the removed semantic channel, removal fails before changing state; compatible
-highlights are replayed on the rebuilt items. Use `removePathOrder()` for path
+highlights are replayed on the rebuilt items. The error has reason
+`selection-reference` and names `removeMarkSelection` in `use`. Use `removePathOrder()` for path
 topology and the Parallel aggregate action for ordered dimensions.
+
+Removing a channel the mark does not encode returns the program unchanged, so
+the call is safe to append without checking first; an unknown `target` is
+still an error. `channel: "radius"` also removes a point's constant radius
+when no mark encodes a Polar radius. A `group` that an active series layout
+reads is not removed: the error has reason `series-layout` and tells you to
+call `layoutSeries({ target, mode: "overlay" })` first.
+
+A position that a drawn mark needs is never removed, in any coordinate system:
+without it the mark would draw nothing. Removing the y of a scatter plot, the
+theta of a pie, the radius of a polar scatter, the y2 of an area or the offset
+of grouped bars fails before changing state with reason `position-required`.
+The message and `use` name the call that replaces the position instead:
+`editPlot` for a plot, the channel's encoder for a mark built from encoders,
+`encodeHistogram`, `editDensity` or `editHorizon` for a derived position, and
+`layoutSeries({ target, mode: "stack" })` for an offset. To take the whole mark
+away, use `removeMark`. A mark that is not drawn yet, or one that still draws
+without the position (a rule keeps its x), loses it as before.
+
+Calling a field encoder again without `field` keeps the field it already
+encodes: `encodeColor({ palette: "set2" })` recolors the same field, and the
+same holds for `encodeStroke`, `encodeSize`, `encodeShape`, `encodeOpacity`,
+`encodeStrokeWidth`, `encodeStrokeDash`, `encodeAngle`, `encodeText` and
+`encodeGroup`. Calling `encodeDensity` or `encodeHorizon` again on a mark that
+already draws one revises it like `editDensity` or `editHorizon`.
 
 ## Shared inference and ordering
 

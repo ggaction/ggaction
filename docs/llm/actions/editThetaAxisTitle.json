@@ -68,7 +68,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "text",
@@ -109,7 +109,16 @@
   "callPatterns": [
     "editThetaAxisTitle({ target?, align?, text?, offset?, color?, fontSize?, fontFamily?, fontWeight? })"
   ],
-  "snippet": "program.editThetaAxisTitle({ align: \"center\" })",
-  "errors": [],
+  "snippet": "program.editThetaAxisTitle({ align: \"start\" })",
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from createThetaAxisTitle): createThetaAxisTitle requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editThetaAxisTitle option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (text, offset, color, fontSize, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editthetaaxistitle"
 }

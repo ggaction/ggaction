@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveStoredSelection } from
   "../../../../src/materialization/selection/state.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ category: "Beta", value: 3, group: "East" }),
@@ -218,10 +219,8 @@ test("rejects invalid targets, channels, assignments, and values atomically", ()
     () => base.orderCategories({ target: "bars", channel: "x", values: ["Alpha", "Alpha"] }),
     /must be unique/
   );
-  assert.throws(
-    () => base.removeCategoryOrder({ target: "bars", channel: "x" }),
-    /has no category order assignment/
-  );
+  assertLeavesChartUnchanged(base, () => base.removeCategoryOrder({ target: "bars", channel: "x" }),
+    "removing a category order that is not there changes nothing");
   assert.throws(
     () => base.orderCategories({ target: "bars", channel: "x", by: "category", unknown: true }),
     /Unknown orderCategories option/
@@ -230,9 +229,11 @@ test("rejects invalid targets, channels, assignments, and values atomically", ()
     id: "x",
     domain: ["Alpha", "Beta", "Gamma"]
   });
-  assert.throws(
-    () => explicitScale.orderCategories({ target: "bars", channel: "x", by: "category" }),
-    /cannot combine an explicit domain with category order/
+  // An explicit domain holds the categories; a later order rule sequences them.
+  assert.deepEqual(
+    explicitScale.orderCategories({ target: "bars", channel: "x", by: "category", direction: "descending" })
+      .resolvedScales.x.domain,
+    ["Gamma", "Beta", "Alpha"]
   );
 
   const ambiguous = base
@@ -249,7 +250,7 @@ test("rejects invalid targets, channels, assignments, and values atomically", ()
 });
 
 
-test("native filtered category order retains typed authored intent and rejects unknown stored values", () => {
+test("native filtered category order retains typed authored intent and skips absent stored values", () => {
   const p = barBase({ horizontal: true, values: [
     { category: 1, value: 2 }, { category: "1", value: 3 }, { category: false, value: 5 }
   ] }).orderCategories({ target: "bars", channel: "y", values: [false, "1"] });
@@ -259,7 +260,31 @@ test("native filtered category order retains typed authored intent and rejects u
   assert.equal(filtered.semanticSpec.layers[0].encoding.y.categoryOrder, order);
   assert.equal(filtered.semanticSpec.datasets[0], source);
   assert.deepEqual(filtered.removeMarkFilter({ target: "bars" }).resolvedScales.y.domain, [false, "1", 1]);
-  assert.throws(() => filtered.orderCategories({ target: "bars", channel: "y", values: ["1"] }), /Unknown category/);
-  const invalid = filtered.editSemantic({ property: "layer[bars].encoding.y.categoryOrder", value: { values: ["Missing"] } });
-  assert.throws(() => invalid.rematerializeScale({ id: "y" }), /Unknown category/);
+  // A list orders the field's categories: one the filter hides is still one;
+  // only a value no row has is refused.
+  assert.deepEqual(filtered.orderCategories({ target: "bars", channel: "y", values: ["1"] }).resolvedScales.y.domain, [1, false]);
+  assert.throws(() => filtered.orderCategories({ target: "bars", channel: "y", values: ["Missing"] }), /Unknown category/);
+  // A stored list is applied to the categories that exist: absent values are skipped.
+  const stale = filtered.editSemantic({ property: "layer[bars].encoding.y.categoryOrder", value: { values: ["Missing", 1] } });
+  assert.deepEqual(stale.rematerializeScale({ id: "y" }).resolvedScales.y.domain, [1, false]);
+});
+
+test("a mark with categories on two axes says which one, unless only one is ordered", () => {
+  const cells = chart().createCanvas().createData({ values: ["p", "q", "r"].flatMap(a => ["u", "v"].map(b => ({ a, b, n: a.charCodeAt(0) + b.charCodeAt(0) }))) })
+    .createHeatmap({ id: "cells", x: "a", y: "b", color: "n" });
+  const order = program => {
+    const { x, y } = program.semanticSpec.layers.find(layer => layer.id === "cells").encoding;
+    return { x: x.categoryOrder?.values, y: y.categoryOrder?.values };
+  };
+  assert.throws(() => cells.orderCategories({ values: ["r", "q", "p"] }),
+    /orderCategories channel is ambiguous for mark "cells"; provide channel \(x or y\)\./);
+  const columns = cells.orderCategories({ channel: "x", values: ["r", "q", "p"] });
+  assert.deepEqual(order(columns), { x: ["r", "q", "p"], y: undefined });
+  // One ordered axis is the one a removal means, named mark or not.
+  assert.deepEqual(order(columns.removeCategoryOrder()), { x: undefined, y: undefined });
+  assert.deepEqual(order(columns.removeCategoryOrder({ target: "cells" })), { x: undefined, y: undefined });
+  const both = columns.orderCategories({ channel: "y", values: ["v", "u"] });
+  assert.throws(() => both.removeCategoryOrder(), /removeCategoryOrder channel is ambiguous for mark "cells"/);
+  assert.throws(() => both.removeCategoryOrder({ target: "cells" }), /removeCategoryOrder channel is ambiguous for mark "cells"/);
+  assert.deepEqual(order(both.removeCategoryOrder({ channel: "y" })), { x: ["r", "q", "p"], y: undefined });
 });

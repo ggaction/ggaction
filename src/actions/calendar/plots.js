@@ -1,7 +1,10 @@
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { CALENDAR_FIELDS } from "../../grammar/calendar/input.js";
 import { closedAction } from "../../core/action.js";
 import { ownRecord } from "../../core/ownData.js";
 import { normalizeCalendarPlot, CALENDAR_PLOT_FIELDS } from "../../grammar/calendar/plot.js";
 import { resolveLayoutResource } from "../../selectors/layouts.js";
+import { resolveMaterializedDataset } from "../../selectors/datasets.js";
 import { findCoordinate, resolveCartesianCoordinate } from "../../selectors/coordinates.js";
 import { requireLayer, resolveEligibleLayer } from "../../selectors/layers.js";
 import { resolveCalendarPlot } from "../../materialization/calendar/plot.js";
@@ -32,12 +35,38 @@ export const materializeCalendarPlot = /* @__PURE__ */ closedAction(
     return next;
   });
 
+// A calendar, like every other plot, is made from rows: the date field (and
+// a value to aggregate) lays out its days, as createCalendarLayout does.
+const CALENDAR_ROW_WORDS = Object.freeze(["data", ...CALENDAR_FIELDS]);
+function calendarFromRows(program, op, args) {
+  const rows = Object.fromEntries(CALENDAR_ROW_WORDS.filter(key => Object.hasOwn(args, key)).map(key => [key, args[key]]));
+  const plot = Object.fromEntries(Object.entries(args).filter(([key]) => !CALENDAR_ROW_WORDS.includes(key)));
+  if (plot.layout !== undefined) {
+    throw annotateError(new TypeError(`${op} draws either a layout or rows (date), not both.`),
+      { code: "invalid-option", reason: "bad-option", optionPath: "layout", candidates: ["layout", "date"] });
+  }
+  if (rows.date === undefined) {
+    throw annotateError(new TypeError(`${op} from rows requires date: the field whose civil days are its cells.`),
+      { code: "invalid-option", reason: "role-missing", optionPath: "date", use: op });
+  }
+  const id = resolveMarkId(program, plot.id, { defaultId: "calendar", label: "Calendar plot id", markType: "calendar", operation: op });
+  // The days run from the first date of the rows to the last, in UTC weeks
+  // from Sunday; a value is summed per day, and with none each day counts its
+  // rows. The stored layout states every value.
+  const days = resolveMaterializedDataset(program, rows.data, "Calendar data").values
+    .map(row => row?.[rows.date]).filter(day => typeof day === "string" && /^\d{4}-\d{2}-\d{2}/u.test(day)).map(day => day.slice(0, 10)).sort();
+  const span = days.length === 0 ? {} : { ...(rows.start === undefined ? { start: days[0] } : {}), ...(rows.end === undefined ? { end: days.at(-1) } : {}) };
+  const defaults = { timeZone: "UTC", weekStartsOn: 0, missing: "empty", aggregate: rows.value === undefined ? "count" : "sum" };
+  return program.createCalendarLayout({ id: `${id}Layout`, ...defaults, ...span, ...rows })[op]({ ...plot, id, layout: `${id}Layout` });
+}
+
 function facade(editing) {
   const op = editing ? "editCalendarPlot" : "createCalendarPlot";
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} a calendar plot from a stored civil-day layout.` },
-    [editing ? "target" : "id", "layout", "coordinate", "color", ...CALENDAR_PLOT_FIELDS], function (args = {}) {
+    [editing ? "target" : "id", "layout", "coordinate", "color", ...CALENDAR_PLOT_FIELDS, ...(editing ? [] : CALENDAR_ROW_WORDS)], function (args = {}) {
       if (Object.values(args).some(value => value === undefined)) throw new TypeError("Calendar plot options cannot be undefined.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Calendar plot edit requires a nonempty patch.");
+      if (!editing && CALENDAR_ROW_WORDS.some(key => Object.hasOwn(args, key))) return calendarFromRows(this, op, args);
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Calendar plot edit requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "calendar", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "calendar", label: "Calendar plot id", markType: "calendar", operation: op });
       if (!editing) assertMarkAvailable(this, id);
@@ -68,7 +97,7 @@ function facade(editing) {
         next = next.editSemantic({ property: `layer[${id}].mark.type`, value: "calendar" })
           .editSemantic({ property: `layer[${id}].coordinate`, value: coordinate.id })
           .editSemantic({ property: `layer[${id}].calendarBinding`, value: layer.calendarBinding })
-          .editSemantic({ property: `layer[${id}].calendarLabels`, value: layer.calendarLabels })._withMarkConfig(id, { calendarPlot: normalized.config });
+          .editSemantic({ property: `layer[${id}].calendarLabels`, value: layer.calendarLabels })._withMarkConfig(id, { ...this.markConfigs[id], calendarPlot: normalized.config });
         if (previous?.encoding?.color !== undefined && color === false) next = next.editSemantic({ property: `layer[${id}].encoding.color`, remove: true });
         if (encoding.color !== undefined) for (const [property, value] of Object.entries(encoding.color)) next = next.editSemantic({ property: `layer[${id}].encoding.color.${property}`, value });
         if (definition !== undefined) next = applyEncodingScale(next, definition, options, { reassignment: editing });

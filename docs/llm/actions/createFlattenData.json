@@ -84,7 +84,7 @@
     {
       "name": "as",
       "required": false,
-      "type": "readonly string[] | undefined"
+      "type": "Readonly<Record<string, string>> | readonly string[] | undefined"
     },
     {
       "name": "target",
@@ -96,6 +96,15 @@
     "createFlattenData({ id, fields, source?, target?, as? })"
   ],
   "snippet": "program.createFlattenData({ id: \"expanded\", fields: [\"amounts\", \"labels\"], as: [\"amount\", \"label\"] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Flatten dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createFlattenData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, fields, as)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createflattendata"
 }

@@ -6,11 +6,11 @@ description: Create, edit, and remove axes, grids, legends, and chart titles.
 
 # Guide, Axis, Grid, and Title Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `createParallelAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -27,8 +27,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 
 </details>
 
@@ -38,7 +38,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `createParallelAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -56,12 +56,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `field` | Required | `string` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
-| `title` | Optional / branch-dependent | `false \| ParallelAxisTitleOptions \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| (ParallelAxisTickSelection & { ticks?: AxisTickStyleOptions \| undefined; labels?: (AxisLabelStyleOptions & DisplayLabelOptions) \| undefined; }) \| undefined` |
-| `ticks` | Optional / branch-dependent | `false \| ParallelAxisTicksOptions \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| ParallelAxisLabelsOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `line` | Optional | `false \| AxisLineStyleOptions \| undefined` |
+| `title` | Optional | `false \| ParallelAxisTitleOptions \| undefined` |
+| `ticksAndLabels` | Optional | `false \| (ParallelAxisTickSelection & { ticks?: AxisTickStyleOptions \| undefined; labels?: (AxisLabelStyleOptions & DisplayLabelOptions) \| undefined; }) \| undefined` |
+| `ticks` | Optional | `false \| ParallelAxisTicksOptions \| undefined` |
+| `labels` | Optional | `false \| ParallelAxisLabelsOptions \| undefined` |
 
 </details>
 
@@ -71,7 +71,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `editParallelAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -88,14 +88,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
+| `visible` | Optional | `boolean \| undefined` |
 | `field` | Required | `string` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<ParallelAxisTitleOptions> \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| (ParallelAxisTickSelection & { ticks?: VisibleGuide<AxisTickStyleOptions> \| undefined; labels?: VisibleGuide<...> \| undefined; }) \| undefined` |
-| `ticks` | Optional / branch-dependent | `false \| VisibleGuide<ParallelAxisTicksOptions> \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| VisibleGuide<ParallelAxisLabelsOptions> \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `line` | Optional | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
+| `title` | Optional | `false \| VisibleGuide<ParallelAxisTitleOptions> \| undefined` |
+| `ticksAndLabels` | Optional | `false \| (ParallelAxisTickSelection & { ticks?: VisibleGuide<AxisTickStyleOptions> \| undefined; labels?: VisibleGuide<AxisLabelStyleOptions & DisplayLabelOptions> \| undefined; }) \| undefined` |
+| `ticks` | Optional | `false \| VisibleGuide<ParallelAxisTicksOptions> \| undefined` |
+| `labels` | Optional | `false \| VisibleGuide<ParallelAxisLabelsOptions> \| undefined` |
 
 </details>
 
@@ -105,7 +105,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `removeParallelAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -123,7 +123,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `field` | Required | `string` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -133,7 +133,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `removeParallelAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -150,8 +150,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 
 </details>
 
@@ -161,7 +161,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `createAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -178,12 +178,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `coordinate` | Optional / branch-dependent | `{ id?: string \| undefined; type?: "auto" \| "cartesian" \| "parallel" \| "polar" \| undefined; } \| undefined` |
-| `x` | Optional / branch-dependent | `false \| CompleteAxisOptions<XAxisPosition> \| readonly [NamedCompleteAxis<XAxisPosition>, ...NamedCompleteAxis<XAxisPosition>[]] \| undefined` |
-| `y` | Optional / branch-dependent | `false \| CompleteAxisOptions<YAxisPosition> \| readonly [NamedCompleteAxis<YAxisPosition>, ...NamedCompleteAxis<YAxisPosition>[]] \| undefined` |
-| `theta` | Optional / branch-dependent | `false \| CompletePolarAxisOptions \| undefined` |
-| `radius` | Optional / branch-dependent | `false \| CompleteRadialAxisOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `coordinate` | Optional | `{ id?: string \| undefined; type?: "auto" \| "cartesian" \| "parallel" \| "polar" \| undefined; } \| undefined` |
+| `x` | Optional | `false \| CompleteAxisOptions<XAxisPosition> \| readonly [NamedCompleteAxis<XAxisPosition>, ...NamedCompleteAxis<XAxisPosition>[]] \| undefined` |
+| `y` | Optional | `false \| CompleteAxisOptions<YAxisPosition> \| readonly [NamedCompleteAxis<YAxisPosition>, ...NamedCompleteAxis<YAxisPosition>[]] \| undefined` |
+| `theta` | Optional | `false \| CompletePolarAxisOptions \| undefined` |
+| `radius` | Optional | `false \| CompleteRadialAxisOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -199,7 +199,7 @@ Create Cartesian or Polar axes directly, including inferred titles and ticks.
 
 ## `createXAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -216,16 +216,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `underlay` | Optional / branch-dependent | `boolean \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| Omit<AxisTicksAndLabelsOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `underlay` | Optional | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `line` | Optional | `false \| AxisLineStyleOptions \| undefined` |
+| `ticksAndLabels` | Optional | `false \| Omit<AxisTicksAndLabelsOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
+| `title` | Optional | `string \| false \| Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -235,7 +235,7 @@ Behavior, inference, resets, and errors: [Complete single-channel axes](./guides
 
 ## `createYAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -252,16 +252,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `underlay` | Optional / branch-dependent | `boolean \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| Omit<AxisTicksAndLabelsOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `underlay` | Optional | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `line` | Optional | `false \| AxisLineStyleOptions \| undefined` |
+| `ticksAndLabels` | Optional | `false \| Omit<AxisTicksAndLabelsOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
+| `title` | Optional | `string \| false \| Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -271,7 +271,7 @@ Behavior, inference, resets, and errors: [Complete single-channel axes](./guides
 
 ## `createXAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -288,11 +288,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
 
 </details>
 
@@ -302,7 +302,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createYAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -319,11 +319,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
 
 </details>
 
@@ -333,7 +333,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editXAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -350,10 +350,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
 
 </details>
 
@@ -363,7 +363,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editYAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -380,10 +380,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
 
 </details>
 
@@ -393,7 +393,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createXAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -410,18 +410,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `strokeDashMap` | Optional / branch-dependent | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 
 </details>
 
@@ -431,7 +431,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createYAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -448,18 +448,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `strokeDashMap` | Optional / branch-dependent | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 
 </details>
 
@@ -469,7 +469,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editXAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -486,17 +486,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `strokeDashMap` | Optional / branch-dependent | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
 
 </details>
 
@@ -506,7 +506,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editYAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -523,17 +523,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `strokeDashMap` | Optional / branch-dependent | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
 
 </details>
 
@@ -543,7 +543,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createXAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -560,30 +560,30 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `labelMap` | Optional / branch-dependent | `"auto" \| DisplayLabelMap \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `format` | Optional / branch-dependent | `AxisFormat \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `responsive` | Optional / branch-dependent | `false \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `colorMap` | Optional / branch-dependent | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
-| `flush` | Optional / branch-dependent | `boolean \| undefined` |
-| `flushThreshold` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `maxWidth` | Optional / branch-dependent | `number \| false \| undefined` |
-| `wrap` | Optional / branch-dependent | `"character" \| "word" \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `overlap` | Optional / branch-dependent | `"allow" \| "error" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `format` | Optional | `AxisFormat \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
+| `flush` | Optional | `boolean \| undefined` |
+| `flushThreshold` | Optional | `number \| "auto" \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `maxWidth` | Optional | `number \| false \| undefined` |
+| `wrap` | Optional | `"character" \| "word" \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `overlap` | Optional | `"allow" \| "error" \| undefined` |
 
 </details>
 
@@ -593,7 +593,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createYAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -610,30 +610,30 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `labelMap` | Optional / branch-dependent | `"auto" \| DisplayLabelMap \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `format` | Optional / branch-dependent | `AxisFormat \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `responsive` | Optional / branch-dependent | `false \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `colorMap` | Optional / branch-dependent | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
-| `flush` | Optional / branch-dependent | `boolean \| undefined` |
-| `flushThreshold` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `maxWidth` | Optional / branch-dependent | `number \| false \| undefined` |
-| `wrap` | Optional / branch-dependent | `"character" \| "word" \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `overlap` | Optional / branch-dependent | `"allow" \| "error" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `format` | Optional | `AxisFormat \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
+| `flush` | Optional | `boolean \| undefined` |
+| `flushThreshold` | Optional | `number \| "auto" \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `maxWidth` | Optional | `number \| false \| undefined` |
+| `wrap` | Optional | `"character" \| "word" \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `overlap` | Optional | `"allow" \| "error" \| undefined` |
 
 </details>
 
@@ -643,7 +643,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editXAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -660,29 +660,29 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `labelMap` | Optional / branch-dependent | `"auto" \| DisplayLabelMap \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `format` | Optional / branch-dependent | `AxisFormat \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `responsive` | Optional / branch-dependent | `false \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `colorMap` | Optional / branch-dependent | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
-| `flush` | Optional / branch-dependent | `boolean \| undefined` |
-| `flushThreshold` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `maxWidth` | Optional / branch-dependent | `number \| false \| undefined` |
-| `wrap` | Optional / branch-dependent | `"character" \| "word" \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `overlap` | Optional / branch-dependent | `"allow" \| "error" \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
+| `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `format` | Optional | `AxisFormat \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
+| `flush` | Optional | `boolean \| undefined` |
+| `flushThreshold` | Optional | `number \| "auto" \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `maxWidth` | Optional | `number \| false \| undefined` |
+| `wrap` | Optional | `"character" \| "word" \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `overlap` | Optional | `"allow" \| "error" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
 
 </details>
 
@@ -692,7 +692,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editYAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -709,29 +709,29 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `labelMap` | Optional / branch-dependent | `"auto" \| DisplayLabelMap \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `format` | Optional / branch-dependent | `AxisFormat \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `responsive` | Optional / branch-dependent | `false \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `colorMap` | Optional / branch-dependent | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
-| `flush` | Optional / branch-dependent | `boolean \| undefined` |
-| `flushThreshold` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `maxWidth` | Optional / branch-dependent | `number \| false \| undefined` |
-| `wrap` | Optional / branch-dependent | `"character" \| "word" \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `overlap` | Optional / branch-dependent | `"allow" \| "error" \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
+| `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `format` | Optional | `AxisFormat \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
+| `flush` | Optional | `boolean \| undefined` |
+| `flushThreshold` | Optional | `number \| "auto" \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `maxWidth` | Optional | `number \| false \| undefined` |
+| `wrap` | Optional | `"character" \| "word" \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `overlap` | Optional | `"allow" \| "error" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
 
 </details>
 
@@ -741,7 +741,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createXAxisTicksAndLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -758,14 +758,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `ticks` | Optional / branch-dependent | `CartesianAxisTickStyleOptions \| undefined` |
-| `labels` | Optional / branch-dependent | `(CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions) \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `ticks` | Optional | `CartesianAxisTickStyleOptions \| undefined` |
+| `labels` | Optional | `(CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions) \| undefined` |
 
 </details>
 
@@ -775,7 +775,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `createYAxisTicksAndLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -792,14 +792,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `ticks` | Optional / branch-dependent | `CartesianAxisTickStyleOptions \| undefined` |
-| `labels` | Optional / branch-dependent | `(CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions) \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `ticks` | Optional | `CartesianAxisTickStyleOptions \| undefined` |
+| `labels` | Optional | `(CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions) \| undefined` |
 
 </details>
 
@@ -809,7 +809,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editXAxisTicksAndLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -826,13 +826,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `ticks` | Optional / branch-dependent | `CartesianAxisTickStyleOptions \| undefined` |
-| `labels` | Optional / branch-dependent | `(CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions) \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `ticks` | Optional | `CartesianAxisTickStyleOptions \| undefined` |
+| `labels` | Optional | `(CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions) \| undefined` |
 
 </details>
 
@@ -842,7 +842,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editYAxisTicksAndLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -859,13 +859,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `rounding` | Optional / branch-dependent | `AxisTickRounding \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `ticks` | Optional / branch-dependent | `CartesianAxisTickStyleOptions \| undefined` |
-| `labels` | Optional / branch-dependent | `(CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions) \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `rounding` | Optional | `AxisTickRounding \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `ticks` | Optional | `CartesianAxisTickStyleOptions \| undefined` |
+| `labels` | Optional | `(CartesianAxisLabelStyleOptions & AxisLabelLayoutOptions & DisplayLabelOptions) \| undefined` |
 
 </details>
 
@@ -875,7 +875,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `createXAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -892,21 +892,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `overlap` | Optional / branch-dependent | `"allow" \| "error" \| undefined` |
-| `baseline` | Optional / branch-dependent | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `at` | Optional / branch-dependent | `number \| "center" \| "end" \| "start" \| undefined` |
-| `offset` | Optional / branch-dependent | `AxisTitleOffset \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `overlap` | Optional | `"allow" \| "error" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `at` | Optional | `number \| "center" \| "end" \| "start" \| undefined` |
+| `offset` | Optional | `AxisTitleOffset \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
 
 </details>
 
@@ -916,7 +916,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `createYAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -933,21 +933,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `overlap` | Optional / branch-dependent | `"allow" \| "error" \| undefined` |
-| `baseline` | Optional / branch-dependent | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `at` | Optional / branch-dependent | `number \| "center" \| "end" \| "start" \| undefined` |
-| `offset` | Optional / branch-dependent | `AxisTitleOffset \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `overlap` | Optional | `"allow" \| "error" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `at` | Optional | `number \| "center" \| "end" \| "start" \| undefined` |
+| `offset` | Optional | `AxisTitleOffset \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
 
 </details>
 
@@ -957,7 +957,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editXAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -974,20 +974,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `overlap` | Optional / branch-dependent | `"allow" \| "error" \| undefined` |
-| `baseline` | Optional / branch-dependent | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `at` | Optional / branch-dependent | `number \| "center" \| "end" \| "start" \| undefined` |
-| `offset` | Optional / branch-dependent | `AxisTitleOffset \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `overlap` | Optional | `"allow" \| "error" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `at` | Optional | `number \| "center" \| "end" \| "start" \| undefined` |
+| `offset` | Optional | `AxisTitleOffset \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
 
 </details>
 
@@ -997,7 +997,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editYAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1014,20 +1014,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `overlap` | Optional / branch-dependent | `"allow" \| "error" \| undefined` |
-| `baseline` | Optional / branch-dependent | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `at` | Optional / branch-dependent | `number \| "center" \| "end" \| "start" \| undefined` |
-| `offset` | Optional / branch-dependent | `AxisTitleOffset \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `overlap` | Optional | `"allow" \| "error" \| undefined` |
+| `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `at` | Optional | `number \| "center" \| "end" \| "start" \| undefined` |
+| `offset` | Optional | `AxisTitleOffset \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
 
 </details>
 
@@ -1037,9 +1037,9 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
 ```typescript
 editAxes(options: TargetedOptions<EditAxesOptions>): ChartProgram;
@@ -1054,12 +1054,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `x` | Optional / branch-dependent | `false \| EditAxisOptions<XAxisPosition> \| readonly [EditAxisOptions<XAxisPosition> & { target: string; }, ...(EditAxisOptions<XAxisPosition> & { ...; })[]] \| undefined` |
-| `y` | Optional / branch-dependent | `false \| EditAxisOptions<YAxisPosition> \| readonly [EditAxisOptions<YAxisPosition> & { target: string; }, ...(EditAxisOptions<YAxisPosition> & { ...; })[]] \| undefined` |
-| `theta` | Optional / branch-dependent | `false \| EditThetaAxisOptions \| undefined` |
-| `radius` | Optional / branch-dependent | `false \| EditRadialAxisOptions \| undefined` |
-| `parallel` | Optional / branch-dependent | `false \| readonly [EditParallelAxisOptions, ...EditParallelAxisOptions[]] \| EditParallelAxisOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `x` | Optional | `false \| EditAxisOptions<XAxisPosition> \| readonly [EditAxisOptions<XAxisPosition> & { target: string; }, ...(EditAxisOptions<XAxisPosition> & { target: string; })[]] \| undefined` |
+| `y` | Optional | `false \| EditAxisOptions<YAxisPosition> \| readonly [EditAxisOptions<YAxisPosition> & { target: string; }, ...(EditAxisOptions<YAxisPosition> & { target: string; })[]] \| undefined` |
+| `theta` | Optional | `false \| EditThetaAxisOptions \| undefined` |
+| `radius` | Optional | `false \| EditRadialAxisOptions \| undefined` |
+| `parallel` | Optional | `false \| readonly [EditParallelAxisOptions, ...EditParallelAxisOptions[]] \| EditParallelAxisOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1075,7 +1075,7 @@ Chart-authoring action. Edit existing axes in one atomic call. Each selected opt
 
 ```js
 // Fragment: program already contains x and y axes.
-program.editAxes({
+const restyled = program.editAxes({
   x: { labels: { fontSize: 11 } },
   y: { ticksAndLabels: { count: 4, labels: { fontSize: 11 } } }
 });
@@ -1084,7 +1084,7 @@ program.editAxes({
 
 ## `editXAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1101,16 +1101,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `underlay` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
-| `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
-| `ticks` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTickOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisLabelOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `visible` | Optional | `boolean \| undefined` |
+| `underlay` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `position` | Optional | `XAxisPosition \| undefined` |
+| `line` | Optional | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
+| `ticks` | Optional | `false \| VisibleGuide<Omit<AxisTickOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `labels` | Optional | `false \| VisibleGuide<Omit<AxisLabelOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `ticksAndLabels` | Optional | `false \| VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `title` | Optional | `string \| false \| VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 
 </details>
 
@@ -1120,7 +1120,7 @@ Behavior, inference, resets, and errors: [Complete single-channel axes](./guides
 
 ## `editYAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1137,16 +1137,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `underlay` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
-| `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
-| `ticks` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTickOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisLabelOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `visible` | Optional | `boolean \| undefined` |
+| `underlay` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `position` | Optional | `YAxisPosition \| undefined` |
+| `line` | Optional | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
+| `ticks` | Optional | `false \| VisibleGuide<Omit<AxisTickOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `labels` | Optional | `false \| VisibleGuide<Omit<AxisLabelOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `ticksAndLabels` | Optional | `false \| VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `title` | Optional | `string \| false \| VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 
 </details>
 
@@ -1156,7 +1156,7 @@ Behavior, inference, resets, and errors: [Complete single-channel axes](./guides
 
 ## `removeXAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1173,9 +1173,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `scale` | Optional | `string \| undefined` |
 
 </details>
 
@@ -1185,7 +1185,7 @@ Behavior, inference, resets, and errors: [Complete axis removal](./guides.md#com
 
 ## `removeYAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1202,9 +1202,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `scale` | Optional | `string \| undefined` |
 
 </details>
 
@@ -1214,7 +1214,7 @@ Behavior, inference, resets, and errors: [Complete axis removal](./guides.md#com
 
 ## `createGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1231,11 +1231,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `horizontal` | Optional / branch-dependent | `boolean \| GridDirectionOptions \| undefined` |
-| `vertical` | Optional / branch-dependent | `boolean \| GridDirectionOptions \| undefined` |
-| `theta` | Optional / branch-dependent | `boolean \| PolarGridOptions \| undefined` |
-| `radial` | Optional / branch-dependent | `boolean \| PolarGridOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `horizontal` | Optional | `boolean \| GridDirectionOptions \| undefined` |
+| `vertical` | Optional | `boolean \| GridDirectionOptions \| undefined` |
+| `theta` | Optional | `boolean \| PolarGridOptions \| undefined` |
+| `radial` | Optional | `boolean \| PolarGridOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1252,7 +1252,7 @@ marks, or infer the Polar grid families backed by stored theta/radius encodings.
 
 ## `createHorizontalGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1269,18 +1269,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `strokeDashMap` | Optional / branch-dependent | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `zIndex` | Optional / branch-dependent | `number \| undefined` |
-| `bandPosition` | Optional / branch-dependent | `"boundary" \| "center" \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly CategoryValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
+| `alongOffset` | Optional | `number \| undefined` |
+| `zIndex` | Optional | `number \| undefined` |
+| `bandPosition` | Optional | `"boundary" \| "center" \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly CategoryValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1290,7 +1290,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `createVerticalGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1307,18 +1307,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `strokeDashMap` | Optional / branch-dependent | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `zIndex` | Optional / branch-dependent | `number \| undefined` |
-| `bandPosition` | Optional / branch-dependent | `"boundary" \| "center" \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly CategoryValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
+| `alongOffset` | Optional | `number \| undefined` |
+| `zIndex` | Optional | `number \| undefined` |
+| `bandPosition` | Optional | `"boundary" \| "center" \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly CategoryValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1328,7 +1328,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `editHorizontalGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1345,17 +1345,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `strokeDashMap` | Optional / branch-dependent | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `zIndex` | Optional / branch-dependent | `number \| undefined` |
-| `bandPosition` | Optional / branch-dependent | `"boundary" \| "center" \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `"auto" \| readonly CategoryValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `visible` | Optional | `boolean \| undefined` |
+| `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
+| `alongOffset` | Optional | `number \| undefined` |
+| `zIndex` | Optional | `number \| undefined` |
+| `bandPosition` | Optional | `"boundary" \| "center" \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `"auto" \| readonly CategoryValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1365,7 +1365,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `editVerticalGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1382,17 +1382,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `strokeDashMap` | Optional / branch-dependent | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `zIndex` | Optional / branch-dependent | `number \| undefined` |
-| `bandPosition` | Optional / branch-dependent | `"boundary" \| "center" \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `"auto" \| readonly CategoryValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `visible` | Optional | `boolean \| undefined` |
+| `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
+| `alongOffset` | Optional | `number \| undefined` |
+| `zIndex` | Optional | `number \| undefined` |
+| `bandPosition` | Optional | `"boundary" \| "center" \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `"auto" \| readonly CategoryValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1402,7 +1402,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `editGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1419,11 +1419,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `horizontal` | Optional / branch-dependent | `EditGridOptions \| undefined` |
-| `vertical` | Optional / branch-dependent | `EditGridOptions \| undefined` |
-| `theta` | Optional / branch-dependent | `EditPolarGridOptions \| undefined` |
-| `radial` | Optional / branch-dependent | `EditPolarGridOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `horizontal` | Optional | `EditGridOptions \| undefined` |
+| `vertical` | Optional | `EditGridOptions \| undefined` |
+| `theta` | Optional | `EditPolarGridOptions \| undefined` |
+| `radial` | Optional | `EditPolarGridOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1433,7 +1433,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `removeGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1450,11 +1450,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `horizontal` | Optional / branch-dependent | `boolean \| undefined` |
-| `vertical` | Optional / branch-dependent | `boolean \| undefined` |
-| `theta` | Optional / branch-dependent | `boolean \| undefined` |
-| `radial` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `horizontal` | Optional | `boolean \| undefined` |
+| `vertical` | Optional | `boolean \| undefined` |
+| `theta` | Optional | `boolean \| undefined` |
+| `radial` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1464,7 +1464,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `createLegend`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1481,34 +1481,34 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `clipHeight` | Optional / branch-dependent | `number \| undefined` |
-| `combine` | Optional / branch-dependent | `"color-size" \| "color-size-shape" \| "separate" \| "size-shape" \| undefined` |
-| `representation` | Optional / branch-dependent | `"gradient" \| "symbols" \| undefined` |
-| `layout` | Optional / branch-dependent | `"edge" \| "legacy-bottom" \| undefined` |
-| `overflow` | Optional / branch-dependent | `false \| { maxItems: number; summary?: "ellipsis-count" \| undefined; summarySymbol?: "first-hidden" \| undefined; } \| undefined` |
-| `order` | Optional / branch-dependent | `LegendOrder \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channels` | Optional / branch-dependent | `readonly ("color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth")[] \| undefined` |
-| `position` | Optional / branch-dependent | `"bottom" \| "bottom-left" \| "bottom-right" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
-| `blockLayout` | Optional / branch-dependent | `"column" \| "row" \| "wrap" \| undefined` |
-| `at` | Optional / branch-dependent | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `direction` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `columns` | Optional / branch-dependent | `number \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `titlePosition` | Optional / branch-dependent | `"bottom" \| "left" \| "top" \| undefined` |
-| `title` | Optional / branch-dependent | `string \| false \| undefined` |
-| `values` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `gradient` | Optional / branch-dependent | `{ length?: number \| undefined; thickness?: number \| undefined; opacity?: number \| undefined; } \| undefined` |
-| `symbol` | Optional / branch-dependent | `LegendSymbolRecipe \| undefined` |
-| `labels` | Optional / branch-dependent | `LegendTextOptions \| undefined` |
-| `titleStyle` | Optional / branch-dependent | `LegendTitleStyleOptions \| undefined` |
-| `itemGap` | Optional / branch-dependent | `number \| undefined` |
-| `rowPadding` | Optional / branch-dependent | `number \| undefined` |
-| `titlePadding` | Optional / branch-dependent | `number \| undefined` |
-| `border` | Optional / branch-dependent | `boolean \| LegendBorderOptions \| undefined` |
+| `clipHeight` | Optional | `number \| undefined` |
+| `combine` | Optional | `"color-size" \| "color-size-shape" \| "separate" \| "size-shape" \| undefined` |
+| `representation` | Optional | `"gradient" \| "symbols" \| undefined` |
+| `layout` | Optional | `"edge" \| "legacy-bottom" \| undefined` |
+| `overflow` | Optional | `false \| { maxItems: number; summary?: "ellipsis-count" \| undefined; summarySymbol?: "first-hidden" \| undefined; } \| undefined` |
+| `order` | Optional | `LegendOrder \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channels` | Optional | `readonly ("color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth")[] \| undefined` |
+| `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
+| `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
+| `at` | Optional | `{ x: number; y: number; } \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `direction` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `columns` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| undefined` |
+| `titlePosition` | Optional | `"bottom" \| "left" \| "top" \| undefined` |
+| `title` | Optional | `string \| false \| undefined` |
+| `values` | Optional | `readonly number[] \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `gradient` | Optional | `{ length?: number \| undefined; thickness?: number \| undefined; opacity?: number \| undefined; } \| undefined` |
+| `symbol` | Optional | `LegendSymbolRecipe \| undefined` |
+| `labels` | Optional | `LegendTextOptions \| undefined` |
+| `titleStyle` | Optional | `LegendTitleStyleOptions \| undefined` |
+| `itemGap` | Optional | `number \| undefined` |
+| `rowPadding` | Optional | `number \| undefined` |
+| `titlePadding` | Optional | `number \| undefined` |
+| `border` | Optional | `boolean \| LegendBorderOptions \| undefined` |
 
 </details>
 
@@ -1622,7 +1622,7 @@ no summary sample. Other families and point/swatch recipes reject the opt-in.
 
 ## `editLegend`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1639,37 +1639,37 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `itemsOffset` | Optional / branch-dependent | `"auto" \| { x?: number \| undefined; y?: number \| undefined; } \| undefined` |
-| `labels` | Optional / branch-dependent | `LegendLabelEditStyle \| undefined` |
-| `clipHeight` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `rowPadding` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `titlePadding` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `channel` | Optional / branch-dependent | `"all" \| "color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
-| `position` | Optional / branch-dependent | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
-| `direction` | Optional / branch-dependent | `"auto" \| "horizontal" \| "vertical" \| undefined` |
-| `titleStyle` | Optional / branch-dependent | `LegendTitleEditStyle \| undefined` |
-| `channels` | Optional / branch-dependent | `readonly ("color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth")[] \| undefined` |
-| `title` | Optional / branch-dependent | `string \| false \| undefined` |
-| `values` | Optional / branch-dependent | `"auto" \| readonly number[] \| undefined` |
-| `combine` | Optional / branch-dependent | `"color-size" \| "color-size-shape" \| "separate" \| "size-shape" \| undefined` |
-| `representation` | Optional / branch-dependent | `"gradient" \| "symbols" \| undefined` |
-| `layout` | Optional / branch-dependent | `"edge" \| "legacy-bottom" \| undefined` |
-| `overflow` | Optional / branch-dependent | `false \| { maxItems: number; summary?: "ellipsis-count" \| undefined; summarySymbol?: "first-hidden" \| undefined; } \| undefined` |
-| `order` | Optional / branch-dependent | `LegendOrder \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `blockLayout` | Optional / branch-dependent | `"column" \| "row" \| "wrap" \| undefined` |
-| `at` | Optional / branch-dependent | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `columns` | Optional / branch-dependent | `number \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `titlePosition` | Optional / branch-dependent | `"bottom" \| "left" \| "top" \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `gradient` | Optional / branch-dependent | `{ length?: number \| undefined; thickness?: number \| undefined; opacity?: number \| undefined; } \| undefined` |
-| `symbol` | Optional / branch-dependent | `LegendSymbolRecipe \| undefined` |
-| `itemGap` | Optional / branch-dependent | `number \| undefined` |
-| `border` | Optional / branch-dependent | `boolean \| LegendBorderOptions \| undefined` |
+| `visible` | Optional | `boolean \| undefined` |
+| `itemsOffset` | Optional | `"auto" \| { x?: number \| undefined; y?: number \| undefined; } \| undefined` |
+| `labels` | Optional | `LegendLabelEditStyle \| undefined` |
+| `clipHeight` | Optional | `number \| "auto" \| undefined` |
+| `rowPadding` | Optional | `number \| "auto" \| undefined` |
+| `titlePadding` | Optional | `number \| "auto" \| undefined` |
+| `channel` | Optional | `"all" \| "color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
+| `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
+| `direction` | Optional | `"auto" \| "horizontal" \| "vertical" \| undefined` |
+| `titleStyle` | Optional | `LegendTitleEditStyle \| undefined` |
+| `channels` | Optional | `readonly ("color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth")[] \| undefined` |
+| `title` | Optional | `string \| false \| undefined` |
+| `values` | Optional | `"auto" \| readonly number[] \| undefined` |
+| `combine` | Optional | `"color-size" \| "color-size-shape" \| "separate" \| "size-shape" \| undefined` |
+| `representation` | Optional | `"gradient" \| "symbols" \| undefined` |
+| `layout` | Optional | `"edge" \| "legacy-bottom" \| undefined` |
+| `overflow` | Optional | `false \| { maxItems: number; summary?: "ellipsis-count" \| undefined; summarySymbol?: "first-hidden" \| undefined; } \| undefined` |
+| `order` | Optional | `LegendOrder \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
+| `at` | Optional | `{ x: number; y: number; } \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `columns` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| undefined` |
+| `titlePosition` | Optional | `"bottom" \| "left" \| "top" \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `gradient` | Optional | `{ length?: number \| undefined; thickness?: number \| undefined; opacity?: number \| undefined; } \| undefined` |
+| `symbol` | Optional | `LegendSymbolRecipe \| undefined` |
+| `itemGap` | Optional | `number \| undefined` |
+| `border` | Optional | `boolean \| LegendBorderOptions \| undefined` |
 
 </details>
 
@@ -1718,9 +1718,9 @@ dependent replay that would invalidate a stored exact sample fails atomically.
 
 ## `editLegendBlock`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editLegendBlock(options: TargetedOptions<EditLegendBlockOptions>): ChartProgram;
@@ -1735,18 +1735,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `clipHeight` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
-| `channel` | Required | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth"` |
-| `position` | Optional / branch-dependent | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
-| `title` | Optional / branch-dependent | `string \| undefined` |
-| `values` | Optional / branch-dependent | `"auto" \| readonly [number, ...number[]] \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `order` | Optional / branch-dependent | `readonly CategoryValue[] \| undefined` |
-| `gap` | Optional / branch-dependent | `number \| undefined` |
-| `text` | Optional / branch-dependent | `LegendBlockTextPatch \| undefined` |
-| `symbol` | Optional / branch-dependent | `LegendBlockSymbolPatch \| undefined` |
-| `labelMap` | Optional / branch-dependent | `"auto" \| DisplayLabelMap \| undefined` |
+| `clipHeight` | Optional | `number \| "auto" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
+| `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
+| `title` | Optional | `string \| undefined` |
+| `values` | Optional | `"auto" \| readonly [number, ...number[]] \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `order` | Optional | `readonly CategoryValue[] \| undefined` |
+| `gap` | Optional | `number \| undefined` |
+| `text` | Optional | `LegendBlockTextPatch \| undefined` |
+| `symbol` | Optional | `LegendBlockSymbolPatch \| undefined` |
+| `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
 
 </details>
 
@@ -1754,13 +1754,15 @@ The following call patterns are abbreviated examples; the declaration above owns
 
 ```javascript
 editLegendBlock({
-  target, channel, title?, values?, count?, order?, gap?, text?, symbol?, labelMap?
+  target?, channel?, title?, values?, count?, order?, gap?, text?, symbol?, labelMap?
 })
 ```
 
 Edit one logical legend block without changing sibling blocks on the same mark.
-Both the mark `target` and a channel currently represented by the legend are
-required. Merged categorical channels share one block identity, so selecting
+The mark `target` and a channel currently represented by the legend name the
+block; each may be left out when the chart has only one candidate, and
+otherwise the call is refused with `reason: "ambiguous-target"` and the
+`candidates`. Merged categorical channels share one block identity, so selecting
 color or shape in a color-and-shape block edits the same state.
 
 Continuous size, opacity, and stroke-width blocks accept exact `values` or an
@@ -1778,7 +1780,7 @@ numeric keys only; unmatched samples keep their normal formatter. `"auto"` remov
 
 ## `editLegendLayout`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1795,21 +1797,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Optional / branch-dependent | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
-| `layout` | Optional / branch-dependent | `"edge" \| "legacy-bottom" \| undefined` |
-| `position` | Optional / branch-dependent | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
-| `blockLayout` | Optional / branch-dependent | `"column" \| "row" \| "wrap" \| undefined` |
-| `at` | Optional / branch-dependent | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `direction` | Optional / branch-dependent | `"auto" \| "horizontal" \| "vertical" \| undefined` |
-| `columns` | Optional / branch-dependent | `number \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `titlePosition` | Optional / branch-dependent | `"bottom" \| "left" \| "top" \| undefined` |
-| `itemGap` | Optional / branch-dependent | `number \| undefined` |
-| `rowPadding` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `titlePadding` | Optional / branch-dependent | `number \| "auto" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
+| `layout` | Optional | `"edge" \| "legacy-bottom" \| undefined` |
+| `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
+| `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
+| `at` | Optional | `{ x: number; y: number; } \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `direction` | Optional | `"auto" \| "horizontal" \| "vertical" \| undefined` |
+| `columns` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `titlePosition` | Optional | `"bottom" \| "left" \| "top" \| undefined` |
+| `itemGap` | Optional | `number \| undefined` |
+| `rowPadding` | Optional | `number \| "auto" \| undefined` |
+| `titlePadding` | Optional | `number \| "auto" \| undefined` |
 
 </details>
 
@@ -1819,7 +1821,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `editLegendLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1836,15 +1838,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Optional / branch-dependent | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `format` | Optional / branch-dependent | `ValueFormat \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `offset` | Optional | `number \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `format` | Optional | `ValueFormat \| undefined` |
 
 </details>
 
@@ -1854,7 +1856,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `editLegendTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1871,14 +1873,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Optional / branch-dependent | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
-| `title` | Optional / branch-dependent | `string \| false \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `align` | Optional / branch-dependent | `"auto" \| "center" \| "left" \| "right" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
+| `title` | Optional | `string \| false \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `align` | Optional | `"auto" \| "center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 
 </details>
 
@@ -1888,7 +1890,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `editLegendSymbols`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1905,12 +1907,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `clipHeight` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Optional / branch-dependent | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
-| `symbol` | Optional / branch-dependent | `LegendSymbolRecipe \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `gradient` | Optional / branch-dependent | `{ length?: number \| undefined; thickness?: number \| undefined; opacity?: number \| undefined; } \| undefined` |
+| `clipHeight` | Optional | `number \| "auto" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
+| `symbol` | Optional | `LegendSymbolRecipe \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `gradient` | Optional | `{ length?: number \| undefined; thickness?: number \| undefined; opacity?: number \| undefined; } \| undefined` |
 
 </details>
 
@@ -1920,7 +1922,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `editLegendBorder`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1937,8 +1939,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Optional / branch-dependent | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
 | `border` | Required | `boolean \| LegendBorderOptions` |
 
 </details>
@@ -1949,7 +1951,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `createGuides`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1966,10 +1968,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `axes` | Optional / branch-dependent | `false \| CreateAxesOptions \| undefined` |
-| `grid` | Optional / branch-dependent | `false \| CreateGridOptions \| undefined` |
-| `legend` | Optional / branch-dependent | `false \| LegendOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `axes` | Optional | `false \| CreateAxesOptions \| undefined` |
+| `grid` | Optional | `false \| CreateGridOptions \| undefined` |
+| `legend` | Optional | `false \| LegendOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1989,9 +1991,66 @@ and rederives its panels while preserving the parent title and guide policy.
 [Guides](../../api/guides.md)
 
 
+## `removeAxes`
+
+**API layer:** user-facing.
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+removeAxes(options?: TargetedOptions<{}>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeAxes, removeGuides](./guides.md#removeaxes-removeguides).
+
+
+
+## `removeGuides`
+
+**API layer:** user-facing.
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveGuidesOptions`](./../types.md#type-removeguidesoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `axes` | Optional | `boolean \| undefined` |
+| `grid` | Optional | `boolean \| undefined` |
+| `legend` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeAxes, removeGuides](./guides.md#removeaxes-removeguides).
+
+
+
 ## `removeLegend`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2008,9 +2067,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channels` | Optional / branch-dependent | `readonly ("color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth")[] \| undefined` |
-| `suppress` | Optional / branch-dependent | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channels` | Optional | `readonly ("color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth")[] \| undefined` |
+| `suppress` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -2028,7 +2087,7 @@ visibility, layout and item order; automatic symbols are inferred again. [Legend
 
 ## `createTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2046,19 +2105,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `text` | Required | `string` |
-| `subtitle` | Optional / branch-dependent | `string \| undefined` |
-| `position` | Optional / branch-dependent | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `gap` | Optional / branch-dependent | `number \| undefined` |
-| `maxWidth` | Optional / branch-dependent | `number \| undefined` |
-| `wrap` | Optional / branch-dependent | `"character" \| "word" \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `subtitleLineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `titleStyle` | Optional / branch-dependent | `TitleTextStyleOptions \| undefined` |
-| `subtitleStyle` | Optional / branch-dependent | `TitleTextStyleOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `subtitle` | Optional | `string \| undefined` |
+| `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `gap` | Optional | `number \| undefined` |
+| `maxWidth` | Optional | `number \| undefined` |
+| `wrap` | Optional | `"character" \| "word" \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `subtitleLineHeight` | Optional | `number \| undefined` |
+| `titleStyle` | Optional | `TitleTextStyleOptions \| undefined` |
+| `subtitleStyle` | Optional | `TitleTextStyleOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2086,7 +2145,7 @@ Text outside the composed Canvas is rejected. [Titles](../../api/titles.md)
 
 ## `editTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2103,20 +2162,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `subtitle` | Optional / branch-dependent | `string \| false \| undefined` |
-| `position` | Optional / branch-dependent | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `alongOffset` | Optional / branch-dependent | `number \| undefined` |
-| `gap` | Optional / branch-dependent | `number \| undefined` |
-| `maxWidth` | Optional / branch-dependent | `number \| undefined` |
-| `wrap` | Optional / branch-dependent | `"character" \| "word" \| undefined` |
-| `lineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `subtitleLineHeight` | Optional / branch-dependent | `number \| undefined` |
-| `titleStyle` | Optional / branch-dependent | `TitleTextStyleOptions \| undefined` |
-| `subtitleStyle` | Optional / branch-dependent | `TitleTextStyleOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `text` | Optional | `string \| undefined` |
+| `subtitle` | Optional | `string \| false \| undefined` |
+| `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `gap` | Optional | `number \| undefined` |
+| `maxWidth` | Optional | `number \| undefined` |
+| `wrap` | Optional | `"character" \| "word" \| undefined` |
+| `lineHeight` | Optional | `number \| undefined` |
+| `subtitleLineHeight` | Optional | `number \| undefined` |
+| `titleStyle` | Optional | `TitleTextStyleOptions \| undefined` |
+| `subtitleStyle` | Optional | `TitleTextStyleOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2136,20 +2195,24 @@ omitted properties remain unchanged. [Titles](../../api/titles.md)
 
 ## `removeTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeTitle(): ChartProgram;
+removeTitle(options?: ScopedTargetOptions): ChartProgram;
 ```
+
+Named option contracts: [`ScopedTargetOptions`](./../types.md#type-scopedtargetoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -2164,7 +2227,7 @@ Remove the complete chart title and subtitle resource. [Titles](../../api/titles
 
 ## `createThetaAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2181,12 +2244,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| ThetaTicksAndLabelsOptions \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
-| `title` | Optional / branch-dependent | `false \| PolarTitleOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `ticksAndLabels` | Optional | `false \| ThetaTicksAndLabelsOptions \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `line` | Optional | `false \| AxisLineStyleOptions \| undefined` |
+| `title` | Optional | `string \| false \| PolarTitleOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2201,7 +2264,7 @@ Create the complete outer circular theta axis. [Axes](../../api/axes.md)
 
 ## `createRadialAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2218,13 +2281,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `angle` | Optional / branch-dependent | `number \| undefined` |
-| `title` | Optional / branch-dependent | `false \| RadialTitleOptions \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| PolarTicksAndLabelsOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `angle` | Optional | `number \| undefined` |
+| `title` | Optional | `string \| false \| RadialTitleOptions \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `line` | Optional | `false \| AxisLineStyleOptions \| undefined` |
+| `ticksAndLabels` | Optional | `false \| PolarTicksAndLabelsOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2240,7 +2303,7 @@ Create the complete center-to-edge radial axis; `angle` defaults to `90`.
 
 ## `editThetaAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2257,13 +2320,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `labels` | Optional / branch-dependent | `false \| VisibleGuide<ThetaAxisLabelOptions> \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| VisibleTickGroup<ThetaTicksAndLabelsOptions> \| undefined` |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
-| `ticks` | Optional / branch-dependent | `false \| VisibleGuide<PolarTickOptions> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<PolarTitleOptions> \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `labels` | Optional | `false \| VisibleGuide<ThetaAxisLabelOptions> \| undefined` |
+| `ticksAndLabels` | Optional | `false \| VisibleTickGroup<ThetaTicksAndLabelsOptions> \| undefined` |
+| `visible` | Optional | `boolean \| undefined` |
+| `line` | Optional | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
+| `ticks` | Optional | `false \| VisibleGuide<PolarTickOptions> \| undefined` |
+| `title` | Optional | `string \| false \| VisibleGuide<PolarTitleOptions> \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2278,7 +2341,7 @@ Edit selected theta-axis components. [Axes](../../api/axes.md#editing-a-complete
 
 ## `editRadialAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2295,14 +2358,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<RadialTitleOptions> \| undefined` |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `angle` | Optional / branch-dependent | `number \| undefined` |
-| `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
-| `ticks` | Optional / branch-dependent | `false \| VisibleGuide<PolarTickOptions> \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| VisibleGuide<PolarLabelOptions> \| undefined` |
-| `ticksAndLabels` | Optional / branch-dependent | `false \| VisibleTickGroup<PolarTicksAndLabelsOptions> \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `title` | Optional | `string \| false \| VisibleGuide<RadialTitleOptions> \| undefined` |
+| `visible` | Optional | `boolean \| undefined` |
+| `angle` | Optional | `number \| undefined` |
+| `line` | Optional | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
+| `ticks` | Optional | `false \| VisibleGuide<PolarTickOptions> \| undefined` |
+| `labels` | Optional | `false \| VisibleGuide<PolarLabelOptions> \| undefined` |
+| `ticksAndLabels` | Optional | `false \| VisibleTickGroup<PolarTicksAndLabelsOptions> \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2318,7 +2381,7 @@ Edit selected radial components; `angle` moves the whole axis.
 
 ## `removeThetaAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2335,9 +2398,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `coordinate` | Optional | `string \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2352,7 +2415,7 @@ Remove the complete theta-axis resource. [Axes](../../api/axes.md#removing-an-ax
 
 ## `removeRadialAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2369,9 +2432,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `coordinate` | Optional | `string \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2386,7 +2449,7 @@ Remove the complete radial-axis resource. [Axes](../../api/axes.md#removing-an-a
 
 ## `createThetaAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2403,11 +2466,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2422,7 +2485,7 @@ Create missing theta-axis line independently of the other components. Reuse stor
 
 ## `editThetaAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2439,9 +2502,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2456,7 +2519,7 @@ Edit the outer baseline style. [Axes](../../api/axes.md)
 
 ## `createRadialAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2473,12 +2536,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `angle` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `angle` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2493,7 +2556,7 @@ Create missing radial-axis line independently of the other components. Reuse sto
 
 ## `editRadialAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2510,9 +2573,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2527,7 +2590,7 @@ Edit the radial baseline style. [Axes](../../api/axes.md)
 
 ## `createThetaAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2544,14 +2607,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Required in some forms | `readonly AxisValue[] \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2566,7 +2629,7 @@ Create missing theta-axis ticks independently of the other components. Use count
 
 ## `editThetaAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2583,12 +2646,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2603,7 +2666,7 @@ Edit theta tick geometry and style. [Axes](../../api/axes.md)
 
 ## `createRadialAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2620,15 +2683,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `angle` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Required in some forms | `readonly AxisValue[] \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `angle` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2643,7 +2706,7 @@ Create missing radial-axis ticks independently of the other components. Use coun
 
 ## `editRadialAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2660,12 +2723,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2680,7 +2743,7 @@ Edit radial tick geometry and style. [Axes](../../api/axes.md)
 
 ## `createThetaAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2697,19 +2760,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `format` | Optional / branch-dependent | `AxisFormat \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `labelMap` | Optional / branch-dependent | `"auto" \| DisplayLabelMap \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `format` | Optional | `AxisFormat \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Required in some forms | `readonly AxisValue[] \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2724,7 +2787,7 @@ Create missing theta-axis labels independently of the other components. Use coun
 
 ## `editThetaAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2741,17 +2804,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `format` | Optional / branch-dependent | `AxisFormat \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `labelMap` | Optional / branch-dependent | `"auto" \| DisplayLabelMap \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `format` | Optional | `AxisFormat \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2766,7 +2829,7 @@ Edit perimeter theta labels. [Axes](../../api/axes.md)
 
 ## `createRadialAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2783,19 +2846,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `format` | Optional / branch-dependent | `AxisFormat \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `angle` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `format` | Optional | `AxisFormat \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Required in some forms | `readonly AxisValue[] \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `angle` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2810,7 +2873,7 @@ Create missing radial-axis labels independently of the other components. Use cou
 
 ## `editRadialAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2827,16 +2890,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `format` | Optional / branch-dependent | `AxisFormat \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `format` | Optional | `AxisFormat \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2851,7 +2914,7 @@ Edit radial value labels. [Axes](../../api/axes.md)
 
 ## `createThetaAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2868,16 +2931,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `offset` | Optional | `number \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2892,7 +2955,7 @@ Create missing theta-axis title independently of the other components. Reuse sto
 
 ## `editThetaAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2909,14 +2972,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `offset` | Optional | `number \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2931,7 +2994,7 @@ Edit the theta title. [Axes](../../api/axes.md)
 
 ## `createRadialAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2948,18 +3011,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `position` | Optional / branch-dependent | `"inside" \| "outside" \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `angle` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `position` | Optional | `"inside" \| "outside" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `offset` | Optional | `number \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `angle` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2974,7 +3037,7 @@ Create missing radial-axis title independently of the other components. Reuse st
 
 ## `editRadialAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2991,15 +3054,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `position` | Optional / branch-dependent | `"inside" \| "outside" \| undefined` |
-| `align` | Optional / branch-dependent | `"center" \| "left" \| "right" \| undefined` |
-| `text` | Optional / branch-dependent | `string \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `position` | Optional | `"inside" \| "outside" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
+| `text` | Optional | `string \| undefined` |
+| `offset` | Optional | `number \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3015,7 +3078,7 @@ to the baseline midpoint inside the plot. [Axes](../../api/axes.md)
 
 ## `createThetaGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3032,14 +3095,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3054,7 +3117,7 @@ Create theta spokes behind related marks. [Grids](../../api/grids.md)
 
 ## `createRadialGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3071,14 +3134,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `scale` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `scale` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3093,7 +3156,7 @@ Create concentric radial paths behind related marks. [Grids](../../api/grids.md)
 
 ## `editThetaGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3110,13 +3173,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `visible` | Optional | `boolean \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3131,7 +3194,7 @@ Edit the existing theta grid. [Grids](../../api/grids.md#editing-grids)
 
 ## `editRadialGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3148,13 +3211,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `visible` | Optional / branch-dependent | `boolean \| undefined` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `values` | Optional / branch-dependent | `readonly AxisValue[] \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `lineWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `visible` | Optional | `boolean \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `values` | Optional | `readonly AxisValue[] \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `lineWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `readonly number[] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3286,7 +3349,10 @@ checks use their full bounds. Returning to single-line text removes the old line
 
 Cartesian title `rotation` accepts a finite legacy number in radians or
 `{ value, unit: "degrees" | "radians" }`. Both forms normalize to concrete
-radians. Polar component `angle` remains degree-valued placement.
+radians. A bare number is radians in every rotation
+option and may not exceed one full turn: a larger one is rejected
+(`reason: "rotation-unit"`) with the degrees form to write. `"deg"` and `"rad"`
+are short spellings of the units. Polar component `angle` remains degree-valued placement.
 
 Cartesian title `overlap` is `"error"` by default. Explicit `"allow"` permits only
 that title to intersect labels of its own axis. Label-label overlap and Canvas
@@ -3355,6 +3421,20 @@ Edit one legend component without constructing the nested options accepted by
 `editLegend`. Each action uses the same target inference, validation, and
 rematerialization as `editLegend`. At least one component change is required.
 [Editing legends](../../api/legends/editing.md#focused-edits)
+
+## `removeAxes`, `removeGuides`
+
+```javascript
+removeAxes()
+removeGuides({ axes?, grid?, legend? })
+```
+
+The symmetric removals of `createAxes` and `createGuides`. `removeAxes` removes
+every axis the chart shows; `removeGuides` removes axes, grid and every legend,
+or only the kinds named `true` (a kind named `false` is kept). Each kind's own
+removal runs, so removed guides stay removed through `editPlot` and
+`switchMark` until `createGuides()` brings them back. A chart without them is
+returned unchanged. [Guides](../../api/guides.md)
 
 ## Related
 

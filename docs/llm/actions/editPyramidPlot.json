@@ -146,6 +146,11 @@
     "editPyramidPlot({ target?, data?, coordinate?, orientation?, gap?, percentBase?, stage?, value? })"
   ],
   "snippet": "program.editPyramidPlot({ target: \"pyramid\", encoding: \"area\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editPyramidPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, coordinate, color, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editpyramidplot"
 }

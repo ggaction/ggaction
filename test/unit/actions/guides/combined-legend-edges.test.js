@@ -4,10 +4,12 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds, unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const edges = ["right", "left", "top", "bottom"];
 function base(create = chart) {
-  return create().createCanvas({ width: 1200, height: 1000, margin: 300 })
+  return create().createCanvas({ layout: "strict", width: 1200, height: 1000, margin: 300 })
     .createData({ values: [{ x: 1, y: 1, m: 0, g: "A" }, { x: 2, y: 2, m: 5, g: "B" }, { x: 3, y: 1, m: 10, g: "C" }] })
     .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" })
     .encodeColor({ field: "g" }).encodeShape({ field: "g" })
@@ -18,7 +20,7 @@ const bounds = (p, ids) => unionConcreteGraphicBounds(p.graphicSpec, ids);
 const occupied = (p, prefix) => bounds(p, Object.keys(p.graphicSpec.objects).filter(id => id.startsWith(prefix)));
 const contains = (a, b) => a.left <= b.left + 1e-9 && a.right >= b.right - 1e-9 && a.top <= b.top + 1e-9 && a.bottom >= b.bottom - 1e-9;
 const disjoint = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 
 test("Full and Basic create color, shape and combined recipes with size on all edges", () => {
   for (const create of [chart, basicChart]) for (const position of edges) {
@@ -106,12 +108,12 @@ test("combined groups wrap outward and move intact beside another legend", () =>
 test("combined invalid layouts, overflow and collisions fail without changing prior state", () => {
   const src = base();
   const p = src.createLegend({ ...options, position: "top" });
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   for (const patch of [{ position: "bottom", layout: "legacy-bottom" }, { count: 1 }, { offset: 1000 }, { columns: 0 }]) {
     assert.throws(() => src.createLegend({ ...options, ...patch }));
     assert.throws(() => p.editLegend(patch));
     assert.throws(() => p.editLegend({ channels: ["color", "shape", "size"], ...patch }));
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
   assert.throws(() => p.editCanvas({ margin: { top: 30 } }), /margin|space/);
   assert.throws(() => p.editScale({ id: "size", range: [1, 1e8] }), /margin|space|width/);
@@ -130,4 +132,57 @@ test("combined title spacing includes labels taller than the samples", () => {
     assert.ok(contains(occupied(p, "colorLegend"), occupied(p, "sizeLegend")));
     assert.deepEqual(p.editLegend({ channels: ["color", "size"] }).graphicSpec, p.graphicSpec);
   }
+});
+
+// One legend explains the channels that read its field; a channel that takes
+// another field leaves it for a legend of its own, whichever channel it is.
+const divergingRows = [
+  { x: 1, y: 2, origin: "USA", cylinders: "4 cyl" }, { x: 2, y: 3, origin: "Japan", cylinders: "6 cyl" },
+  { x: 3, y: 1, origin: "Europe", cylinders: "8 cyl" }, { x: 4, y: 4, origin: "USA", cylinders: "6 cyl" }
+];
+const combinedScatter = () => chart().createCanvas({ width: 640, height: 400 }).createData({ id: "rows", values: divergingRows })
+  .createScatterPlot({ id: "main", x: "x", y: "y", color: "origin" }).encodeShape({ field: "origin" });
+const explained = program => Object.fromEntries(Object.entries(program.guideConfigs.legend ?? {})
+  .map(([kind, config]) => [kind, { channels: config.channels, field: config.field, domain: config.domain }]));
+const labelsOf = (program, id) => program.graphicSpec.objects[id].items.map(item => item.properties.text);
+
+test("a channel of a combined legend that takes another field leaves it for a legend of its own", () => {
+  const combined = combinedScatter();
+  assert.deepEqual(explained(combined), {
+    series: { channels: ["color", "shape"], field: "origin", domain: ["USA", "Japan", "Europe"] }
+  });
+  for (const [channel, encode, own, kept] of [
+    ["color", "encodeColor", "color", "shape"], ["shape", "encodeShape", "series", "color"]
+  ]) {
+    const next = combined[encode]({ field: "cylinders" });
+    const legends = explained(next);
+    const leaving = Object.entries(legends).find(([, legend]) => legend.field === "cylinders");
+    const staying = Object.entries(legends).find(([, legend]) => legend.field === "origin");
+    assert.equal(Object.keys(legends).length, 2, channel);
+    assert.deepEqual(leaving[1], { channels: [channel], field: "cylinders", domain: ["4 cyl", "6 cyl", "8 cyl"] }, channel);
+    assert.deepEqual(staying[1], { channels: [kept], field: "origin", domain: ["USA", "Japan", "Europe"] }, channel);
+    assert.equal(leaving[0], own, channel);
+    const layer = next.semanticSpec.layers[0];
+    assert.equal(layer.encoding[channel].field, "cylinders");
+    assert.equal(layer.encoding[kept].field, "origin");
+    // The combined legend of the program before is as it was.
+    assert.deepEqual(explained(combined).series.channels, ["color", "shape"]);
+  }
+});
+
+test("the legend a channel left keeps the title and place its author gave it, and the other route to the same field agrees", () => {
+  const titled = combinedScatter().editLegend({ title: "Made in", position: "left" });
+  const next = titled.encodeColor({ field: "cylinders" });
+  assert.equal(next.guideConfigs.legend.series.title, "Made in");
+  assert.equal(next.guideConfigs.legend.series.position, "left");
+  assert.deepEqual(next.guideConfigs.legend.series.channels, ["shape"]);
+  assert.equal(next.guideConfigs.legend.color.field, "cylinders");
+  assert.deepEqual(labelsOf(next, "seriesLegendLabels"), ["USA", "Japan", "Europe"]);
+  const byPlot = combinedScatter().editPlot({ color: "cylinders" });
+  const byEncoder = combinedScatter().encodeColor({ field: "cylinders" });
+  assert.deepEqual(explained(byPlot), explained(byEncoder));
+  // A continuous field leaves the same way, for the legend its scale takes.
+  const continuous = combinedScatter().encodeColor({ field: "x" });
+  assert.deepEqual(continuous.guideConfigs.legend.series.channels, ["shape"]);
+  assert.equal(continuous.guideConfigs.legend.gradient.field, "x");
 });

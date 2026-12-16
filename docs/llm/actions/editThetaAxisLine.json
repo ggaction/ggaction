@@ -80,6 +80,15 @@
     "editThetaAxisLine({ target?, color?, lineWidth? })"
   ],
   "snippet": "program.editThetaAxisLine({ color: \"#f28e2b\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from createThetaAxisLine): createThetaAxisLine requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editThetaAxisLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (color, lineWidth)."
+    }
+  ],
   "route": "/reference/actions/guides/#editthetaaxisline"
 }

@@ -294,8 +294,11 @@ test("rejects invalid frame edits and range conflicts atomically", () => {
     id: "cartesian",
     type: "cartesian"
   });
+  // An edit that states no change is answered with the chart as it is.
+  const restated = base.editCoordinate({ target: "polar" });
+  assert.deepEqual(restated.semanticSpec, base.semanticSpec);
+  assert.deepEqual(restated.graphicSpec, base.graphicSpec);
   const attempts = [
-    () => base.editCoordinate({ target: "polar" }),
     () => base.editCoordinate({ target: "polar", polarFrame: false }),
     () => base.editCoordinate({
       target: "polar",
@@ -322,8 +325,8 @@ test("rejects invalid frame edits and range conflicts atomically", () => {
       extra: true
     })
   ];
-  for (const attempt of attempts) {
-    assert.throws(attempt);
+  for (const [index, attempt] of attempts.entries()) {
+    assert.throws(attempt, undefined, `attempt ${index}`);
     assertEquivalentMeaning(state(base), state(polarPointProgram()));
   }
   assert.throws(

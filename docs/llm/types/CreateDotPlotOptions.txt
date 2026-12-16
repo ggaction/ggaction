@@ -1,5 +1,2 @@
-export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
-  value: EndpointValueChannel;
-  point?: CreateScatterPlotOptions["point"];
-  labels?: false | EndpointLabelOptions;
-}
+export type CreateDotPlotOptions = WithRoleWords<CreateDotPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split"> & { aggregate?: EndpointPlotSummary }, "category" | "value",
+  { x: EndpointPositionRole; y: EndpointPositionRole }>;

@@ -70,6 +70,15 @@
     "removeResource({ kind, id, cascade? })"
   ],
   "snippet": "program.removeResource({ kind: \"image\", id: \"logo\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\" at \"kind\": Unsupported stored resource kind.",
+      "fix": "Pass one of details.candidates (persistent-selection, parameter, data-source, hierarchy, ...)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeResource option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (kind, id, cascade)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removeresource"
 }

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { getErrorDetails } from "../../../../src/core/diagnostics.js";
+import { assertAtomicFailures, assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 0, y: 2, low: 1, high: 3, group: "A", amount: 4 }),
@@ -21,7 +23,7 @@ function pointBase(options = {}) {
     .encodeY({ target: "points", field: "y" });
 }
 
-test("removes a primary position, its paired endpoint, and orphaned guides", () => {
+test("refuses a primary position a drawn mark needs and names the encoder that replaces it", () => {
   const before = chart()
     .createCanvas({ width: 300, height: 220, margin: 60 })
     .createData({ id: "rows", values: rows })
@@ -30,40 +32,55 @@ test("removes a primary position, its paired endpoint, and orphaned guides", () 
     .encodeYRange({ lower: "low", upper: "high" })
     .createAxes()
     .createGrid({ horizontal: true, vertical: true });
+  for (const channel of ["y", "y2", "x"]) {
+    const options = { channel };
+    assertAtomicFailures(before, [{
+      operation: () => before.removeEncoding(options),
+      error: error => {
+        const details = getErrorDetails(error);
+        return /^removeEncoding cannot remove the/.test(error.message) &&
+          details.reason === "position-required" && details.code === "incompatible-resource" &&
+          details.optionPath === "channel" && details.resourceId === "band" &&
+          details.use === { x: "encodeX", y: "encodeY", y2: "encodeY2" }[channel];
+      },
+      inputs: [options]
+    }]);
+  }
+  const replaced = before.encodeY({ target: "band", field: "y" });
+  assert.equal(replaced.graphicSpec.objects.band.items.length, 1);
+});
+
+test("removes a position from a mark that is not drawn yet, with its orphaned guides", () => {
+  const before = chart()
+    .createCanvas({ width: 300, height: 220, margin: 60 })
+    .createData({ id: "rows", values: rows })
+    .createPointMark({ id: "points" })
+    .encodeY({ field: "y" })
+    .createAxes({ y: {} })
+    .createGrid({ horizontal: true });
   const options = { channel: "y" };
   const after = before.removeEncoding(options);
-  const layer = after.semanticSpec.layers[0];
 
-  assert.equal(layer.encoding.y, undefined);
-  assert.equal(layer.encoding.y2, undefined);
-  assert.notEqual(layer.encoding.x, undefined);
+  assert.equal(after.semanticSpec.layers[0].encoding?.y, undefined);
   assert.equal(after.semanticSpec.guides.axis?.y, undefined);
   assert.equal(after.semanticSpec.guides.grid?.horizontal, undefined);
-  assert.notEqual(after.semanticSpec.guides.axis?.x, undefined);
-  assert.equal(after.graphicSpec.objects.band.items.length, 0);
   assert.notEqual(after.semanticSpec.scales.find(scale => scale.id === "y"), undefined);
   assert.deepEqual(options, { channel: "y" });
-  assert.notEqual(before.semanticSpec.layers[0].encoding.y2, undefined);
-
-  const restored = after
-    .encodeY({ target: "band", field: "low", scale: { id: "y" } })
-    .encodeY2({ target: "band", field: "high" });
-  assert.equal(restored.graphicSpec.objects.band.items.length, 1);
+  assert.notEqual(before.semanticSpec.layers[0].encoding.y, undefined);
 });
 
 test("preserves a shared axis and grid while another primary consumer remains", () => {
   const before = pointBase()
     .createPointMark({ id: "other", data: "rows" })
     .encodeX({ target: "other", field: "x", scale: { id: "x" } })
-    .encodeY({ target: "other", field: "y", scale: { id: "y" } })
     .createAxes()
     .createGrid({ horizontal: true, vertical: true });
-  const after = before.removeEncoding({ target: "points", channel: "x" });
+  const after = before.removeEncoding({ target: "other", channel: "x" });
 
+  assert.equal(after.semanticSpec.layers[1].encoding?.x, undefined);
   assert.notEqual(after.semanticSpec.guides.axis?.x, undefined);
   assert.notEqual(after.semanticSpec.guides.grid?.vertical, undefined);
-  assert.equal(after.graphicSpec.objects.points.items.length, 0);
-  assert.equal(after.graphicSpec.objects.other.items.length, rows.length);
+  assert.equal(after.graphicSpec.objects.points.items.length, rows.length);
 });
 
 test("removes appearance encodings and only their matching legend blocks", () => {
@@ -166,10 +183,9 @@ test("validates target, channel, missing state, ambiguity, and selection depende
     () => base.removeEncoding({ target: "missing", channel: "color" }),
     /Unknown encoding target/
   );
-  assert.throws(
-    () => base.removeEncoding({ target: "points", channel: "size" }),
-    /has no size encoding/
-  );
+  // Removing an encoding the mark does not have changes nothing.
+  assertLeavesChartUnchanged(base, () => base.removeEncoding({ target: "points", channel: "size" }));
+  assertLeavesChartUnchanged(base, () => base.removeEncoding({ channel: "size" }));
   assert.throws(
     () => base.removeEncoding({ channel: "color", extra: true }),
     /Unknown removeEncoding option/
@@ -227,9 +243,8 @@ test("covers secondary, offset, series, text, and Polar channel removal", () => 
     .encodeXRange({ lower: "low", upper: "high" })
     .encodeY({ field: "y" });
   for (const channel of ["x2", "x"]) {
-    const removed = ranged.removeEncoding({ target: "band", channel });
-    assert.equal(removed.semanticSpec.layers[0].encoding[channel], undefined);
-    assert.equal(removed.graphicSpec.objects.band.items.length, 0);
+    assert.throws(() => ranged.removeEncoding({ target: "band", channel }), error =>
+      getErrorDetails(error)?.reason === "position-required");
   }
 
   const grouped = chart()
@@ -242,11 +257,10 @@ test("covers secondary, offset, series, text, and Polar channel removal", () => 
     .encodeX({ field: "category", fieldType: "ordinal" })
     .encodeY({ field: "value", aggregate: "sum", stack: null })
     .encodeColor({ field: "group", layout: "group" });
-  const noOffset = grouped.removeEncoding({ channel: "xOffset" });
-  assert.equal(noOffset.semanticSpec.layers[0].encoding.xOffset, undefined);
-  assert.equal(noOffset.graphicSpec.objects.bars.items.length, 0);
-  const recovered = noOffset.encodeXOffset({ field: "group" });
-  assert.equal(recovered.graphicSpec.objects.bars.items.length, 2);
+  const stacked = grouped.removeEncoding({ channel: "xOffset" });
+  assert.deepEqual(stacked.semanticSpec, grouped.layoutSeries({ target: "bars", mode: "stack" }).semanticSpec);
+  assert.equal(stacked.semanticSpec.layers[0].encoding.xOffset, undefined);
+  assert.equal(stacked.graphicSpec.objects.bars.items.length, 2);
 
   const series = chart()
     .createCanvas({ width: 260, height: 180, margin: 30 })
@@ -289,13 +303,13 @@ test("covers secondary, offset, series, text, and Polar channel removal", () => 
     .encodeTheta({ field: "angle", fieldType: "nominal" })
     .encodeR({ field: "distance" });
   for (const channel of ["theta", "radius"]) {
-    const removed = polar.removeEncoding({ target: "polar", channel });
-    assert.equal(removed.semanticSpec.layers[0].encoding[channel], undefined);
-    assert.equal(removed.graphicSpec.objects.polar.items.length, 0);
+    assert.throws(() => polar.removeEncoding({ target: "polar", channel }), error =>
+      getErrorDetails(error)?.reason === "position-required" &&
+      getErrorDetails(error)?.use === { theta: "encodeTheta", radius: "encodeR" }[channel]);
   }
 });
 
-test("covers vertical offset and direct y2 removal", () => {
+test("refuses the vertical offset and the y2 a drawn mark needs", () => {
   const horizontal = chart()
     .createCanvas({ width: 260, height: 180, margin: 30 })
     .createData({ values: [
@@ -306,9 +320,10 @@ test("covers vertical offset and direct y2 removal", () => {
     .encodeY({ field: "category", fieldType: "ordinal" })
     .encodeX({ field: "value", aggregate: "sum", stack: null })
     .encodeColor({ field: "group", layout: "group" });
-  const noOffset = horizontal.removeEncoding({ channel: "yOffset" });
-  assert.equal(noOffset.semanticSpec.layers[0].encoding.yOffset, undefined);
-  assert.equal(noOffset.graphicSpec.objects.bars.items.length, 0);
+  const unstaggered = horizontal.removeEncoding({ channel: "yOffset" });
+  assert.equal(unstaggered.semanticSpec.layers[0].encoding.yOffset, undefined);
+  assert.equal(unstaggered.semanticSpec.layers[0].layout.mode, "stack");
+  assert.equal(unstaggered.graphicSpec.objects.bars.items.length, 2);
 
   const band = chart()
     .createCanvas({ width: 260, height: 180, margin: 30 })
@@ -316,9 +331,8 @@ test("covers vertical offset and direct y2 removal", () => {
     .createAreaMark({ id: "band" })
     .encodeX({ field: "x" })
     .encodeYRange({ lower: "low", upper: "high" });
-  const noY2 = band.removeEncoding({ channel: "y2" });
-  assert.equal(noY2.semanticSpec.layers[0].encoding.y2, undefined);
-  assert.equal(noY2.graphicSpec.objects.band.items.length, 0);
+  assert.throws(() => band.removeEncoding({ channel: "y2" }), error =>
+    getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "encodeY2");
 });
 
 test("does not restore removed appearance through later Canvas, scale, or data edits", () => {
@@ -343,4 +357,19 @@ test("does not restore removed appearance through later Canvas, scale, or data e
   assert.notEqual(filtered.semanticSpec.scales.find(
     scale => scale.id === "point-size"
   ), undefined);
+});
+
+test("removing radius from a point mark with a constant radius restores the default", () => {
+  const points = chart().createCanvas({ width: 400, height: 300 })
+    .createData({ values: [{ a: 1, b: 2 }, { a: 2, b: 3 }] })
+    .createPointMark({ id: "points" }).encodeX({ field: "a" }).encodeY({ field: "b" });
+  const radii = program => [...new Set(program.graphicSpec.objects.points.items.map(item => item.properties.radius))];
+  const sized = points.encodeRadius({ value: 9 });
+  assert.deepEqual(radii(sized), [9]);
+  for (const options of [{ channel: "radius" }, { target: "points", channel: "radius" }]) {
+    const removed = sized.removeEncoding(options);
+    assert.deepEqual(radii(removed), radii(points));
+    assert.equal(removed.markConfigs.points?.radius, undefined);
+  }
+  assertLeavesChartUnchanged(points, () => points.removeEncoding({ channel: "radius" }), "no radius to remove");
 });

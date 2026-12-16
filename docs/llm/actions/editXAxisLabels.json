@@ -37,7 +37,8 @@
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [
@@ -76,11 +77,23 @@
       "strategy": "documented-auto"
     },
     {
+      "input": "offset",
+      "strategy": "documented-auto"
+    },
+    {
+      "input": "responsive",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "colorMap",
       "strategy": "documented-auto"
     },
     {
       "input": "flushThreshold",
+      "strategy": "documented-auto"
+    },
+    {
+      "input": "alongOffset",
       "strategy": "documented-auto"
     },
     {
@@ -105,7 +118,7 @@
     {
       "name": "offset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "format",
@@ -135,12 +148,12 @@
     {
       "name": "responsive",
       "required": false,
-      "type": "false | ResponsiveLabelOptions | undefined"
+      "type": "\"auto\" | boolean | ResponsiveLabelOptions | undefined"
     },
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "colorMap",
@@ -160,7 +173,7 @@
     {
       "name": "alongOffset",
       "required": false,
-      "type": "number | undefined"
+      "type": "number | \"auto\" | undefined"
     },
     {
       "name": "rotation",
@@ -217,6 +230,15 @@
     "editXAxisLabels({ target?, labelMap?, offset?, format?, color?, fontSize?, fontFamily?, fontWeight? })"
   ],
   "snippet": "program.editXAxisLabels({ labelMap: \"auto\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\" (from createXAxisLabels): Axis labels require a supported resolved scale and Canvas bounds.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editXAxisLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, position, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editxaxislabels"
 }

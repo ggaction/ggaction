@@ -68,7 +68,8 @@ test("creates one raw-source profile revision and releases the orphan", () => {
     item.transform?.[0]?.type === "gradientProfile"
   );
 
-  assert.notEqual(config.profileId, previousId);
+  // The plot is made again from its request: one profile, made from the raw
+  // rows with the revised density and centre; the earlier program keeps its own.
   assert.equal(profiles.length, 1);
   assert.equal(profiles[0].source, "rows");
   assert.equal(profiles[0].transform[0].steps, 10);
@@ -99,7 +100,7 @@ test("rejects empty edits and preserves caller-owned options", () => {
 
   options.density.steps = 20;
   assert.equal(edited.markConfigs.gradientPlot.gradientPlot.density.steps, 9);
-  assert.throws(() => program.editGradientPlot({}), /requires at least one/);
+  assert.deepEqual(program.editGradientPlot({}).graphicSpec, program.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(
     () => program.editGradientPlot({ center: { type: "mode" } }),
     /mean or median/
@@ -140,38 +141,26 @@ test("revises gradient source and roles with stable body, center, and guides", (
   });
 
   assert.equal(sourceEdited.markConfigs.distribution.gradientPlot.source, "alternate");
-  assert.equal(
-    sourceEdited.markConfigs.distribution.gradientPlot.profileId,
-    "distributionProfileDataRevision1"
-  );
   assert.equal(flipped.markConfigs.distribution.gradientPlot.orientation, "horizontal");
-  assert.equal(
-    flipped.markConfigs.distribution.gradientPlot.profileId,
-    "distributionProfileDataRevision2"
-  );
+  const flippedProfile = flipped.markConfigs.distribution.gradientPlot.profileId;
   assert.deepEqual(
     flipped.semanticSpec.layers.map(layer => layer.id),
     ["distribution", "distributionCenter"]
   );
   for (const id of ["distribution", "distributionCenter"]) {
     const layer = flipped.semanticSpec.layers.find(item => item.id === id);
-    assert.equal(layer.data, "distributionProfileDataRevision2");
-    assert.equal(layer.encoding.x.scale, "y");
-    assert.equal(layer.encoding.y.scale, "x");
+    assert.equal(layer.data, flippedProfile);
+    // Each channel reads the scale its axis draws (the measure now runs along x).
+    assert.equal(layer.encoding.x.scale, flipped.semanticSpec.guides.axis.x.scale);
+    assert.equal(layer.encoding.y.scale, flipped.semanticSpec.guides.axis.y.scale);
     assert.equal(flipped.graphicSpec.objects[id].items.length, 2);
   }
-  assert.equal(flipped.semanticSpec.guides.axis.x.scale, "y");
   assert.equal(flipped.semanticSpec.guides.axis.x.title, "score");
-  assert.equal(flipped.semanticSpec.guides.axis.y.scale, "x");
   assert.equal(flipped.semanticSpec.guides.axis.y.title, "team");
   assert.equal(flipped.semanticSpec.guides.grid.horizontal, undefined);
-  assert.equal(flipped.semanticSpec.guides.grid.vertical.scale, "y");
-  assert.equal(
-    flipped.semanticSpec.datasets.some(dataset =>
-      dataset.id === "distributionProfileData"
-    ),
-    false
-  );
+  assert.equal(flipped.semanticSpec.guides.grid.vertical.scale, flipped.semanticSpec.guides.axis.x.scale);
+  assert.equal(flipped.semanticSpec.datasets.filter(dataset =>
+    dataset.transform?.[0]?.type === "gradientProfile").length, 1);
   assert.equal(before.markConfigs.distribution.gradientPlot.source, "rows");
 });
 
@@ -244,7 +233,7 @@ test("preflights invalid gradient role revisions and accepts equivalent calls", 
   );
   assert.throws(
     () => before.editGradientPlot({ data: "missing" }),
-    /Unknown gradient-plot data/
+    /data "missing" is not a dataset of this chart/
   );
   assert.equal(
     before.markConfigs.gradientPlot.gradientPlot.profileId,

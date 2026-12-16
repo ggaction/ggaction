@@ -241,10 +241,10 @@ test("facet rederivation preserves teardown and replays retained highlights", ()
     .editFacetGuides(guideOptions);
 
   assert.deepEqual(Object.keys(edited.children), ids);
-  assert.deepEqual(
-    ids.map(id => laidOut.children[id]),
-    originalChildren
-  );
+  // Two columns share the unit's whole figure differently, so the same cells
+  // are drawn at their new share.
+  assert.deepEqual(Object.keys(laidOut.children), ids);
+  assert.deepEqual(laidOut.materializationConfigs.canvas.requestedSize, { width: 260, height: 200 });
   assert.equal(
     ids.every((id, index) => edited.children[id] !== originalChildren[index]),
     true
@@ -272,7 +272,9 @@ test("facet rederivation preserves teardown and replays retained highlights", ()
       true
     );
   }
-  assert.ok(edited.graphicSpec.objects["facet-legend"]);
+  // The unit's colour legend (a point colour field brings one) is shared once
+  // above the panels.
+  assert.ok(edited.graphicSpec.objects["facet-shared-legend"]);
   assert.equal(
     Object.keys(edited.graphicSpec.objects).some(id => id.includes("sizeLegend")),
     false

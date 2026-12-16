@@ -1,3 +1,4 @@
+import { stepRequired } from "../core/diagnostics.js";
 import { isPlainObject, cloneAndFreeze } from "../core/immutable.js";
 import { validateUserId } from "../core/identifiers.js";
 import { commonPositionBinding, hasPositionBinding, positionBindings } from "../core/encodingBindings.js";
@@ -47,5 +48,9 @@ export function overlayPositionEncoding(source, channel) {
 }
 
 export function assertIndependentOverlayGeometry(layer, operation) {
-  if (layer.derivedBindings?.overlay) throw new Error(`${operation}: overlay geometry follows its source; edit the source or detach the overlay first.`);
+  if (layer.derivedBindings?.overlay) {
+    const source = layer.derivedBindings.overlay.source;
+    throw stepRequired(`${operation}: overlay geometry follows its source; edit the source, or detach the overlay first: editOverlay({ target: "${layer.id}", follow: false }).`,
+      { use: "editOverlay", target: layer.id, resourceId: source });
+  }
 }

@@ -42,6 +42,8 @@
     "createPointMark"
   ],
   "editableVia": [
+    "editPlot",
+    "removeMark",
     "editEndpointPlot"
   ],
   "supports": {
@@ -89,12 +91,12 @@
     {
       "name": "startPoint",
       "required": false,
-      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
+      "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
     },
     {
       "name": "endPoint",
       "required": false,
-      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
+      "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
     },
     {
       "name": "connector",
@@ -109,7 +111,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "id",
@@ -147,6 +149,21 @@
       "type": "false | CartesianSeparateGuideOptions | undefined"
     },
     {
+      "name": "aggregate",
+      "required": false,
+      "type": "EndpointPlotSummary | undefined"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "EndpointCategoryChannel | undefined"
+    },
+    {
+      "name": "y",
+      "required": false,
+      "type": "EndpointCategoryChannel | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
@@ -157,6 +174,15 @@
     "createDumbbellPlot({ category, start, end, orientation?, summary?, startPoint?, endPoint?, connector?, labels?, guides? })"
   ],
   "snippet": "program.createDumbbellPlot({ category: \"category\", start: \"before\", end: \"after\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createDumbbellPlot category must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createDumbbellPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createdumbbellplot"
 }

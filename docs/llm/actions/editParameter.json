@@ -32,7 +32,8 @@
     "createDerivedData"
   ],
   "editableVia": [
-    "editParameter"
+    "editParameter",
+    "removeParameter"
   ],
   "supports": {
     "entryPoints": [
@@ -69,6 +70,15 @@
     "editParameter({ target, value })"
   ],
   "snippet": "program.editParameter({ target: \"factor\", value: 3 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"value\": Parameter edit options has missing or unknown properties.",
+      "fix": "Pass one of details.candidates (value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editParameter option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, value)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editparameter"
 }

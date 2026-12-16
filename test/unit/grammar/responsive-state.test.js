@@ -42,7 +42,7 @@ test("stored Canvas result validation rejects invalid topology, bounds, minima a
     state => state.responsiveResult.status = "continue",
     state => state.responsiveResult.reason = "measuring",
     state => state.responsiveResult.iterations = 1,
-    state => state.responsiveResult.iterations = 5,
+    state => state.responsiveResult.iterations = 9,
     state => state.responsiveResult.iterations = 2.5,
     state => state.responsiveResult.change = -1,
     state => state.responsiveResult.change = NaN,

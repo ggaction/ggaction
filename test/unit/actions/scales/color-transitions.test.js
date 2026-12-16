@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../../src/index.js";
+import { hasAction } from "../../../../src/core/programActions.js";
+import { inspectProgram } from "../../../../src/inspection.js";
 
 const rows = [-2, 0, 4, 8].map((value, x) => ({ value, x, category: String(x), row: "r" }));
 const colors = ["blue", "red"];
@@ -11,7 +13,7 @@ function definition(type, midpoint = false) {
     ...(midpoint ? { midpoint: 0 } : {}) };
 }
 function make(kind, { type = "sequential", legend = true } = {}) {
-  let p = chart().createCanvas({ width: 1000, height: 700, margin: 150 }).createData({ id: "data", values: rows });
+  let p = chart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 }).createData({ id: "data", values: rows });
   if (kind === "point") p = p.createPointMark({ id: "m" }).encodeX({ field: "x" }).encodeY({ field: "value" });
   if (kind === "bar") p = p.createBarMark({ id: "m" }).encodeX({ field: "category", fieldType: "nominal" }).encodeY({ field: "value", aggregate: "sum" });
   if (kind === "rect") p = p.createRectMark({ id: "m" }).encodeX({ field: "category", fieldType: "nominal" }).encodeY({ field: "row", fieldType: "nominal" });
@@ -70,26 +72,39 @@ test("preserves common legend style, explicit hidden title, and later focused ed
   assert.equal(back.guideConfigs.legend.gradient.labels.color, "green");
   assert.equal(back.guideConfigs.legend.gradient.inferredTitle, true);
 });
-test("rejects custom family styles and unsupported placement without losing any state", () => {
+test("keeps what another legend family cannot show until that family is back, and rejects unsupported placement", () => {
   const side = make("point");
   const sideBefore = snapshot(side);
   assert.throws(() => side.editLegend({ align: "left" }), /center alignment/);
   assert.equal(snapshot(side), sideBefore);
+  const waiting = p => inspectProgram(p).findings.filter(finding => finding.reason === "legend-setting-waiting");
   const sources = [
-    make("point").editLegend({ count: 3 }),
-    make("point").editLegend({ gradient: { length: 130 } }),
-    make("point", { type: "quantize" }).editLegend({ position: "top", columns: 2 }),
-    make("point", { type: "quantize" }).editLegend({ position: "top", direction: "vertical" }),
-    make("point", { type: "quantize" }).editLegend({ position: "top", titlePosition: "left" }),
-    make("point", { type: "quantize" }).editLegend({ symbol: { width: 18 } }),
-    make("point", { type: "quantize" }).editLegend({ itemGap: 32 })
+    [make("point").editLegend({ count: 3 }), "gradient", config => config.count, 3],
+    [make("point").editLegend({ gradient: { length: 130 } }), "gradient", config => config.gradient.length, 130],
+    [make("point", { type: "quantize" }).editLegend({ position: "top", columns: 2 }), "interval", config => config.columns, 2],
+    [make("point", { type: "quantize" }).editLegend({ position: "top", direction: "vertical" }), "interval", config => config.direction, "vertical"],
+    [make("point", { type: "quantize" }).editLegend({ position: "top", titlePosition: "left" }), "interval", config => config.titlePosition, "left"],
+    [make("point", { type: "quantize" }).editLegend({ symbol: { width: 18 } }), "interval", config => config.symbol.width, 18],
+    [make("point", { type: "quantize" }).editLegend({ itemGap: 32 }), "interval", config => config.itemGap, 32]
   ];
-  for (const p of sources) {
-    const target = scale(p).type === "sequential" ? "quantize" : "sequential";
+  for (const [p, kind, read, value] of sources) {
+    const from = scale(p).type, target = from === "sequential" ? "quantize" : "sequential";
     const before = snapshot(p);
-    assert.throws(() => p.editScale(definition(target)), /legend transition/);
-    assert.throws(() => p.encodeColor({ target: "m", field: "value", fieldType: "quantitative", scale: definition(target) }), /legend transition/);
-    assert.equal(snapshot(p), before);
+    for (const turn of [
+      (q, type) => q.editScale(definition(type)),
+      (q, type) => q.encodeColor({ target: "m", field: "value", fieldType: "quantitative", scale: definition(type) })
+    ]) {
+      // The other family draws its own legend; the setting waits, and says so.
+      const turned = turn(p, target);
+      assert.equal(snapshot(p), before);
+      assert.equal(turned.guideConfigs.legend[kind], undefined);
+      assert.equal(waiting(turned).length, 1);
+      assert.equal(typeof waiting(turned)[0].use, "string");
+      // Back in its family it is what its author set.
+      const back = turn(turned, from);
+      assert.deepEqual(read(back.guideConfigs.legend[kind]), value);
+      assert.equal(waiting(back).length, 0);
+    }
   }
 });
 test("requires explicit domains when extent, sample, or threshold meaning changes", () => {
@@ -126,14 +141,14 @@ test("a transition that cannot fit the new legend rolls back completely", () => 
 
 test("Basic creates typed interval legends and reports unsupported structural transitions clearly", async () => {
   const { chart: basicChart } = await import("../../../../src/basic.js");
-  const p = basicChart().createCanvas({ width: 1000, height: 700, margin: 150 }).createData({ values: rows })
+  const p = basicChart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 }).createData({ values: rows })
     .createBarPlot({ id: "m", x: "category", y: { field: "value", aggregate: "sum" }, color: { field: "value", fieldType: "quantitative", scale: definition("quantize") } });
   assert.equal(p.guideConfigs.legend.interval.target, "m");
   assert.throws(() => p.encodeColor({ target: "m", field: "value", fieldType: "quantitative", scale: definition("sequential") }), /Full ChartProgram/);
-  assert.equal(p.editScale, undefined);
+  assert.equal(hasAction(p, "editScale"), false);
 });
 test("quantile transitions use final Bar aggregates rather than the source sample", () => {
-  const p = chart().createCanvas({ width: 1000, height: 700, margin: 150 })
+  const p = chart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 })
     .createData({ values: [{ category: "A", value: 1 }, { category: "A", value: 1 }, { category: "B", value: 4 }, { category: "B", value: 4 }] })
     .createBarPlot({ id: "m", x: "category", y: { field: "value", aggregate: "sum" }, color: { field: "value", fieldType: "quantitative", scale: { id: "colors" } } });
   const q = p.editScale({ id: "colors", type: "quantile", domain: "auto", range: colors });
@@ -142,7 +157,7 @@ test("quantile transitions use final Bar aggregates rather than the source sampl
   assert.deepEqual(fills(q), ["blue", "red"]);
 });
 test("point unknown fallback is explicit across type changes and remains excluded from domains", () => {
-  const p = chart().createCanvas({ width: 1000, height: 700, margin: 150 })
+  const p = chart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 })
     .createData({ values: [{ x: 0, value: 1 }, { x: 1, value: null }, { x: 2, value: 9 }] })
     .createScatterPlot({ id: "m", x: "x", y: "x", color: { field: "value", fieldType: "quantitative", scale: { id: "colors", unknown: "gray" } }, guides: false });
   const before = snapshot(p);

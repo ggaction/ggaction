@@ -143,7 +143,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "MissingPolicy | undefined"
     },
     {
       "name": "fill",
@@ -178,7 +178,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "baseline",
@@ -225,6 +225,11 @@
     "createTextMark({ id?, data?, source?, target?, blend?, shadow?, clip?, lineHeight? })"
   ],
   "snippet": "program.createTextMark({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createTextMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, id, data, source, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createtextmark"
 }

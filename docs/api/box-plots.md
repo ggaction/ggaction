@@ -20,7 +20,7 @@ composes ordinary ranged-bar, error-bar, rule, and optional point actions.
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -45,7 +45,7 @@ const program = chart()
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 
@@ -63,7 +63,7 @@ createBoxPlot({
 | `data` | source dataset | explicit value, source layer, current dataset, then unique dataset |
 | `x` | categorical or quantitative field and optional scale | inferred from `target` when omitted |
 | `y` | categorical or quantitative field and optional scale | inferred from `target` when omitted |
-| `color` | categorical field name/scale encoding, or `{ value }` body fill | omitted: existing body style |
+| `color` | categorical field name/scale encoding, or `{ value }` body fill; a field other than the category splits each category by it | omitted: existing body style |
 | `coordinate` | Cartesian coordinate ID | source coordinate, then `"main"` |
 | `summary` | `{ min, q1, median, q3, max }` source field names | omitted: compute from raw observations |
 | `whisker` | statistical policy plus `caps`, `capSize`, stroke, opacity and stroke details | Tukey with factor `1.5`; precomputed summaries use minmax |
@@ -71,34 +71,67 @@ createBoxPlot({
 | `outliers` | create Tukey outlier resources | `true` for raw data; `false` for precomputed summaries |
 | `box` | `fill`, `opacity`, `stroke`, `strokeWidth`, `cornerRadius`, and stroke details | blue, opaque, `1.5` stroke, square corners |
 | `median` | `stroke`, `strokeWidth`, stroke details, and `width: { pixels }` | dark stroke with width `1.5`; span follows box body |
-| `outlier` | `shape`, `radius`, `opacity`, and stroke details | black diamond, radius `3`, opacity `0.75` |
-| `guides` | `false` or applicable axis/grid/legend options | omitted: no guides; explicit `{}` creates applicable guides |
+| `outlier` | `fill`, `shape`, `radius`, `opacity`, and stroke details | black (`#111111`) diamond, radius `3`, opacity `0.75` |
+| `guides` | `false` or applicable axis/grid/legend options | omitted or `{}`: applicable axes, grid, and a legend for a color field; `false`: none |
 
 `createBoxPlot()` may also establish an incomplete owner first. Compatible
 `encodeX` and `encodeY` calls can follow later; the completed semantic and
 graphical state is the same as supplying both channels at creation time.
-Stored explicit guide options are applied when those deferred positions become
-complete. Omission and `guides: false` preserve the historical no-guide result.
+Stored guide options, or the default guides when `guides` is omitted, are
+applied when those deferred positions become complete; `guides: false` draws
+none, as on every other create facade.
 Completion reuses compatible guides, preserves their titles and styles, and
 creates only missing components. Creating the deferred owner alone does not
 produce a finished chart.
 
-`color` is the same encoding as a later `encodeColor` call on the box body,
+`color` is the same request as a later `encodeColor` call on the box owner,
 including explicit color scales. It runs after position completion and before
-guides, and supports deferred positions. It does not split a category into
-additional summary groups. Choose either `color` or an explicit `box.fill`.
+guides, and supports deferred positions. Choose either `color` or an explicit
+`box.fill` when creating the plot. On an existing plot the later statement
+decides: `editBoxPlot({ box: { fill } })` after a color encoding gives every box
+that fill and removes the encoding and its legend.
+
+A `color` field that is the category, or a constant `{ value }`, only paints the
+boxes. Any other field is the plot's series, as `fill` is in a grammar of
+graphics: each category gets one box per series value, standing side by side
+in the category band, and the series gets its legend when the plot shows
+guides. Quartiles, whiskers and outliers are computed per category and series.
+The body, whisker, caps and outliers of a box share one slot of the band, so a
+box takes its `width` fraction of that slot rather than of the whole band.
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
+
+```javascript
+const updated = program.createBoxPlot({
+  x: { field: "Origin", fieldType: "nominal" },
+  y: { field: "Miles_per_Gallon" },
+  color: { field: "Cylinders", fieldType: "ordinal" },
+  guides: {}
+});
+```
+
+The same split is made later by `encodeColor({ target, field })` on the box
+owner or by `editPlot({ target, color })`. `removeEncoding({ target, channel:
+"color" })` returns to one box per category. Category order, part styles such
+as `outlier.fill`, filters and statistic edits are kept, and
+`editPlot({ orientation: "horizontal" })` moves the series offsets to the
+vertical category axis.
 
 The category/measure pairing determines orientation. This horizontal min–max
 example creates no outlier resources:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createBoxPlot({
+const updated = program.createBoxPlot({
   x: { field: "Horsepower" },
   y: { field: "Origin", fieldType: "nominal" },
   whisker: { type: "minmax" }
@@ -110,12 +143,12 @@ the child marks:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-program.createBoxPlot({
+const updated = program.createBoxPlot({
   x: { field: "Origin", fieldType: "nominal" },
   y: { field: "Miles_per_Gallon" },
   whisker: { type: "tukey", factor: 1 },
@@ -138,7 +171,7 @@ outlier IDs:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `program`. Resource selectors used here: `target: "boxPlot"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "boxPlot"`.
 
 <!-- snippet-context:end -->
 
@@ -158,7 +191,7 @@ recreating the plot:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Caller-provided receivers: `styled`. Resource selectors used here: `data: "observations"`. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `styled` from that setup. It refers to `data: "observations"`.
 
 <!-- snippet-context:end -->
 
@@ -203,8 +236,9 @@ explicitly rematerialize boxes, medians, whiskers, caps, and outliers.
 
 ## Current limitations
 
-Subgroup offsets, notches, variable-width boxes, and custom whisker appearance
-are not implemented.
+Notches and variable-width boxes are not implemented. Swapping `x` and `y`
+through `editBoxPlot` currently fails while the plot shows a color legend; turn
+such a plot with `editPlot({ orientation })` instead.
 
 ## Precomputed summaries
 
@@ -212,7 +246,7 @@ Supply one row per box when the five summary values are already known:
 
 <!-- snippet-context:start -->
 
-> **Contextual fragment.** Use an ES module with the imports, data, and prepared resource state described in this section. Resolve these names from setup in this fragment or section; alternatives branch from the same base.
+> **Fragment.** Not a complete program: it continues the setup described in this section.
 
 <!-- snippet-context:end -->
 

@@ -1,4 +1,6 @@
-import {colorSizeChannels,validateColorSizeShapeSamples} from "../../../grammar/colorSizeLegend.js";
+import { annotateError, nothingStated } from "../../../core/diagnostics.js";
+import { resolveEffectiveLegendBlockConfig } from "../../../materialization/guides/legendConfig.js";
+import {validateColorSizeShapeSamples} from "../../../grammar/colorSizeLegend.js";
 import { editFacetParentLegend } from "../../../materialization/facetGuides/edit.js";
 
 import {patchLegendClipHeight, validateLegendClip} from "../../../grammar/legendClip.js";
@@ -19,13 +21,12 @@ import {
   preserveGraphicPlacement,
   resolveLegendGraphicPlacement
 } from "../../../materialization/graphicHierarchy.js";
+import { normalizeLegendSampling, validateSamplingAgainstScale } from "../../../grammar/legendSampling.js";
 import {
-  normalizeLegendSampling,
-  validateSamplingAgainstScale
-} from "./sampling.js";
-import {
+  legendBlockDescriptors,
   legendBlockKey,
-  resolveLegendBlock
+  resolveLegendBlock,
+  resolveLegendTarget
 } from "./target.js";
 import { validateFontWeight } from "./categorical/validation.js";
 import { normalizeLegendDisplayLabelMap } from "../../../grammar/displayLabels.js";
@@ -194,86 +195,6 @@ export function patchLegendBlockOverride(config, key, patch) {
     : blockOverrides;
 }
 
-function applyCategoricalSymbol(symbol, patch) {
-  return {
-    ...symbol,
-    layers: symbol.layers.map(layer => ({
-      ...layer,
-      ...(patch.size !== undefined && layer.type === "point"
-        ? { size: Math.sqrt(patch.size / Math.PI) }
-        : {}),
-      ...(patch.fill !== undefined && ["point", "swatch"].includes(layer.type)
-        ? { fill: patch.fill }
-        : {}),
-      ...(patch.stroke !== undefined ? { stroke: patch.stroke } : {}),
-      ...(patch.strokeWidth !== undefined
-        ? layer.type === "line"
-          ? { lineWidth: patch.strokeWidth }
-          : { strokeWidth: patch.strokeWidth }
-        : {}),
-      ...(patch.opacity !== undefined ? { opacity: patch.opacity } : {})
-    }))
-  };
-}
-
-export function resolveEffectiveLegendBlockConfig(program, kind, config) {
-  const channels = kind === "colorSize" ? colorSizeChannels(config) : kind === "series" || kind === "color" || kind === "stroke"
-    ? config.channels
-    : [{ size: "size", opacity: "opacity", strokeWidth: "strokeWidth",
-      gradient: "color", interval: "color", strokeGradient: "stroke",
-      strokeInterval: "stroke" }[kind]];
-  const override = config.blockOverrides?.[legendBlockKey(channels)] ?? {};
-  const effective = {
-    ...config,
-    ...(override.title === undefined || override.title === ""
-      ? {}
-      : { title: override.title }),
-    ...(override.title === ""
-      ? { titleVisible: false }
-      : override.title === undefined
-        ? {}
-        : { titleVisible: true }),
-    ...(override.gap === undefined ? {} : { itemGap: override.gap, blockGap: override.gap }),
-    ...(override.text === undefined
-      ? {}
-      : { labels: { ...config.labels, ...override.text } }),
-    ...(Object.hasOwn(override, "labelMap")
-      ? { labelMap: override.labelMap }
-      : {})
-  };
-  if (override.symbol === undefined) return effective;
-  if(kind === "colorSize") return {...effective,symbol:{...config.symbol,...override.symbol}};
-  if (["series", "color", "stroke"].includes(kind)) {
-    return {
-      ...effective,
-      symbol: applyCategoricalSymbol(config.symbol, override.symbol),
-      blockSymbol: override.symbol
-    };
-  }
-  if (kind === "opacity" || kind === "gradient" && config.representation === "symbols") {
-    return {
-      ...effective,
-      symbol: {
-        ...config.symbol,
-        ...(override.symbol.size === undefined
-          ? {}
-          : { radius: Math.sqrt(override.symbol.size / Math.PI) }),
-        ...Object.fromEntries(Object.entries(override.symbol)
-          .filter(([key]) => ["fill", "stroke", "strokeWidth"].includes(key)))
-      },
-      blockSymbol: override.symbol
-    };
-  }
-  if (["interval", "strokeInterval"].includes(kind)) {
-    return {
-      ...effective,
-      symbol: { ...config.symbol, ...override.symbol },
-      blockSymbol: override.symbol
-    };
-  }
-  return { ...effective, blockSymbol: override.symbol };
-}
-
 function titleGraphicId(kind) {
   return legendResourcePolicy(kind).graphicIds.find(id => id.endsWith("Title"));
 }
@@ -375,14 +296,19 @@ export const editLegendBlock = /* @__PURE__ */ action(
   withGuideLayoutValidation(function (args = {}) {
     if (this.compositionSpec !== undefined) return editFacetParentLegend(this, "editLegendBlock", args);
     validateOptionObject(args, OPTIONS, "editLegendBlock");
-    if (!Object.hasOwn(args, "target") || typeof args.target !== "string") {
-      throw new TypeError("editLegendBlock target must be an explicit legend target id.");
-    }
-    if (!Object.hasOwn(args, "channel") || typeof args.channel !== "string") {
-      throw new TypeError("editLegendBlock channel must be explicit.");
+    // An untargeted block edit finds its legend as editLegend does, and the
+    // block by its channel, or the legend's one block.
+    args = { ...args, target: resolveLegendTarget(this, args.target, "editLegendBlock") };
+    if (args.channel === undefined) {
+      const channels = [...new Set(legendBlockDescriptors(this, args.target).flatMap(block => block.channels))];
+      if (channels.length !== 1) {
+        throw annotateError(new Error(`editLegendBlock requires channel: the legend of "${args.target}" has blocks for ${channels.join(", ")}.`),
+          { code: "ambiguous-resource", reason: "ambiguous-target", optionPath: "channel", candidates: channels });
+      }
+      args = { ...args, channel: channels[0] };
     }
     if (!Object.keys(args).some(key => !["target", "channel"].includes(key))) {
-      throw new Error("editLegendBlock requires at least one change.");
+      throw nothingStated(new Error("editLegendBlock requires at least one change."));
     }
     const descriptor = resolveLegendBlock(this, args, "editLegendBlock");
     if ((Object.hasOwn(args, "values") || Object.hasOwn(args, "count")) &&
