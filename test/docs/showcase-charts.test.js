@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { DOCUMENTATION_WORKFLOWS, SHOWCASE_CHARTS } from "../../examples/registry.js";
+import { DOCUMENTATION_WORKFLOWS, SHOWCASE_CHARTS, publicExamples } from "../../examples/registry.js";
 import { SHOWCASE_DATASETS } from "../../examples/showcase-data.js";
 import { showcaseImages } from "../../scripts/generate-doc-images.js";
 import { SHOWCASE_PAGES } from "../../scripts/generate-doc-showcase.js";
@@ -71,4 +71,18 @@ test("records every documentation workflow at the Canvas its program draws", () 
   }
   assert.ok(recorded.length > 0);
   assert.deepEqual(recorded, drawn);
+});
+
+// A browser page reports the size it drew; the registry states the size it
+// expects the page to report. That is a second copy of the recorded size.
+test("the size an example's browser page is expected to report is its recorded size", () => {
+  const stated = [], recorded = [];
+  for (const example of publicExamples({ browser: true })) {
+    const expected = example.browser.state?.expected;
+    if (expected?.width === undefined && expected?.height === undefined) continue;
+    stated.push([example.id, expected.width, expected.height]);
+    recorded.push([example.id, example.width, example.height]);
+  }
+  assert.ok(stated.length > 0);
+  assert.deepEqual(stated, recorded);
 });
