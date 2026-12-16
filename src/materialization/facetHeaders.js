@@ -632,12 +632,35 @@ export function resolveFacetHeaderItems(layout, plots, prepared) {
   return { records, items: records.map(styledItem), plotById };
 }
 
+// Headers that lack room sideways: one reaches past the figure's left or
+// right edge, or two in the same row run into each other. More height moves
+// neither, so a unit asked for header room is tried wider first.
+const lackingWidth = new WeakSet();
+function headersLackWidth(layout, plots, prepared, profile) {
+  const { records, items } = resolveFacetHeaderItems(layout, plots, prepared);
+  const bounds = items.flatMap((item, index) => (records[index].descriptor.text ?? item.properties.text) === ""
+    ? [] : [resolveTextBounds(item.properties, profile)]);
+  const sameRow = (a, b) => Math.abs(a.top - b.top) < 0.5 && Math.abs(a.bottom - b.bottom) < 0.5;
+  return bounds.some((current, index) => current.left < -1e-9 || current.right > layout.width + 1e-9 ||
+    bounds.some((other, otherIndex) => otherIndex < index && sameRow(other, current) && textBoundsIntersect(other, current)));
+}
+
+/** Whether a header-space refusal (or one it was raised from) lacked room sideways. */
+export function headerSpaceLacksWidth(error) {
+  for (let current = error, depth = 0; current instanceof Error && depth < 8; current = current.cause, depth += 1) {
+    if (lackingWidth.has(current)) return true;
+  }
+  return false;
+}
+
 export function materializeFacetHeaders(program, layout, plots, prepared) {
   if (!facetHeadersFit(layout, plots, prepared, program.materializationConfigs.textMetrics)) {
-    throw annotateError(new Error(prepared.headers.mode === "legacy"
+    const refusal = annotateError(new Error(prepared.headers.mode === "legacy"
       ? "Facet headers require sufficient non-overlapping space above every child plot."
       : "Facet role headers require sufficient non-overlapping reserved space."
     ), { reason: "facet-header-space" });
+    if (headersLackWidth(layout, plots, prepared, program.materializationConfigs.textMetrics)) lackingWidth.add(refusal);
+    throw refusal;
   }
   const { items } = resolveFacetHeaderItems(layout, plots, prepared);
   const id = facetHeaderGraphicId(program.compositionSpec.id);

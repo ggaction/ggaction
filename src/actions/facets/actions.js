@@ -59,7 +59,8 @@ import { normalizeFacetHeaderTitle } from "../../grammar/facetHeaders.js";
 import {
   createDefaultFacetHeaders,
   normalizeFacetHeadersConfig,
-  resolveFacetHeaderConfig
+  resolveFacetHeaderConfig,
+  headerSpaceLacksWidth
 } from "../../materialization/facetHeaders.js";
 
 const FACET_OPTIONS = Object.freeze([
@@ -439,16 +440,39 @@ function headerRoomAttempts(unit, headers) {
     ...widths.flatMap(width => [{ width }, ...tops.slice(0, 1).flatMap(top => heights.slice(0, 3).map(extra => ({ width, ...taller(top, extra) })))])];
 }
 
+// The same attempts in the same order, except that an attempt which only adds
+// height is put off while the headers lack room sideways at its width (more
+// height moves no header sideways, and each attempt composes the whole
+// facet): it is tried after the others, so nothing is left untried.
+function headerRoomTrials(unit, headers, error) {
+  const lacking = new Map([[undefined, headerSpaceLacksWidth(error)]]);
+  const putOff = [];
+  return {
+    failed(attempt, retried) {
+      if (attempt.margin === undefined) lacking.set(attempt.width, headerSpaceLacksWidth(retried));
+    },
+    *[Symbol.iterator]() {
+      for (const attempt of headerRoomAttempts(unit, headers)) {
+        if (attempt.margin !== undefined && lacking.get(attempt.width) === true) putOff.push(attempt);
+        else yield attempt;
+      }
+      yield* putOff;
+    }
+  };
+}
+
 function withHeaderRoom(unit, headers, compose) {
   try {
     return compose(unit);
   } catch (error) {
     if (getErrorDetails(error)?.reason !== "facet-header-space") throw error;
-    for (const attempt of headerRoomAttempts(unit, headers)) {
+    const trials = headerRoomTrials(unit, headers, error);
+    for (const attempt of trials) {
       try {
         return compose(unit.editCanvas(attempt));
       } catch (retried) {
         if (getErrorDetails(retried)?.reason !== "facet-header-space") throw error;
+        trials.failed(attempt, retried);
       }
     }
     throw error;
@@ -463,7 +487,8 @@ function withHeaderRoom(unit, headers, compose) {
 function recoverFacetRoom(entered, error, replay) {
   if (entered.compositionSpec?.type !== "facet" || getErrorDetails(error)?.reason !== "facet-header-space") return undefined;
   const headers = entered.materializationConfigs.facets?.[entered.compositionSpec.id]?.headers;
-  for (const attempt of headerRoomAttempts(facetUnitTemplate(entered, true), headers?.common)) {
+  const trials = headerRoomTrials(facetUnitTemplate(entered, true), headers?.common, error);
+  for (const attempt of trials) {
     let roomier;
     try {
       roomier = asComposedShare(() => entered.editFacetSource({ action: { method: "editCanvas", options: attempt } }));
@@ -474,6 +499,7 @@ function recoverFacetRoom(entered, error, replay) {
       return replay(roomier);
     } catch (retried) {
       if (getErrorDetails(retried)?.reason !== "facet-header-space") return undefined;
+      trials.failed(attempt, retried);
     }
   }
   return undefined;

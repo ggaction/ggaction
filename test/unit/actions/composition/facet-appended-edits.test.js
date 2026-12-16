@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart, hconcat } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { headerSpaceLacksWidth } from "../../../../src/materialization/facetHeaders.js";
 
 // A facet is one unit drawn several times. An edit appended to the facet is
 // an edit of that unit: the author does not go back to the code before it.
@@ -97,4 +98,39 @@ test("an edit said to a composition of charts lands on every view, or on the one
   const one = pair.editXAxisTitle({ target: { childPath: [first] }, text: "Product" });
   assert.equal(title(one, first), "Product");
   assert.equal(one.children[second], pair.children[second]);
+});
+
+// Headers wider than their panels need the panels wider, not taller: the
+// figure grows sideways only, and a refusal for room above the plots is told
+// apart from one for room beside the headers.
+const headerRows = labels => labels.flatMap((facet, index) => [{ facet, x: index, y: index + 1 }, { facet, x: index + 1, y: index }]);
+const headerUnit = (labels, canvas) => chart().createCanvas(canvas)
+  .createData({ id: "rows", values: headerRows(labels) })
+  .createScatterPlot({ id: "points", x: "x", y: "y", guides: false });
+const headerMargin = { top: 54, right: 72, bottom: 76, left: 76 };
+
+test("a facet whose headers are wider than its panels grows sideways, and keeps its height", () => {
+  const labels = [1, 2, 3, 4, 5, 6].map(index => `Panel ${index} with a long header`);
+  const unit = headerUnit(labels, { width: 420, height: 320, margin: headerMargin });
+  const before = stateSnapshot(unit);
+  const faceted = unit.facet({ field: "facet", columns: 3 });
+  const canvas = faceted.graphicSpec.objects.canvas.properties;
+  assert.ok(canvas.width > 420, `width ${canvas.width}`);
+  assert.equal(canvas.height, 320);
+  // Every header is drawn whole, inside the figure.
+  const drawn = faceted.graphicSpec.objects["facet-headers"].items.map(item => item.properties);
+  assert.deepEqual(drawn.map(properties => properties.text).sort(), labels);
+  for (const properties of drawn) assert.ok(properties.x >= 0 && properties.x <= canvas.width, properties.text);
+  // The same request again draws the same figure.
+  assert.deepEqual(unit.facet({ field: "facet", columns: 3 }).graphicSpec.objects.canvas.properties, canvas);
+  assertStateUnchanged(unit, before);
+});
+
+test("a strict facet short of room above its plots is refused for height, not for width", () => {
+  const unit = headerUnit(["a", "b", "c", "d", "e", "f"], { layout: "strict", width: 420, height: 320, margin: { ...headerMargin, top: 4 } });
+  let refusal;
+  try { unit.facet({ field: "facet", columns: 3 }); } catch (error) { refusal = error; }
+  assert.equal(getErrorDetails(refusal)?.reason, "facet-header-space");
+  assert.equal(headerSpaceLacksWidth(refusal), false);
+  assert.equal(headerSpaceLacksWidth(new Error("another refusal")), false);
 });

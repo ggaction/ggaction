@@ -88,7 +88,11 @@ jobs:
       # every seed in FOUND_SEEDS (test/support/appendOnly/knownFailures.js).
       # 300 new seeds a day run in append-only-search.yml, on a schedule.
       - name: Run the offline deep generated scenarios
-        run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2
+        # The per-scenario limit catches a scenario that never finishes. A
+        # facet that grows for its headers and guides lays its cells out many
+        # times (several seconds on a fast machine), so the limit here is well
+        # over the 8 s default, which suits a development machine.
+        run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2 --timeout=60000
       - name: Test browser examples and the packed browser entry
         run: node scripts/run-check.js test-browser -- npm run test:browser
       - name: Install PDF pixel-test decoder
