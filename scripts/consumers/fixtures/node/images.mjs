@@ -43,6 +43,11 @@ export const cases = [
     const scene=createTransitionScene(graphic,{format:"canvas"}), sceneImages=await prepareImageRendering(scene,{decode}), sceneCanvas=createCanvas(1,1);
     renderTransitionScene(scene,sceneCanvas.getContext("2d"),{images:sceneImages});
     assert.deepEqual(sceneCanvas.toBuffer("image/png"),canvas.toBuffer("image/png"));
-    assert.throws(()=>render(graphic,canvas.getContext("2d"),{images}),error=>error.assetCode==="stale-result");
+    // Prepared images are the decoded content of each image: the restored graphic draws the same image from the program's handle.
+    const sharedCanvas=createCanvas(1,1);render(graphic,sharedCanvas.getContext("2d"),{images});
+    assert.deepEqual(sharedCanvas.toBuffer("image/png"),canvas.toBuffer("image/png"));
+    // A handle that decoded no such image is stale for it.
+    const none=await prepareImageRendering(chart().createCanvas({width:100,height:80,margin:0}),{decode});
+    assert.throws(()=>render(graphic,canvas.getContext("2d"),{images:none}),error=>error.assetCode==="stale-result");
   } }
 ];
