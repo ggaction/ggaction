@@ -8,7 +8,9 @@
       <div class="docs-topbar__inner">
         <div class="docs-brand-lockup">
           <a class="docs-brand" href="{{ '/' | relative_url }}">ggaction</a>
-          <a class="docs-version" href="{{ "/version/" | relative_url }}" aria-label="Documentation version and release compatibility">{% if site.data.provenance.status == "development" %}dev{% else %}{{ site.version }}{% endif %}</a>
+          {%- comment -%} The name a screen reader announces begins with the text the link shows, so that someone who speaks what they see reaches it. {%- endcomment -%}
+          {% if site.data.provenance.status == "development" %}{% assign docs_version_shown = "dev" %}{% else %}{% assign docs_version_shown = site.version %}{% endif %}
+          <a class="docs-version" href="{{ "/version/" | relative_url }}" aria-label="{{ docs_version_shown }}: documentation version and release compatibility">{{ docs_version_shown }}</a>
         </div>
 
         <nav class="docs-topnav" aria-label="Primary navigation">
