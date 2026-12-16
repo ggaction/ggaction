@@ -5,7 +5,7 @@ export interface CreateECDFPlotOwnOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+  missing?: "drop" | "error" | MissingDropWord;
   as?: ECDFOutputFields;
   color?: string | LineCategoricalColorChannel;
   line?: StrokeStyleDetails & { clip?: boolean; strokeWidth?: number; stroke?: string; opacity?: number };

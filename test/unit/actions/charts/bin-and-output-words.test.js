@@ -32,6 +32,16 @@ test("output fields are read by role where a list is stored, and as a list where
   assert.deepEqual(flattened.semanticSpec.datasets.at(-1).values.map(row => row.item), [1, 2]);
 });
 
+test("a density plot and a density encoding read their output fields by role as the density data does", () => {
+  const plot = as => data().createDensityPlot({ id: "k", field: "a", as });
+  assert.equal(sameChart(plot({ value: "v", density: "dd" }), plot(["v", "dd"])), true);
+  // A role left out keeps its default name.
+  assert.equal(sameChart(plot({ density: "dd" }), plot(["a_value", "dd"])), true);
+  const encoded = as => data().createAreaMark({ id: "k" }).encodeDensity({ target: "k", data: "d", field: "a", as });
+  assert.equal(sameChart(encoded({ value: "v", density: "dd" }), encoded(["v", "dd"])), true);
+  assert.throws(() => plot({ value: "v", estimate: "dd" }), /"estimate" is not one/u);
+});
+
 test("an order that lists values reads a direction word as those values sorted", () => {
   const values = [{ g: "a", k: "x", v: 1 }, { g: "a", k: "z", v: 3 }, { g: "a", k: "y", v: 2 },
     { g: "b", k: "x", v: 2 }, { g: "b", k: "z", v: 5 }, { g: "b", k: "y", v: 4 }];

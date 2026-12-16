@@ -20,7 +20,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   fontSize?: number;
   fontFamily?: string;
   fontWeight?: string | number;
-  align?: "left" | "start" | "right" | "end" | "center" | "middle";
+  align?: "left" | "right" | "center" | "start" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
   rotation?: RotationInput;
   dx?: number;

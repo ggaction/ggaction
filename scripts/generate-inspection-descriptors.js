@@ -2,6 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { neighbourWordAliases, spellOutNeighbourWords } from "./action-card-source.js";
+
 const root = fileURLToPath(new URL("../", import.meta.url));
 const cardsFile = path.join(root, "knowledge/action-cards.json");
 const catalogFile = path.join(root, "agent_docs/contract/ACTION_INDEX.json");
@@ -75,8 +77,9 @@ async function literalAliases() {
   const source = (await Promise.all((await readdir(dir)).filter(name => name.endsWith(".d.ts"))
     .map(name => readFile(path.join(dir, name), "utf8")))).join("\n")
     .replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+  const neighbourWords = neighbourWordAliases(source);
   const declared = new Map([...source.matchAll(/export type (\w+)\s*=\s*([^;]+);/g)]
-    .map(match => [match[1], match[2]]));
+    .map(match => [match[1], spellOutNeighbourWords(match[2], neighbourWords)]));
   declaredTypes = typeDeclarations(source);
   // Each named union is its literal values and whether it takes more than them.
   const read = (name, seen = new Set()) => {
@@ -164,6 +167,8 @@ async function declaredOptionTypes() {
     .map(name => readFile(path.join(dir, name), "utf8")))).join("\n")
     .replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
   return {
+    // Every word an option takes, the neighbour words its declaration names by alias included.
+    neighbourWords: neighbourWordAliases(source),
     aliases: new Map([...source.matchAll(/\btype (\w+)(?:<[^=]*>)?\s*=\s*([^;]+);/g)].map(match => [match[1], match[2].trim()])),
     interfaces: new Set([...source.matchAll(/interface (\w+)/g)].map(match => match[1]))
   };
@@ -171,7 +176,7 @@ async function declaredOptionTypes() {
 
 function admitted(type, declared, seen = new Set()) {
   const kinds = new Set(), literals = [];
-  for (const raw of topLevel(type.trim().replace(/^\|/, ""))) {
+  for (const raw of topLevel(spellOutNeighbourWords(type.trim().replace(/^\|/, ""), declared.neighbourWords))) {
     const part = raw.trim();
     if (part === "undefined" || part === "") continue;
     if (/\.\.\. \d+ more/.test(part)) return null;

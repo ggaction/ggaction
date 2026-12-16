@@ -31,8 +31,8 @@
     },
     {
       "path": "types/program.d.ts",
-      "sha256": "55214e4ae47bdf7b7f6fd694717396aef814dcfaca9754c6cea9cabe61421e48",
-      "bytes": 372897
+      "sha256": "5fe5f92ee7fa8cf4ba8c2eb8db193efa640375a0d6e15992e361c2e241ddc743",
+      "bytes": 372637
     }
   ],
   "catalogs": {
@@ -40,7 +40,7 @@
       "count": 192,
       "path": "llm/pages.json",
       "bytes": 47497,
-      "sha256": "cd30827a85d8fe358ad67deb19945ff860e527573424286520a88b60ad50de83"
+      "sha256": "f868094bbfa500b61f96927ebd5a05fe6bf9430c7ead0f81224017c4debc44db"
     },
     "actions": {
       "count": 391,
@@ -51,8 +51,8 @@
     "types": {
       "count": 1124,
       "path": "llm/types.json",
-      "bytes": 252913,
-      "sha256": "a5e9433da08a3f13154186704baa03f216e179f898ac5940a4d5c9a513a66988"
+      "bytes": 254347,
+      "sha256": "da71b6c9abfec169171db7cb1b0d5718e4ede7ae6bcfd83682d3dfd7f97a3fc6"
     }
   },
   "paths": {

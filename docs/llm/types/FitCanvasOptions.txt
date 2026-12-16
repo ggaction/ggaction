@@ -4,7 +4,7 @@ export interface FitCanvasOptions {
    * space is shared out evenly; on a Canvas of a fixed size opposite margins
    * are made equal, each the larger of the two its guides need.
    */
-  align?: "preserve" | "center" | "middle";
+  align?: "preserve" | "center" | AlignCenterWord;
   /** Minimum fitted margin on every Canvas edge. Defaults to 0. */
   padding?: number;
   /** Required final plot width. Defaults to 160. */

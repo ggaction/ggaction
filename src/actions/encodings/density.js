@@ -22,6 +22,7 @@ import { planDerivedDataRevision } from
   "../../materialization/dataProvenance.js";
 import { validateOptions } from "./shared.js";
 import { normalizeDensityPlacement } from "../../grammar/density.js";
+import { outputFieldList } from "../../grammar/outputFields.js";
 import { scaleEditPatch } from "../scales/patch.js";
 import { removeOwnedColorLegends } from "../guides/legends/remove.js";
 import { rebindDistributionGuides } from "../distributions/revision.js";
@@ -165,7 +166,10 @@ export function resolveDensityCreation(program, layer, args) {
     throw new Error(`Unsupported densityChannel "${densityChannel}".`);
   }
   args = densityScaleWords(args, densityChannel, "encodeDensity");
-  const output = args.as ?? [`${field}_value`, `${field}_density`];
+  // Output fields as a list [value, density] or by role { value, density },
+  // as the density data reads them.
+  const defaultOutput = [`${field}_value`, `${field}_density`];
+  const output = outputFieldList(args.as, ["value", "density"], defaultOutput) ?? defaultOutput;
   if (!Array.isArray(output) || output.length !== 2) {
     throw new TypeError("Density as must contain value and density field names.");
   }
@@ -219,7 +223,7 @@ export function resolveDensityCreation(program, layer, args) {
       ? {}
       : { normalization: args.normalization }),
     ...(args.weight === undefined ? {} : { weight: args.weight }),
-    ...(args.as === undefined ? {} : { as: args.as }),
+    ...(args.as === undefined ? {} : { as: output }),
     ...(placement === undefined ? {} : { placement })
   };
   const definition = resolveDensityPositionDefinition({ layer: { densityChannel }, output, groupBy, placement,

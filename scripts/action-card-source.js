@@ -1,4 +1,5 @@
 import { IMPUTE_REQUIRED_OPTIONS } from "../src/core/optionRequirements.js";
+import { OPTION_VOCABULARY } from "../src/core/optionAliases.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -330,9 +331,9 @@ function exactSignatureFromSource(source, name) {
   const start = declarationPosition(source, name);
   const finish = source.indexOf("): ChartProgram;", start);
   if (finish === -1) throw new Error(`Declaration end was not found for ${name}.`);
-  return source.slice(start, finish + "): ChartProgram;".length)
+  return spellOutNeighbourWords(source.slice(start, finish + "): ChartProgram;".length)
     .trim()
-    .replace(/\s+/g, " ");
+    .replace(/\s+/g, " "), neighbourWordAliases(source));
 }
 
 function topLevelPropertySymbols(checker, type, project, declaration) {
@@ -397,6 +398,64 @@ function ownOptionsType(checker, source, signature) {
 // cuts a long union to "... 3 more ...".
 const UNTRUNCATED_TYPE_FORMAT = 1 | 16384;
 
+// A declaration lists an action's own `missing` and `align` words inline and
+// then the aliases of the neighbour words it reads as them (MissingDropWord,
+// AlignStartWord, ...): an alias all of whose words lie in one value group of
+// the shared vocabulary. TypeScript prints the alias names; a card, the
+// reference and the action contract list every word the option takes instead.
+export function neighbourWordAliases(source) {
+  const groups = Object.values(OPTION_VOCABULARY.values).flat();
+  return new Map([...source.matchAll(/^export type (\w+) = ("[^"]*"(?: \| "[^"]*")*);$/gmu)]
+    .map(([, name, text]) => [name, [...text.matchAll(/"([^"]*)"/gu)].map(match => match[1])])
+    .filter(([, words]) => groups.some(group => words.every(word => group.includes(word)))));
+}
+
+/**
+ * A declaration's text with each union that names a neighbour-word alias
+ * written out: the alias's value group is listed whole, in the vocabulary's
+ * order, where the union first names one of its words (an own word or the
+ * alias), so `"error" | "skip" | MissingDropWord` reads
+ * `"error" | "skip" | "drop" | "drop-row" | "omit" | "break"`.
+ */
+export function spellOutNeighbourWords(text, aliases) {
+  if (aliases.size === 0) return text;
+  const groups = Object.values(OPTION_VOCABULARY.values).flat();
+  const member = `(?:"[^"]*"|\\b[A-Za-z_]\\w*\\b)`;
+  const run = new RegExp(`${member}(?:\\s*\\|\\s*${member})+`, "gu");
+  return text.replace(run, union => {
+    const members = union.split("|").map(part => part.trim());
+    const named = members.filter(part => aliases.has(part));
+    if (named.length === 0) return union;
+    const whole = groups.filter(group => named.some(name => aliases.get(name).every(word => group.includes(word))));
+    const groupOf = part => {
+      const word = aliases.has(part) ? aliases.get(part)[0] : /^"([^"]*)"$/u.exec(part)?.[1];
+      return word === undefined ? undefined : whole.find(group => group.includes(word));
+    };
+    const written = [];
+    for (const part of members) {
+      const group = groupOf(part);
+      for (const next of group === undefined ? [part] : group.map(word => JSON.stringify(word))) {
+        if (!written.includes(next)) written.push(next);
+      }
+    }
+    return written.join(" | ");
+  });
+}
+
+function spelledOut(checker, type, printed, aliases) {
+  if (![...aliases.keys()].some(name => new RegExp(`\\b${name}\\b`, "u").test(printed))) return printed;
+  const constituents = type.getTypes?.() ?? [];
+  const words = constituents.every(constituent => constituent.isStringLiteralType?.() ||
+    /^(?:undefined|null)$/u.test(checker.typeToString(constituent)));
+  if (constituents.length === 0 || !words) {
+    throw new Error(`A neighbour-word alias is printed in a type that is not a union of words: ${printed}.`);
+  }
+  // As TypeScript prints a union: the words, then null and undefined.
+  const printedConstituents = constituents.map(constituent => checker.typeToString(constituent));
+  const empty = printedConstituents.filter(text => /^(?:undefined|null)$/u.test(text));
+  return [...printedConstituents.filter(text => !empty.includes(text)), ...["null", "undefined"].filter(text => empty.includes(text))].join(" | ");
+}
+
 // `untruncated` prints every option type in full, as the public reference
 // shows it; action cards keep the compact form.
 export async function declaredActionMetadata(actions, { untruncated = false } = {}) {
@@ -407,6 +466,7 @@ export async function declaredActionMetadata(actions, { untruncated = false } = 
     const project = snapshot.getDefaultProjectForFile(declarationFile);
     if (!project) throw new Error("TypeScript could not open types/program.d.ts.");
     const checker = project.checker;
+    const wordAliases = neighbourWordAliases(source);
     return actions.map(action => {
       const position = declarationPosition(source, action.name);
       const actionType = checker.getTypeAtPosition(declarationFile, position);
@@ -437,7 +497,10 @@ export async function declaredActionMetadata(actions, { untruncated = false } = 
           ? parameterType.getAliasTypeArguments()[0] : undefined;
         const wrappedProperties = wrappedType ? topLevelPropertySymbols(checker, wrappedType, project, declaration) : [];
         const order = wrappedProperties.map(property => property.name);
-        const typeOf = (property, location) => checker.typeToString(checker.getTypeOfSymbolAtLocation(property, location), undefined, untruncated ? UNTRUNCATED_TYPE_FORMAT : undefined);
+        const typeOf = (property, location) => {
+          const type = checker.getTypeOfSymbolAtLocation(property, location);
+          return spelledOut(checker, type, checker.typeToString(type, undefined, untruncated ? UNTRUNCATED_TYPE_FORMAT : undefined), wordAliases);
+        };
         // An index signature on the wrapped options makes the target wrapper
         // report each declared key as unknown; read such a key where it is declared.
         const declaredType = (property, location) => {

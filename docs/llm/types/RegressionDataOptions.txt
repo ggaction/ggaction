@@ -4,5 +4,5 @@ export type RegressionDataOptions = {
   x: string;
   y: string;
   groupBy?: string;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
 } & RegressionParameterOptions;

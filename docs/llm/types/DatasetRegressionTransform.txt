@@ -42,4 +42,4 @@ export type DatasetRegressionTransform = {
       confidence?: never;
       interval?: never;
     }
-) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" };
+) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "drop" | MissingDropWord };

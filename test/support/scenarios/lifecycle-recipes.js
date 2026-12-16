@@ -507,6 +507,14 @@ function buildHorizonLifecycle(factors) {
   const baseline = realistic
     ? ordered[Math.floor((ordered.length - 1) * (factors.baseline === 2 ? 0.4 : 0.6))]
     : factors.baseline;
+  // The edit's baseline is what the final chart keeps, so each factor value
+  // takes a different observed level: rounded measurements (temperature
+  // anomalies) repeat, and two quantiles of the rows can be one value.
+  const levels = [...new Set(ordered)];
+  const editedLevel = Math.floor((levels.length - 1) * 0.45);
+  const editedBaseline = factors.baseline === 2
+    ? levels[editedLevel]
+    : levels[Math.min(levels.length - 1, Math.max(editedLevel + 1, Math.floor((levels.length - 1) * 0.55)))];
   return chart()
     .createCanvas(cartesianCanvas(factors))
     .createData({ id: "horizonSource", values: rows })
@@ -523,9 +531,7 @@ function buildHorizonLifecycle(factors) {
     .editHorizon({
       target: "horizon",
       bands: factors.bands === 2 ? 3 : 2,
-      baseline: realistic
-        ? ordered[Math.floor((ordered.length - 1) * (factors.baseline === 2 ? 0.45 : 0.55))]
-        : factors.baseline + 0.5,
+      baseline: realistic ? editedBaseline : factors.baseline + 0.5,
       palette: { positive: "greens", negative: "oranges" }
     })
     .createGuides({

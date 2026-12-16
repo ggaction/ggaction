@@ -1,6 +1,6 @@
 export interface TitleTextStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   fontStyle?: "normal" | "italic";
   color?: string;
   fontSize?: number;

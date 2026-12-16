@@ -177,8 +177,8 @@ interface ChartProgramActions {
   editArcMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; target?: string; innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; }>): ChartProgram;
   createRectMark(options?: TargetedOptions<RectMarkOptions>): ChartProgram;
   editRectMark(options: TargetedOptions<EditRectMarkOptions>): ChartProgram;
-  createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
-  editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
+  createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" | MissingDropWord } & RuleStyleOptions>): ChartProgram;
+  editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" | MissingDropWord } & RuleStyleOptions>): ChartProgram;
   createTextMark(options?: TargetedOptions<TextMarkOptions>): ChartProgram;
   createTextPlot(options: TargetedOptions<CreateTextPlotOptions>): ChartProgram;
   createMarkLabels(options?: TargetedOptions<CreateMarkLabelsOptions>): ChartProgram;
@@ -518,6 +518,39 @@ export type AggregateOperation =
 </details>
 
 Related types: [`ScalarAggregateOperation`](#type-scalaraggregateoperation) · [`ParameterizedAggregateOperation`](#type-parameterizedaggregateoperation).
+
+### `AlignCenterWord` {#type-aligncenterword}
+
+<details markdown="1">
+<summary>Expand AlignCenterWord</summary>
+
+```typescript
+export type AlignCenterWord = "center" | "middle";
+```
+
+</details>
+
+### `AlignEndWord` {#type-alignendword}
+
+<details markdown="1">
+<summary>Expand AlignEndWord</summary>
+
+```typescript
+export type AlignEndWord = "right" | "end";
+```
+
+</details>
+
+### `AlignStartWord` {#type-alignstartword}
+
+<details markdown="1">
+<summary>Expand AlignStartWord</summary>
+
+```typescript
+export type AlignStartWord = "left" | "start";
+```
+
+</details>
 
 ### `AngleEncodingOptions` {#type-angleencodingoptions}
 
@@ -861,7 +894,7 @@ Related types: [`CartesianAxisLabelStyleOptions`](#type-cartesianaxislabelstyleo
 ```typescript
 export interface AxisLabelStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   offset?: number | GuideOffsetReset;
   format?: AxisFormat;
   color?: string;
@@ -873,7 +906,7 @@ export interface AxisLabelStyleOptions {
 
 </details>
 
-Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`AxisFormat`](#type-axisformat).
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`GuideOffsetReset`](#type-guideoffsetreset) · [`AxisFormat`](#type-axisformat).
 
 ### `AxisLineStyleOptions` {#type-axislinestyleoptions}
 
@@ -985,7 +1018,7 @@ export interface AxisTitleOptions<P extends string> {
   target?: string;
   /** Signed logical pixels: positive right for x, down for y, independent of scale reversal. */
   alongOffset?: number | GuideOffsetReset;
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Defaults to error; allow permits only this title to intersect its own axis labels. */
   overlap?: "error" | "allow";
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
@@ -1006,7 +1039,7 @@ export interface AxisTitleOptions<P extends string> {
 
 </details>
 
-Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`AxisTitleOffset`](#type-axistitleoffset) · [`RotationInput`](#type-rotationinput).
+Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`AxisTitleOffset`](#type-axistitleoffset) · [`RotationInput`](#type-rotationinput).
 
 ### `AxisValue` {#type-axisvalue}
 
@@ -1432,14 +1465,14 @@ export type BinDataOptions = {
   includeEmpty?: boolean;
   members?: boolean;
   weight?: StatisticalWeight;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   as?: BinDataOutputFields;
 } & BinDataMode;
 ```
 
 </details>
 
-Related types: [`StatisticalWeight`](#type-statisticalweight) · [`BinDataOutputFields`](#type-bindataoutputfields) · [`BinDataMode`](#type-bindatamode).
+Related types: [`StatisticalWeight`](#type-statisticalweight) · [`MissingDropWord`](#type-missingdropword) · [`BinDataOutputFields`](#type-bindataoutputfields) · [`BinDataMode`](#type-bindatamode).
 
 ### `BinDataOutputFields` {#type-bindataoutputfields}
 
@@ -1867,11 +1900,13 @@ export interface CalendarDayDomain {
 ```typescript
 export interface CalendarDayOptions {
   readonly start: string; readonly end: string; readonly timeZone: string;
-  readonly weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6; readonly missing: "null" | "empty" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  readonly weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6; readonly missing: "empty" | "omit" | MissingDropWord | MissingKeepWord;
 }
 ```
 
 </details>
+
+Related types: [`MissingDropWord`](#type-missingdropword) · [`MissingKeepWord`](#type-missingkeepword).
 
 ### `CalendarDefinition` {#type-calendardefinition}
 
@@ -1950,13 +1985,13 @@ export interface CalendarPlotOptions {
    */
   readonly data?: string; readonly date?: string; readonly value?: string; readonly start?: string; readonly end?: string;
   readonly timeZone?: string; readonly weekStartsOn?: number; readonly aggregate?: "count" | "sum" | "mean" | "median" | "min" | "max";
-  readonly missing?: "null" | "empty" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  readonly missing?: "empty" | "omit" | MissingDropWord | MissingKeepWord;
 }
 ```
 
 </details>
 
-Related types: [`ContinuousColorScaleOptions`](#type-continuouscolorscaleoptions) · [`DiscretizedColorScaleOptions`](#type-discretizedcolorscaleoptions) · [`CalendarCellPaint`](#type-calendarcellpaint) · [`CalendarBoundaryPaint`](#type-calendarboundarypaint) · [`CalendarLabelRole`](#type-calendarlabelrole) · [`CalendarLabelPaint`](#type-calendarlabelpaint).
+Related types: [`ContinuousColorScaleOptions`](#type-continuouscolorscaleoptions) · [`DiscretizedColorScaleOptions`](#type-discretizedcolorscaleoptions) · [`CalendarCellPaint`](#type-calendarcellpaint) · [`CalendarBoundaryPaint`](#type-calendarboundarypaint) · [`CalendarLabelRole`](#type-calendarlabelrole) · [`CalendarLabelPaint`](#type-calendarlabelpaint) · [`MissingDropWord`](#type-missingdropword) · [`MissingKeepWord`](#type-missingkeepword).
 
 ### `CanvasOptions` {#type-canvasoptions}
 
@@ -2043,7 +2078,7 @@ export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
   /** Opt-in measured fallback on any Canvas; true is the default, false removes it. */
   responsive?: boolean | "auto" | ResponsiveLabelOptions;
   /** Local text alignment before rotation; omitted edits retain existing intent. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Typed raw-tick color overrides; missing entries use color. Auto removes the map. */
   colorMap?: CartesianAxisLabelColorMap | "auto";
   /** Keep unrotated label bounds inside the mapped axis span; defaults to false. */
@@ -2057,7 +2092,7 @@ export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
 
 </details>
 
-Related types: [`AxisLabelStyleOptions`](#type-axislabelstyleoptions) · [`ResponsiveLabelOptions`](#type-responsivelabeloptions) · [`CartesianAxisLabelColorMap`](#type-cartesianaxislabelcolormap) · [`GuideOffsetReset`](#type-guideoffsetreset).
+Related types: [`AxisLabelStyleOptions`](#type-axislabelstyleoptions) · [`ResponsiveLabelOptions`](#type-responsivelabeloptions) · [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`CartesianAxisLabelColorMap`](#type-cartesianaxislabelcolormap) · [`GuideOffsetReset`](#type-guideoffsetreset).
 
 ### `CartesianAxisTickStyleOptions` {#type-cartesianaxistickstyleoptions}
 
@@ -2715,10 +2750,12 @@ Related types: [`CompletePolarAxisOptions`](#type-completepolaraxisoptions) · [
 <summary>Expand CompositionAlign</summary>
 
 ```typescript
-export type CompositionAlign = "left" | "start" | "center" | "middle" | "right" | "end";
+export type CompositionAlign = "start" | "center" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;
 ```
 
 </details>
+
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword).
 
 ### `CompositionPadding` {#type-compositionpadding}
 
@@ -3582,7 +3619,7 @@ export interface CreateECDFPlotOwnOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+  missing?: "drop" | "error" | MissingDropWord;
   as?: ECDFOutputFields;
   color?: string | LineCategoricalColorChannel;
   line?: StrokeStyleDetails & { clip?: boolean; strokeWidth?: number; stroke?: string; opacity?: number };
@@ -3593,7 +3630,7 @@ export interface CreateECDFPlotOwnOptions {
 
 </details>
 
-Related types: [`ECDFOutputFields`](#type-ecdfoutputfields) · [`LineCategoricalColorChannel`](#type-linecategoricalcolorchannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`EndpointLabelOptions`](#type-endpointlabeloptions) · [`CartesianPathGuideOptions`](#type-cartesianpathguideoptions).
+Related types: [`MissingDropWord`](#type-missingdropword) · [`ECDFOutputFields`](#type-ecdfoutputfields) · [`LineCategoricalColorChannel`](#type-linecategoricalcolorchannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`EndpointLabelOptions`](#type-endpointlabeloptions) · [`CartesianPathGuideOptions`](#type-cartesianpathguideoptions).
 
 ### `CreateFlowDataOptions` {#type-createflowdataoptions}
 
@@ -4100,7 +4137,7 @@ export type CreateOverlayOptions = {
   source?: string;
   basis?: "visibleItems";
   series?: "source" | "total";
-  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "connect";
+  missing?: "break" | "connect" | MissingDropWord;
   orderBy?: "x" | "y";
 } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
   { type: "point"; point?: OverlayPointAppearance; line?: never });
@@ -4108,7 +4145,7 @@ export type CreateOverlayOptions = {
 
 </details>
 
-Related types: [`OverlayLineAppearance`](#type-overlaylineappearance) · [`OverlayPointAppearance`](#type-overlaypointappearance).
+Related types: [`MissingDropWord`](#type-missingdropword) · [`OverlayLineAppearance`](#type-overlaylineappearance) · [`OverlayPointAppearance`](#type-overlaypointappearance).
 
 ### `CreateParallelAxisOptions` {#type-createparallelaxisoptions}
 
@@ -5281,7 +5318,7 @@ export interface DatasetBinTransform {
   readonly includeEmpty: boolean;
   readonly members: boolean;
   readonly weight?: StatisticalWeight;
-  readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  readonly missing?: "error" | "drop" | MissingDropWord;
   readonly as: {
     readonly lower: string;
     readonly upper: string;
@@ -5298,7 +5335,7 @@ export interface DatasetBinTransform {
 
 </details>
 
-Related types: [`StatisticalWeight`](#type-statisticalweight).
+Related types: [`StatisticalWeight`](#type-statisticalweight) · [`MissingDropWord`](#type-missingdropword).
 
 ### `DatasetCompleteTransform` {#type-datasetcompletetransform}
 
@@ -5361,7 +5398,7 @@ export interface DatasetDensityTransform {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   as: readonly [string, string];
   resolve: "shared";
   placement?: {
@@ -5402,7 +5439,7 @@ export interface DatasetDensityTransform {
 
 </details>
 
-Related types: [`DensityKernel`](#type-densitykernel) · [`DensityNormalization`](#type-densitynormalization) · [`StatisticalWeight`](#type-statisticalweight) · [`DensityPlacementSide`](#type-densityplacementside) · [`DensityWidthResolution`](#type-densitywidthresolution).
+Related types: [`DensityKernel`](#type-densitykernel) · [`DensityNormalization`](#type-densitynormalization) · [`StatisticalWeight`](#type-statisticalweight) · [`MissingDropWord`](#type-missingdropword) · [`DensityPlacementSide`](#type-densityplacementside) · [`DensityWidthResolution`](#type-densitywidthresolution).
 
 ### `DatasetECDFResolvedGroup` {#type-datasetecdfresolvedgroup}
 
@@ -5430,7 +5467,7 @@ export interface DatasetECDFTransform {
   readonly field: string;
   readonly groupBy: readonly string[];
   readonly weight?: string;
-  readonly missing: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+  readonly missing: "drop" | "error" | MissingDropWord;
   readonly as: Readonly<ECDFOutputFields>;
   readonly resolved?: {
     readonly groups: readonly DatasetECDFResolvedGroup[];
@@ -5440,7 +5477,7 @@ export interface DatasetECDFTransform {
 
 </details>
 
-Related types: [`ECDFOutputFields`](#type-ecdfoutputfields) · [`DatasetECDFResolvedGroup`](#type-datasetecdfresolvedgroup).
+Related types: [`MissingDropWord`](#type-missingdropword) · [`ECDFOutputFields`](#type-ecdfoutputfields) · [`DatasetECDFResolvedGroup`](#type-datasetecdfresolvedgroup).
 
 ### `DatasetFilterTransform` {#type-datasetfiltertransform}
 
@@ -5612,7 +5649,7 @@ export type DatasetIntervalTransform = {
   field: string;
   groupBy: readonly string[];
   as: DatasetIntervalOutputFields;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
 } & (
   | {
       center: "mean";
@@ -5637,7 +5674,7 @@ export type DatasetIntervalTransform = {
 
 </details>
 
-Related types: [`DatasetIntervalOutputFields`](#type-datasetintervaloutputfields) · [`MeanConfidenceIntervalMethod`](#type-meanconfidenceintervalmethod).
+Related types: [`DatasetIntervalOutputFields`](#type-datasetintervaloutputfields) · [`MissingDropWord`](#type-missingdropword) · [`MeanConfidenceIntervalMethod`](#type-meanconfidenceintervalmethod).
 
 ### `DatasetLookupTransform` {#type-datasetlookuptransform}
 
@@ -5804,12 +5841,12 @@ export type DatasetRegressionTransform = {
       confidence?: never;
       interval?: never;
     }
-) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" };
+) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "drop" | MissingDropWord };
 ```
 
 </details>
 
-Related types: [`ConfidenceIntervalMethod`](#type-confidenceintervalmethod) · [`RegressionPredictOptions`](#type-regressionpredictoptions).
+Related types: [`ConfidenceIntervalMethod`](#type-confidenceintervalmethod) · [`RegressionPredictOptions`](#type-regressionpredictoptions) · [`MissingDropWord`](#type-missingdropword).
 
 ### `DatasetScalar` {#type-datasetscalar}
 
@@ -5905,14 +5942,14 @@ export interface DatasetSummaryTransform {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   empty?: "null" | "identity" | "omit";
 }
 ```
 
 </details>
 
-Related types: [`SummaryAggregateOptions`](#type-summaryaggregateoptions) · [`StatisticalWeight`](#type-statisticalweight).
+Related types: [`SummaryAggregateOptions`](#type-summaryaggregateoptions) · [`StatisticalWeight`](#type-statisticalweight) · [`MissingDropWord`](#type-missingdropword).
 
 ### `DatasetTimeUnitTransform` {#type-datasettimeunittransform}
 
@@ -5945,7 +5982,7 @@ Related types: [`DatasetTimeUnitTransformBase`](#type-datasettimeunittransformba
 
 ```typescript
 type DatasetTimeUnitTransformBase = {
-  readonly missing?: "error" | "null" | "empty";
+  readonly missing?: "error" | "null" | MissingKeepWord;
   readonly type: "timeUnit";
   readonly field: string;
   readonly temporalUnit?: TemporalInputUnit;
@@ -5956,7 +5993,7 @@ type DatasetTimeUnitTransformBase = {
 
 </details>
 
-Related types: [`TemporalInputUnit`](#type-temporalinputunit).
+Related types: [`MissingKeepWord`](#type-missingkeepword) · [`TemporalInputUnit`](#type-temporalinputunit).
 
 ### `DatasetTransform` {#type-datasettransform}
 
@@ -6031,13 +6068,13 @@ export type DatasetWindowOperation =
             };
           };
       readonly minPeriods: number;
-      readonly missing: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+      readonly missing: "error" | "skip" | MissingDropWord;
     };
 ```
 
 </details>
 
-Related types: [`DurationWindowUnit`](#type-durationwindowunit).
+Related types: [`DurationWindowUnit`](#type-durationwindowunit) · [`MissingDropWord`](#type-missingdropword).
 
 ### `DatasetWindowSort` {#type-datasetwindowsort}
 
@@ -6138,7 +6175,7 @@ export interface DensityDataOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   /** Output fields [value, density], or by role: { value, density }. */
   as?: readonly [string, string] | { value?: string; density?: string };
 }
@@ -6146,7 +6183,7 @@ export interface DensityDataOptions {
 
 </details>
 
-Related types: [`DensityKernel`](#type-densitykernel) · [`DensityNormalization`](#type-densitynormalization) · [`StatisticalWeight`](#type-statisticalweight).
+Related types: [`DensityKernel`](#type-densitykernel) · [`DensityNormalization`](#type-densitynormalization) · [`StatisticalWeight`](#type-statisticalweight) · [`MissingDropWord`](#type-missingdropword).
 
 ### `DensityEncodingBase` {#type-densityencodingbase}
 
@@ -6517,14 +6554,14 @@ export interface ECDFDataOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+  missing?: "drop" | "error" | MissingDropWord;
   as?: ECDFOutputFields;
 }
 ```
 
 </details>
 
-Related types: [`ECDFOutputFields`](#type-ecdfoutputfields).
+Related types: [`MissingDropWord`](#type-missingdropword) · [`ECDFOutputFields`](#type-ecdfoutputfields).
 
 ### `ECDFOutputFields` {#type-ecdfoutputfields}
 
@@ -7709,7 +7746,7 @@ export interface EditLegendLayoutOptions {
   /** Move the complete occupied group top-left to plot-relative logical pixels. A later position clears this anchor. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Gradient orientation is independent of position; auto is gradient-only. Categorical sides require vertical. */
   direction?: "horizontal" | "vertical" | "auto";
   /** Categorical legends accept a positive column count on every supported position. */
@@ -7731,7 +7768,7 @@ export interface EditLegendLayoutOptions {
 
 </details>
 
-Related types: [`LegendChannel`](#type-legendchannel) · [`GuideOffsetReset`](#type-guideoffsetreset).
+Related types: [`LegendChannel`](#type-legendchannel) · [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`GuideOffsetReset`](#type-guideoffsetreset).
 
 ### `EditLegendOptions` {#type-editlegendoptions}
 
@@ -7921,14 +7958,14 @@ Related types: [`FocusedScaleSelection`](#type-focusedscaleselection) · [`Witho
 ```typescript
 export type EditOverlayOptions = { target?: string } & ({ follow: false; source?: never;
   series?: never; missing?: never; orderBy?: never; type?: never; line?: never; point?: never } |
-  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "connect";
+  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "break" | "connect" | MissingDropWord;
     orderBy?: "x" | "y" } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
     { type?: "point"; point?: OverlayPointAppearance; line?: never })));
 ```
 
 </details>
 
-Related types: [`OverlayLineAppearance`](#type-overlaylineappearance) · [`OverlayPointAppearance`](#type-overlaypointappearance).
+Related types: [`MissingDropWord`](#type-missingdropword) · [`OverlayLineAppearance`](#type-overlaylineappearance) · [`OverlayPointAppearance`](#type-overlaypointappearance).
 
 ### `EditParallelAxisOptions` {#type-editparallelaxisoptions}
 
@@ -8226,7 +8263,7 @@ export interface EditRegressionOptions {
   level?: number;
   confidence?: number;
   interval?: RegressionInterval | false;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
@@ -8237,7 +8274,7 @@ export interface EditRegressionOptions {
 
 </details>
 
-Related types: [`RegressionMethod`](#type-regressionmethod) · [`ConfidenceIntervalMethod`](#type-confidenceintervalmethod) · [`RegressionInterval`](#type-regressioninterval) · [`RegressionPredictOptions`](#type-regressionpredictoptions) · [`RegressionBandOptions`](#type-regressionbandoptions) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`CurveInterpolation`](#type-curveinterpolation).
+Related types: [`RegressionMethod`](#type-regressionmethod) · [`ConfidenceIntervalMethod`](#type-confidenceintervalmethod) · [`RegressionInterval`](#type-regressioninterval) · [`MissingDropWord`](#type-missingdropword) · [`RegressionPredictOptions`](#type-regressionpredictoptions) · [`RegressionBandOptions`](#type-regressionbandoptions) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`CurveInterpolation`](#type-curveinterpolation).
 
 ### `EditRegressionStatisticsDataOptions` {#type-editregressionstatisticsdataoptions}
 
@@ -9248,10 +9285,12 @@ Related types: [`LegendOptions`](#type-legendoptions).
 <summary>Expand FacetHeaderAlign</summary>
 
 ```typescript
-export type FacetHeaderAlign = "left" | "start" | "center" | "middle" | "right" | "end";
+export type FacetHeaderAlign = "start" | "center" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;
 ```
 
 </details>
+
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword).
 
 ### `FacetHeaderRole` {#type-facetheaderrole}
 
@@ -9651,7 +9690,7 @@ export interface FitCanvasOptions {
    * space is shared out evenly; on a Canvas of a fixed size opposite margins
    * are made equal, each the larger of the two its guides need.
    */
-  align?: "preserve" | "center" | "middle";
+  align?: "preserve" | "center" | AlignCenterWord;
   /** Minimum fitted margin on every Canvas edge. Defaults to 0. */
   padding?: number;
   /** Required final plot width. Defaults to 160. */
@@ -9676,6 +9715,8 @@ export interface FitCanvasOptions {
 ```
 
 </details>
+
+Related types: [`AlignCenterWord`](#type-aligncenterword).
 
 ### `FlattenDataOptions` {#type-flattendataoptions}
 
@@ -9760,7 +9801,7 @@ Related types: [`FlowLabelPaint`](#type-flowlabelpaint) · [`RowKey`](#type-rowk
 ```typescript
 export interface FlowLayoutOptions extends GraphLayoutLimits {
   readonly width?: number; readonly height?: number; readonly nodeWidth?: number; readonly nodePadding?: number;
-  readonly align?: "left" | "start" | "right" | "end" | "center" | "middle" | "justify";
+  readonly align?: "left" | "right" | "center" | "justify" | AlignStartWord | AlignCenterWord | AlignEndWord;
   readonly order?: "input" | "barycentric" | readonly RowKey[];
   readonly iterations?: number; readonly laneGap?: number; readonly orientation?: "horizontal" | "vertical";
 }
@@ -9768,7 +9809,7 @@ export interface FlowLayoutOptions extends GraphLayoutLimits {
 
 </details>
 
-Related types: [`GraphLayoutLimits`](#type-graphlayoutlimits) · [`RowKey`](#type-rowkey).
+Related types: [`GraphLayoutLimits`](#type-graphlayoutlimits) · [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`RowKey`](#type-rowkey).
 
 ### `FlowLinksOptions` {#type-flowlinksoptions}
 
@@ -11129,10 +11170,12 @@ Related types: [`HorizonXEncoding`](#type-horizonxencoding) · [`HorizonYEncodin
 <summary>Expand HorizonMissingPolicy</summary>
 
 ```typescript
-export type HorizonMissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+export type HorizonMissingPolicy = "break" | "error" | MissingDropWord;
 ```
 
 </details>
+
+Related types: [`MissingDropWord`](#type-missingdropword).
 
 ### `HorizonOutputFields` {#type-horizonoutputfields}
 
@@ -11435,14 +11478,14 @@ export interface IntervalDataOptions {
   extent?: IntervalExtent;
   method?: MeanConfidenceIntervalMethod;
   level?: number;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   as?: IntervalOutputFields;
 }
 ```
 
 </details>
 
-Related types: [`IntervalCenter`](#type-intervalcenter) · [`IntervalExtent`](#type-intervalextent) · [`MeanConfidenceIntervalMethod`](#type-meanconfidenceintervalmethod) · [`IntervalOutputFields`](#type-intervaloutputfields).
+Related types: [`IntervalCenter`](#type-intervalcenter) · [`IntervalExtent`](#type-intervalextent) · [`MeanConfidenceIntervalMethod`](#type-meanconfidenceintervalmethod) · [`MissingDropWord`](#type-missingdropword) · [`IntervalOutputFields`](#type-intervaloutputfields).
 
 ### `IntervalExtent` {#type-intervalextent}
 
@@ -11790,7 +11833,7 @@ export interface LegendOptions {
   /** Occupied group top-left relative to the plot. Cannot be supplied with position, align, offset, or alongOffset in the same call. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Gradient orientation is independent of position; auto is gradient-only. Categorical sides require vertical. */
   direction?: "horizontal" | "vertical";
   /** Categorical legends accept a positive column count on every supported position. */
@@ -11825,7 +11868,7 @@ export interface LegendOptions {
 
 </details>
 
-Related types: [`LegendOrder`](#type-legendorder) · [`LegendSymbolRecipe`](#type-legendsymbolrecipe) · [`LegendTextOptions`](#type-legendtextoptions) · [`LegendTitleStyleOptions`](#type-legendtitlestyleoptions) · [`LegendBorderOptions`](#type-legendborderoptions).
+Related types: [`LegendOrder`](#type-legendorder) · [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`LegendSymbolRecipe`](#type-legendsymbolrecipe) · [`LegendTextOptions`](#type-legendtextoptions) · [`LegendTitleStyleOptions`](#type-legendtitlestyleoptions) · [`LegendBorderOptions`](#type-legendborderoptions).
 
 ### `LegendOrder` {#type-legendorder}
 
@@ -11897,7 +11940,7 @@ Related types: [`LegendSymbolLayer`](#type-legendsymbollayer).
 ```typescript
 export interface LegendTextOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   /** Gap after the occupied sample slot: categorical color/interval default 8; series 10; size/width 12.
    * Categorical slots include all recipe strokes and mapped shape extents.
    * Size retains a minimum 32px slot. Width includes the widest line stroke.
@@ -11914,7 +11957,7 @@ export interface LegendTextOptions {
 
 </details>
 
-Related types: [`ValueFormat`](#type-valueformat).
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`ValueFormat`](#type-valueformat).
 
 ### `LegendTitleEditStyle` {#type-legendtitleeditstyle}
 
@@ -11936,13 +11979,13 @@ Related types: [`LegendTitleStyleEditOptions`](#type-legendtitlestyleeditoptions
 
 ```typescript
 export interface LegendTitleStyleEditOptions extends Omit<LegendTitleStyleOptions, "align"> {
-  align?: "left" | "start" | "center" | "middle" | "right" | "end" | "auto";
+  align?: "left" | "center" | "right" | "auto" | AlignStartWord | AlignCenterWord | AlignEndWord;
 }
 ```
 
 </details>
 
-Related types: [`LegendTitleStyleOptions`](#type-legendtitlestyleoptions).
+Related types: [`LegendTitleStyleOptions`](#type-legendtitlestyleoptions) · [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword).
 
 ### `LegendTitleStyleOptions` {#type-legendtitlestyleoptions}
 
@@ -11952,7 +11995,7 @@ Related types: [`LegendTitleStyleOptions`](#type-legendtitlestyleoptions).
 ```typescript
 export interface LegendTitleStyleOptions {
   /** Align a top title inside its measured content block; omission keeps native layout defaults. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   color?: string;
   fontSize?: number;
   fontFamily?: string;
@@ -11961,6 +12004,8 @@ export interface LegendTitleStyleOptions {
 ```
 
 </details>
+
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword).
 
 ### `LegendValueOrder` {#type-legendvalueorder}
 
@@ -12422,17 +12467,42 @@ export type MeasuredRadiusScaleOptions = Pick<RadiusScaleOptions, "id" | "domain
 
 Related types: [`RadiusScaleOptions`](#type-radiusscaleoptions).
 
+### `MissingDropWord` {#type-missingdropword}
+
+<details markdown="1">
+<summary>Expand MissingDropWord</summary>
+
+```typescript
+export type MissingDropWord = "skip" | "drop" | "drop-row" | "omit" | "break";
+```
+
+</details>
+
+### `MissingKeepWord` {#type-missingkeepword}
+
+<details markdown="1">
+<summary>Expand MissingKeepWord</summary>
+
+```typescript
+export type MissingKeepWord = "null" | "empty";
+/** The sides of an alignment, each under both its names. */
+```
+
+</details>
+
 ### `MissingPolicy` {#type-missingpolicy}
 
 <details markdown="1">
 <summary>Expand MissingPolicy</summary>
 
 ```typescript
-export type MissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+export type MissingPolicy = "skip" | "error" | "drop" | MissingDropWord;
 /** A path leaves the row out and breaks there: `"skip"` is stored as `"break"`. */
 ```
 
 </details>
+
+Related types: [`MissingDropWord`](#type-missingdropword).
 
 ### `MixedRoleOwn` {#type-mixedroleown}
 
@@ -13259,7 +13329,7 @@ Related types: [`AxisTickStyleOptions`](#type-axistickstyleoptions) · [`Paralle
 ```typescript
 export interface ParallelAxisTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   text?: string;
   offset?: number;
   color?: string;
@@ -13270,6 +13340,8 @@ export interface ParallelAxisTitleOptions {
 ```
 
 </details>
+
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword).
 
 ### `ParallelCoordinatesEncodingOptions` {#type-parallelcoordinatesencodingoptions}
 
@@ -13344,10 +13416,12 @@ Related types: [`PathLegendOptions`](#type-pathlegendoptions) · [`LegendValueOr
 <summary>Expand ParallelMissingPolicy</summary>
 
 ```typescript
-export type ParallelMissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+export type ParallelMissingPolicy = "break" | "drop-row" | "error" | MissingDropWord;
 ```
 
 </details>
+
+Related types: [`MissingDropWord`](#type-missingdropword).
 
 ### `ParameterDataUpdateRequest` {#type-parameterdataupdaterequest}
 
@@ -14176,7 +14250,7 @@ Related types: [`AxisValue`](#type-axisvalue) · [`AxisTickStyleOptions`](#type-
 ```typescript
 export interface PolarTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   text?: string;
   offset?: number;
   color?: string;
@@ -14187,6 +14261,8 @@ export interface PolarTitleOptions {
 ```
 
 </details>
+
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword).
 
 ### `PositionEncodingBase` {#type-positionencodingbase}
 
@@ -15187,13 +15263,13 @@ type RegressionCommonOptions = {
    * Default `"follow"` when both x and y are read from the points, `"fixed"` when either is stated.
    */
   sourceBinding?: "fixed" | "follow";
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
 };
 ```
 
 </details>
 
-Related types: [`StrokeStyleDetails`](#type-strokestyledetails) · [`CurveInterpolation`](#type-curveinterpolation).
+Related types: [`StrokeStyleDetails`](#type-strokestyledetails) · [`CurveInterpolation`](#type-curveinterpolation) · [`MissingDropWord`](#type-missingdropword).
 
 ### `RegressionDataOptions` {#type-regressiondataoptions}
 
@@ -15207,13 +15283,13 @@ export type RegressionDataOptions = {
   x: string;
   y: string;
   groupBy?: string;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
 } & RegressionParameterOptions;
 ```
 
 </details>
 
-Related types: [`RegressionParameterOptions`](#type-regressionparameteroptions).
+Related types: [`MissingDropWord`](#type-missingdropword) · [`RegressionParameterOptions`](#type-regressionparameteroptions).
 
 ### `RegressionInterval` {#type-regressioninterval}
 
@@ -16871,7 +16947,7 @@ export interface SummaryDataOptions {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  missing?: "error" | "drop" | MissingDropWord;
   /**
    * What a group whose statistic is undefined becomes: a row without that
    * value (the default), a row with the statistic's identity ("identity",
@@ -16884,7 +16960,7 @@ export interface SummaryDataOptions {
 
 </details>
 
-Related types: [`SummaryAggregateOptions`](#type-summaryaggregateoptions) · [`StatisticalWeight`](#type-statisticalweight).
+Related types: [`SummaryAggregateOptions`](#type-summaryaggregateoptions) · [`StatisticalWeight`](#type-statisticalweight) · [`MissingDropWord`](#type-missingdropword).
 
 ### `SwitchCategoryMarkOptions` {#type-switchcategorymarkoptions}
 
@@ -16969,7 +17045,7 @@ Related types: [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutli
 ```typescript
 export type TableColumn = string | {
   readonly key?: RowKey; readonly field: string; readonly label?: string; readonly format?: string; readonly missingText?: string;
-  readonly width?: number | "auto"; readonly align?: "left" | "start" | "center" | "middle" | "right" | "end"; readonly wrap?: false | "word" | "character";
+  readonly width?: number | "auto"; readonly align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord; readonly wrap?: false | "word" | "character";
 } & ({ readonly cell?: "text" | "bar" | { readonly type: "text" } | { readonly type: "bar"; readonly domain?: readonly [number, number] };
        readonly footer?: false | ScalarAggregateOperation | TableFooterOptions } |
      { readonly cell: TableSparklineCell; readonly footer?: false | "count" | (Omit<TableFooterOptions, "op"> & { readonly op: "count" }) });
@@ -16977,7 +17053,7 @@ export type TableColumn = string | {
 
 </details>
 
-Related types: [`RowKey`](#type-rowkey) · [`ScalarAggregateOperation`](#type-scalaraggregateoperation) · [`TableFooterOptions`](#type-tablefooteroptions) · [`TableSparklineCell`](#type-tablesparklinecell).
+Related types: [`RowKey`](#type-rowkey) · [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`ScalarAggregateOperation`](#type-scalaraggregateoperation) · [`TableFooterOptions`](#type-tablefooteroptions) · [`TableSparklineCell`](#type-tablesparklinecell).
 
 ### `TableFooterOptions` {#type-tablefooteroptions}
 
@@ -16986,13 +17062,13 @@ Related types: [`RowKey`](#type-rowkey) · [`ScalarAggregateOperation`](#type-sc
 
 ```typescript
 export interface TableFooterOptions {
-  readonly op: ScalarAggregateOperation; readonly missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error"; readonly empty?: "null" | "identity"; readonly format?: string;
+  readonly op: ScalarAggregateOperation; readonly missing?: "drop" | "error" | MissingDropWord; readonly empty?: "null" | "identity"; readonly format?: string;
 }
 ```
 
 </details>
 
-Related types: [`ScalarAggregateOperation`](#type-scalaraggregateoperation).
+Related types: [`ScalarAggregateOperation`](#type-scalaraggregateoperation) · [`MissingDropWord`](#type-missingdropword).
 
 ### `TableLabelPaint` {#type-tablelabelpaint}
 
@@ -17019,7 +17095,7 @@ Related types: [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutli
 export type TableSparklineCell = {
   readonly type: "sparkline"; readonly x: string; readonly y: string;
   readonly xDomain?: readonly [number, number]; readonly curve?: CurveInterpolation;
-  readonly tension?: number; readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  readonly tension?: number; readonly missing?: "error" | "break" | MissingDropWord;
 } & ({ readonly xType?: "quantitative"; readonly temporalUnit?: never } |
   { readonly xType: "temporal"; readonly temporalUnit?: "year" | "timestamp" }) &
   ({ readonly resolveY?: "shared"; readonly yDomain?: readonly [number, number] } |
@@ -17028,7 +17104,7 @@ export type TableSparklineCell = {
 
 </details>
 
-Related types: [`CurveInterpolation`](#type-curveinterpolation).
+Related types: [`CurveInterpolation`](#type-curveinterpolation) · [`MissingDropWord`](#type-missingdropword).
 
 ### `TableSparklinePaint` {#type-tablesparklinepaint}
 
@@ -17164,7 +17240,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   fontSize?: number;
   fontFamily?: string;
   fontWeight?: string | number;
-  align?: "left" | "start" | "right" | "end" | "center" | "middle";
+  align?: "left" | "right" | "center" | "start" | "end" | AlignStartWord | AlignCenterWord | AlignEndWord;
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
   rotation?: RotationInput;
   dx?: number;
@@ -17174,7 +17250,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
 
 </details>
 
-Related types: [`StrokeStyleDetails`](#type-strokestyledetails) · [`BlendMode`](#type-blendmode) · [`MarkShadow`](#type-markshadow) · [`MissingPolicy`](#type-missingpolicy) · [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutline) · [`RotationInput`](#type-rotationinput).
+Related types: [`StrokeStyleDetails`](#type-strokestyledetails) · [`BlendMode`](#type-blendmode) · [`MarkShadow`](#type-markshadow) · [`MissingPolicy`](#type-missingpolicy) · [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutline) · [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`RotationInput`](#type-rotationinput).
 
 ### `TextMeasurement` {#type-textmeasurement}
 
@@ -17481,7 +17557,7 @@ export type TimeUnit =
 ```typescript
 type TimeUnitDataBaseOptions = {
   /** Preserve null or absent inputs as null buckets; defaults to strict errors. */
-  missing?: "error" | "null" | "empty";
+  missing?: "error" | "null" | MissingKeepWord;
   id: string;
   source?: string;
   field: string;
@@ -17494,7 +17570,7 @@ type TimeUnitDataBaseOptions = {
 
 </details>
 
-Related types: [`TemporalInputUnit`](#type-temporalinputunit).
+Related types: [`MissingKeepWord`](#type-missingkeepword) · [`TemporalInputUnit`](#type-temporalinputunit).
 
 ### `TimeUnitDataOptions` {#type-timeunitdataoptions}
 
@@ -17537,7 +17613,7 @@ export interface TitleOptions {
   /** Multiline subtitle with at least one non-empty hard line. */
   subtitle?: string;
   position?: "top" | "bottom" | "left" | "right";
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   offset?: number | GuideOffsetReset;
   /** Signed logical-pixel shift along the selected edge; defaults to zero. */
   alongOffset?: number | GuideOffsetReset;
@@ -17555,7 +17631,7 @@ export interface TitleOptions {
 
 </details>
 
-Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`TitleTextStyleOptions`](#type-titletextstyleoptions).
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword) · [`GuideOffsetReset`](#type-guideoffsetreset) · [`TitleTextStyleOptions`](#type-titletextstyleoptions).
 
 ### `TitleTextStyleOptions` {#type-titletextstyleoptions}
 
@@ -17565,7 +17641,7 @@ Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`TitleTextStyleO
 ```typescript
 export interface TitleTextStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "start" | "center" | "middle" | "right" | "end";
+  align?: "left" | "center" | "right" | AlignStartWord | AlignCenterWord | AlignEndWord;
   fontStyle?: "normal" | "italic";
   color?: string;
   fontSize?: number;
@@ -17575,6 +17651,8 @@ export interface TitleTextStyleOptions {
 ```
 
 </details>
+
+Related types: [`AlignStartWord`](#type-alignstartword) · [`AlignCenterWord`](#type-aligncenterword) · [`AlignEndWord`](#type-alignendword).
 
 ### `TopoJSONInput` {#type-topojsoninput}
 
@@ -17651,7 +17729,7 @@ export interface TrailPlotOptions {
   /** A nonnegative finite pixel width or the name of a field containing one width per sample. */
   readonly width: number | string;
   readonly groupBy?: string | readonly string[] | false;
-  readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  readonly missing?: "error" | "break" | MissingDropWord;
   readonly closed?: boolean; readonly lineJoin?: "miter" | "bevel" | "round";
   readonly lineCap?: "butt" | "square" | "round"; readonly miterLimit?: number;
   readonly fillRule?: "nonzero" | "evenodd"; readonly body?: TrailBodyPaint;
@@ -17662,7 +17740,7 @@ export interface TrailPlotOptions {
 
 </details>
 
-Related types: [`TrailBodyPaint`](#type-trailbodypaint) · [`OHLCColor`](#type-ohlccolor) · [`BlendMode`](#type-blendmode).
+Related types: [`MissingDropWord`](#type-missingdropword) · [`TrailBodyPaint`](#type-trailbodypaint) · [`OHLCColor`](#type-ohlccolor) · [`BlendMode`](#type-blendmode).
 
 ### `TrailPosition` {#type-trailposition}
 
@@ -18066,13 +18144,13 @@ export type WindowOperation =
       as: string;
       frame: WindowFrame;
       minPeriods?: number;
-      missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+      missing?: "error" | "skip" | MissingDropWord;
     };
 ```
 
 </details>
 
-Related types: [`WindowFrame`](#type-windowframe).
+Related types: [`WindowFrame`](#type-windowframe) · [`MissingDropWord`](#type-missingdropword).
 
 ### `WindowSort` {#type-windowsort}
 

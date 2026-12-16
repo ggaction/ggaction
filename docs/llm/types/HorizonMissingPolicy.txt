@@ -1,1 +1,1 @@
-export type HorizonMissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
+export type HorizonMissingPolicy = "break" | "error" | MissingDropWord;

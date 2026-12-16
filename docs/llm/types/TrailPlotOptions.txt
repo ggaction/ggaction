@@ -3,7 +3,7 @@ export interface TrailPlotOptions {
   /** A nonnegative finite pixel width or the name of a field containing one width per sample. */
   readonly width: number | string;
   readonly groupBy?: string | readonly string[] | false;
-  readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  readonly missing?: "error" | "break" | MissingDropWord;
   readonly closed?: boolean; readonly lineJoin?: "miter" | "bevel" | "round";
   readonly lineCap?: "butt" | "square" | "round"; readonly miterLimit?: number;
   readonly fillRule?: "nonzero" | "evenodd"; readonly body?: TrailBodyPaint;

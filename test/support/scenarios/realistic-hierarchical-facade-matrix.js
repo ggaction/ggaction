@@ -1073,7 +1073,9 @@ function appendRadar(program, index) {
     data: source,
     coordinate: `${suffix}-coordinate`,
     groupBy: index % 2 === 0 ? "group" : ["group"],
-    order: long ? [1, 2, 3] : ["positiveX", "positiveY", "size"],
+    // The axes listed, or sorted by a direction word.
+    order: !long ? ["positiveX", "positiveY", "size"]
+      : index % 6 === 1 ? "ascending" : index % 6 === 5 ? "descending" : [1, 2, 3],
     ...(hasColor ? { color: colorChannel(`${suffix}-color`, index, { categorical: true }) } : {}),
     strokeDash: index % 5 === 4
       ? { field: "group", fieldType: "nominal", scale: { id: `${suffix}-dash`, type: "ordinal", domain: "auto", range: "auto" } }
@@ -1976,7 +1978,10 @@ function appendDensity(program, index, paintIndex) {
     weight: index % 2 === 0
       ? { field: "rowOrdinal", kind: "frequency" }
       : { field: "size", kind: "reliability" },
-    as: ["densityValue", "densityEstimate"],
+    // Output fields as a list, or by role in every fourth profile.
+    as: index % 4 === 1
+      ? { value: "densityValue", density: "densityEstimate" }
+      : ["densityValue", "densityEstimate"],
     densityChannel: index % 2 === 0 ? "x" : "y",
     valueScale: numericScale(`${suffix}-value`, index),
     densityScale: index === 13

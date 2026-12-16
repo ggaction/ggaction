@@ -11,5 +11,5 @@ export interface CalendarPlotOptions {
    */
   readonly data?: string; readonly date?: string; readonly value?: string; readonly start?: string; readonly end?: string;
   readonly timeZone?: string; readonly weekStartsOn?: number; readonly aggregate?: "count" | "sum" | "mean" | "median" | "min" | "max";
-  readonly missing?: "null" | "empty" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  readonly missing?: "empty" | "omit" | MissingDropWord | MissingKeepWord;
 }
