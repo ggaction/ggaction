@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -113,6 +113,9 @@ test("Context7 indexes canonical public documentation without duplicate bundles"
   assert.ok(config.excludeFolders.includes("docs/_sources"));
   assert.ok(config.excludeFolders.includes("docs/assets"));
   assert.ok(config.excludeFolders.includes("docs/README.md"));
+  // The generated TypeScript dump repeats types/program.d.ts, which the action
+  // reference already presents per action.
+  assert.ok(config.excludeFolders.includes("docs/reference/types.md"));
   for (const filename of [
     "AGENTS.md",
     "CHANGELOG.md",
@@ -130,6 +133,44 @@ test("Context7 indexes canonical public documentation without duplicate bundles"
   assert.ok(
     config.previousVersions.some(entry => entry === releaseTag || entry.tag === releaseTag),
     `${releaseTag} must be available as version-pinned documentation`
+  );
+});
+
+// Context7 refuses an automatic refresh once a library's indexed documentation
+// is too large. The refusal sits between the indexed text of v0.0.27
+// (3,091,510 bytes, refreshed) and v0.0.28 (3,179,287 bytes, refused). The
+// budget stays under the last size that refreshed.
+const CONTEXT7_INDEXED_BYTES = 3_000_000;
+const indexedDocument = /\.(md|mdx|markdown|txt|rst|ipynb|html)$/;
+
+function indexedFiles(config) {
+  const excluded = relative => config.excludeFolders.some(entry =>
+    relative === entry || relative.startsWith(`${entry.replace(/\/$/, "")}/`)) ||
+    config.excludeFiles.includes(path.basename(relative));
+  const files = [];
+  const walk = relative => {
+    if (excluded(relative)) return;
+    const absolute = path.join(repositoryRoot, relative);
+    if (statSync(absolute).isDirectory()) {
+      for (const entry of readdirSync(absolute)) walk(path.posix.join(relative, entry));
+    } else if (indexedDocument.test(relative)) {
+      files.push({ relative, bytes: statSync(absolute).size });
+    }
+  };
+  for (const folder of config.folders) walk(folder);
+  return files;
+}
+
+test("the documentation Context7 indexes stays within its automatic refresh size", () => {
+  const config = JSON.parse(readFileSync(configPath, "utf8"));
+  const files = indexedFiles(config);
+  const bytes = files.reduce((sum, file) => sum + file.bytes, 0);
+  const largest = [...files].sort((a, b) => b.bytes - a.bytes).slice(0, 5)
+    .map(file => `${file.relative} (${file.bytes})`).join(", ");
+  assert.ok(files.some(file => file.relative === "docs/index.md"), "the public documentation is indexed");
+  assert.ok(
+    bytes <= CONTEXT7_INDEXED_BYTES,
+    `Context7 indexes ${bytes} bytes, over the ${CONTEXT7_INDEXED_BYTES}-byte budget; largest: ${largest}`
   );
 });
 

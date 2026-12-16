@@ -4,6 +4,14 @@ All notable changes to `ggaction` are recorded in this file.
 
 ## Unreleased
 
+### Documentation and tests
+
+- Context7 no longer indexes `docs/reference/types.md`, the generated copy of
+  `types/program.d.ts` that the action reference already presents per action.
+  Context7 had refused the automatic refresh since 0.0.28 because the indexed
+  documentation was too large. A contract test now keeps the indexed text under
+  3,000,000 bytes, below the last size Context7 refreshed.
+
 ## [0.0.30] - 2026-12-16
 
 This release makes a chart editable by appending one call: the call does not depend on how the earlier calls built the chart. See [Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/). Calls that behave differently from 0.0.29, with what to write instead, are listed in [Migrating to 0.0.30](https://ggaction.github.io/ggaction/migrating-to-0.0.30/).
