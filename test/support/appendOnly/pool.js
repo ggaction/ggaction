@@ -332,9 +332,12 @@ function inContext(model, interpretation, request) {
       interpretation = { ...interpretation, model: freezeDeep({ ...interpretation.model, uncertain: [...interpretation.model.uncertain, "axes"] }) };
     }
   }
-  // A call said to a composition lands on every view that takes it.
+  // A call said to a composition lands on every view that takes it. One the
+  // plot itself refuses may be taken by another view; when it is taken, the
+  // model cannot tell by which, so it has no expectation for what follows.
+  let unmodelled = interpretation.unmodelled === true;
   if (model.composed && request.key !== "removeCompositionChild") {
-    if (expect === "refuse") { expect = "may"; reasons = undefined; }
+    if (expect === "refuse") { expect = "may"; reasons = undefined; unmodelled = true; }
     else if (expect === "may" && reasons) reasons = [...reasons, "composition"];
   }
   if (model.strict) {
@@ -342,7 +345,7 @@ function inContext(model, interpretation, request) {
     else if (expect === "may" && reasons) reasons = [...reasons, ...STRICT_REASONS];
   }
   return expect === interpretation.expect && reasons === interpretation.reasons
-    ? interpretation : { ...interpretation, expect, reasons };
+    ? interpretation : { ...interpretation, expect, reasons, ...(unmodelled ? { unmodelled } : {}) };
 }
 
 /** Draws one call that is meaningful for the model, or undefined when none could be drawn. */

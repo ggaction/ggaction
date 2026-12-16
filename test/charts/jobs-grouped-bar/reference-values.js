@@ -70,7 +70,7 @@ function unique(values) {
 function niceCeilingStep(span, count) {
   if (span === 0) return 1;
   const rough = span / count;
-  const power = 10 ** Math.floor(Math.log10(rough));
+  const power = Number(`1e${Math.floor(Math.log10(rough))}`);
   const fraction = rough / power;
   const factor = [1, 2, 3, 5, 10].find(candidate => candidate >= fraction);
   return factor * power;
@@ -80,8 +80,10 @@ function resolveNiceScale(values, count = 5) {
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
   const step = niceCeilingStep(maximum - minimum, count);
-  let start = Math.floor(minimum / step) * step;
-  let stop = Math.ceil(maximum / step) * step;
+  // A boundary is a decimal multiple of the step: it is read as that decimal,
+  // so it does not carry the last-place error of the product.
+  let start = Number((Math.floor(minimum / step) * step).toPrecision(12));
+  let stop = Number((Math.ceil(maximum / step) * step).toPrecision(12));
   if (start === stop) {
     start -= step / 2;
     stop += step / 2;

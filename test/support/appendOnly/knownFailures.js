@@ -13,7 +13,8 @@
 // `steps` is the sequence length the failure was found with (a seed generates
 // a different sequence for another length).
 export const FOUND_SEEDS = Object.freeze([
-  { seed: 301, steps: 12 }, { seed: 326, steps: 12 }, { seed: 333, steps: 12 }, { seed: 354, steps: 12 }
+  { seed: 301, steps: 12 }, { seed: 326, steps: 12 }, { seed: 333, steps: 12 }, { seed: 354, steps: 12 },
+  { seed: 240663, steps: 8 }, { seed: 240780, steps: 8 }, { seed: 240834, steps: 8 }
 ].map(Object.freeze));
 
 export const KNOWN_FAILURES = Object.freeze([
@@ -72,8 +73,8 @@ export const KNOWN_FAILURES = Object.freeze([
     ] }
   },
   {
-    finding: "layered-bar-turn-shared-scale",
-    description: "turning a bar plot with a layered dot plot horizontal is refused (shared-scale) and the encodeY its use names is itself refused (seed 301)",
+    finding: "layered-plot-turn-shared-scale",
+    description: "turning a plot that has a second plot layered on it is refused (shared-scale: the layer reads the scales the turn would leave) where the layer could turn with it; the refusal names removeMark for the layer, after which the turn runs (seeds 301, 240780)",
     match: { invariant: "refused", property: "shared-scale", key: "editPlot.orientation", after: "createLayerPlot" },
     repro: { base: "sales-bar", steps: [
       ["createLayerPlot", { id: "second", source: "main", plot: { action: "createDotPlot" } }],
@@ -81,9 +82,9 @@ export const KNOWN_FAILURES = Object.freeze([
     ] }
   },
   {
-    finding: "line-layer-after-filtered-recategorize",
-    description: "a line layer on a dot plot whose filtered category was changed is refused (\"Line categorical x domain must contain every observed vertex\") with no way on (seed 354)",
-    match: { invariant: "refused", property: "unsupported-request", key: "createLayerPlot", base: "cars-dot" },
+    finding: "layer-over-filtered-plot",
+    description: "a layer on a plot whose mark filter shapes the frame they share (its categories, its bins) is refused, because the layer reads the rows the filter leaves out; the refusal names removeMarkFilter, after which the layer is drawn (seeds 354, 240663)",
+    match: { invariant: "refused", property: "unsupported-request", key: "createLayerPlot", after: "filterMarks" },
     repro: { base: "cars-dot", canvas: "small", steps: [
       ["filterMarks", { field: "cylinders", op: "oneOf", values: ["4 cyl", "6 cyl"] }],
       ["editPlot.category", { category: "cylinders" }],

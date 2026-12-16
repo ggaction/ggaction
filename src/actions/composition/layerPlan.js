@@ -42,6 +42,23 @@ function filteredSourceRefusal(program, owner, error) {
   { ...getErrorDetails(error), code: 'incompatible-resource', reason: 'unsupported-request', use: 'removeMarkFilter', target: filtered }));
 }
 
+// Past its plan the layer is drawn from the source's rows, while the source's
+// own mark reads the rows its filter keeps: bins, domains and ticks the two
+// would share then differ. The refusal names the filter only when the same
+// request draws once the filter is released.
+export function filteredSourceDrawRefusal(program, owner, error, args) {
+  const filtered = ownedClosure(program, owner).find(id => program.markConfigs[id]?.markFilter?.selectors !== undefined);
+  if (filtered === undefined || getErrorDetails(error)?.use === 'removeMarkFilter' || !hasAction(program, 'removeMarkFilter')) return error;
+  try {
+    program.removeMarkFilter({ target: filtered }).createLayerPlot(args);
+  } catch {
+    return error;
+  }
+  return asFirstStep(annotateError(advisedError(`${error.message} The mark filter of "${filtered}" keeps rows out of the frame this layer shares.`,
+    ` removeMarkFilter({ target: "${filtered}" }) and then this call run here.`, { cause: error }),
+  { ...getErrorDetails(error), code: 'incompatible-resource', reason: 'unsupported-request', use: 'removeMarkFilter', target: filtered }));
+}
+
 export function planLayerPlot(program,args={}) {
   if(program.compositionSpec) throw new Error('Select one chart view; use editFacetSource for a faceted chart.');
   // An id among the plot's own options names the layer, as the top-level id does.

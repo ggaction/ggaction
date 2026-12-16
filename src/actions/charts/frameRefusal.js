@@ -2,9 +2,9 @@ import { hasAction } from "../../core/programActions.js";
 import { registerRequestRefusal } from "../../core/action.js";
 import { chooseUntargetedData } from "./dataChoice.js";
 import { currentAuthoredData } from "../../selectors/markOwners.js";
-import { advisedError, annotateError, getErrorDetails } from "../../core/diagnostics.js";
+import { advisedError, annotateError, asFirstStep, getErrorDetails } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
-import { isPlotCreator } from "./plotRecord.js";
+import { isPlotCreator, isRebuildingEditor } from "./plotRecord.js";
 import { isFramePolicyError } from "../../grammar/framePolicy.js";
 
 // A plot added to a chart shares the frame of the plots already there: the
@@ -86,7 +86,41 @@ function incompatibleFrame(source, args, error, operation) {
     ` createAdjacentPlot({ ${said} }) draws the plot in a frame of its own beside the chart.`, { cause: error }, error.constructor),
   { ...kept, code: "incompatible-resource", reason: "incompatible-frame", use: "createAdjacentPlot" });
 }
+// A request that redraws a plot (a turn, another kind of mark) moves its
+// positions onto other scales and leaves the marks drawn in its frame reading
+// the scales it left, and the frame reads one scale an axis. The scale is
+// shared: the refusal is the one a re-encoding of a shared scale gets, and it
+// names the mark in the way only when the same request runs once that mark
+// is removed. A request that names a scale itself asked for the second scale
+// and keeps the frame's own refusal.
+const REDRAWS = Object.freeze(new Set(["editPlot", "switchMark"]));
+const namesScale = value => Array.isArray(value) ? value.some(namesScale)
+  : isPlainObject(value) && Object.entries(value).some(([key, inner]) => /scale$/i.test(key) || namesScale(inner));
+
+function sharedFrame(source, args, error, operation) {
+  if (!isFramePolicyError(error) || !isPlainObject(args) || !hasAction(source, "removeMark")) return undefined;
+  if (!(REDRAWS.has(operation) || isRebuildingEditor(operation)) || namesScale(args)) return undefined;
+  if (source.compositionSpec !== undefined) return undefined;
+  const { resourceId: _frame, candidates: _bindings, use: _use, reason: _reason, optionPath: _optionPath, ...own } = getErrorDetails(error) ?? {};
+  void _frame; void _bindings; void _use; void _reason; void _optionPath;
+  for (const { id } of source.semanticSpec.layers) {
+    if (id === args.target) continue;
+    try {
+      source.removeMark({ target: id })[operation](args);
+    } catch {
+      continue;
+    }
+    return asFirstStep(annotateError(advisedError(
+      `${operation} would move the plot's positions onto other scales, and "${id}" is drawn in the same frame and reads the scales they have now.`,
+      ` removeMark({ target: "${id}" }) and then this call run here.`, { cause: error }, error.constructor),
+    { ...own, code: "incompatible-resource", reason: "shared-scale", use: "removeMark", target: id,
+      dependencies: [id, ...(typeof args.target === "string" ? [args.target] : [])] }));
+  }
+  return undefined;
+}
+
 /** Say the refusal of a plot that cannot share the chart's frame with the call that draws it. */
 export function registerFrameRefusal() {
   registerRequestRefusal(incompatibleFrame);
+  registerRequestRefusal(sharedFrame);
 }

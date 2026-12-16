@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { stableFiniteSum, stableFinitePrefixSums } from "../../../src/grammar/numeric.js";
+import { niceNumericStep, powerOfTen, stableFiniteSum, stableFinitePrefixSums } from "../../../src/grammar/numeric.js";
 
 const precise = { compensated: true };
 
@@ -38,4 +38,15 @@ test("compensated sums reject invalid inputs and unrepresentable sums or prefixe
     assert.throws(() => stableFiniteSum(values, "sum", precise), /finite/);
     assert.throws(() => stableFinitePrefixSums(values, "prefix", precise), /finite/);
   }
+});
+
+test("integer powers of ten are the decimal they name, whatever the engine's pow returns", () => {
+  for (let exponent = -30; exponent <= 30; exponent += 1) {
+    assert.equal(powerOfTen(exponent), Number(`1e${exponent}`), `1e${exponent}`);
+  }
+  assert.equal(powerOfTen(-4), 0.0001);
+  assert.equal(powerOfTen(-5), 0.00001);
+  assert.equal(powerOfTen(0.5), 10 ** 0.5);
+  assert.equal(niceNumericStep(0.0005, 5), 0.0001);
+  assert.equal(niceNumericStep(0.00005, 5), 0.00001);
 });

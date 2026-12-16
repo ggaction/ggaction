@@ -26,7 +26,7 @@ export function niceStep(span, count = 5) {
   }
   if (span === 0) return 0;
   const rough = span / Math.max(1, count);
-  const power = 10 ** Math.floor(Math.log10(rough));
+  const power = Number(`1e${Math.floor(Math.log10(rough))}`);
   if (!(power > 0)) throw new RangeError("Oracle step is below its supported precision.");
   const fraction = rough / power;
   const factor = [1, 2, 3, 5, 10].find(candidate => candidate >= fraction);

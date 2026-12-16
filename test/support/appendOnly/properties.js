@@ -109,6 +109,7 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
   }
   const programs = [program];
   const applied = [];
+  let diverged = false;
   // Tolerated failures mark the property uncertain for the rest of the run.
   const settle = (found, index, step) => {
     for (const entry of found) {
@@ -139,7 +140,10 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
   for (const [index, step] of sequence.steps.entries()) {
     const interpretation = interpretStep(model, step, index);
     if (interpretation === undefined || (interpretation.expect !== "refuse" && !viable(interpretation.model))) {
-      return { invalid: true, index };
+      // After a tolerated refusal of a call the model expected to apply, the
+      // calls generated for the chart that call would have made mean nothing
+      // for the chart there is: the sequence ends there, with what it found.
+      return diverged ? { tolerated, notes, stopped: index } : { invalid: true, index };
     }
     const before = program;
     const digest = stateDigest(before);
@@ -173,13 +177,15 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
           (interpretation.expect === "may" && interpretation.reasons && !interpretation.reasons.includes(details.reason))) {
         const found = settle([{ invariant: "refused", property: details.reason ?? details.code, message: summary }], index, step);
         if (found) return { failure: found, tolerated, notes };
+        diverged = true;
       }
       notes.push({ index, key: step.key, refused: details?.reason ?? details?.code, typed: isTyped(details) });
       continue;
     }
-    if (interpretation.expect === "refuse") {
-      // A documented refusal that now succeeds: the model has no expectation
-      // for what follows, so the rest of the sequence is not checked.
+    if (interpretation.expect === "refuse" || interpretation.unmodelled) {
+      // A documented refusal that now succeeds (on a composition, one some
+      // view took): the model has no expectation for what follows, so the
+      // rest of the sequence is not checked.
       notes.push({ index, key: step.key, accepted: true });
       return { tolerated, notes, stopped: index };
     }

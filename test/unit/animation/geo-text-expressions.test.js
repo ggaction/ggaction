@@ -30,7 +30,8 @@ test('content expressions both follow current logarithmic camera, with exact nat
   for(const t of [25,50,75]) {
     const frame=sampleTransition(p,t),node=geoTexts(frame)[0],scale=4**(t/100);
     assert.equal(node.type,'weighted-blend');
-    assert.deepEqual(node.properties.sources.map(s=>s.properties),[nodeTexts(from.editProjection({scalePx:scale}))[0].properties,nodeTexts(to.editProjection({scalePx:scale}))[0].properties]);
+    // The camera scale is computed two ways (4**t here, exp of interpolated logs in the frame): equal to rounding.
+    assertClose(node.properties.sources.map(s=>s.properties),[nodeTexts(from.editProjection({scalePx:scale}))[0].properties,nodeTexts(to.editProjection({scalePx:scale}))[0].properties],{tolerance:1e-12,relative:true});
     assert.deepEqual(node.properties.sources.map(s=>s.weight),[1-t/100,t/100]);
     assert.equal(dominant(node).text,t<50?'Old':'New');
     assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan,t).scene,frame.scene);

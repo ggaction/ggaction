@@ -138,7 +138,7 @@ test(`appended requests keep every earlier decision (${SEQUENCES} sequences of u
   const result = mergeSeedResults(results);
   const seeds = runs.flatMap(run => run.seeds);
 
-  t.diagnostic(`checked ${result.sequences - result.invalid} sequences; ${result.stopped} stopped at a documented refusal that succeeded`);
+  t.diagnostic(`checked ${result.sequences - result.invalid} sequences; ${result.stopped} stopped where the model could not follow (a documented refusal that succeeded, or a call after a tolerated refusal)`);
   t.diagnostic(`tolerated known failures: ${JSON.stringify(result.tolerated)}`);
   t.diagnostic(`refusals seen: ${JSON.stringify(result.refused)}`);
   assert.ok(result.invalid <= seeds.length / 10, `${result.invalid} of ${seeds.length} generated sequences were not valid for the model`);

@@ -69,7 +69,7 @@ function aggregateMeans(rows, years, groups) {
 function niceCeilingStep(maximum, count) {
   if (maximum === 0) return 1;
   const rough = maximum / count;
-  const power = 10 ** Math.floor(Math.log10(rough));
+  const power = Number(`1e${Math.floor(Math.log10(rough))}`);
   const fraction = rough / power;
   const factor = [1, 2, 3, 5, 10].find(candidate => candidate >= fraction);
   return factor * power;

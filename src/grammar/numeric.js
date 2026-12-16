@@ -186,7 +186,7 @@ export function normalizeNumericRange(start, end) {
     return { scale: 1, start: 0, end: 0, span: 0 };
   }
 
-  const decimalScale = 10 ** Math.floor(Math.log10(magnitude));
+  const decimalScale = powerOfTen(Math.floor(Math.log10(magnitude)));
   const scale = Number.isFinite(decimalScale) && decimalScale > 0
     ? decimalScale
     : magnitude;
@@ -204,12 +204,12 @@ export function normalizeNumericRange(start, end) {
 export function nearestNumericIncrement(span, count) {
   const target = span / count;
   const exponent = Math.floor(Math.log10(target));
-  const power = 10 ** exponent;
+  const power = powerOfTen(exponent);
   if (!Number.isFinite(power) || power === 0) return null;
   const error = target / power;
   const factor = error >= Math.sqrt(50) ? 10
     : error >= Math.sqrt(10) ? 5 : error >= Math.sqrt(2) ? 2 : 1;
-  const increment = exponent < 0 ? -(10 ** -exponent) / factor : factor * power;
+  const increment = exponent < 0 ? -powerOfTen(-exponent) / factor : factor * power;
   return Number.isFinite(increment) && increment !== 0 ? increment : null;
 }
 
@@ -222,7 +222,7 @@ export function niceNumericStep(
     throw new RangeError("Nice numeric span must be positive and finite.");
   }
   const rough = span / Math.max(1, count);
-  const power = 10 ** Math.floor(Math.log10(rough));
+  const power = powerOfTen(Math.floor(Math.log10(rough)));
   const fraction = rough / power;
   const factor = factors.find(candidate => candidate >= fraction) ?? 10;
   return factor * power;
@@ -317,8 +317,16 @@ export function formatDistinctNumericSamples(values, initialFormat) {
 
 export function stableDecimal(value, places = 12) {
   if (value === 0) return 0;
-  const threshold = 10 ** -places;
+  const threshold = powerOfTen(-places);
   return Math.abs(value) < threshold
     ? Number(value.toPrecision(places))
     : Number(value.toFixed(places));
+}
+
+// Ten to an integer power, read as a decimal literal. An engine's pow can be
+// one unit in the last place off for some exponents (10 ** -4), and which
+// ones differs between engines and between an engine's own compilers; a
+// decimal literal is read as the nearest number everywhere.
+export function powerOfTen(exponent) {
+  return Number.isInteger(exponent) ? Number(`1e${exponent}`) : 10 ** exponent;
 }
