@@ -12,7 +12,8 @@
     "docs/_sources",
     "docs/assets",
     "docs/README.md",
-    "docs/llm"
+    "docs/llm",
+    "docs/reference/types.md"
   ],
   "excludeFiles": [
     "AGENTS.md",
