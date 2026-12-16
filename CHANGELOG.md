@@ -379,6 +379,9 @@ This release makes a chart editable by appending one call: the call does not dep
 - Pages no longer carry a per-page status line or provenance block; the header chip and the Version page remain. Committed provenance files record `contractId: "development"`; the release computes the fingerprint, so ordinary commits no longer rewrite it.
 - `npm run docs:generate` runs every generator in one process; `npm run docs:check` reports every stale artifact in one pass.
 - Corrected: `encodeChannels` needs no `target` when the chart has one mark; margin `"auto"` and `null` are implemented; a quantized color legend reports `legend-setting-waiting` instead of the claim that the legend is not kept.
+- The documentation header's version link is named by the text it shows ("dev" or the version) before its description, so a voice command that says what is on screen reaches it.
+- The cancellation test of the consumer fixtures waits until a pid file holds a whole process id; a file read while still empty was taken for process 0, which is always alive.
+- Development dependency `vite` 6.4.5 → 6.4.6, for an advisory against its development server. `vite` is not part of the published package.
 
 ## [0.0.29] - 2026-11-08
 
