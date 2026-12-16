@@ -41,7 +41,8 @@ test("selection preview and explicit primitive overlay retain exact Canvas, SVG,
   assert.deepEqual(actual.graphicSpec, primitive.graphicSpec);
   const a = createCanvas(1, 1), b = createCanvas(1, 1); render(actual, a.getContext("2d")); render(primitive, b.getContext("2d"));
   assert.deepEqual(await a.encode("png"), await b.encode("png")); assert.equal(renderToSVG(actual), renderToSVG(primitive));
-  const brush = new URL(`${previewVariant.variant}/`, output); await variantMetadata(previewVariant);
+  // The metadata lives with the kept artifacts; this process writes its files under its own folder.
+  const brush = new URL(`${previewVariant.variant}/`, output); await mkdir(brush, { recursive: true }); await variantMetadata(previewVariant);
   const png = (await renderToPNGBuffer(actual)).buffer, reference = (await renderToPNGBuffer(primitive)).buffer;
   assert.deepEqual(await pixels(png), await pixels(reference));
   assert.deepEqual((await renderToPNGBuffer(deserializeGraphic(serializeGraphic(actual)))).buffer, png);
@@ -77,7 +78,7 @@ test("angular sector preview preserves exact primitive pixels across four render
   const data = await pixels(png), inside = (40 * 200 + 125) * 4, outside = (140 * 200 + 150) * 4;
   assert.ok(data[inside + 2] > data[inside] && data[inside] < 255, "Upper-right sector has blue interior ink");
   assert.deepEqual([...data.slice(outside, outside + 4)], [255, 255, 255, 255]);
-  const directory = new URL(`${variant.variant}/`, output); await variantMetadata(variant);
+  const directory = new URL(`${variant.variant}/`, output); await mkdir(directory, { recursive: true }); await variantMetadata(variant);
   for (const [name, value] of [["public", actual], ["primitive", primitive]]) {
     await writeFile(new URL(`${name}.png`, directory), (await renderToPNGBuffer(value)).buffer);
     await writeFile(new URL(`${name}.pdf`, directory), (await renderToPDFBuffer(value)).buffer);
