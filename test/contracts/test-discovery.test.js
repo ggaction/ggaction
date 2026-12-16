@@ -1,4 +1,6 @@
-import { createTestOutputCapture, hashUntrackedInputs } from "../../scripts/run-tests.js";
+import {
+  COVERAGE_ARGUMENTS, coverageJoinArguments, createTestOutputCapture, hashUntrackedInputs, missingCoverageShards, parseCoverageJoin
+} from "../../scripts/run-tests.js";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, readlinkSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -382,11 +384,37 @@ test("the default suite is dealt over four runners without losing or repeating a
   assert.deepEqual(shards.flatMap(shard => shard.files).sort(), [...files].sort());
   const sizes = shards.map(shard => shard.files.length);
   assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, `${sizes}`);
-  // Coverage is measured over one whole run and takes no shard.
+});
+
+test("a coverage shard records without reporting, and the joined run reports from one file under the thresholds", () => {
+  const files = ["a.test.js", "b.test.js"];
+  const shard = testRunnerArguments("coverage", files, { index: 1, total: 2 }, { nodeVersion: "22.20.0" });
+  assert.deepEqual(shard.filter(argument => argument.startsWith("--experimental") || argument.startsWith("--test-coverage")), []);
+  assert.deepEqual(shard.filter(argument => argument.endsWith(".test.js")), ["a.test.js"]);
+  const joined = coverageJoinArguments();
+  assert.deepEqual(joined.slice(0, -1), ["--test", ...COVERAGE_ARGUMENTS]);
+  assert.equal(path.relative(path.join(testRoot, ".."), joined.at(-1)), path.join("scripts", "coverage-join.js"));
+  assert.deepEqual(COVERAGE_ARGUMENTS.slice(1), testRunnerArguments("coverage", files, undefined, { nodeVersion: "22.20.0" })
+    .filter(argument => argument.startsWith("--test-coverage")));
+  assert.equal(parseCoverageJoin("--join=4"), 4);
+  for (const value of ["--join", "--join=0", "--join=four", "--join=1/4"]) {
+    assert.throws(() => parseCoverageJoin(value), /Invalid coverage join/);
+  }
+  // A join is refused unless every shard recorded, passed, and together ran every file once.
+  const recorded = { 1: { status: 0, files: ["a"] }, 2: { status: 0, files: ["b"] } };
+  const read = shards => ({ index }) => shards[index];
+  assert.deepEqual(missingCoverageShards(2, ["a", "b"], read(recorded)), []);
+  assert.match(missingCoverageShards(2, ["a", "b"], read({ 1: recorded[1] })).join("; "), /shard 2\/2 recorded nothing; 1 test files ran in no shard, b among them/);
+  assert.match(missingCoverageShards(2, ["a", "b"], read({ ...recorded, 2: { status: 1, files: ["b"] } })).join("; "), /shard 2\/2 failed \(1\)/);
+  assert.match(missingCoverageShards(2, ["a", "b"], read({ ...recorded, 2: { status: 0, files: ["a", "b"] } })).join("; "), /more than one shard/);
   const runner = fileURLToPath(new URL("../../scripts/run-tests.js", import.meta.url));
-  const refused = spawnSync(process.execPath, [runner, "coverage", "--shard=1/4"], { encoding: "utf8", timeout: 30_000 });
-  assert.equal(refused.status, 1);
-  assert.match(refused.stderr, /Coverage requires the complete normal test suite/);
+  for (const [args, message] of [[["all", "--join=4"], /--join=<shards> makes the report of a coverage run/],
+    [["coverage", "--shard=1/4", "--join=4"], /--join=<shards> makes the report of a coverage run/],
+    [["coverage", "unit/grammar"], /Coverage requires the complete normal test suite/]]) {
+    const refused = spawnSync(process.execPath, [runner, ...args], { encoding: "utf8", timeout: 30_000 });
+    assert.equal(refused.status, 1, args.join(" "));
+    assert.match(refused.stderr, message);
+  }
 });
 
 test("maps every named capability entry to an exact file or prefix", () => {

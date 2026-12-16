@@ -395,6 +395,10 @@ jobs:
           retention-days: 7
 
   coverage:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -411,20 +415,18 @@ jobs:
         run: npm ci
       - name: Install Chromium for documentation source tests
         run: npx playwright install --with-deps chromium
-      - name: Enforce coverage thresholds
-        # Coverage is measured over one whole instrumented run, which cannot be
-        # dealt over runners; its limit is the job's, less setup and upload.
-        env:
-          GGACTION_CHECK_TIMEOUT_MS: 6300000
-        run: node scripts/run-check.js test-coverage -- npm run test:coverage
-      - name: Retain complete coverage evidence
-        if: ${{ always() }}
+      - name: Record what this shard of the suite covers
+        # One instrumented run of the whole suite takes a runner over an hour.
+        # Each shard records what its files execute; the report job joins them.
+        run: node scripts/run-check.js test-coverage -- npm run test:coverage -- --shard=${{ matrix.shard }}/4
+      - name: Hand the recorded coverage to the report
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-${{ github.job }}-${{ github.run_attempt }}
-          path: .artifacts/coverage
-          if-no-files-found: warn
-          retention-days: 14
+          name: coverage-raw-${{ matrix.shard }}
+          path: .artifacts/coverage/raw
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
       - name: Collect bounded failure evidence
         if: ${{ failure() }}
         continue-on-error: true
@@ -438,6 +440,45 @@ jobs:
           path: .artifacts/ci-evidence
           if-no-files-found: ignore
           retention-days: 7
+
+  coverage-report:
+    if: ${{ always() }}
+    needs: coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Require every coverage shard
+        env:
+          GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
+        run: node scripts/test-sharding.js --check-jobs coverage
+      - name: Install dependencies
+        run: npm ci
+      - name: Collect what every shard recorded
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-raw-*
+          path: .artifacts/coverage/raw
+          merge-multiple: true
+      - name: Enforce coverage thresholds
+        run: node scripts/run-check.js test-coverage-report -- npm run test:coverage -- --join=4
+      - name: Retain complete coverage evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ github.job }}-${{ github.run_attempt }}
+          path: |
+            .artifacts/coverage
+            !.artifacts/coverage/raw
+          if-no-files-found: warn
+          retention-days: 14
 
   documentation:
     runs-on: ubuntu-24.04

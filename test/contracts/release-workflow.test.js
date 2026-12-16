@@ -102,7 +102,7 @@ test("parallel qualifications consume one canonical candidate and join before pu
   const aggregate = workflowJob(workflow, "verify");
   assert.match(aggregate, /if: \$\{\{ always\(\) \}\}/);
   assert.match(aggregate, /GGACTION_JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
-  assert.match(aggregate, /--check-jobs candidate verify-source verify-rendering verify-coverage verify-package verify-documentation realistic-data verify-realistic/);
+  assert.match(aggregate, /--check-jobs candidate verify-source verify-rendering verify-coverage verify-coverage-report verify-package verify-documentation realistic-data verify-realistic/);
   assert.match(workflowJob(workflow, "publish"), /needs: verify/);
   const realistic = workflowJob(workflow, "verify-realistic");
   assert.match(realistic, /fail-fast: false/);
@@ -162,10 +162,40 @@ test("the test suite is dealt over four runners and joined by an aggregate that 
   assert.match(aggregate, /--check-jobs test rendering/);
   assert.match(aggregate, /GGACTION_JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
   assert.match(workflowJob(workflow, "verify"), /needs: \[candidate, verify-source, verify-rendering,/);
-  // Coverage cannot be dealt out: it is measured over one whole run.
-  for (const [source, name] of [[ci, "coverage"], [workflow, "verify-coverage"]]) {
-    assert.match(workflowJob(source, name), /GGACTION_CHECK_TIMEOUT_MS: 6300000\n\s+run: node scripts\/run-check.js test-coverage/, name);
+});
+
+// One instrumented run of the whole suite takes a runner over an hour. Each
+// shard records what its files execute, and one job holds the thresholds
+// against what all of them recorded: it runs whatever the shards did, refuses
+// a shard that failed, and is itself required before publishing.
+test("coverage is recorded by four shards and reported by one job that requires them all", () => {
+  const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
+  for (const [source, shards, report] of [[ci, "coverage", "coverage-report"], [workflow, "verify-coverage", "verify-coverage-report"]]) {
+    const recorded = workflowJob(source, shards);
+    assert.match(recorded, /fail-fast: false/, shards);
+    assert.match(recorded, /shard: \[1, 2, 3, 4\]/, shards);
+    assert.match(recorded, /name: coverage-raw-\$\{\{ matrix.shard \}\}\n\s+path: \.artifacts\/coverage\/raw\n\s+if-no-files-found: error/, shards);
+    assert.doesNotMatch(recorded, /--join/, shards);
+    const joined = parse(source).jobs[report];
+    assert.equal(joined.if, "${{ always() }}", report);
+    assert.deepEqual([joined.needs].flat(), [shards], report);
+    assert.ok(Number.isInteger(joined["timeout-minutes"]) && joined["timeout-minutes"] <= 120, report);
+    const runs = joined.steps.map(step => step.run).filter(Boolean);
+    const required = runs.indexOf(`node scripts/test-sharding.js --check-jobs ${shards}`);
+    const reported = runs.indexOf("node scripts/run-check.js test-coverage-report -- npm run test:coverage -- --join=4");
+    assert.ok(required >= 0 && reported > required, report);
+    for (const step of joined.steps.filter(step => step.run !== undefined)) {
+      assert.equal(step.if, undefined, `${report}: ${step.name}`);
+      assert.ok(!step["continue-on-error"], `${report}: ${step.name}`);
+    }
+    const collected = joined.steps.find(step => step.uses?.startsWith("actions/download-artifact@"));
+    assert.deepEqual(collected.with, { pattern: "coverage-raw-*", path: ".artifacts/coverage/raw", "merge-multiple": true }, report);
+    const upload = joined.steps.find(step => step.with?.path?.startsWith(".artifacts/coverage\n"));
+    assert.equal(upload.if, "${{ always() }}", report);
+    assert.ok(upload.uses.startsWith("actions/upload-artifact@"), report);
+    assert.match(upload.with.path, /^!\.artifacts\/coverage\/raw$/m, report);
   }
+  assert.match(workflowJob(workflow, "verify"), /needs: \[candidate, verify-source, verify-rendering, verify-coverage, verify-coverage-report,/);
 });
 
 test("test and documentation failures retain bounded artifacts without forgiving required checks", () => {
@@ -191,7 +221,7 @@ test("test and documentation failures retain bounded artifacts without forgiving
 const qualificationCommands = {
   source: ["node scripts/run-check.js test -- npm test -- --shard=${{ matrix.shard }}/4"],
   rendering: ["node scripts/run-check.js test-browser -- npm run test:browser", "node scripts/run-check.js test-render -- npm run test:render"],
-  coverage: ["node scripts/run-check.js test-coverage -- npm run test:coverage"],
+  coverage: ["node scripts/run-check.js test-coverage -- npm run test:coverage -- --shard=${{ matrix.shard }}/4"],
   package: ["node scripts/run-check.js test-package -- npm run test:package"],
   documentation: ["node scripts/run-check.js test-docs -- npm run test:docs", "node scripts/run-check.js docs-build -- npm run docs:build", "node scripts/run-check.js test-docs-built -- npm run test:docs:built", "node scripts/run-check.js test-docs-browser -- npm run test:docs:browser"],
   realistic: ["node scripts/run-check.js test-realistic -- npm run test:realistic -- --shard=${{ matrix.shard }}/7"],
@@ -234,10 +264,6 @@ test("every qualification rejects disabled, forgiven, and echo-only commands", (
         }
       }
     }
-    const coverage = document.jobs[release ? "verify-coverage" : "coverage"];
-    const upload = coverage.steps.find(step => step.with?.path === ".artifacts/coverage");
-    assert.equal(upload.if, "${{ always() }}");
-    assert.ok(upload.uses.startsWith("actions/upload-artifact@"));
   }
 });
 
