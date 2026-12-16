@@ -63,7 +63,10 @@ const MARGIN_KEPT = Object.freeze({
   "world-population-treemap": "sunburst partition radii exceed the measured polar frame",
   // The Quarto page loads the pinned 0.0.13 release from a CDN, which predates
   // the measured default margin; its program is written for that release.
-  "quarto-ojs": "runs against the pinned 0.0.13 CDN release"
+  "quarto-ojs": "runs against the pinned 0.0.13 CDN release",
+  // test/browser drags selection handles and clicks marks at pixel positions in
+  // these charts (interaction-handles, interaction-session and their siblings).
+  "inspect-chart": "browser interaction tests act at pixel positions in it"
 });
 
 // An example passes no margin unless it is a pixel-comparison fixture: a chart

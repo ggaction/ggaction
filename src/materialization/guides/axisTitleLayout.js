@@ -1,7 +1,7 @@
 import { annotateError } from "../../core/diagnostics.js";
 import { resolveAxisTitleAlong, resolveAxisTitleGeometry } from "../../grammar/axisGeometry.js";
 import { axisTitleTextLines } from "../../grammar/axisTextPlacement.js";
-import { resolveTextBounds, titleMeetsLabelRow } from "../../core/textMetrics.js";
+import { resolveTextBounds, textBoundsRow, titleMeetsLabelRow } from "../../core/textMetrics.js";
 
 // Read-only native title placement. The action owns resource lookup, inferred
 // defaults, intent and writes; prepared consumers provide the current label ink.
@@ -43,8 +43,13 @@ export function resolveInferredAxisTitleOffset({ channel, config, text, profile,
     along: resolveAxisTitleAlong(scale, config), offset: preferred + adjustment
   }), config, text, profile);
   // The reserve may not carry the title into its labels' row: the row, not
-  // each label alone, is what every layout reads as a collision.
-  return preferred + (titleMeetsLabelRow(candidateBounds, labelBounds) ? legacyAdjustment : adjustment);
+  // each label alone, is what every layout reads as a collision. The title
+  // gives up only as much of the reserve as it overlaps the row by, so its
+  // ink keeps what room the row leaves before the Canvas edge.
+  if (!titleMeetsLabelRow(candidateBounds, labelBounds)) return preferred + adjustment;
+  const row = textBoundsRow(labelBounds);
+  const overlap = positive ? row[far] - candidateBounds[near] : candidateBounds[far] - row[near];
+  return preferred + Math.min(legacyAdjustment, adjustment + overlap);
 }
 
 /**

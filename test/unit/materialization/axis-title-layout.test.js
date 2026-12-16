@@ -58,12 +58,14 @@ test("inferred title clearance keeps the preferred gap and the exact legacy Canv
   assert.equal(resolveInferredAxisTitleOffset(top), 59);
 });
 
-test("rotated Y inference reserves one quarter em unless it would introduce label collision", () => {
+test("rotated Y inference reserves one quarter em, less what would overlap the label row", () => {
   const prepared = { ...input("left"), frame: { ...frame, x: 40 }, labels: { left: 11, right: 25, top: 190, bottom: 210 }, labelBounds: [] };
   close(resolveInferredAxisTitleOffset(prepared), 32.5);
-  close(resolveInferredAxisTitleOffset({ ...prepared, labelBounds: [undefined, prepared.labels] }), 35);
+  // With the reserve the title occupies [2.5,12.5]; the row begins at 11, so
+  // 1.5 of the 2.5 reserve is given up and the title stops against the row.
+  close(resolveInferredAxisTitleOffset({ ...prepared, labelBounds: [undefined, prepared.labels] }), 34);
   close(resolveInferredAxisTitleOffset({ ...prepared, unclamped: true }), 52);
   const right = { ...input("right"), frame: { ...frame, x: 160 }, labels: { left: 375, right: 389, top: 190, bottom: 210 }, labelBounds: [] };
   close(resolveInferredAxisTitleOffset(right), 32.5);
-  close(resolveInferredAxisTitleOffset({ ...right, labelBounds: [right.labels] }), 35);
+  close(resolveInferredAxisTitleOffset({ ...right, labelBounds: [right.labels] }), 34);
 });

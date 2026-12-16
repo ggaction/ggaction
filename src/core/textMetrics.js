@@ -93,10 +93,15 @@ export function textBoundsRow(bounds) {
     top: Math.min(union.top, item.top), bottom: Math.max(union.bottom, item.bottom) }));
 }
 
-/** Whether a title's text bounds meet the row its axis labels print in. */
+/**
+ * Whether a title's text bounds meet the row its axis labels print in. A title
+ * placed against the row touches it: the arithmetic that put it there may
+ * leave the two a rounding error apart, which is not a collision.
+ */
 export function titleMeetsLabelRow(title, labelBounds) {
-  const row = textBoundsRow(labelBounds);
-  return row !== undefined && textBoundsIntersect(title, row);
+  const row = textBoundsRow(labelBounds), epsilon = 1e-9;
+  return row !== undefined && title.left < row.right - epsilon && title.right > row.left + epsilon &&
+    title.top < row.bottom - epsilon && title.bottom > row.top + epsilon;
 }
 
 export function textBoundsFitCanvas(bounds, canvas) {

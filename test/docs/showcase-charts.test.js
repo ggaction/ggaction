@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { SHOWCASE_CHARTS } from "../../examples/registry.js";
+import { DOCUMENTATION_WORKFLOWS, SHOWCASE_CHARTS } from "../../examples/registry.js";
 import { SHOWCASE_DATASETS } from "../../examples/showcase-data.js";
 import { showcaseImages } from "../../scripts/generate-doc-images.js";
 import { SHOWCASE_PAGES } from "../../scripts/generate-doc-showcase.js";
@@ -58,4 +58,17 @@ test("renders every showcase chart deterministically and restores it from a snap
     assert.equal(svgOf(definition.createProgram()), svg, `${definition.id} is deterministic`);
     assert.equal(svgOf(deserializeProgram(serializeProgram(program))), svg, `${definition.id} restores`);
   }
+});
+
+// The browser page and the documentation image are both sized from the
+// registry, so a workflow whose program changed shape must be recorded again.
+test("records every documentation workflow at the Canvas its program draws", () => {
+  const recorded = [], drawn = [];
+  for (const workflow of DOCUMENTATION_WORKFLOWS) {
+    const canvas = workflow.createProgram(workflow.data).graphicSpec.objects.canvas.properties;
+    recorded.push([workflow.id, workflow.width, workflow.height]);
+    drawn.push([workflow.id, canvas.width, canvas.height]);
+  }
+  assert.ok(recorded.length > 0);
+  assert.deepEqual(recorded, drawn);
 });
