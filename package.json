@@ -188,10 +188,10 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
-    "@modelcontextprotocol/sdk": "1.32.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@napi-rs/canvas": "^1.0.2",
     "@xmldom/xmldom": "0.9.12",
-    "acorn": "8.19.0",
+    "acorn": "8.19.2",
     "ajv": "^8.20.0",
     "es-module-lexer": "^1.7.0",
     "esbuild": "0.28.2",
@@ -214,7 +214,7 @@
     }
   },
   "dependencies": {
-    "d3-array": "3.2.4",
+    "d3-array": "3.2.5",
     "geographic-math": "npm:d3-geo@3.1.1",
     "internmap": "2.0.3"
   }
