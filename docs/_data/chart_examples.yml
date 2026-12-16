@@ -1666,11 +1666,11 @@
   title: Revise facet source and shared guides
   image: /assets/images/edit-facet-source.png
   alt: Revise facet source and shared guides shown as an executable chart workflow
-  width: 1620
-  height: 644
+  width: 1280
+  height: 600
   thumbnail: /assets/images/edit-facet-source-thumb.png
   thumbnail_width: 640
-  thumbnail_height: 254
+  thumbnail_height: 300
   caption: Revise facet source and shared guides. Each panel is generated from the complete program below.
   summary: Revise facet source and shared guides with explicit inputs and immutable program revisions.
   actions: editFacetSource · editFacetHeaders · editFacetGuides
