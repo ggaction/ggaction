@@ -9,6 +9,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
 import {
   docsFallbackResources,
+  KnowledgeResourceError,
   listKnowledgeResources,
   listKnowledgeResourceTemplates,
   readKnowledgeResource,
@@ -308,4 +309,31 @@ test("keeps the MCP implementation out of chart execution and network surfaces",
   }
   assert.equal(sources.includes("../index.js"), false);
   assert.equal(sources.includes("../renderers/"), false);
+});
+
+test("refuses a knowledge resource it does not hold, naming the address read", () => {
+  const refusals = [
+    ["not a uri", /^Invalid knowledge resource URI: not a uri$/],
+    ["ggaction://actions/createScatterPlot#options", /^Unsupported knowledge resource URI/],
+    ["ggaction://actions/createScatterPlot/options", /^Unknown knowledge resource URI/],
+    ["ggaction://actions/drawEverything", /^Unknown ggaction action: drawEverything$/],
+    ["ggaction://recipes/no-such-recipe", /^Unknown ggaction recipe: no-such-recipe$/],
+    ["ggaction://charts/scatter", /^Unknown knowledge resource URI: ggaction:\/\/charts\/scatter$/]
+  ];
+  for (const [uri, message] of refusals) {
+    assert.throws(() => readKnowledgeResource(uri), error => error instanceof KnowledgeResourceError && message.test(error.message), uri);
+  }
+  assert.throws(() => readKnowledgeResource("ggaction://docs/no-such-section", { allowedDocs: ["ggaction://docs/no-such-section"] }),
+    /^KnowledgeResourceError: Unknown docs fallback section: no-such-section$/);
+});
+
+test("recommends only documentation sections it holds", () => {
+  const recommending = resource => ({ unresolved: [{ constraint: "chart.kind", reason: "Choose.", resources: [resource] }] });
+  assert.throws(() => docsFallbackResources(recommending("ggaction://actions/createScatterPlot")),
+    /^KnowledgeResourceError: Invalid unresolved documentation resource: ggaction:\/\/actions\/createScatterPlot$/);
+  assert.throws(() => docsFallbackResources(recommending("ggaction://docs/choose-chart-type/more")), /Invalid unresolved documentation resource/);
+  assert.throws(() => docsFallbackResources(recommending("ggaction://docs/no-such-section")),
+    /^KnowledgeResourceError: Unknown unresolved documentation resource: ggaction:\/\/docs\/no-such-section$/);
+  assert.throws(() => docsFallbackResources({ unresolved: [{ reason: "Choose.", resources: [] }] }),
+    /^KnowledgeResourceError: Unresolved constraint unknown has no explicit documentation resource\.$/);
 });
