@@ -109,3 +109,11 @@ test('guide facade reuse is idempotent while direct duplicate creation rejects',
  assert.deepEqual(p.createLegend({combine:'color-size'}).graphicSpec,p.graphicSpec);
  assert.deepEqual(p.createLegend({combine:'color-size',title:'Both'}).graphicSpec,p.editLegend({title:'Both'}).graphicSpec);
 });
+test('combining color and size beside a legend the mark already has keeps that legend as it was',()=>{
+ const seed=source().encodeOpacity({target:'p',field:'w'}).createLegend({target:'p',channels:['opacity']});
+ const p=seed.createLegend({target:'p',combine:'color-size',values:[0,5,10]});
+ assert.deepEqual(Object.keys(p.guideConfigs.legend),['opacity','colorSize']);
+ assert.deepEqual(p.guideConfigs.legend.opacity,seed.guideConfigs.legend.opacity);
+ assert.deepEqual(p.graphicSpec.objects.opacityLegendLabels.items.map(i=>i.properties.text),seed.graphicSpec.objects.opacityLegendLabels.items.map(i=>i.properties.text));
+ assert.deepEqual(samples(p).map(i=>i.properties.radius),[1,Math.sqrt(5),3]);
+});
