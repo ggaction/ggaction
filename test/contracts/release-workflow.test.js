@@ -149,19 +149,43 @@ test("realistic CI has a stable aggregate that cannot accept skipped or failed d
 // comparisons check runs beside them.
 test("the test suite is dealt over four runners and joined by an aggregate that accepts no skipped shard", () => {
   const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
-  for (const [source, name] of [[ci, "test"], [ci, "node-spread"], [workflow, "verify-source"]]) {
+  for (const [source, name] of [[ci, "test-shards"], [ci, "node-spread"], [workflow, "verify-source"]]) {
     const job = workflowJob(source, name);
     assert.match(job, /fail-fast: false/, name);
     assert.match(job, /shard: \[1, 2, 3, 4\]/, name);
     assert.match(job, /-- npm test -- --shard=\$\{\{ matrix.shard \}\}\/4/, name);
     assert.doesNotMatch(job, /npm run test:(browser|render)/, name);
   }
-  const aggregate = workflowJob(ci, "test-required");
+  const aggregate = workflowJob(ci, "test");
   assert.match(aggregate, /if: \$\{\{ always\(\) \}\}/);
-  assert.match(aggregate, /needs: \[test, rendering\]/);
-  assert.match(aggregate, /--check-jobs test rendering/);
+  assert.match(aggregate, /needs: \[test-shards, rendering\]/);
+  assert.match(aggregate, /--check-jobs test-shards rendering/);
   assert.match(aggregate, /GGACTION_JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
   assert.match(workflowJob(workflow, "verify"), /needs: \[candidate, verify-source, verify-rendering,/);
+});
+
+// The rule that protects main requires checks named `test` and `coverage`. A
+// matrix job reports as `test (1)`, `test (2)`, ..., never as `test`, so a
+// required name left on a matrix job is a check that never arrives and a pull
+// request that cannot merge without bypassing the rule. The two names belong
+// to the jobs that join the shards: one check each, green only when every
+// shard is, and never skipped.
+test("the checks main requires are reported by the jobs that join the shards", () => {
+  const jobs = parse(readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8")).jobs;
+  for (const [required, shards, others] of [["test", "test-shards", ["rendering"]], ["coverage", "coverage-shards", []]]) {
+    const joined = jobs[required];
+    assert.ok(joined, required);
+    assert.equal(joined.strategy, undefined, `${required} reports under its own name, so it has no matrix`);
+    assert.equal(joined.name, undefined, `${required} reports under its job id`);
+    assert.equal(joined.if, "${{ always() }}", `${required} is never skipped: a skipped required check passes`);
+    assert.ok(!joined["continue-on-error"], required);
+    assert.deepEqual([joined.needs].flat(), [shards, ...others], required);
+    assert.deepEqual(jobs[shards].strategy.matrix.shard, [1, 2, 3, 4], shards);
+    const check = joined.steps.find(step => step.run === `node scripts/test-sharding.js --check-jobs ${[shards, ...others].join(" ")}`);
+    assert.ok(check, `${required} requires ${shards}`);
+    assert.equal(check.if, undefined, required);
+    assert.equal(check.env.GGACTION_JOB_RESULTS, "${{ toJSON(needs) }}", required);
+  }
 });
 
 // One instrumented run of the whole suite takes a runner over an hour. Each
@@ -170,7 +194,7 @@ test("the test suite is dealt over four runners and joined by an aggregate that 
 // a shard that failed, and is itself required before publishing.
 test("coverage is recorded by four shards and reported by one job that requires them all", () => {
   const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
-  for (const [source, shards, report] of [[ci, "coverage", "coverage-report"], [workflow, "verify-coverage", "verify-coverage-report"]]) {
+  for (const [source, shards, report] of [[ci, "coverage-shards", "coverage"], [workflow, "verify-coverage", "verify-coverage-report"]]) {
     const recorded = workflowJob(source, shards);
     assert.match(recorded, /fail-fast: false/, shards);
     assert.match(recorded, /shard: \[1, 2, 3, 4\]/, shards);
@@ -200,7 +224,7 @@ test("coverage is recorded by four shards and reported by one job that requires 
 
 test("test and documentation failures retain bounded artifacts without forgiving required checks", () => {
   const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
-  for (const [source, jobs] of [[ci, ["package", "test", "rendering", "realistic", "coverage", "documentation"]],
+  for (const [source, jobs] of [[ci, ["package", "test-shards", "rendering", "realistic", "coverage-shards", "documentation"]],
     [workflow, ["verify-source", "verify-rendering", "verify-coverage", "verify-package", "verify-documentation", "verify-realistic"]]]) {
     for (const name of jobs) {
       const job = workflowJob(source, name);
@@ -229,9 +253,13 @@ const qualificationCommands = {
   browsers: ["node scripts/run-check.js test-browser-compat -- npm run test:browser:compat"]
 };
 
+// In CI the suite and its coverage run as matrix jobs; the names `test` and
+// `coverage` belong to the jobs that join them (see the test below).
+const ciQualificationJob = { source: "test-shards", coverage: "coverage-shards" };
+
 function assertRequiredExecution(document, release) {
   for (const [kind, commands] of Object.entries(qualificationCommands)) {
-    const name = release ? `verify-${kind}` : kind === "source" ? "test" : kind;
+    const name = release ? `verify-${kind}` : ciQualificationJob[kind] ?? kind;
     const job = document.jobs[name];
     assert.ok(job, name);
     assert.equal(job.if, undefined, `${name} must run after its prerequisites`);
@@ -253,7 +281,7 @@ test("every qualification rejects disabled, forgiven, and echo-only commands", (
     const document = parse(source);
     assertRequiredExecution(document, release);
     for (const [kind, commands] of Object.entries(qualificationCommands)) {
-      const name = release ? `verify-${kind}` : kind === "source" ? "test" : kind;
+      const name = release ? `verify-${kind}` : ciQualificationJob[kind] ?? kind;
       for (const command of commands) {
         for (const mutation of ["echo", "if", "continue-on-error"]) {
           const changed = structuredClone(document);

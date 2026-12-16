@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile, copyFile } from "node
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { assertProcessGone } from "../support/process-exit.js";
+import { assertProcessGone, writtenProcessId } from "../support/process-exit.js";
 
 async function fixture(t, entries) {
   const directory = await mkdtemp(path.join(tmpdir(), "ggaction-isolation-"));
@@ -30,17 +30,17 @@ async function run(directory, { timeoutMs = 5000, cancel = false } = {}) {
   let output = "";
   for (const stream of [child.stdout, child.stderr]) stream.on("data", chunk => { output += chunk; });
   const safety = setTimeout(() => child.kill("SIGKILL"), 15000);
+  let started;
   if (cancel) {
-    for (let attempt = 0; attempt < 200; attempt += 1) {
-      if (await readFile(path.join(directory, "started")).catch(() => null)) break;
-      await new Promise(resolve => setTimeout(resolve, 10));
-    }
+    // The case's process is cancelled once it has said which process it is:
+    // cancelled sooner, it dies with its file made and nothing in it.
+    started = await writtenProcessId(path.join(directory, "started"), { attempts: 1000 });
     child.kill("SIGTERM");
   }
   const result = await new Promise((resolve, reject) => { child.on("error", reject); child.on("close", (code, signal) => resolve({ code, signal })); });
   clearTimeout(safety);
   const records = JSON.parse(await readFile(path.join(directory, "node-cases.json"), "utf8").catch(() => "[]"));
-  return { ...result, pid: child.pid, output, records };
+  return { ...result, pid: child.pid, output, records, started };
 }
 
 function checkOrder(result, ids) {
@@ -118,7 +118,7 @@ test("timeouts clean isolated descendants and then run the next case", async t =
   checkOrder(result, ["hang", "after"]);
   assert.equal(result.records[0].termination, "timeout");
   assert.equal(result.records[1].status, "passed");
-  await assertProcessGone(Number(await readFile(path.join(directory, "descendant"), "utf8")), "Isolated descendant survived timeout cleanup.");
+  await assertProcessGone(await writtenProcessId(path.join(directory, "descendant")), "Isolated descendant survived timeout cleanup.");
 });
 
 test("parent cancellation cleans the active child and marks remaining cases without running them", async t => {
@@ -131,7 +131,7 @@ test("parent cancellation cleans the active child and marks remaining cases with
   checkOrder(result, ["active", "after"]);
   assert.equal(result.records[0].termination, "SIGTERM");
   assert.match(result.records[1].error, /cancelled by SIGTERM/);
-  await assertProcessGone(Number(await readFile(path.join(directory, "started"), "utf8")), "The cancelled case's child survived the runner.");
+  await assertProcessGone(result.started, "The cancelled case's child survived the runner.");
 });
 
 test("manifest isolation metadata and global identities are closed before imports", async t => {
@@ -166,7 +166,7 @@ test("successful cases leave no unreferenced descendants in their process group"
   ] }]);
   const result = await run(directory);
   assert.equal(result.code, 0, result.output);
-  await assertProcessGone(Number(await readFile(path.join(directory, "descendant"), "utf8")), "Isolated descendant survived successful case cleanup.");
+  await assertProcessGone(await writtenProcessId(path.join(directory, "descendant")), "Isolated descendant survived successful case cleanup.");
 });
 
 
