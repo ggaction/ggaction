@@ -30,8 +30,12 @@ test("keeps Parallel declarations and root type exports synchronized", () => {
   const programTypes = read("types/program.d.ts");
   const rootTypes = read("types/index.d.ts");
 
+  // Its own words, then the neighbouring words every drop policy also reads:
+  // together the six values it has always accepted.
   assert.match(programTypes,
-    /^export type ParallelMissingPolicy = "skip" \| "drop" \| "drop-row" \| "omit" \| "break" \| "error";$/m);
+    /^export type ParallelMissingPolicy = "break" \| "drop-row" \| "error" \| MissingDropWord;$/m);
+  assert.match(programTypes,
+    /^export type MissingDropWord = "skip" \| "drop" \| "drop-row" \| "omit" \| "break";$/m);
   assert.match(programTypes, /^export type ParallelDimension = string \| \(\{$/m);
   assert.match(programTypes,
     /fieldType: "quantitative";\n      scale\?: QuantitativePositionScaleOptions;/);
