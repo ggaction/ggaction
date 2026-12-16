@@ -19,7 +19,7 @@ import {
   testRunnerArguments
 } from "../../scripts/run-tests.js";
 import { collectReachableModules } from "../support/module-imports.js";
-import { REALISTIC_TIMINGS } from "../../scripts/test-sharding.js";
+import { REALISTIC_TIMINGS, partitionTestFiles } from "../../scripts/test-sharding.js";
 
 const testRoot = fileURLToPath(new URL("../", import.meta.url));
 const ciWorkflow = readFileSync(
@@ -145,11 +145,14 @@ test("keeps Chromium and installed-package files out of the default suite and ru
     assert.doesNotMatch(readFileSync(path.join(testRoot, file), "utf8"), /chromium\.launch\(/, file);
   }
   // npm test on Node 20 (test), 22 (coverage) and 24 (node-spread).
-  const testJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  test:"), ciWorkflow.indexOf("\n  node-spread:"));
+  const testJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  test:"), ciWorkflow.indexOf("\n  rendering:"));
+  const renderingJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  rendering:"), ciWorkflow.indexOf("\n  test-required:"));
   const spreadJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  node-spread:"), ciWorkflow.indexOf("\n  realistic-data:"));
   assert.match(testJob, /node-version: 20/);
   assert.match(testJob, /npm test/);
-  assert.match(testJob, /npm run test:browser/);
+  assert.match(renderingJob, /node-version: 20/);
+  assert.match(renderingJob, /npm run test:browser/);
+  assert.match(renderingJob, /npm run test:render/);
   assert.match(spreadJob, /node-version: \[24\]/);
   assert.match(spreadJob, /-- npm test/);
   // The daily seeds of the append-only search depend on the date, not on a
@@ -371,6 +374,19 @@ test("validates realistic shard coordinates before invoking Node", () => {
   ]) {
     assert.throws(() => parseTestShard(value), /Invalid test shard/);
   }
+});
+
+test("the default suite is dealt over four runners without losing or repeating a file", () => {
+  const files = collectTestFiles("all");
+  const shards = partitionTestFiles(files, 4);
+  assert.deepEqual(shards.flatMap(shard => shard.files).sort(), [...files].sort());
+  const sizes = shards.map(shard => shard.files.length);
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, `${sizes}`);
+  // Coverage is measured over one whole run and takes no shard.
+  const runner = fileURLToPath(new URL("../../scripts/run-tests.js", import.meta.url));
+  const refused = spawnSync(process.execPath, [runner, "coverage", "--shard=1/4"], { encoding: "utf8", timeout: 30_000 });
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /Coverage requires the complete normal test suite/);
 });
 
 test("maps every named capability entry to an exact file or prefix", () => {

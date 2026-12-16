@@ -298,8 +298,10 @@ if (
     ? undefined
     : parseTestShard(shardArguments[0]);
   const selectors = arguments_.filter(argument => !argument.startsWith("--shard"));
-  if (shard !== undefined && suite !== "realistic") {
-    throw new Error("Test sharding is supported only for the realistic suite.");
+  // Coverage is measured over one whole run; every other suite may be dealt
+  // over several runners.
+  if (shard !== undefined && suite === "coverage") {
+    throw new Error("Coverage requires the complete normal test suite: it takes no --shard.");
   }
   if (suite === "coverage" && selectors.length > 0) {
     throw new Error("Coverage requires the complete normal test suite.");

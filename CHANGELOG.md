@@ -345,6 +345,7 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Documentation and tests
 
+- CI and the release workflow deal `npm test` over four runners (`npm test -- --shard=<i>/4`), and run the browser tests, the pixel comparisons and the generated editing scenarios in a job beside them (`rendering`, `verify-rendering`); `test-required` joins them. One runner needed most of the 90 minutes a check may take for the whole suite. Coverage is still one whole run, with the job's time as its limit.
 - The append-only editing test applies only target-free requests, including `editPlot` (re-measure, turn, series) and `switchMark`, and after each step checks that the earlier program is unchanged in its specs, scales and configs, that every drawn graphic (marks, labels, guides, titles, legends) lies inside the Canvas, and that no guide block overlaps another.
 - A generated property test (`test/contracts/append-only-properties.test.js`) appends seeded sequences of common requests to 14 base charts, compares the drawn chart with an independent model, checks replay and save/load, requires typed refusals, and prints shrunk repros. `GGACTION_APPEND_ONLY_SEQUENCES`, `_STEPS` and `_SEED` run more.
 - Bundle, package and search-index ceilings are the last release's measured sizes plus a stated margin, 22% for this release (`scripts/size-ceilings.js`); `scripts/record-release-sizes.js` records new sizes after a release.

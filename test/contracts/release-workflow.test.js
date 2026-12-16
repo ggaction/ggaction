@@ -89,7 +89,7 @@ function workflowJob(source, name) {
 
 test("parallel qualifications consume one canonical candidate and join before publishing", () => {
   assert.equal((workflow.match(/run: node scripts\/release-candidate\.js "\$RELEASE_TAG"/g) ?? []).length, 1);
-  const names = ["verify-source", "verify-coverage", "verify-package", "verify-documentation", "verify-realistic", "verify-platform", "verify-browsers"];
+  const names = ["verify-source", "verify-rendering", "verify-coverage", "verify-package", "verify-documentation", "verify-realistic", "verify-platform", "verify-browsers"];
   for (const name of names) {
     const job = workflowJob(workflow, name);
     assert.match(job, /needs: (?:candidate|\[candidate, realistic-data\])/);
@@ -97,12 +97,12 @@ test("parallel qualifications consume one canonical candidate and join before pu
     assert.match(job, /release-candidate.js --verify/);
     assert.match(job, /GGACTION_PACKAGE_SPEC=/);
     assert.ok(job.indexOf("release-candidate.js --verify") < job.indexOf("npm run test:") ||
-      name === "verify-source" && job.indexOf("release-candidate.js --verify") < job.indexOf("run: npm test"));
+      name === "verify-source" && job.indexOf("release-candidate.js --verify") < job.indexOf("-- npm test"));
   }
   const aggregate = workflowJob(workflow, "verify");
   assert.match(aggregate, /if: \$\{\{ always\(\) \}\}/);
   assert.match(aggregate, /GGACTION_JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
-  assert.match(aggregate, /--check-jobs candidate verify-source verify-coverage verify-package verify-documentation realistic-data verify-realistic/);
+  assert.match(aggregate, /--check-jobs candidate verify-source verify-rendering verify-coverage verify-package verify-documentation realistic-data verify-realistic/);
   assert.match(workflowJob(workflow, "publish"), /needs: verify/);
   const realistic = workflowJob(workflow, "verify-realistic");
   assert.match(realistic, /fail-fast: false/);
@@ -144,10 +144,34 @@ test("realistic CI has a stable aggregate that cannot accept skipped or failed d
   assert.match(aggregate, /GGACTION_JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
 });
 
+// One runner needs most of the 90 minutes a check may take for the whole suite,
+// so its files are dealt over four, and what a browser and the pixel
+// comparisons check runs beside them.
+test("the test suite is dealt over four runners and joined by an aggregate that accepts no skipped shard", () => {
+  const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
+  for (const [source, name] of [[ci, "test"], [ci, "node-spread"], [workflow, "verify-source"]]) {
+    const job = workflowJob(source, name);
+    assert.match(job, /fail-fast: false/, name);
+    assert.match(job, /shard: \[1, 2, 3, 4\]/, name);
+    assert.match(job, /-- npm test -- --shard=\$\{\{ matrix.shard \}\}\/4/, name);
+    assert.doesNotMatch(job, /npm run test:(browser|render)/, name);
+  }
+  const aggregate = workflowJob(ci, "test-required");
+  assert.match(aggregate, /if: \$\{\{ always\(\) \}\}/);
+  assert.match(aggregate, /needs: \[test, rendering\]/);
+  assert.match(aggregate, /--check-jobs test rendering/);
+  assert.match(aggregate, /GGACTION_JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
+  assert.match(workflowJob(workflow, "verify"), /needs: \[candidate, verify-source, verify-rendering,/);
+  // Coverage cannot be dealt out: it is measured over one whole run.
+  for (const [source, name] of [[ci, "coverage"], [workflow, "verify-coverage"]]) {
+    assert.match(workflowJob(source, name), /GGACTION_CHECK_TIMEOUT_MS: 6300000\n\s+run: node scripts\/run-check.js test-coverage/, name);
+  }
+});
+
 test("test and documentation failures retain bounded artifacts without forgiving required checks", () => {
   const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
-  for (const [source, jobs] of [[ci, ["package", "test", "realistic", "coverage", "documentation"]],
-    [workflow, ["verify-source", "verify-coverage", "verify-package", "verify-documentation", "verify-realistic"]]]) {
+  for (const [source, jobs] of [[ci, ["package", "test", "rendering", "realistic", "coverage", "documentation"]],
+    [workflow, ["verify-source", "verify-rendering", "verify-coverage", "verify-package", "verify-documentation", "verify-realistic"]]]) {
     for (const name of jobs) {
       const job = workflowJob(source, name);
       assert.match(job, /node scripts\/run-check.js/);
@@ -165,7 +189,8 @@ test("test and documentation failures retain bounded artifacts without forgiving
 });
 
 const qualificationCommands = {
-  source: ["node scripts/run-check.js test -- npm test", "node scripts/run-check.js test-browser -- npm run test:browser", "node scripts/run-check.js test-render -- npm run test:render"],
+  source: ["node scripts/run-check.js test -- npm test -- --shard=${{ matrix.shard }}/4"],
+  rendering: ["node scripts/run-check.js test-browser -- npm run test:browser", "node scripts/run-check.js test-render -- npm run test:render"],
   coverage: ["node scripts/run-check.js test-coverage -- npm run test:coverage"],
   package: ["node scripts/run-check.js test-package -- npm run test:package"],
   documentation: ["node scripts/run-check.js test-docs -- npm run test:docs", "node scripts/run-check.js docs-build -- npm run docs:build", "node scripts/run-check.js test-docs-built -- npm run test:docs:built", "node scripts/run-check.js test-docs-browser -- npm run test:docs:browser"],

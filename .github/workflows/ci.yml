@@ -64,8 +64,14 @@ jobs:
           retention-days: 7
 
   # npm test runs on Node 20 here, on Node 24 in node-spread and, instrumented,
-  # on Node 22 in coverage.
+  # on Node 22 in coverage. One runner needs most of an hour and a half for the
+  # whole suite, which is the limit of one check, so the files are dealt over
+  # four runners here and in node-spread. Coverage measures one whole run.
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -83,7 +89,40 @@ jobs:
       - name: Install Chromium for documentation and browser tests
         run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and documentation tests
-        run: node scripts/run-check.js test -- npm test
+        run: node scripts/run-check.js test -- npm test -- --shard=${{ matrix.shard }}/4
+      - name: Collect bounded failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: node scripts/collect-failure-artifacts.js
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
+          path: .artifacts/ci-evidence
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # What a browser and the pixel comparisons check, and the generated editing
+  # scenarios: on Node 20, beside the test shards.
+  rendering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium for documentation and browser tests
+        run: npx playwright install --with-deps chromium
       # npm test runs the generated append-only sequences on seeds 1-60 and on
       # every seed in FOUND_SEEDS (test/support/appendOnly/knownFailures.js).
       # 300 new seeds a day run in append-only-search.yml, on a schedule.
@@ -113,12 +152,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  test-required:
+    if: ${{ always() }}
+    needs: [test, rendering]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Require every test shard and the rendering checks
+        env:
+          GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
+        run: node scripts/test-sharding.js --check-jobs test rendering
 
   node-spread:
     strategy:
       fail-fast: false
       matrix:
         node-version: [24]
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -136,7 +192,7 @@ jobs:
       - name: Install Chromium for documentation tests
         run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and documentation tests
-        run: node scripts/run-check.js test-node-spread -- npm test
+        run: node scripts/run-check.js test-node-spread -- npm test -- --shard=${{ matrix.shard }}/4
       - name: Collect bounded failure evidence
         if: ${{ failure() }}
         continue-on-error: true
@@ -356,6 +412,10 @@ jobs:
       - name: Install Chromium for documentation source tests
         run: npx playwright install --with-deps chromium
       - name: Enforce coverage thresholds
+        # Coverage is measured over one whole instrumented run, which cannot be
+        # dealt over runners; its limit is the job's, less setup and upload.
+        env:
+          GGACTION_CHECK_TIMEOUT_MS: 6300000
         run: node scripts/run-check.js test-coverage -- npm run test:coverage
       - name: Retain complete coverage evidence
         if: ${{ always() }}

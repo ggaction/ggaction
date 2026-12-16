@@ -72,6 +72,10 @@ jobs:
 
   verify-source:
     needs: candidate
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -106,7 +110,56 @@ jobs:
       - name: Install Chromium for browser consumers
         run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and contract tests
-        run: node scripts/run-check.js test -- npm test
+        run: node scripts/run-check.js test -- npm test -- --shard=${{ matrix.shard }}/4
+      - name: Collect bounded failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: node scripts/collect-failure-artifacts.js
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
+          path: .artifacts/ci-evidence
+          if-no-files-found: ignore
+          retention-days: 7
+
+  verify-rendering:
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the requested tag
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          package-manager-cache: false
+      - name: Install exact dependencies
+        run: npm ci
+      - name: Download the canonical candidate
+        uses: actions/download-artifact@v8
+        with:
+          name: ggaction-${{ inputs.tag }}
+          path: .artifacts/release
+      - name: Verify and select the exact candidate for package consumers
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          node scripts/release-candidate.js --verify .artifacts/release/candidate.json "$RELEASE_TAG"
+          node --input-type=module -e '
+            import { readFileSync, appendFileSync } from "node:fs";
+            import path from "node:path";
+            const candidate = JSON.parse(readFileSync(".artifacts/release/candidate.json", "utf8"));
+            appendFileSync(process.env.GITHUB_ENV, `GGACTION_PACKAGE_SPEC=${path.resolve(".artifacts/release", candidate.filename)}\n`);
+          '
+      - name: Install Chromium for browser consumers
+        run: npx playwright install --with-deps chromium
       - name: Test browser package consumers
         run: node scripts/run-check.js test-browser -- npm run test:browser
       - name: Install PDF pixel-test decoder
@@ -163,6 +216,10 @@ jobs:
       - name: Install Chromium for browser consumers
         run: npx playwright install --with-deps chromium
       - name: Enforce coverage thresholds
+        # Coverage is measured over one whole instrumented run, which cannot be
+        # dealt over runners; its limit is the job's, less setup and upload.
+        env:
+          GGACTION_CHECK_TIMEOUT_MS: 6300000
         run: node scripts/run-check.js test-coverage -- npm run test:coverage
       - name: Retain complete coverage evidence
         if: ${{ always() }}
@@ -548,7 +605,7 @@ jobs:
 
   verify:
     if: ${{ always() }}
-    needs: [candidate, verify-source, verify-coverage, verify-package, verify-documentation, realistic-data, verify-realistic, verify-platform, verify-browsers]
+    needs: [candidate, verify-source, verify-rendering, verify-coverage, verify-package, verify-documentation, realistic-data, verify-realistic, verify-platform, verify-browsers]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -564,7 +621,7 @@ jobs:
       - name: Require every verification job to succeed
         env:
           GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
-        run: node scripts/test-sharding.js --check-jobs candidate verify-source verify-coverage verify-package verify-documentation realistic-data verify-realistic verify-platform verify-browsers
+        run: node scripts/test-sharding.js --check-jobs candidate verify-source verify-rendering verify-coverage verify-package verify-documentation realistic-data verify-realistic verify-platform verify-browsers
       - name: Collect bounded failure evidence
         if: ${{ failure() }}
         continue-on-error: true
