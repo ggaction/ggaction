@@ -84,14 +84,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and documentation tests
         run: node scripts/run-check.js test -- npm test
-      # npm test runs seeds 1-60; this run covers 300 new seeds every day.
-      # Both also run every seed in FOUND_SEEDS (test/support/appendOnly/knownFailures.js).
-      # A failure prints its seed and the command that reruns it.
-      - name: Run generated append-only sequences on today's seeds
-        env:
-          GGACTION_APPEND_ONLY_SEQUENCES: 300
-          GGACTION_APPEND_ONLY_SEED: daily
-        run: node scripts/run-check.js test-append-only -- node --test test/contracts/append-only-properties.test.js
+      # npm test runs the generated append-only sequences on seeds 1-60 and on
+      # every seed in FOUND_SEEDS (test/support/appendOnly/knownFailures.js).
+      # 300 new seeds a day run in append-only-search.yml, on a schedule.
       - name: Run the offline deep generated scenarios
         run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2
       - name: Test browser examples and the packed browser entry

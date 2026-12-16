@@ -217,7 +217,7 @@ test("every qualification rejects disabled, forgiven, and echo-only commands", (
 });
 
 test("every job runs on a named image; Linux jobs on the one the documentation job already used for Ruby 3.2.6", () => {
-  for (const file of ["ci.yml", "release.yml", "context7-refresh.yml", "peer-compatibility.yml"]) {
+  for (const file of ["ci.yml", "release.yml", "context7-refresh.yml", "peer-compatibility.yml", "append-only-search.yml"]) {
     const document = parse(readFileSync(new URL(`../../.github/workflows/${file}`, import.meta.url), "utf8"));
     for (const [name, job] of Object.entries(document.jobs)) {
       // The platform matrix names its macOS and Windows images (below); every

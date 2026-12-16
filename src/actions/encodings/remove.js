@@ -24,8 +24,7 @@ import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { ownership, plotOwner } from "../../selectors/markOwners.js";
 import {
   removeLegendKinds,
-  resolveCategoricalLegendRevision,
-  createCategoricalLegendFromConfig
+  narrowCategoricalLegend
 } from "../guides/legends/lifecycle.js";
 import { clearMarkGraphic } from "./shared.js";
 import { CHANNEL_METHODS } from "./channels.js";
@@ -276,15 +275,7 @@ function reconcileCategoricalLegend(program, target, channels) {
   const remaining = config.channels.filter(
     channel => layer.encoding?.[channel]?.scale !== undefined
   );
-  if (remaining.length === 0) {
-    return removeLegendKinds(program, [kind]);
-  }
-  const resolved = resolveCategoricalLegendRevision(program, kind, config, remaining);
-  const revision = planLegendBlockTransitions(program, target, [
-    { ...resolved, kind: resolved.config.kind }
-  ])[0];
-  const next = removeLegendKinds(program, [kind]);
-  return createCategoricalLegendFromConfig(next, revision.config, revision.order);
+  return narrowCategoricalLegend(program, kind, config, remaining);
 }
 
 function cleanupLegends(program, target, channels) {

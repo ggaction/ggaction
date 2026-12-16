@@ -14,7 +14,8 @@
 // a different sequence for another length).
 export const FOUND_SEEDS = Object.freeze([
   { seed: 301, steps: 12 }, { seed: 326, steps: 12 }, { seed: 333, steps: 12 }, { seed: 354, steps: 12 },
-  { seed: 240663, steps: 8 }, { seed: 240780, steps: 8 }, { seed: 240834, steps: 8 }
+  { seed: 240663, steps: 8 }, { seed: 240780, steps: 8 }, { seed: 240834, steps: 8 },
+  { seed: 240938, steps: 8 }, { seed: 241107, steps: 8 }, { seed: 241112, steps: 8 }
 ].map(Object.freeze));
 
 export const KNOWN_FAILURES = Object.freeze([
@@ -88,6 +89,26 @@ export const KNOWN_FAILURES = Object.freeze([
     repro: { base: "cars-dot", canvas: "small", steps: [
       ["filterMarks", { field: "cylinders", op: "oneOf", values: ["4 cyl", "6 cyl"] }],
       ["editPlot.category", { category: "cylinders" }],
+      ["createLayerPlot", { id: "second", source: "main", plot: { action: "createLinePlot" } }]
+    ] }
+  },
+  {
+    finding: "layer-over-filtered-plot-widens-frame",
+    description: "a layer drawn from a plot with a mark filter reads the rows the filter leaves out; where the request draws, the frame the two share shows every category again, so the filtered plot's categories are no longer the only ones on its axis (the layer does not take its source's mark filter)",
+    match: { invariant: "decision-lost", property: "order", key: "createLayerPlot", after: "filterMarks" },
+    repro: { base: "gapminder-pie", canvas: "tall", steps: [
+      ["switchMark", { to: "strip", orientation: "vertical" }],
+      ["orderCategories", { values: ["Sub-Saharan Africa", "South Asia", "East Asia & Pacific", "America", "Europe & Central Asia", "Middle East & North Africa"] }],
+      ["filterMarks", { field: "region", op: "oneOf", values: ["America", "East Asia & Pacific", "Sub-Saharan Africa"] }],
+      ["createLayerPlot", { id: "second", source: "main", plot: { action: "createDotPlot" } }]
+    ] }
+  },
+  {
+    finding: "layer-over-faceted-histogram",
+    description: "a layer on a faceted histogram is refused: the layer's positions would need the one bin definition every facet cell shares, and the refusal names no next step",
+    match: { invariant: "refused", property: "unsupported-request", key: "createLayerPlot", after: "facet", base: "cars-histogram" },
+    repro: { base: "cars-histogram", canvas: "small", steps: [
+      ["facet", { field: "cylinders" }],
       ["createLayerPlot", { id: "second", source: "main", plot: { action: "createLinePlot" } }]
     ] }
   }

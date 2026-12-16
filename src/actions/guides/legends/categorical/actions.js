@@ -24,7 +24,7 @@ import { resolveLegendSymbol } from "./recipes.js";
 import { normalizeRecipe } from "../../../../grammar/legendSymbolRecipe.js";
 import { validateLegendChannels } from "../target.js";
 import { createCategoricalLegendFromConfig, reconcileCategoricalSymbols,
-  resolveCategoricalLegendRevision, removeLegendKinds } from "../lifecycle.js";
+  resolveCategoricalLegendRevision, removeLegendKinds, narrowCategoricalLegend } from "../lifecycle.js";
 import { findLegendLayer as findLayer } from "../../../../materialization/legendEncodings.js";
 import { findSemanticScale } from "../../../../selectors/scales.js";
 import { isSizeLegendPoint, resolveSizeLegendConfig } from "../size.js";
@@ -66,14 +66,32 @@ function resolveStandaloneLegendStep(args, kind) {
   return { op: kind === "size" ? "createSizeLegend" : "createStrokeWidthLegend", args: options };
 }
 
+// One combined legend explains the channels that read its field. A channel
+// that took another field has left it: the legend goes on explaining the
+// channels still on its field, as it does when a channel's encoding is
+// removed, and the channel that left is explained by a legend of its own.
+function releaseDivergedChannels(program) {
+  let next = program;
+  for (const kind of CATEGORICAL_LEGEND_KINDS) {
+    const stored = next.guideConfigs.legend?.[kind];
+    if (!Array.isArray(stored?.channels) || stored.channels.length < 2) continue;
+    const layer = findLayer(next, stored.target);
+    const reading = stored.channels.filter(channel => layer?.encoding?.[channel]?.scale !== undefined);
+    const staying = reading.filter(channel => layer.encoding[channel].field === stored.field);
+    if (staying.length === 0 || staying.length === reading.length) continue;
+    next = narrowCategoricalLegend(next, kind, stored, staying);
+  }
+  return next;
+}
+
 export const rematerializeLegend = /* @__PURE__ */ action(
   { op: "rematerializeLegend", description: "Rematerialize every existing legend component." },
   withGuideLayoutValidation(function (args = {}) {
     noOptions(args, "rematerializeLegend");
     const oldClipContext=this.context.deferLegendClip;
-    let next = resetLegendClipGraphics(this)._withContext({deferLegendClip:true});
+    let next = resetLegendClipGraphics(releaseDivergedChannels(this))._withContext({deferLegendClip:true});
     const categoricalKinds = ["series", "color", "stroke"].filter(
-      kind => this.guideConfigs.legend?.[kind] !== undefined
+      kind => next.guideConfigs.legend?.[kind] !== undefined
     );
     for (const kind of categoricalKinds) {
       const stored = next.guideConfigs.legend[kind];

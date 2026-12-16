@@ -24,6 +24,10 @@ const ciWorkflow = readFileSync(
   new URL("../../.github/workflows/ci.yml", import.meta.url),
   "utf8"
 );
+const searchWorkflow = readFileSync(
+  new URL("../../.github/workflows/append-only-search.yml", import.meta.url),
+  "utf8"
+);
 
 function walk(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -146,8 +150,14 @@ test("keeps Chromium and installed-package files out of the default suite and ru
   assert.match(testJob, /npm run test:browser/);
   assert.match(spreadJob, /node-version: \[24\]/);
   assert.match(spreadJob, /-- npm test/);
-  assert.match(testJob, /GGACTION_APPEND_ONLY_SEQUENCES: 300/);
-  assert.match(testJob, /GGACTION_APPEND_ONLY_SEED: daily/);
+  // The daily seeds of the append-only search depend on the date, not on a
+  // commit: they run on a schedule, and no CI job draws them.
+  assert.doesNotMatch(ciWorkflow, /GGACTION_APPEND_ONLY_SEED/);
+  assert.match(searchWorkflow, /^on:\n  schedule:\n    - cron: /m);
+  assert.doesNotMatch(searchWorkflow, /^  (pull_request|push):/m);
+  assert.match(searchWorkflow, /GGACTION_APPEND_ONLY_SEQUENCES: 300/);
+  assert.match(searchWorkflow, /GGACTION_APPEND_ONLY_SEED: daily/);
+  assert.match(searchWorkflow, /test\/contracts\/append-only-properties\.test\.js/);
   assert.match(ciWorkflow, /npm run test:installed/);
 });
 

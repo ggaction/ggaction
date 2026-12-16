@@ -3,6 +3,7 @@ import {
 } from "../../../materialization/guides/resources.js";
 import { findLegendLayer as findLayer } from "../../../materialization/legendEncodings.js";
 import { resolveDefinition } from "./categorical/resolve.js";
+import { planLegendBlockTransitions } from "./transition.js";
 import { resolveLegendSymbol } from "./categorical/recipes.js";
 import { normalizeRecipe } from "../../../grammar/legendSymbolRecipe.js";
 import { resolveLayout, symbolGraphic } from "./categorical/layout.js";
@@ -61,6 +62,18 @@ export function resolveCategoricalLegendRevision(program, kind, previous, channe
   };
   if (validateLayout) resolveLayout(program, config);
   return { kind, config, order };
+}
+
+// The legend goes on explaining fewer channels (the others' encodings were
+// removed, or read another field now): the same block, its settings and its
+// order, over the channels that remain; none remaining, it is removed.
+export function narrowCategoricalLegend(program, kind, config, remaining) {
+  if (remaining.length === 0) return removeLegendKinds(program, [kind]);
+  const resolved = resolveCategoricalLegendRevision(program, kind, config, remaining);
+  const revision = planLegendBlockTransitions(program, config.target, [
+    { ...resolved, kind: resolved.config.kind }
+  ])[0];
+  return createCategoricalLegendFromConfig(removeLegendKinds(program, [kind]), revision.config, revision.order);
 }
 
 export function createCategoricalLegendFromConfig(program, config, order) {
