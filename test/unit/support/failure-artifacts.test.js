@@ -10,6 +10,7 @@ import { chromium } from "playwright";
 import { runCheck } from "../../../scripts/run-check.js";
 import { collectFailureArtifacts } from "../../../scripts/collect-failure-artifacts.js";
 import { recordFailure } from "../../support/failure-artifacts.js";
+import { assertProcessGone } from "../../support/process-exit.js";
 import { assertSameRenderedPNG } from "../../support/png.js";
 import { saveBrowserPageEvidence, saveBrowserContextEvidence } from "../../support/browser.js";
 
@@ -154,12 +155,7 @@ test("a timed-out check kills its descendant process group", async t => {
     outputDirectory: directory, stdout: silence, stderr: silence, timeoutMs: 1000, killGraceMs: 100
   }), 124);
   const pid = Number(await readFile(path.join(directory, "child.pid"), "utf8"));
-  // Reaping may lag group termination briefly.
-  for (let attempt = 0; attempt < 50; attempt++) {
-    try { process.kill(pid, 0); } catch (error) { assert.equal(error.code, "ESRCH"); return; }
-    await new Promise(resolve => setTimeout(resolve, 20));
-  }
-  assert.fail(`Descendant ${pid} survived its qualification deadline`);
+  await assertProcessGone(pid, `Descendant ${pid} survived its qualification deadline`);
 });
 
 
@@ -206,6 +202,6 @@ for (const [signal, expected] of [["SIGINT", 130], ["SIGTERM", 143]]) {
     assert.equal(code, expected);
     const receipt = JSON.parse(await readFile(path.join(directory, "cancel.json"), "utf8"));
     assert.equal(receipt.termination, signal);
-    assert.throws(() => process.kill(pid, 0), { code: "ESRCH" });
+    await assertProcessGone(pid, `The check child ${pid} survived ${signal}`);
   });
 }

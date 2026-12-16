@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile, copyFile } from "node
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { assertProcessGone } from "../support/process-exit.js";
 
 async function fixture(t, entries) {
   const directory = await mkdtemp(path.join(tmpdir(), "ggaction-isolation-"));
@@ -117,12 +118,7 @@ test("timeouts clean isolated descendants and then run the next case", async t =
   checkOrder(result, ["hang", "after"]);
   assert.equal(result.records[0].termination, "timeout");
   assert.equal(result.records[1].status, "passed");
-  const pid = Number(await readFile(path.join(directory, "descendant"), "utf8"));
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    try { process.kill(pid, 0); } catch (error) { assert.equal(error.code, "ESRCH"); return; }
-    await new Promise(resolve => setTimeout(resolve, 10));
-  }
-  assert.fail("Isolated descendant survived timeout cleanup.");
+  await assertProcessGone(Number(await readFile(path.join(directory, "descendant"), "utf8")), "Isolated descendant survived timeout cleanup.");
 });
 
 test("parent cancellation cleans the active child and marks remaining cases without running them", async t => {
@@ -135,8 +131,7 @@ test("parent cancellation cleans the active child and marks remaining cases with
   checkOrder(result, ["active", "after"]);
   assert.equal(result.records[0].termination, "SIGTERM");
   assert.match(result.records[1].error, /cancelled by SIGTERM/);
-  const pid = Number(await readFile(path.join(directory, "started"), "utf8"));
-  assert.throws(() => process.kill(pid, 0), { code: "ESRCH" });
+  await assertProcessGone(Number(await readFile(path.join(directory, "started"), "utf8")), "The cancelled case's child survived the runner.");
 });
 
 test("manifest isolation metadata and global identities are closed before imports", async t => {
@@ -171,12 +166,7 @@ test("successful cases leave no unreferenced descendants in their process group"
   ] }]);
   const result = await run(directory);
   assert.equal(result.code, 0, result.output);
-  const pid = Number(await readFile(path.join(directory, "descendant"), "utf8"));
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    try { process.kill(pid, 0); } catch (error) { assert.equal(error.code, "ESRCH"); return; }
-    await new Promise(resolve => setTimeout(resolve, 10));
-  }
-  assert.fail("Isolated descendant survived successful case cleanup.");
+  await assertProcessGone(Number(await readFile(path.join(directory, "descendant"), "utf8")), "Isolated descendant survived successful case cleanup.");
 });
 
 
