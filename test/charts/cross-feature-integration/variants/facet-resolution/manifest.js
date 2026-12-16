@@ -84,6 +84,7 @@ export const sharedScalesTarget = `${baseTarget}
     gap: 20,
     padding: { top: 25, right: 14, bottom: 14, left: 14 }
   })
+  .editCanvas({ width: 280, height: 240, target: { childPath: [], facetSource: true } })
   .editFacetHeaders({ fontSize: 12.5, fontWeight: 700 })
   .createTitle({
     text: "Fertility and Life Expectancy",
@@ -103,6 +104,7 @@ export const independentXTarget = `${baseTarget}
     padding: { top: 25, right: 14, bottom: 14, left: 14 },
     scales: { x: "independent", y: "shared", color: "shared" }
   })
+  .editCanvas({ width: 280, height: 240, target: { childPath: [], facetSource: true } })
   .editFacetHeaders({ fontSize: 12.5, fontWeight: 700 })
   .createTitle({
     text: "Fertility and Life Expectancy",
@@ -179,6 +181,7 @@ export const outerGuidesTarget = `chart()
     scales: { x: "independent", y: "shared", color: "shared" },
     guides: { axes: "outer", legend: "shared" }
   })
+  .editCanvas({ width: 280, height: 240, target: { childPath: [], facetSource: true } })
   .editFacetHeaders({ fontSize: 12.5, fontWeight: 700 })
   .createTitle({
     text: "Fertility and Life Expectancy",

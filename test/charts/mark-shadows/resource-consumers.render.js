@@ -25,9 +25,12 @@ async function pixels(buffer) {
   context.drawImage(image, 0, 0); return context.getImageData(0, 0, image.width, image.height).data;
 }
 test("resource role effects match explicit concrete appearance across Canvas, SVG, PNG and PDF", async () => {
-  const server = await startStaticServer(root), browser = await chromium.launch({ headless: true });
-  const evidence = [];
+  // The server is closed even when the browser does not start: a server left
+  // listening keeps this file's process alive after its test has failed.
+  const server = await startStaticServer(root), evidence = [];
+  let browser;
   try {
+    browser = await chromium.launch({ headless: true });
     const opened = await openBrowserPage(browser, `${server.baseUrl}examples/mark-shadows/`);
     for (const name of effectConsumers) {
       console.log(`Resource effect consumer: ${name}`);

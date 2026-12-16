@@ -14,6 +14,8 @@ import {
   matchesCapabilityEntry,
   parseTestShard,
   TEST_CAPABILITIES,
+  TEST_FILE_TIMEOUT_MS,
+  supportsTestTimeout,
   testRunnerArguments
 } from "../../scripts/run-tests.js";
 import { collectReachableModules } from "../support/module-imports.js";
@@ -303,15 +305,18 @@ test("caps file concurrency without changing file order or coverage policy", () 
     "/repository/test/unit/example.test.js",
     "/repository/test/contracts/example.test.js"
   ]);
+  const current = { nodeVersion: "20.20.2" };
 
-  assert.deepEqual(testRunnerArguments("all", files), [
+  assert.deepEqual(testRunnerArguments("all", files, undefined, current), [
     "--test",
     "--test-concurrency=4",
+    "--test-timeout=2700000",
     ...files
   ]);
-  assert.deepEqual(testRunnerArguments("coverage", files), [
+  assert.deepEqual(testRunnerArguments("coverage", files, undefined, current), [
     "--test",
     "--test-concurrency=4",
+    "--test-timeout=2700000",
     "--experimental-test-coverage",
     "--test-coverage-include=src/**/*.js",
     "--test-coverage-lines=94",
@@ -319,21 +324,35 @@ test("caps file concurrency without changing file order or coverage policy", () 
     "--test-coverage-functions=98",
     ...files
   ]);
-  assert.deepEqual(testRunnerArguments("realistic", files), [
+  assert.deepEqual(testRunnerArguments("realistic", files, undefined, current), [
     "--max-old-space-size=512",
     "--test",
     "--test-concurrency=2",
+    "--test-timeout=2700000",
     ...files
   ]);
   assert.deepEqual(
-    testRunnerArguments("realistic", files, { index: 2, total: 7 }),
+    testRunnerArguments("realistic", files, { index: 2, total: 7 }, current),
     [
       "--max-old-space-size=512",
       "--test",
       "--test-concurrency=2",
+      "--test-timeout=2700000",
       files[0]
     ]
   );
+  // A file that never finishes is cut and named rather than holding the run
+  // to its deadline; a Node without the flag runs as before.
+  assert.equal(TEST_FILE_TIMEOUT_MS, 45 * 60 * 1000);
+  assert.deepEqual(
+    ["20.10.0", "20.11.0", "21.1.0", "21.2.0", "22.0.0", "24.3.0"].map(supportsTestTimeout),
+    [false, true, false, true, true, true]
+  );
+  assert.deepEqual(testRunnerArguments("all", files, undefined, { nodeVersion: "20.10.0" }), [
+    "--test",
+    "--test-concurrency=4",
+    ...files
+  ]);
   assert.deepEqual(files, [
     "/repository/test/unit/example.test.js",
     "/repository/test/contracts/example.test.js"

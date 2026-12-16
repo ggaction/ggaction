@@ -163,13 +163,26 @@ export function parseTestShard(argument) {
   return Object.freeze({ index, total });
 }
 
-export function testRunnerArguments(suite, files, shard) {
+// A file whose process never ends (a handle left open after a failure, a
+// native call that stalls) reports nothing and holds every later file's
+// report until the whole check deadline passes. The runner cuts such a file
+// and names it. The slowest file takes about 25 minutes on a slow CI machine.
+export const TEST_FILE_TIMEOUT_MS = 45 * 60 * 1000;
+
+// node --test-timeout exists from Node 20.11 (and 21.2).
+export function supportsTestTimeout(version = process.versions.node) {
+  const [major, minor] = version.split(".").map(Number);
+  return major > 21 || (major === 21 && minor >= 2) || (major === 20 && minor >= 11);
+}
+
+export function testRunnerArguments(suite, files, shard, { nodeVersion = process.versions.node } = {}) {
   const concurrency = suite === "realistic" ? 2 : 4;
   // Keep long synchronous corpus sweeps under regular GC pressure. Private
   // generation/execution children retain their separately explicit heap limits.
   const args = [
     ...(suite === "realistic" ? ["--max-old-space-size=512"] : []),
-    "--test", `--test-concurrency=${concurrency}`
+    "--test", `--test-concurrency=${concurrency}`,
+    ...(supportsTestTimeout(nodeVersion) ? [`--test-timeout=${TEST_FILE_TIMEOUT_MS}`] : [])
   ];
   const selected = shard === undefined ? files : partitionTestFiles(files, shard.total)[shard.index - 1].files;
   if (suite === "coverage") {
