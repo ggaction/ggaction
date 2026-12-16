@@ -129,9 +129,10 @@ jobs:
       - name: Run the offline deep generated scenarios
         # The per-scenario limit catches a scenario that never finishes. A
         # facet that grows for its headers and guides lays its cells out many
-        # times (several seconds on a fast machine), so the limit here is well
-        # over the 8 s default, which suits a development machine.
-        run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2 --timeout=60000
+        # times: about 5 s on a fast machine and, on a busy runner, once over
+        # a minute. The limit here is well over that, and over the 8 s default,
+        # which suits a development machine.
+        run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2 --timeout=180000
       - name: Test browser examples and the packed browser entry
         run: node scripts/run-check.js test-browser -- npm run test:browser
       - name: Install PDF pixel-test decoder
