@@ -95,15 +95,38 @@ test("a check records what it measured before comparing it with the ceiling", ()
   assert.match(ci, /path: \.artifacts\/sizes/);
 });
 
-test("the architecture page and the current CHANGELOG section quote the margin in force", () => {
+// The margin in force is the one the newest CHANGELOG section that states a
+// margin gives. While a release is being written that section is Unreleased;
+// once the release is prepared its notes move under the version heading and
+// Unreleased is empty, so the statement is read from wherever it now stands.
+// A margin changed later without a new line still fails: the newest statement
+// would then name the old one.
+function newestStatedMargins(changelog) {
+  for (const section of changelog.split(/^## /m).slice(1)) {
+    const quoted = section.split("\n").filter(line => line.includes("scripts/size-ceilings.js"))
+      .flatMap(line => [...line.matchAll(/(\d+)%/g)].map(match => Number(match[1])));
+    if (quoted.length > 0) return { heading: section.split("\n")[0], quoted: [...new Set(quoted)] };
+  }
+  return undefined;
+}
+
+test("the architecture page and the newest CHANGELOG statement quote the margin in force", () => {
   assert.match(read("agent_docs/SECOND_ARCHITECTURE.md"), new RegExp(`margin ${SIZE_MARGIN_PERCENT}%`));
-  const changelog = read("CHANGELOG.md");
-  const start = changelog.indexOf("\n## ");
-  const current = changelog.slice(start, changelog.indexOf("\n## ", start + 1));
-  const quoted = current.split("\n").filter(line => line.includes("scripts/size-ceilings.js"))
-    .flatMap(line => [...line.matchAll(/(\d+)%/g)].map(match => Number(match[1])));
-  assert.ok(quoted.length > 0, "the current CHANGELOG section states the size margin");
-  assert.deepEqual([...new Set(quoted)], [SIZE_MARGIN_PERCENT], "the CHANGELOG quotes the margin scripts/size-ceilings.js uses");
+  const stated = newestStatedMargins(read("CHANGELOG.md"));
+  assert.ok(stated, "a CHANGELOG section states the size margin");
+  assert.deepEqual(stated.quoted, [SIZE_MARGIN_PERCENT], `${stated.heading} quotes the margin scripts/size-ceilings.js uses`);
+});
+
+test("the margin statement is found under Unreleased and, after preparation, under the release", () => {
+  const line = percent => `- Ceilings are the last sizes plus ${percent}% (\`scripts/size-ceilings.js\`).`;
+  const older = `## [0.0.1] - 2026-01-01\n\n${line(10)}\n`;
+  assert.deepEqual(newestStatedMargins(`# Changelog\n\n## Unreleased\n\n${line(22)}\n\n${older}`),
+    { heading: "Unreleased", quoted: [22] });
+  assert.deepEqual(newestStatedMargins(`# Changelog\n\n## Unreleased\n\n## [0.0.2] - 2026-02-02\n\n${line(22)}\n\n${older}`),
+    { heading: "[0.0.2] - 2026-02-02", quoted: [22] });
+  // New notes that say nothing about sizes leave the release's statement in force.
+  assert.deepEqual(newestStatedMargins(`# Changelog\n\n## Unreleased\n\n- A fix.\n\n## [0.0.2] - 2026-02-02\n\n${line(22)}\n\n${older}`).quoted, [22]);
+  assert.equal(newestStatedMargins("# Changelog\n\n## Unreleased\n\n- A fix.\n"), undefined);
 });
 
 test("the documents that quote a ceiling are rewritten from the release sizes", () => {

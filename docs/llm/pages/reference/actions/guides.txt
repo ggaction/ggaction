@@ -1751,7 +1751,7 @@ and rederives its panels while preserving the parent title and guide policy.
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../../../version/).
+**Availability:** Available by v0.0.30. See [release compatibility](../../../../version/).
 
 ```typescript
 removeAxes(options?: TargetedOptions<{}>): ChartProgram;
@@ -1773,7 +1773,7 @@ Behavior, inference, resets, and errors: [removeAxes, removeGuides](../../../../
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../../../version/).
+**Availability:** Available by v0.0.30. See [release compatibility](../../../../version/).
 
 ```typescript
 removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;

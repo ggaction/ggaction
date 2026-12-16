@@ -1185,7 +1185,7 @@ and independently shared resources. [Marks](../../api/marks.md)
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
@@ -1212,7 +1212,7 @@ Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBa
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
@@ -1239,7 +1239,7 @@ Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBa
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
@@ -1266,7 +1266,7 @@ Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBa
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;

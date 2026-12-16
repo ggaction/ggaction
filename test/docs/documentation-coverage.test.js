@@ -102,9 +102,21 @@ test("release provenance requires the matching version and exact runtime fingerp
     { ...releaseContract, tag: "v0.0.0" },
     { ...releaseContract, contractId: `sha256:${"0".repeat(64)}` }
   ]) {
+    // A contract for another version or other bytes counts as no contract.
     const result = await buildDocProvenance({ releaseContract: mismatched });
     assert.equal(result.status, "development");
-    assert.ok(Object.values(result.actionAvailability).some(entry => entry.status === "development"));
+    assert.deepEqual(result, current);
+  }
+  // Without a matching contract an action is released only where a released
+  // CHANGELOG section names it; any other new action is development-only.
+  // (A prepared release names every new action, so there may be none.)
+  const changelog = await read("CHANGELOG.md");
+  const releasedNotes = changelog.split(/^## /m).slice(1).filter(section => /^\[\d+\.\d+\.\d+\]/.test(section)).join("\n");
+  for (const [name, entry] of Object.entries(current.actionAvailability)) {
+    if (!entry.introducedAfter) continue;
+    const named = new RegExp(`\`${name}\\b`).test(releasedNotes);
+    assert.equal(entry.status, named ? "published-release" : "development", name);
+    assert.equal(entry.availableBy !== undefined, named, name);
   }
 });
 
