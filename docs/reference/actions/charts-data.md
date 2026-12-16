@@ -2834,7 +2834,7 @@ and composition actions cannot be source edits.
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 removeFacet(options?: RemoveFacetOptions): ChartProgram;
@@ -4061,7 +4061,7 @@ and removal, and require observations suitable for the enabled statistics.
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
@@ -4116,7 +4116,7 @@ For any other pair of kinds, orientation, series or layout, use `switchMark`.
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
@@ -4161,7 +4161,7 @@ two orientations. Omit `target` when the chart has one plot.
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;

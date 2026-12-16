@@ -1178,7 +1178,7 @@ Naming `data`, `x`, or `y` makes a following regression fixed to them, and
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.30. See [release compatibility](../../version.md).
 
 ```typescript
 removeRegression(options?: TargetedOptions<RemoveRegressionOptions>): ChartProgram;

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.0.29",
+  "packageVersion": "0.0.30",
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
-    "status": "development",
-    "contractId": "development",
-    "sourceRef": "main",
+    "status": "published-release",
+    "contractId": "sha256:b091ef0c4c8e5ac335fb339da4764bd30fa5112ef975de0f3b2e202d5a6ba67a",
+    "sourceRef": "v0.0.30",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -31,7 +31,7 @@
         "go-deeper"
       ],
       "bytes": 3699,
-      "sha256": "eabdfba39a0e637592768a5492927769fdf170675c62f65c0b0348336c838f29"
+      "sha256": "096bc7fb96778a91977cd79221d07569f0b70224454f4197f51bd1eb2062c446"
     },
     {
       "order": 2,
@@ -50,8 +50,8 @@
         "package-entries-and-compatibility",
         "runnable-repository-examples"
       ],
-      "bytes": 9757,
-      "sha256": "368bcc03c20893ce795b6c6852092133795436d7f42b910ca697ba3c435a6927"
+      "bytes": 9763,
+      "sha256": "4b2b153199d2044557ea691158dcb838db872c09b999a561126e6d1590f49046"
     },
     {
       "order": 3,
@@ -116,8 +116,8 @@
         "key-action-trace",
         "run-and-continue"
       ],
-      "bytes": 5534,
-      "sha256": "a792684a9e94c3839b20e52c1b93005b6b6f29a248de086e8a3de627f5b881c2"
+      "bytes": 5546,
+      "sha256": "0dfe6fba8350e1d03c0caec59a11c5490a6e24dbbcbdfc768db33fc4346a636d"
     },
     {
       "order": 7,
@@ -134,8 +134,8 @@
         "key-action-trace",
         "run-and-continue"
       ],
-      "bytes": 6666,
-      "sha256": "f3ca83682a49d75987cab0e5f8d9a8f8494ffc823a1fa873ef87ae2851a957d6"
+      "bytes": 6678,
+      "sha256": "2cca760117eb8b6e04dbfdec1581a125b9e0fb6af99d23008093cd6ef6c545bd"
     },
     {
       "order": 8,
@@ -151,8 +151,8 @@
         "key-action-trace",
         "run-and-continue"
       ],
-      "bytes": 5391,
-      "sha256": "1deec0ada7e07d5ea81c31f60f530238d87ef51b10beff13be3786645ccba743"
+      "bytes": 5403,
+      "sha256": "8e49c85c6b075d8ff4bcd10c798bc8b5eef88a6e52585d2986ad4cffec2593f5"
     },
     {
       "order": 9,
@@ -166,8 +166,8 @@
         "key-action-trace",
         "run-and-continue"
       ],
-      "bytes": 4526,
-      "sha256": "263c5933b606921667847f849374119242e349db6f7a7daada8414104b9b6ea8"
+      "bytes": 4538,
+      "sha256": "aac5f69036877f9d2596d05e8af8616fe48dbbd0f0ded39bead97896838ef911"
     },
     {
       "order": 10,
@@ -199,8 +199,8 @@
         "key-action-trace",
         "run-and-continue"
       ],
-      "bytes": 4435,
-      "sha256": "13f036e93129d1bcd14fcb6efa02298f1061535ea8818f8dc635b0f79530effc"
+      "bytes": 4444,
+      "sha256": "301980874ab0d01648472818e0c39487f3e330f81b3270ccf6b04c4d1197b4d9"
     },
     {
       "order": 12,
@@ -235,8 +235,8 @@
         "key-action-trace",
         "run-and-continue"
       ],
-      "bytes": 6546,
-      "sha256": "b3d364f99b280dac7160268ec34a70e247c3d77eb154c40d316b0c94d4db2bb0"
+      "bytes": 6561,
+      "sha256": "207febfa094c3fb6dc80daeae9fe1a46333af71b4c082535f71da20423babfe3"
     },
     {
       "order": 14,
@@ -251,8 +251,8 @@
         "revise-without-mutation",
         "key-action-trace"
       ],
-      "bytes": 4981,
-      "sha256": "83daa798544155d9b8505e589310481a9a7b7f3960e47b6cf4743be3536f7927"
+      "bytes": 4990,
+      "sha256": "01e02b98cde19d8ec48b81f0141b75f44417362a90e06b28eb299c4ef0affbde"
     },
     {
       "order": 15,
@@ -267,8 +267,8 @@
         "key-action-trace",
         "run-and-continue"
       ],
-      "bytes": 4060,
-      "sha256": "911870c006b6a568853c2b4d63991e30a6462e437fb5dfea1a593e598cadc0dc"
+      "bytes": 4069,
+      "sha256": "552e060ed7a43e89cb0006c5ef152c439c7eaa70e2523ead7a88034d029d1f67"
     },
     {
       "order": 16,
@@ -283,8 +283,8 @@
         "key-action-trace",
         "run-and-continue"
       ],
-      "bytes": 4284,
-      "sha256": "1b4a6c5f9fb6097be1ad58f85400fee021114a82114b190c706f46aa86414ff4"
+      "bytes": 4293,
+      "sha256": "53b34630e0968f80757041589be078fc62cf7941a745df246aef15408fc9884c"
     },
     {
       "order": 17,
@@ -300,8 +300,8 @@
         "missing-values-and-grouping",
         "revise-the-statistical-source"
       ],
-      "bytes": 5839,
-      "sha256": "e71d231b8e7b2eaf2bdcba34773b2a4b8a47ee05570925f64d1cbb8945c0bb4a"
+      "bytes": 5842,
+      "sha256": "f48ab1b18bed27b652b619e3ed0818af45d5bdcecc9dde333152c2472b936aa2"
     },
     {
       "order": 18,
@@ -329,8 +329,8 @@
         "current-boundary",
         "related"
       ],
-      "bytes": 4549,
-      "sha256": "c8e5c60622d5c0a310d5c9120d3d8ad110e6c432ad8943f8e95fe167a480661e"
+      "bytes": 4552,
+      "sha256": "22b807e95e16c60bd29edb2f1c6cbef1557aeef657455784553db8bd7f1080a2"
     },
     {
       "order": 20,
@@ -344,8 +344,8 @@
         "closed-radar-paths",
         "related"
       ],
-      "bytes": 3765,
-      "sha256": "e0c9d0d2ddc23141943204e6ac1963cf28e3789305e0310a8728c3b70827400e"
+      "bytes": 3768,
+      "sha256": "88450d13644eafc48d0027898f261fd57ab572fd049c82dd95dd57903c0bb95f"
     },
     {
       "order": 21,
@@ -365,8 +365,8 @@
         "editing-an-arc",
         "related"
       ],
-      "bytes": 10905,
-      "sha256": "8dd0a916ddd4b7e4ae57099258264c16b2eef41a2c60e7251433da43a40c22fc"
+      "bytes": 10908,
+      "sha256": "d37047ee7706d7209b0cd2648c30f96a6ca10a15c3d8e28a610a3909c88e6848"
     },
     {
       "order": 22,
@@ -382,8 +382,8 @@
         "use-a-moving-streamgraph-baseline",
         "shared-layout-policies"
       ],
-      "bytes": 6162,
-      "sha256": "85354cdd629a171fc782a80186284ec14ef35195bc0c5a848ae5e834ae0c09a2"
+      "bytes": 6168,
+      "sha256": "65f12ab0719ace4109ed04ba27c88094e1ea1601e6c0e5109312163ffdeb87f1"
     },
     {
       "order": 23,
@@ -399,8 +399,8 @@
         "choose-filtering-reusable-selection-or-highlighting",
         "run-and-continue"
       ],
-      "bytes": 7582,
-      "sha256": "1c5251730f3a65854da553101bcd4eb330b5118dd3865ff11bb1e31082569d96"
+      "bytes": 7591,
+      "sha256": "2fc2a6674e542ea26e1f1ea66316f24295a4254490c7b157f6949b301d2aec7c"
     },
     {
       "order": 24,
@@ -418,8 +418,8 @@
         "label-feature-fields-and-graticules",
         "compare-graticule-degrees-in-a-companion-chart"
       ],
-      "bytes": 13169,
-      "sha256": "e56b53c9b4188624e4d0982ca909b66dfb3b060559c0abcea8d80c83b09019f1"
+      "bytes": 13181,
+      "sha256": "c0f25107b866cf19e53edf0c944016248ec2569859b7658c599a43eaee8f481e"
     },
     {
       "order": 25,
@@ -434,8 +434,8 @@
         "compare-rectangle-layouts",
         "edit-data-and-remove-views"
       ],
-      "bytes": 9463,
-      "sha256": "2ebd31456bf07dccb13adce648ede3fc122c412d0ffffe4f3aa4918b3133deae"
+      "bytes": 9472,
+      "sha256": "9d3701425b1354d14101f3657950a1a8f1c218e155f5de72a560e5dc2d3b623f"
     },
     {
       "order": 26,
@@ -449,8 +449,8 @@
         "focus-and-return",
         "share-intervals-with-a-sunburst"
       ],
-      "bytes": 8312,
-      "sha256": "cf08a379c4652e7a43f0e85c4c8f3df88cc1df0cd52f00b7df4f17e40b89ade6"
+      "bytes": 8315,
+      "sha256": "0d0bd1f9c0d33e7f6ebec97e8176ac21414fb50594f3bbb0f22344be023a21e1"
     },
     {
       "order": 27,
@@ -475,8 +475,8 @@
         "bundle-existing-graph-edges",
         "compare-all-four-methods-with-source-measurements"
       ],
-      "bytes": 4944,
-      "sha256": "a9ec7239302d163de75c26a42e6865ecd849daa53f19f11497c698cac3ce98a5"
+      "bytes": 4959,
+      "sha256": "ce070214f53bd324cb8346b1f7ebaa63947462b3d31cd5ab3fbffe74cabf21fb"
     },
     {
       "order": 29,
@@ -488,8 +488,8 @@
         "example-with-real-data",
         "a-small-worked-example"
       ],
-      "bytes": 6750,
-      "sha256": "1e4f53616d4c9da67ad4b1a38ad11db98c319d2b152250c3a051473bce32b84b"
+      "bytes": 6753,
+      "sha256": "9d9485d38ff60bb57a819afb4a4c5a4eb7014bffeba4579be7553f41784449ea"
     },
     {
       "order": 30,
@@ -501,8 +501,8 @@
         "example-with-real-data",
         "a-small-worked-example"
       ],
-      "bytes": 5603,
-      "sha256": "a2fe6194e5a9e121b0b4af8a1a0d7a136d02cacd91cd623a5f856e0fd616c278"
+      "bytes": 5606,
+      "sha256": "dcb1604ab82c6e4e5de0d3c50ab8712aaacbbd8e38751d009e9318da3f0a4dc7"
     },
     {
       "order": 31,
@@ -514,8 +514,8 @@
         "example-with-real-data",
         "a-small-worked-example"
       ],
-      "bytes": 4747,
-      "sha256": "5831d0bb2cede7e7b0f2ec582427742aacb7dc5e56a48d593cd0b218f6eaaa6b"
+      "bytes": 4750,
+      "sha256": "e8ac4706de828f7c70423e76a8909f4caeb9160165fff15c4ed1a74a3a0d0ad0"
     },
     {
       "order": 32,
@@ -578,8 +578,8 @@
         "compare-ordered-stages",
         "key-action-trace"
       ],
-      "bytes": 2061,
-      "sha256": "abd6ce902ba8b63c65f8846991fa6dcca978abe0e3deee564a2b53931e5c35ff"
+      "bytes": 2064,
+      "sha256": "64c1584223dfad4c2c8d57427c17f0c2c3e87edf29d8b408d25f610a61f2f7f5"
     },
     {
       "order": 37,
@@ -593,8 +593,8 @@
         "complete-program",
         "add-a-pixel-alpha-shadow"
       ],
-      "bytes": 7198,
-      "sha256": "2a60da7b86000b63e6eec46d555c5e19f171d5bbab08bf238015376baa0b36a6"
+      "bytes": 7204,
+      "sha256": "c65cc27c8340473d65f8308c7be8088e91593c38f4c042c2d5d36c053b29153f"
     },
     {
       "order": 38,
@@ -607,8 +607,8 @@
         "draw-the-prepared-text",
         "change-labels-or-fonts"
       ],
-      "bytes": 3568,
-      "sha256": "fabf7efc9b01caffcca50d34b24dc15e3701e359ea7005da976d03965bf4f89a"
+      "bytes": 3577,
+      "sha256": "f165ba225abec9217e267fdde9d587387b6938e0622e9ba4328da075b3cbeef1"
     },
     {
       "order": 39,
@@ -655,8 +655,8 @@
         "decide-the-domains-and-membership",
         "revise-and-resize-together"
       ],
-      "bytes": 3656,
-      "sha256": "dfce9926feb123ad53ebb97ee0e4111ec2ed9ccad921ddbc4f77c145cc3bbda8"
+      "bytes": 3665,
+      "sha256": "e471baafbee9688ace74f789296bdd1076720eaa17a5552a223e032ccd04ce82"
     },
     {
       "order": 43,
@@ -670,8 +670,8 @@
         "declare-the-reference-meaning",
         "update-the-comparison"
       ],
-      "bytes": 3053,
-      "sha256": "ed03e67f799c49282d3ade9641dfc680ce2da9c0e657410746758129cf2347d2"
+      "bytes": 3059,
+      "sha256": "9504259092b2ebd6da8527996ecf0540084ae326a535e19cfc7584ff4b15ddf9"
     },
     {
       "order": 44,
@@ -685,8 +685,8 @@
         "keep-one-quantitative-y-scale",
         "revise-and-inspect"
       ],
-      "bytes": 3176,
-      "sha256": "0ef97bac723adf9b4227e7e1b0d6314409e961c47724fffa91f4ee94d820e1ec"
+      "bytes": 3179,
+      "sha256": "f003ed8096e7f7ac194f69e611c2c070e8ee2ccb32f4233c145cb3b9ba6697d1"
     },
     {
       "order": 45,
@@ -885,8 +885,8 @@
         "the-library-infers",
         "continue"
       ],
-      "bytes": 5888,
-      "sha256": "3037f8c318933ce4b04cc2b129a0bc7304cb74319e4de883ea3df1acd163e14f"
+      "bytes": 5894,
+      "sha256": "51c1a1269744cca6d3da89966389a677943dcc5a96d8bda2ee948fa008cbcbb9"
     },
     {
       "order": 58,
@@ -1062,8 +1062,8 @@
         "long-requests-and-execution-recovery",
         "related"
       ],
-      "bytes": 17337,
-      "sha256": "acf6707171426379fab5e03d4422d5e7216e0d6fdc91346cfe570f2c3e7d0c21"
+      "bytes": 17343,
+      "sha256": "d56d669d3053ee659b1737ea119be3532e12162a2b9c69d1820ae571371fc321"
     },
     {
       "order": 68,
@@ -1134,8 +1134,8 @@
         "advanced-authoring",
         "createtextplot"
       ],
-      "bytes": 34830,
-      "sha256": "60b3024732ccc9e80b5c62e67cdbfce9ca3b5570c84f747fc40506fbeb4b877c"
+      "bytes": 34833,
+      "sha256": "4b3c4b213568b790e4f70323f4a860b3d083b14f3bdf01d27424c01f11e85e44"
     },
     {
       "order": 72,
@@ -1280,8 +1280,8 @@
         "createwindowdata-id-source-partitionby-sortby-operations-temporalunit",
         "related"
       ],
-      "bytes": 5446,
-      "sha256": "8afac33d82ef017d4acc0026932c138b652d57bc3f374d58eea747e08bc6e026"
+      "bytes": 5449,
+      "sha256": "0c43c3d846b1d46c2d57f4e3019b85d7f942111d6a4585f99f2ce7dd521c7d9f"
     },
     {
       "order": 80,
@@ -1782,8 +1782,8 @@
         "shared-color-legends",
         "nested-responsive-panels"
       ],
-      "bytes": 13605,
-      "sha256": "723a72001209a526e2b741c3c47b28e6ea1727ead7561899d9c8f21ab28c0f94"
+      "bytes": 13611,
+      "sha256": "3ed95a952ae12e190a82f4a9aa901839481f490737bc5e45104263b9fd8921a8"
     },
     {
       "order": 104,
@@ -1835,8 +1835,8 @@
         "errors-and-limitations",
         "related"
       ],
-      "bytes": 8254,
-      "sha256": "6812ed45d7c4d814f4396a49b168c877e49304079f3122faf48a8004516f8506"
+      "bytes": 8257,
+      "sha256": "73722b22f06ad593eb15283acfa900af8bc0253df3560e2d8db01eac19894a48"
     },
     {
       "order": 107,
@@ -1917,8 +1917,8 @@
         "errors-and-limitations",
         "related"
       ],
-      "bytes": 5659,
-      "sha256": "4494c6144794c9ce9867530373d03837412577bcb084898e384f781858da8b8b"
+      "bytes": 5662,
+      "sha256": "147577304932da065e86087c6112ad7d18686bec31924fa3ad053efcd77d4468"
     },
     {
       "order": 112,
@@ -2687,8 +2687,8 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 289893,
-      "sha256": "3f24ce1a965c52ee0c49c80cb00ba2a7fc820b69f02586f0807e738d725e9998"
+      "bytes": 289837,
+      "sha256": "cebf035889ae58f9ecc4e5ca6605a4a9a43bb9e6962ceb37454733df508a4a46"
     },
     {
       "order": 148,
@@ -2771,8 +2771,8 @@
         "removereferenceline-removereferenceband-removestatisticalreference-removeannotation",
         "related"
       ],
-      "bytes": 157564,
-      "sha256": "c80250d1bc5aa26b6dae01b6a9c27ff8e1a82020d3e3c72478da03763007310b"
+      "bytes": 157508,
+      "sha256": "a238b843ad65cc2197b5f6a99d80b5f6783b2d13a9af2b2df7bbd25e41ad512c"
     },
     {
       "order": 149,
@@ -2886,8 +2886,8 @@
         "semantic-resources-and-regression-layers",
         "related"
       ],
-      "bytes": 93101,
-      "sha256": "6163b262269c47ba3fe68a1377940f4f1c15ccaf7d82306fe254864d148b51ac"
+      "bytes": 93087,
+      "sha256": "1e8bda60b4e0331f40c9d4a008e9b8e67f83bdaa2e00a24ca3e4197c9c5711af"
     },
     {
       "order": 151,
@@ -2987,8 +2987,8 @@
         "removeaxes-removeguides",
         "related"
       ],
-      "bytes": 146360,
-      "sha256": "e1f7f283e5fac56534f98c8bff782c6b632ad45dacf221ad7dfdcf656ce8d79d"
+      "bytes": 146332,
+      "sha256": "d0502bdb87dd1260ec7dd7fed547afac1aab7834cb004663f5d8a25784665fa6"
     },
     {
       "order": 152,
@@ -4112,8 +4112,8 @@
         "store-fully-materialized-circles-in-columns",
         "store-fully-materialized-paths-in-columns"
       ],
-      "bytes": 26504,
-      "sha256": "38ca750b2bd8760ea049f19dab89707943d68867a9c8b4a6f7f37d04d94f6e0f"
+      "bytes": 26516,
+      "sha256": "9d4b04b373c3aae79fc3ede33a271d68171b855ed703d58fa505c621145af934"
     },
     {
       "order": 158,
@@ -4198,8 +4198,8 @@
         "name-the-complete-facet-field",
         "independently-packed-panels"
       ],
-      "bytes": 36200,
-      "sha256": "3b7ee144f292fbf910bc6aad1b83a981ba881a4a661d58c5f4e11668990000e7"
+      "bytes": 36212,
+      "sha256": "291e83c164ab9bd92d224c2138c796d124e08dd6bbfa24fc379acc621f8329ff"
     },
     {
       "order": 163,
@@ -4246,8 +4246,8 @@
         "layoutlabelsoptions",
         "removelabellayoutoptions"
       ],
-      "bytes": 2413,
-      "sha256": "998ec990bd151c399c9cc27be41328bf4cbf161c42ba92103282a22502cd9781"
+      "bytes": 2416,
+      "sha256": "cf9b5763cc1758265c934a432b3cacbd6300ea2d60378a42d61effd14503eff0"
     },
     {
       "order": 166,
@@ -4440,8 +4440,8 @@
         "migration-from-v0026",
         "migration-from-v0013"
       ],
-      "bytes": 5618,
-      "sha256": "b0356365fecbb51c4b400b9b092ae91cf6c193ea5a57cf4281d6e41a22edfc18"
+      "bytes": 5687,
+      "sha256": "8953684c80dc50f367b370407043e4bf918b3f7137e4be0a3b7caf915939ed31"
     },
     {
       "order": 178,
@@ -4519,8 +4519,8 @@
         "run-inference-in-a-nodejs-worker",
         "outlines-and-shadows"
       ],
-      "bytes": 22349,
-      "sha256": "403928ef81af5058ed503a38831520c6c2e66d2a689c20e0b7a1e363ac66a2f3"
+      "bytes": 22352,
+      "sha256": "545d925043514acc7bcc215ec1dd1bb293e947ae6fe1d2fe96f9a4a31f14c8b7"
     },
     {
       "order": 182,

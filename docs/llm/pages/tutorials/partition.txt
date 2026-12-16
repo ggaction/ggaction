@@ -1,6 +1,6 @@
 # Partition Tutorial
 
-A partition assigns each node one normalized interval. Rectangular and radial views share its values, order and typed identity. The maintained program is [examples/partition-layouts/program.js](https://github.com/ggaction/ggaction/tree/main/examples/partition-layouts/program.js); it draws the small figures on this page.
+A partition assigns each node one normalized interval. Rectangular and radial views share its values, order and typed identity. The maintained program is [examples/partition-layouts/program.js](https://github.com/ggaction/ggaction/tree/v0.0.30/examples/partition-layouts/program.js); it draws the small figures on this page.
 
 ## Example with real data
 
