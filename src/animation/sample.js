@@ -22,7 +22,7 @@ import { transitionSampleState,interpolateNumber } from "../grammar/animation/va
 import { requireTransitionPlan, transitionResources, transitionEndpointPositions, transitionEndpointFrame, transitionGraphs, transitionCartesian, transitionPartitions, transitionPolars, transitionGeos, transitionGuides, transitionGeoTexts, transitionAxisLabels, transitionTimeline, transitionOwners } from "./planner.js";
 import { sampleTransitionTimeline } from "./timelineSample.js";
 import { registerAnimationFrame, registerAnimationFrameView, animationFrameProvenance, animationPlanProvenance } from "./frameProvenance.js";
-import { blendAnimationNodes,fadeAnimationNode,interpolateNodeFrame,needsPanelUnderlay } from "./concrete.js";
+import { blendAnimationNodes,fadeAnimationNode,interpolateNodeFrame,needsPanelUnderlay,sameConcreteValue } from "./concrete.js";
 
 // With deeply owned endpoints, every value in the sampled node is owned, a
 // primitive, or a numeric vector built here, so it is frozen without copying.
@@ -36,6 +36,31 @@ import { captureFrameMeaning } from "./frameEndpoint.js";
 import { canvasSceneProgram } from "../renderers/canvasScene.js";
 
 import { graphTrackSamples, sampleGraphTrack, graphFrameCollector } from "./graphTracks.js";
+
+// Titles without a data identity still enter and exit in the plan. Painting
+// two half-transparent copies dims identical text. Reuse the target ink
+// without fabricating a mark identity or retaining the old sample.
+const stationaryText = new WeakMap();
+function repeatedText(plan, guides) {
+  if (stationaryText.has(plan)) return stationaryText.get(plan);
+  const first = new Map(), enter = new Set(), exit = new Set();
+  const free = (endpoint, states, index) => endpoint.identities[index] === undefined &&
+    states[index] === null && endpoint.scene.nodes[index].type === "text";
+  for (const i of plan.exits) {
+    if (free(plan.from, guides.from, i)) first.set(plan.from.scene.nodes[i].key, i);
+  }
+  if (first.size) for (const j of plan.enters) {
+    if (!free(plan.to, guides.to, j)) continue;
+    const node = plan.to.scene.nodes[j], i = first.get(node.key);
+    if (i !== undefined && sameConcreteValue(plan.from.scene.nodes[i], node)) {
+      enter.add(j);
+      exit.add(i);
+    }
+  }
+  const result = { enter, exit };
+  stationaryText.set(plan, result);
+  return result;
+}
 
 export function sampleTransition(input,timeMs) {
   return sampleTransitionWithBudget(input,timeMs);
@@ -87,6 +112,7 @@ export function sampleTransitionWithBudget(input,timeMs,accountWork) {
   }
   const width=interpolateNumber(plan.from.scene.width,plan.to.scene.width,progress),height=interpolateNumber(plan.from.scene.height,plan.to.scene.height,progress);
   const bins = histogramTransition(plan, cartesianState);
+  const fixedText = repeatedText(plan, guideState);
   const updates=new Map([...plan.tracks,...plan.frameTracks].map(track=>[track.targetIndex,track]));
   const positions=[],cartesian=[],polars=[],guides=[];
   let geographicWork=0;const accountGeographicWork=amount=>{validateWorkLimit(geographicWork+=amount,"Animation native sample work");accountWork?.(amount);};
@@ -116,7 +142,7 @@ export function sampleTransitionWithBudget(input,timeMs,accountWork) {
     const track=updates.get(targetIndex);
     if(track===undefined){
       const bin = bins.to.has(targetIndex) && sampleBin(bins.to.get(targetIndex), progress, to.key);
-      appendGraph("to",targetIndex);appendPartition("to",targetIndex);decisions.push({kind:"enter",targetIndex,...(ownerKey===undefined?{}:{ownerKey}),...(guideState.ambiguousTo.has(targetIndex)?{reason:"guide-ambiguity"}:{})});positions.push(meaning(toPositions[targetIndex]));cartesian.push(bin?.state ?? meaning(cartesianState.to[targetIndex]));polars.push(meaning(polarState.to[targetIndex]));return bin?.node ?? fadeAnimationNode(to,progress);}
+      appendGraph("to",targetIndex);appendPartition("to",targetIndex);decisions.push({kind:"enter",targetIndex,...(ownerKey===undefined?{}:{ownerKey}),...(guideState.ambiguousTo.has(targetIndex)?{reason:"guide-ambiguity"}:{})});positions.push(meaning(toPositions[targetIndex]));cartesian.push(bin?.state ?? meaning(cartesianState.to[targetIndex]));polars.push(meaning(polarState.to[targetIndex]));return fixedText.enter.has(targetIndex) ? to : bin?.node ?? fadeAnimationNode(to,progress);}
     const from=plan.from.scene.nodes[track.sourceIndex],metadata={sourceIndex:track.sourceIndex,targetIndex,
       ...(track.guideKey!==undefined?{guideKey:track.guideKey}:track.key===undefined?{owner:track.owner}:{itemKey:track.key}),role:track.role,...(ownerKey===undefined?{}:{ownerKey})};
     if(track.kind==="exact"){appendGraph("to",targetIndex);appendPartition("to",targetIndex);decisions.push({...metadata,kind:"exact"});positions.push(meaning(toPositions[targetIndex]));cartesian.push(meaning(cartesianState.to[targetIndex]));polars.push(meaning(polarState.to[targetIndex]));return to;}
@@ -192,7 +218,7 @@ export function sampleTransitionWithBudget(input,timeMs,accountWork) {
   const gridExits = new Map(), pending = [];
   let gridSlots, retained, cursor = 0, after = 0;
   for (const index of plan.exits) {
-    if (bins.skipFrom.has(index) || geoState.skipFrom.has(index) || geoTextState.skipFrom.has(index) || axisFrame.skipFrom.has(index)) continue;
+    if (fixedText.exit.has(index) || bins.skipFrom.has(index) || geoState.skipFrom.has(index) || geoTextState.skipFrom.has(index) || axisFrame.skipFrom.has(index)) continue;
     if (guideState.from[index]?.identity.component !== "grid") { pending.push(index); continue; }
     if (!gridSlots) {
       gridSlots = new Map();

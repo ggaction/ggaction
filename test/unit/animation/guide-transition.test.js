@@ -208,3 +208,20 @@ test("reordered panels keep repeated axes and backgrounds at their original scre
   const expanded = sampleTransition(plan(a,b.editCompositionLayout({gap:70})),50);
   assert.ok(guides(expanded).some(({decision})=>decision.kind!=="exact"));
 });
+
+test("fixed headings and text marks render once at full opacity through interruption", () => {
+  const a = base().createTextMark({id:"names",data:"d"}).encodeX({field:"x",scale:{id:"x"}})
+    .encodeY({field:"y",scale:{id:"y"}}).encodeText({field:"id"}).createTitle({text:"Steady"});
+  const b = a.editPointMark({target:"points",fill:"orange"});
+  let current = a;
+  for (const to of [b,a,b]) {
+    const prepared=plan(current,to);
+    current=sampleTransition(prepared,50);
+    const texts=current.scene.nodes.filter(n=>n.type==="text");
+    assert.equal(texts.length,3);
+    assert.ok(texts.every(n=>(n.properties.opacity??1)===1));
+    assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(prepared)).plan,50),current);
+  }
+  const changed=sampleTransition(plan(a,b.editTitle({text:"Different"})),50);
+  assert.ok(changed.scene.nodes.some(n=>n.properties.text==="Different"&&n.properties.opacity===.5));
+});

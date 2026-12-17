@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart, hconcat } from "../../../src/index.js";
 import { planTransition } from "../../../src/animation/planner.js";
+import { serializeAnimation, deserializeAnimation } from "../../../src/animation.js";
+import { animationSceneRows } from "../../../src/core/sceneRows.js";
 import { sampleTransition } from "../../../src/animation/sample.js";
 import { canvasSceneProgram } from "../../../src/renderers/canvasScene.js";
 import { prepareConcreteHitShape } from "../../../src/interaction/hitConcrete.js";
@@ -214,4 +216,29 @@ test("a finite pair whose intermediate scale collapses uses the typed fallback",
   const frame = sampleTransition(plan, 50);
   assert.equal(frame.decisions.find(d => d.itemKey).reason, "collapsed-domain");
   assert.equal(frame.scene.nodes[plan.tracks[0].targetIndex].type, "weighted-blend");
+});
+
+test("switching units on the same observations moves both linear axes together", () => {
+  const values = [{id:"A",mass:2400,mpg:14,seconds:18},{id:"B",mass:1700,mpg:20,seconds:20}];
+  const field = (field, domain) => ({field,scale:{domain,nice:false,zero:false}});
+  const a = chart().createCanvas({width:460,height:300,margin:30}).createData({id:"cars",keyField:"id",values})
+    .createPointMark({id:"carsPlot"}).encodeX(field("mass",[1000,5000])).encodeY(field("mpg",[10,40]));
+  const b = a.encodeX(field("mpg",[10,40])).encodeY(field("seconds",[8,22]));
+  for (const [from,to] of [[a,b],[b,a]]) {
+    for (const options of [{}, {formatVersion:6}]) {
+      const plan = prepare(from,to,options);
+      for (const time of [25,50,75]) {
+        const current = sampleTransition(plan,time);
+        const reverse = prepare(current,from,options);
+        assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(reverse)).plan,50),sampleTransition(reverse,50));
+        for (const [index,{node,decision}] of [...animationSceneRows(current.scene)].entries()) {
+          const {sourceIndex,targetIndex} = decision ?? current.decisions[index];
+          if (node.type !== "circle") continue;
+          const first=plan.from.scene.nodes[sourceIndex],last=plan.to.scene.nodes[targetIndex];
+          for (const key of ["x","y"]) close(node.properties[key],
+            first.properties[key]*(1-time/100)+last.properties[key]*time/100);
+        }
+      }
+    }
+  }
 });

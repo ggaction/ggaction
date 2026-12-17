@@ -96,6 +96,21 @@ function compatibility(from, to) {
   return undefined;
 }
 
+// A change of measurement on the same row has no common raw unit. Use
+// fractions of the two resolved domains, so both axes advance together.
+// Project forward from data, retaining the actual ranges for layout changes.
+export function prepareReencodedPosition(from, to, context) {
+  if (from.scale.type !== "linear" || to.scale.type !== "linear" ||
+      compatibility(from, to) !== undefined || sameScale(from.scale, to.scale)) {
+    return preparePositionInterpolation(from, to, context);
+  }
+  const relative = ({ value, scale }) => ({
+    value: mapContinuousScaleValue(value, { ...scale, range: [0, 1] }),
+    scale: { ...scale, domain: [0, 1] }
+  });
+  return preparePositionInterpolation(relative(from), relative(to), context);
+}
+
 // A planner supplies resolved semantic values and scale decisions. Never infer
 // a semantic track by inverting already drawn pixel positions.
 export function preparePositionInterpolation(fromInput, toInput, context) {
