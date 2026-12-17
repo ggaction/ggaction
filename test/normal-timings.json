@@ -3,10 +3,11 @@
   "sources": [
     "https://github.com/ggaction/ggaction/actions/runs/49944946400",
     "https://github.com/ggaction/ggaction/actions/runs/49937920165",
-    "https://github.com/ggaction/ggaction/actions/runs/49928618080"
+    "https://github.com/ggaction/ggaction/actions/runs/49928618080",
+    "https://github.com/ggaction/ggaction/actions/runs/50101401220/attempts/1"
   ],
   "environment": "Ubuntu, Node 22, coverage shards",
-  "measurement": "Median per-file sum of matched TAP cases over 3.5 s, rounded to seconds. Only estimates of at least 40 s are listed. Other files use a small uniform scheduling weight. Excludes three redundant card builds and two grid checks that no longer traverse the full option inventory. Raincloud weights are apportioned across four files using local per-request timings.",
+  "measurement": "Median per-file sum of matched TAP cases over 3.5 s, rounded to seconds. Only estimates of at least 40 s are listed. Other files use a small uniform scheduling weight. Excludes three redundant card builds and two grid checks that no longer traverse the full option inventory. The four raincloud files use their individual passing test durations in the fourth run.",
   "defaultMs": 1500,
   "durationMs": {
     "charts/cross-feature-integration/variants/facet-resolution/public.test.js": 585000,
@@ -22,10 +23,10 @@
     "contracts/nested-scale-role-contract.test.js": 334000,
     "contracts/pdf-public-chart-rendering.test.js": 95000,
     "contracts/refusal-contract-distributions.test.js": 611000,
-    "contracts/refusal-contract-raincloud-1.test.js": 590000,
-    "contracts/refusal-contract-raincloud-2.test.js": 56000,
-    "contracts/refusal-contract-raincloud-3.test.js": 235000,
-    "contracts/refusal-contract-raincloud-4.test.js": 190000,
+    "contracts/refusal-contract-raincloud-1.test.js": 871000,
+    "contracts/refusal-contract-raincloud-2.test.js": 51000,
+    "contracts/refusal-contract-raincloud-3.test.js": 360000,
+    "contracts/refusal-contract-raincloud-4.test.js": 151000,
     "contracts/refusal-contract-sweep.test.js": 504000,
     "contracts/refusal-contract.test.js": 220000,
     "contracts/renderer-consumer-matrix.test.js": 64000,

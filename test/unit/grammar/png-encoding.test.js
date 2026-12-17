@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {createCanvas,loadImage} from "@napi-rs/canvas";
+import { execFileWithInput } from "../../../scripts/consumers/input.js";
 import {encodeRGBA8PNG,PNG_ENCODING_LIMITS} from "../../../src/core/pngEncoding.js";
 import {decodeRGBA8PNG} from "../../oracles/png-bytes.js";
 
@@ -24,13 +24,27 @@ test("preserves RGBA bytes across stored-block boundaries, subarrays and transpa
     png[0]=0;assert.equal(second[0],137,"outputs are independently owned");
   }
 });
-test("native PNG decoding agrees with opaque bytes and retains exact stored alpha",async()=>{
-  const source=new Uint8Array([255,0,0,255,0,255,0,255,0,0,255,255,255,255,255,128,255,0,0,0,0,0,0,0]);
-  const bytes=encodeRGBA8PNG({width:3,height:2,rgba:source}),image=await loadImage(Buffer.from(bytes));
-  assert.deepEqual([image.width,image.height],[3,2]);
-  const context=createCanvas(3,2).getContext("2d");context.drawImage(image,0,0);
-  assert.deepEqual([...context.getImageData(0,0,3,1).data],[...source.slice(0,12)]);
-  assert.deepEqual([...context.getImageData(0,1,1,1).data],[255,255,255,128]);
+test("native PNG decoding agrees with opaque bytes and retains exact stored alpha", () => {
+  const source = new Uint8Array([255,0,0,255,0,255,0,255,0,0,255,255,255,255,255,128,255,0,0,0,0,0,0,0]);
+  const bytes = encodeRGBA8PNG({ width: 3, height: 2, rgba: source });
+  // Bound native decoder startup and shutdown as well as the decode. The
+  // parent must observe a clean exit before it accepts the decoded pixels.
+  const output = execFileWithInput(process.execPath, ["--input-type=module", "-e", `
+    import { readFileSync } from "node:fs";
+    import { createCanvas, loadImage } from "@napi-rs/canvas";
+    const image = await loadImage(readFileSync(0));
+    const context = createCanvas(3, 2).getContext("2d");
+    context.drawImage(image, 0, 0);
+    process.stdout.write(JSON.stringify({
+      size: [image.width, image.height],
+      opaque: [...context.getImageData(0, 0, 3, 1).data],
+      translucent: [...context.getImageData(0, 1, 1, 1).data]
+    }));
+  `], { input: bytes, encoding: "utf8", timeout: 30000, killSignal: "SIGKILL", cwd: new URL("../../../", import.meta.url) });
+  const { size, opaque, translucent } = JSON.parse(output);
+  assert.deepEqual(size, [3, 2]);
+  assert.deepEqual(opaque, [...source.slice(0, 12)]);
+  assert.deepEqual(translucent, [255, 255, 255, 128]);
   assert.deepEqual([...decodeRGBA8PNG(bytes).rgba], [...source],"transparent RGB remains encoded even when a Canvas discards it");
 });
 test("bounds dimensions, byte work and output allocation before encoding",()=>{
