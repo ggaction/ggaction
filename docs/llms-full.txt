@@ -17661,6 +17661,10 @@ console.log(renderToSVG(sampleTransition(plan, 500)));
 Native Geo shape, point, line, and graticule items use their original geometry and
 resolved camera parameters. Sampling applies quaternion rotation, logarithmic positive
 scale, and translation through the same projection stream as native Geo marks.
+For Equirectangular, Equal Earth, Natural Earth and Mercator, a change to
+`centerDeg` also pans the camera. Longitude and latitude interpolate in degrees
+when the normalized longitudes differ by less than 180° and neither Mercator
+center is at a pole. Other center changes use a crossfade.
 Horizon clips and seams may change the number of current parts. A source feature can
 be visible midway even when both endpoint scenes hide it. Every frame reprojects every
 source vertex; see [Geographic camera cost](./performance/#geographic-camera-cost)

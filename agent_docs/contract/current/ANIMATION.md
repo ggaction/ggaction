@@ -569,6 +569,8 @@ kernel을 사용한다. 원 geographic/planar geometry, polygon winding, mode, e
 해결된 camera parameters를 한 번 준비한다. Quaternion 최단 회전, positive scale의 log 보간,
 translation 및 CSS point radius를 기존 camera/value owner로 계산한 후 native projection stream을
 다시 실행한다. Pixel 역산이나 endpoint path command의 단순 보간을 하지 않는다.
+Equirectangular, Equal Earth, Natural Earth, Mercator의 중심은 정규화 경도 차가 180도 미만이고
+Mercator의 극점을 포함하지 않을 때 경위도를 선형 보간한다. 그 밖의 중심 변경은 교차 전환한다.
 
 중간 clip/horizon/seam 때문에 endpoint에 없던 feature 또는 part가 나타날 수 있다. 이 경우
 `{kind:'geographic',kernel:'native-geo',ownerKey,itemKey,role}` decision을 사용하며 가짜
