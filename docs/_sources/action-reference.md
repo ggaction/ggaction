@@ -2022,16 +2022,17 @@ is needed. Both reference facades are available in the full entry point.
 createMarkLabels({ clip?, id?, source?, field?, value?, content?, normalizeBy?, format?, inheritColor?, lineHeight?, blockAlign?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout?, placement?, select?, selection? } = {})
 ```
 
-Label source mark items. The default content is the source's semantic value;
-Point/Line/Rule/Rect require a field or constant. A Line creates one label per
-series at its final path coordinate. The default ID is `<source>-labels`.
+Label source mark items. Omit `field`, `value` and `content` to infer the label
+from the plot. A point with two quantitative positions shows its y value. A line
+shows its series name or final value at the end of each path. The default ID is
+`<source>-labels`.
 Omit `select` and `selection` to label every final item. Pass `select: MarkSelector`
 for an inline predicate or `selection: id` for a live stored selection on the same
 source. Empty matches are valid, and selected labels keep source item order.
 Semantic content is computed before membership filtering, so a selected share label
 keeps its percentage of the complete source.
 `placement` applies the semantic boundary policy described below during creation.
-[Text marks](../api/marks/text.md)
+[Label options and defaults](../api/marks/labels.md#createmarklabelsoptions)
 
 ### `editMarkLabelSelection`
 

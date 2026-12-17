@@ -21,6 +21,16 @@ function samePlot(actual, expected) {
   assert.equal(renderToSVG(actual), renderToSVG(expected));
 }
 
+test("a compound edit hands the revised measure to a different mark on the opposite axis", () => {
+  const turned = assertParentUntouched(bars(), p => p.editPlot({ aggregate: "mean", orientation: "horizontal" }));
+  const line = assertParentUntouched(turned, p => p.switchMark({ to: "line", orientation: "vertical" }));
+  assert.equal(encoding(turned).x.aggregate, "mean");
+  assert.equal(encoding(line).x.field, "c");
+  assert.equal(encoding(line).y.field, "v");
+  assert.equal(encoding(line).y.aggregate, "mean");
+  assert.deepEqual(line.trace.children.slice(-2).map(node => node.op), ["editPlot", "switchMark"]);
+});
+
 test("turning then changing the statistic follows the measure, its field and its guide", () => {
   const parent = bars().editYAxis({ title: "Revenue" });
   const turned = assertParentUntouched(parent, p => p.changeOrientation({ to: "horizontal" }));

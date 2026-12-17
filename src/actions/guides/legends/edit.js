@@ -1009,7 +1009,7 @@ function editAllLegendBlocks(program, args) {
 const CREATION_PLACEMENT = Object.freeze(["position", "direction", "layout", "align", "columns", "titlePosition", "blockLayout", "at"]);
 function missingLegendTarget(program, args) {
   const targets = legendTargets(program);
-  const changes = Object.keys(args).some(key => !["target", "channel"].includes(key));
+  const changes = hasLegendChanges(args);
   if (!changes) return false;
   return args.target === undefined ? targets.length === 0
     : typeof args.target === "string" && !targets.includes(args.target) && findLayer(program, args.target) !== undefined;
@@ -1031,7 +1031,7 @@ function createMissingLegend(program, args) {
       { resource: "legend", ...(first === undefined ? {} : { use: first }) });
   }
   const rest = Object.fromEntries(Object.entries(args).filter(([key]) => !Object.hasOwn(placement, key)));
-  return Object.keys(rest).some(key => !["target", "channel"].includes(key)) ? created.editLegend(rest) : created;
+  return hasLegendChanges(rest) ? created.editLegend(rest) : created;
 }
 
 // "auto" gives a legend offset back to the layout. The legend's own editor
@@ -1040,14 +1040,13 @@ function createMissingLegend(program, args) {
 function resetLegendOffsets(program, args) {
   const { offset, alongOffset, ...rest } = args;
   const target = resolveLegendTarget(program, args.target, "editLegend");
-  const kinds = (args.channel === undefined || args.channel === "all" ? legendBlockDescriptors(program, target)
-    : [resolveLegendBlock(program, args, "editLegend")]).map(block => block.kind);
+  const kinds = legendEditBlocks(program, args, target).map(block => block.kind);
   const grouped = program.guideConfigs.legendGroups?.[target] !== undefined;
   const stated = { ...rest,
     ...(offset === OFFSET_RESET ? (kinds.length === 0 ? {} : { offset: legendOffsetDefault(kinds[0], program.guideConfigs.legend[kinds[0]]) })
       : offset === undefined ? {} : { offset }),
     ...(alongOffset === OFFSET_RESET ? (grouped ? { alongOffset: 0 } : {}) : alongOffset === undefined ? {} : { alongOffset }) };
-  let next = Object.keys(stated).some(key => !["target", "channel"].includes(key)) ? program.editLegend(stated) : program;
+  let next = hasLegendChanges(stated) ? program.editLegend(stated) : program;
   if (offset !== OFFSET_RESET) return next;
   for (const kind of kinds) {
     const config = next.guideConfigs.legend?.[kind];
@@ -1060,6 +1059,59 @@ function resetLegendOffsets(program, args) {
   return next.rematerializeLegend();
 }
 
+// A selector alone does not request a companion edit.
+function hasLegendChanges(args) {
+  return Object.keys(args).some(key => key !== "target" && key !== "channel");
+}
+
+function legendEditBlocks(program, args, target = resolveLegendTarget(program, args.target, "editLegend")) {
+  return args.channel === undefined || args.channel === "all"
+    ? legendBlockDescriptors(program, target)
+    : [resolveLegendBlock(program, args, "editLegend")];
+}
+
+function editLegendVisibility(program, { args, visibility }) {
+  // Visibility follows the blocks selected before any companion edit.
+  const blocks = legendEditBlocks(program, args);
+  if (!blocks.length) throw new Error("Visibility requires an existing legend.");
+  let next = hasLegendChanges(args) ? editLegend.call(program, args) : program;
+  for (const block of blocks) next = patchGuideVisibility(next, "legend", block.kind, visibility);
+  return next;
+}
+
+function editLegendItemsOffset(program, args) {
+  const { itemsOffset, ...rest } = args;
+  // Validate before executing any companion edit, then move the resulting items.
+  patchLegendItemsOffset({}, itemsOffset);
+  let next = hasLegendChanges(rest) ? editLegend.call(program, rest) : program;
+  const blocks = legendEditBlocks(next, args);
+  if (!blocks.length) throw new Error("Legend itemsOffset requires an existing legend block.");
+  for (const { kind } of blocks) {
+    next = next._withLegendConfig(kind, patchLegendItemsOffset(next.guideConfigs.legend[kind], itemsOffset));
+  }
+  return next.rematerializeLegend();
+}
+
+function editLegendClipHeight(program, args) {
+  const { clipHeight, ...rest } = args;
+  let view = program;
+  // Drop the old window before changing a representation that cannot use it.
+  if (clipHeight === "auto") {
+    for (const { kind, config } of legendEditBlocks(view, args)) {
+      view = view._withLegendConfig(kind, patchLegendClipHeight(config, "auto"));
+    }
+  }
+  let next = hasLegendChanges(rest) ? editLegendImplementation.call(view, rest) : view;
+  const blocks = legendEditBlocks(next, args);
+  if (!blocks.length) throw new Error("Legend clipHeight requires an existing legend block.");
+  for (const { kind } of blocks) {
+    const config = patchLegendClipHeight(next.guideConfigs.legend[kind], clipHeight);
+    validateLegendClip(kind, config);
+    next = next._withLegendConfig(kind, config);
+  }
+  return next.rematerializeLegend();
+}
+
 export const editLegend = /* @__PURE__ */ action(
   { op: "editLegend", description: "Edit one or all legend blocks, creating the legend when its mark has none.", scope: "any" },
   withGuideLayoutValidation(function (args = {}) {
@@ -1068,53 +1120,12 @@ export const editLegend = /* @__PURE__ */ action(
     if (args.offset === OFFSET_RESET || args.alongOffset === OFFSET_RESET) return resetLegendOffsets(this, args);
     if (args.channel === "all") return editAllLegendBlocks(this, args);
     const split = splitGuideVisibility(args, ["labels", "titleStyle"]);
-    if (Object.keys(split.visibility).length) {
-      const target = resolveLegendTarget(this, args.target, "editLegend");
-      const blocks = args.channel === undefined ? legendBlockDescriptors(this, target)
-        : [resolveLegendBlock(this, args, "editLegend")];
-      if (!blocks.length) throw new Error("Visibility requires an existing legend.");
-      const changed = Object.keys(split.args).some(key => !["target", "channel"].includes(key));
-      let next = changed ? editLegend.call(this, split.args) : this;
-      for (const block of blocks) next = patchGuideVisibility(next, "legend", block.kind, split.visibility);
-      return next;
-    }
+    if (Object.keys(split.visibility).length) return editLegendVisibility(this, split);
     validateOptionObject(args, OPTIONS, "editLegend");
-    if (Object.hasOwn(args, "itemsOffset")) {
-      const { itemsOffset, ...rest } = args;
-      // Validate before executing any companion edit; all failures are atomic.
-      patchLegendItemsOffset({}, itemsOffset);
-      const changed = Object.keys(rest).some(key => !["target", "channel"].includes(key));
-      let next = changed ? editLegend.call(this, rest) : this;
-      const target = resolveLegendTarget(next, args.target, "editLegend");
-      const blocks = args.channel === undefined ? legendBlockDescriptors(next, target)
-        : [resolveLegendBlock(next, args, "editLegend")];
-      if (!blocks.length) throw new Error("Legend itemsOffset requires an existing legend block.");
-      for (const block of blocks) next = next._withLegendConfig(block.kind,
-        patchLegendItemsOffset(next.guideConfigs.legend[block.kind], itemsOffset));
-      return next.rematerializeLegend();
-    }
-    if (!Object.hasOwn(args, "clipHeight")) return recordLegendOffsetIntent(this, editLegendImplementation.call(this, args), args);
-    const {clipHeight, ...rest} = args;
-    const changed = Object.keys(rest).some(key => !["target", "channel"].includes(key));
-    let view = this;
-    if (clipHeight === "auto") {
-      const target = resolveLegendTarget(view, args.target, "editLegend");
-      const blocks = args.channel === undefined ? legendBlockDescriptors(view, target)
-        : [resolveLegendBlock(view, args, "editLegend")];
-      for (const block of blocks) view = view._withLegendConfig(block.kind,
-        patchLegendClipHeight(block.config, "auto"));
-    }
-    let next = changed ? editLegendImplementation.call(view, rest) : view;
-    const target = resolveLegendTarget(next, args.target, "editLegend");
-    const descriptors = args.channel === undefined
-      ? legendBlockDescriptors(next, target)
-      : [resolveLegendBlock(next, args, "editLegend")];
-    if (!descriptors.length) throw new Error("Legend clipHeight requires an existing legend block.");
-    for (const descriptor of descriptors) {
-      const config = patchLegendClipHeight(next.guideConfigs.legend[descriptor.kind], clipHeight);
-      validateLegendClip(descriptor.kind, config);
-      next = next._withLegendConfig(descriptor.kind, config);
-    }
-    return recordLegendOffsetIntent(this, next.rematerializeLegend(), args);
+    if (Object.hasOwn(args, "itemsOffset")) return editLegendItemsOffset(this, args);
+    const next = Object.hasOwn(args, "clipHeight")
+      ? editLegendClipHeight(this, args)
+      : editLegendImplementation.call(this, args);
+    return recordLegendOffsetIntent(this, next, args);
   })
 );

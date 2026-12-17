@@ -1412,8 +1412,8 @@
         "numeric-pixel-offsets",
         "related"
       ],
-      "bytes": 18445,
-      "sha256": "46e15877bf7662e685d0806ecbe4edda3ae5c6dfa67ddc25a56a94a8350619ce"
+      "bytes": 19526,
+      "sha256": "8267bea7b620cd3edab75992cd89b0a88b53edbb381bbf12ffff69dd05f9d4b5"
     },
     {
       "order": 87,
@@ -2773,8 +2773,8 @@
         "removereferenceline-removereferenceband-removestatisticalreference-removeannotation",
         "related"
       ],
-      "bytes": 157508,
-      "sha256": "a238b843ad65cc2197b5f6a99d80b5f6783b2d13a9af2b2df7bbd25e41ad512c"
+      "bytes": 157580,
+      "sha256": "21954d1ecec7f796bba5de16cf87161da808a12ddc55a3e9fb59ba8499dc7345"
     },
     {
       "order": 149,
@@ -4237,8 +4237,8 @@
         "removemarklabelsoptions",
         "geographic-sources"
       ],
-      "bytes": 11204,
-      "sha256": "738697df9b8d586b1e496d29f24dcacc1fdc61bff8d6b6d301e906b0de9dee99"
+      "bytes": 12123,
+      "sha256": "bc712df806e43b19dfff22f8880b9badb628d1720391f4913cb2ff3a3bd05402"
     },
     {
       "order": 165,

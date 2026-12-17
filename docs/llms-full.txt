@@ -13059,7 +13059,21 @@ items without requiring a dataset; see [attached labels](./api/marks/labels/#geo
 
 ## `createAnnotation(options)`
 
-Create constant text at a final mark, data coordinate, plot fraction, or local Canvas position:
+Use `createAnnotation` for a fixed message. To show a different value on each
+mark, use [attached mark labels](./api/marks/labels/#createmarklabelsoptions).
+
+Supply `text` and choose one anchor.
+
+| Attach the note to | Options | What moves the note |
+| --- | --- | --- |
+| A mark or a subset of its items | Omit `x`, `y` and `space`. Use `source` to name the mark and `select` or `selection` to limit the items. | The note follows each matching item. |
+| A data value | Supply both `x` and `y` in data units. Use `source` to choose the Cartesian layer. | The scales determine the position. |
+| The plot center | Use `anchor: "plot-center"` alone for position and alignment. | The note stays centered as the plot changes size. |
+| A fraction of the plot | Use `space: "plot"` and `x`, `y` from 0 to 1. | The note keeps its relative position, measured from the bottom left. |
+| A pixel position | Use `space: "screen"` and `x`, `y` in logical pixels. | The note stays at the same distance from the local Canvas top left. |
+
+Use `dx` and `dy` to shift the text from its anchor. Set `fill`, `fontSize`,
+or `fontWeight` to style the message. Give each additional note its own `id`.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `points` from that setup.
 
@@ -34974,16 +34988,17 @@ The following call patterns are abbreviated examples; the declaration above owns
 createMarkLabels({ clip?, id?, source?, field?, value?, content?, normalizeBy?, format?, inheritColor?, lineHeight?, blockAlign?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout?, placement?, select?, selection? } = {})
 ```
 
-Label source mark items. The default content is the source's semantic value;
-Point/Line/Rule/Rect require a field or constant. A Line creates one label per
-series at its final path coordinate. The default ID is `<source>-labels`.
+Label source mark items. Omit `field`, `value` and `content` to infer the label
+from the plot. A point with two quantitative positions shows its y value. A line
+shows its series name or final value at the end of each path. The default ID is
+`<source>-labels`.
 Omit `select` and `selection` to label every final item. Pass `select: MarkSelector`
 for an inline predicate or `selection: id` for a live stored selection on the same
 source. Empty matches are valid, and selected labels keep source item order.
 Semantic content is computed before membership filtering, so a selected share label
 keeps its percentage of the complete source.
 `placement` applies the semantic boundary policy described below during creation.
-[Text marks](./api/marks/text/)
+[Label options and defaults](./api/marks/labels/#createmarklabelsoptions)
 
 ## `editMarkLabelSelection`
 
@@ -65578,7 +65593,18 @@ Write a label beside each bar, point, line end, or sector, from a field or a fix
 
 ## `createMarkLabels(options?)`
 
-Create final-item labels in one call, then use the lower text actions to refine them:
+Start with `createMarkLabels()` to show the values represented by the marks.
+To position a fixed note independently, use [an annotation](./api/marks/text/#createannotationoptions).
+
+| What to change | Options |
+| --- | --- |
+| Which marks get labels | Name the mark with `source`. Use `select` for a condition or `selection` for a saved selection. Omit both to label every item. |
+| What each label says | Choose one of `field`, `value` or `content`. Use `format` for numbers and `normalizeBy` for the denominator of a share. |
+| Where the label sits | Use `placement` to follow a mark boundary, `dx` and `dy` for pixel offsets, or `layout: {}` to avoid collisions. |
+| How the label looks | Set `fill` or inherit the source color with `inheritColor`. Set `fontSize`, `fontWeight` and `rotation` for readability. |
+| How multiple lines align | Set `lineHeight` for spacing and `blockAlign` to anchor the first line or center the block. |
+
+For example, show each sector's share, then make the labels bold.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "piePlot-labels"`.
 

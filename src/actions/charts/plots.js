@@ -928,26 +928,8 @@ function assertStatedFields(program, changes, source, operation, fields) {
   }
 }
 
-/**
- * The one plot revision: the plot is made again with the stated options merged
- * into the ones it was made with, and everything authored on it since comes
- * through. `editPlot` is this revision; a kind's own editor validates its
- * request in its own words and then makes the same revision under its name.
- */
-export function revisePlot(program, owner, said, operation, { whole = false } = {}) {
-  const current = currentPlot(program, owner, operation);
-  const changes = inKindWords(current.action, withoutNullSeries(said));
-  // A kind with shared roles reads these options as fields of its rows (a
-  // wide radar's category names a column it makes, and is its own reading).
-  assertStatedFields(program, changes, current.source, operation, current.kind !== undefined);
-  const kind = current.kind;
-  const revision = measureRevision(changes);
-  const statisticWord = kind === undefined ? undefined : statisticPath(kind, revision, owner, operation);
-  const asked = statedStatistic(revision, statisticWord);
-  if (asked.stated && !sameWritten(asked.value, current.roles.value?.aggregate) &&
-    (asked.value === null || PLOT_KINDS[kind].statistics === undefined)) {
-    assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
-  }
+function mergePlotRevision(program, owner, current, revision, operation, whole) {
+  const { kind } = current;
   // The shared role words, read the way the plot's create action reads them.
   const restated = restateRoleWords(program, current.action, revision,
     { ...current.options, data: current.options.data ?? current.source }, owner.id, operation);
@@ -976,13 +958,27 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
   const merged = turns
     ? merge(orientedOptions(kind, current.roles, merge(current.options, worded), orientation, owner, operation), literal)
     : merge(current.options, { ...literal, ...worded, ...(orientation === undefined ? {} : { orientation }) });
-  // Positions a turn moved are stated whole: each replaces the option it lands on.
   if (!whole) restateSeries(current.action, { ...literal, ...worded }, merged,
     findDataset(program, merged.data ?? current.source)?.values);
+  // Positions a turn moved replace the options they land on.
   const options = turnedAxisScales(kind, current, literal,
     (restated[WHOLE_OPTIONS] ?? []).reduce((next, key) => replaceOptions(next, { [key]: restated[key] }), merged));
+  return { options, down, turns, orientation };
+}
+
+function revisedPlotOptions(program, owner, current, changes, operation, whole) {
+  const { kind } = current;
+  const revision = measureRevision(changes);
+  const statisticWord = kind === undefined ? undefined : statisticPath(kind, revision, owner, operation);
+  const asked = statedStatistic(revision, statisticWord);
+  if (asked.stated && !sameWritten(asked.value, current.roles.value?.aggregate) &&
+    (asked.value === null || PLOT_KINDS[kind].statistics === undefined)) {
+    assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
+  }
+  const { options, down, turns, orientation } = mergePlotRevision(program, owner, current, revision, operation, whole);
+  const readRoles = kind === undefined ? undefined : PLOT_KINDS[kind].read(options, current.context);
   const roles = kind === undefined ? undefined
-    : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
+    : { ...mergeRoles(current.roles, readRoles),
       ...(turns ? { orientation } : {}) };
   if (asked.stated && asked.value !== undefined && !sameWritten(asked.value, current.roles.value?.aggregate)) {
     assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
@@ -993,14 +989,15 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
       roles.along?.field, series)) {
     throw seriesRefusal(program, owner, kind, series, operation);
   }
-  // The create action the plot is rebuilt through validates its own request.
-  // A series put down is no role the record hands to a later switch.
   const plain = putsSeriesDown(changes, down);
-  // A series word the request states decides the series: one that names no
-  // series (put down, or the plot's own category) leaves none to remember.
-  const statesSeries = plain || SERIES_OPTIONS.some(key => Object.hasOwn(changes, key));
-  if (statesSeries && roles !== undefined && PLOT_KINDS[kind].read(options, current.context)?.series === undefined) delete roles.series;
-  const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along, current.source) : program;
+  // A series explicitly replaced or cleared must not reappear after a switch.
+  if (roles && (plain || SERIES_OPTIONS.some(key => Object.hasOwn(changes, key))) && readRoles?.series === undefined) {
+    delete roles.series;
+  }
+  return { options, roles, plain };
+}
+
+function revisedPlotChannels(owner, current, changes, options, plain) {
   // A colour or group the request names (or puts down) is the request's: it decides over one authored since,
   // a constant colour included.
   // A constant the request paints with on the property the colour drives (a
@@ -1013,9 +1010,31 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
   // colour the request names replaces it, as it replaces the series it kept.
   const keptSeries = typeof current.record?.options?.color === "string" &&
     owner.encoding?.group?.field === current.record.options.color && owner.encoding?.color?.field === undefined;
-  const revised = plain ? ["color", "group"] : [...Object.entries({ color: "color", groupBy: "group" })
-    .filter(([word]) => Object.hasOwn(changes, word)).map(([, channel]) => channel), ...(repaints ? ["color"] : []),
-  ...(keptSeries && Object.hasOwn(changes, "color") ? ["group"] : [])];
+  if (plain) return ["color", "group"];
+  const revised = [];
+  if (Object.hasOwn(changes, "color")) revised.push("color");
+  if (Object.hasOwn(changes, "groupBy")) revised.push("group");
+  if (repaints) revised.push("color");
+  if (keptSeries && Object.hasOwn(changes, "color")) revised.push("group");
+  return revised;
+}
+
+/**
+ * The one plot revision: the plot is made again with the stated options merged
+ * into the ones it was made with, and everything authored on it since comes
+ * through. `editPlot` is this revision; a kind's own editor validates its
+ * request in its own words and then makes the same revision under its name.
+ */
+export function revisePlot(program, owner, said, operation, { whole = false } = {}) {
+  const current = currentPlot(program, owner, operation);
+  const changes = inKindWords(current.action, withoutNullSeries(said));
+  // A kind with shared roles reads these options as fields of its rows (a
+  // wide radar's category names a column it makes, and is its own reading).
+  assertStatedFields(program, changes, current.source, operation, current.kind !== undefined);
+  const { kind } = current;
+  const { options, roles, plain } = revisedPlotOptions(program, owner, current, changes, operation, whole);
+  const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along, current.source) : program;
+  const revised = revisedPlotChannels(owner, current, changes, options, plain);
   try {
     withRevisedGuides(changes.guides, () =>
       admitRevision(program, owner, current.action, { data: current.source, ...options }, operation));
@@ -1301,6 +1320,58 @@ function partStyleRefusal(program, target, owner, error) {
   { ...details, use: editor, target });
 }
 
+// The handover reads the destination's words against the source plot's roles.
+function transferPlotRoles(current, kind, stated, operation) {
+  const definition = PLOT_KINDS[kind];
+  // The series is a role like the others: `color: false` hands the plot over
+  // without it, whichever option the new kind would have spelled it with.
+  const down = seriesFalseWords(definition.action, { handover: true });
+  const plain = down.some(key => stated[key] === false);
+  const said = Object.fromEntries(Object.entries(stated).filter(([key, value]) =>
+    !(down.includes(key) && value === false)));
+  // The words every kind understands (category, value, aggregate) are read
+  // before the new kind's own options, which name roles before the rest is written.
+  const lifted = definition.summarized === undefined ? said : liftMeasure(said, operation, definition.summarized);
+  const shared = sharedRoles(kind, lifted, current.context);
+  const given = shared === undefined ? lifted : shared.rest;
+  const roles = mergeRoles(mergeRoles(current.roles, shared?.roles), definition.read(given, current.context,
+    { partial: true, along: definition.needs.along, orientation: current.roles.orientation }));
+  if (plain) delete roles.series;
+  return { said, given, roles, plain };
+}
+
+function resolveSwitchedRoles(program, owner, current, kind, transfer, orientation) {
+  const operation = "switchMark";
+  const { said, roles } = transfer;
+  const definition = PLOT_KINDS[kind];
+  // A statistic stated with the switch is drawn by the new kind or refused.
+  const revision = measureRevision(said);
+  const statisticWord = statisticPath(kind, revision, owner, operation);
+  const asked = statedStatistic(revision, statisticWord);
+  if (asked.stated && (asked.value !== undefined || definition.statistics === undefined)) {
+    assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord, { to: kind });
+  }
+  // A kind that stands its marks on categories reads a date axis as its
+  // dates: each one is a category, as it is when the kind is made afresh.
+  if (definition.needs.along === "category" && roles.along?.fieldType === "temporal") {
+    roles.along = { field: roles.along.field, fieldType: "nominal" };
+  }
+  if (orientation !== undefined) {
+    orientedOptions(kind, roles, {}, orientation, owner, operation);
+    roles.orientation = orientation;
+  }
+  assertRoles(kind, roles, owner, operation, kind, program, current.source, current.context);
+  if (roles.series !== undefined && !drawsSeries(kind)) {
+    throw annotateError(new Error(
+      `switchMark cannot keep the series "${roles.series.field}" of "${owner.id}": ` +
+      `a ${kind} plot draws one mark per category and has no series.` +
+      ` Hand the plot over without it: switchMark({ to: "${kind}", color: false }).`
+    ), { code: "incompatible-resource", reason: "series-not-kept", use: "switchMark", target: owner.id,
+      field: roles.series.field });
+  }
+  return roles;
+}
+
 export const switchMark = /* @__PURE__ */ action(
   { op: "switchMark", description: "Redraw a plot as another kind of plot, keeping its fields and what was authored on it." },
   withGuideLayoutValidation(function (args = {}) {
@@ -1325,45 +1396,10 @@ export const switchMark = /* @__PURE__ */ action(
       ), { code: "incompatible-resource", reason: "no-shared-roles", target: owner.id, candidates: plotKindNames() });
     }
     const definition = PLOT_KINDS[kind];
-    // The series is a role like the others: `color: false` hands the plot over
-    // without it, whichever option the new kind would have spelled it with.
-    const down = seriesFalseWords(definition.action, { handover: true });
-    const plain = down.some(key => stated[key] === false);
-    const said = Object.fromEntries(Object.entries(stated).filter(([key, value]) =>
-      !(down.includes(key) && value === false)));
-    // The words every kind understands (category, value, aggregate) are read
-    // before the new kind's own options, which name roles before the rest is written.
-    const lifted = definition.summarized === undefined ? said : liftMeasure(said, operation, definition.summarized);
-    const shared = sharedRoles(kind, lifted, current.context);
-    const given = shared === undefined ? lifted : shared.rest;
-    const roles = mergeRoles(mergeRoles(current.roles, shared?.roles), definition.read(given, current.context,
-        { partial: true, along: definition.needs.along, orientation: current.roles.orientation }));
-    if (plain) delete roles.series;
-    // A statistic stated with the switch is drawn by the new kind or refused.
-    const statisticWord = statisticPath(kind, measureRevision(said), owner, operation);
-    const asked = statedStatistic(measureRevision(said), statisticWord);
-    if (asked.stated && (asked.value !== undefined || PLOT_KINDS[kind].statistics === undefined)) {
-      assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord, { to: kind });
-    }
-    // A kind that stands its marks on categories reads a date axis as its
-    // dates: each one is a category, as it is when the kind is made afresh.
-    if (definition.needs.along === "category" && roles.along?.fieldType === "temporal") {
-      roles.along = { field: roles.along.field, fieldType: "nominal" };
-    }
-    if (orientation !== undefined) {
-      orientedOptions(kind, roles, {}, orientation, owner, operation);
-      roles.orientation = orientation;
-    }
-    assertRoles(kind, roles, owner, operation, kind, this, current.source, current.context);
+    const transfer = transferPlotRoles(current, kind, stated, operation);
+    const roles = resolveSwitchedRoles(this, owner, current, kind, transfer, orientation);
+    const { given, plain } = transfer;
     const apart = plain ? undefined : seriesField(kind, roles);
-    if (roles.series !== undefined && !drawsSeries(kind)) {
-      throw annotateError(new Error(
-        `switchMark cannot keep the series "${roles.series.field}" of "${owner.id}": ` +
-        `a ${kind} plot draws one mark per category and has no series.` +
-        ` Hand the plot over without it: switchMark({ to: "${kind}", color: false }).`
-      ), { code: "incompatible-resource", reason: "series-not-kept", use: "switchMark", target: owner.id,
-        field: roles.series.field });
-    }
     const options = { ...spellRoles(kind, roles, { series: apart !== undefined && drawsSeries(kind) }), ...given,
       ...(current.options.coordinate === undefined || definition.polar === true || PLOT_KINDS[current.kind].polar === true
         ? {} : { coordinate: current.options.coordinate }),

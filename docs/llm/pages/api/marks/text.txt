@@ -7,7 +7,21 @@ items without requiring a dataset; see [attached labels](../../../../api/marks/l
 
 ## `createAnnotation(options)`
 
-Create constant text at a final mark, data coordinate, plot fraction, or local Canvas position:
+Use `createAnnotation` for a fixed message. To show a different value on each
+mark, use [attached mark labels](../../../../api/marks/labels/#createmarklabelsoptions).
+
+Supply `text` and choose one anchor.
+
+| Attach the note to | Options | What moves the note |
+| --- | --- | --- |
+| A mark or a subset of its items | Omit `x`, `y` and `space`. Use `source` to name the mark and `select` or `selection` to limit the items. | The note follows each matching item. |
+| A data value | Supply both `x` and `y` in data units. Use `source` to choose the Cartesian layer. | The scales determine the position. |
+| The plot center | Use `anchor: "plot-center"` alone for position and alignment. | The note stays centered as the plot changes size. |
+| A fraction of the plot | Use `space: "plot"` and `x`, `y` from 0 to 1. | The note keeps its relative position, measured from the bottom left. |
+| A pixel position | Use `space: "screen"` and `x`, `y` in logical pixels. | The note stays at the same distance from the local Canvas top left. |
+
+Use `dx` and `dy` to shift the text from its anchor. Set `fill`, `fontSize`,
+or `fontWeight` to style the message. Give each additional note its own `id`.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `points` from that setup.
 

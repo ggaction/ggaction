@@ -13,7 +13,18 @@ Write a label beside each bar, point, line end, or sector, from a field or a fix
 
 ## `createMarkLabels(options?)`
 
-Create final-item labels in one call, then use the lower text actions to refine them:
+Start with `createMarkLabels()` to show the values represented by the marks.
+To position a fixed note independently, use [an annotation](./text.md#createannotationoptions).
+
+| What to change | Options |
+| --- | --- |
+| Which marks get labels | Name the mark with `source`. Use `select` for a condition or `selection` for a saved selection. Omit both to label every item. |
+| What each label says | Choose one of `field`, `value` or `content`. Use `format` for numbers and `normalizeBy` for the denominator of a share. |
+| Where the label sits | Use `placement` to follow a mark boundary, `dx` and `dy` for pixel offsets, or `layout: {}` to avoid collisions. |
+| How the label looks | Set `fill` or inherit the source color with `inheritColor`. Set `fontSize`, `fontWeight` and `rotation` for readability. |
+| How multiple lines align | Set `lineHeight` for spacing and `blockAlign` to anchor the first line or center the block. |
+
+For example, show each sector's share, then make the labels bold.
 
 <!-- snippet-context:start -->
 
