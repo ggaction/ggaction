@@ -2,7 +2,7 @@ import { cloneAndFreeze, freezeOwned } from "../core/immutable.js";
 import { ownArray } from "../core/ownData.js";
 import { interactionOptions as options } from "./input.js";
 
-const PRIORITY = Object.freeze({ resize: 60, reorder: 60, annotate: 50, brush: 40, lasso: 40, moveNode: 30, pan: 20, select: 10, inspect: 10 });
+const PRIORITY = Object.freeze({ resize: 60, reorder: 60, annotate: 50, moveRegion: 45, brush: 40, lasso: 40, moveNode: 30, pan: 20, select: 10, inspect: 10 });
 const MODIFIERS = Object.freeze(["alt", "ctrl", "meta", "shift"]);
 const POINTERS = Object.freeze(["mouse", "pen", "touch"]);
 const CANCEL_REASONS = Object.freeze(["Escape", "pointercancel", "lostcapture", "blur", "updateProgram", "unmount", "movement", "destroy"]);

@@ -44,7 +44,7 @@ function bindings(program, value) {
   const inspect = [], context = [], linked = [], editing = [], keyboard = [];
   for (const binding of value) {
     const head = options(binding, ["type"], ["events", "slop", "hitInvisible", "id", "sources", "target", "selection", "resolve", "mode", "onMiss", "axis", "channels", "channel", "effect", "scaleDomain", "scaleExtent", "initial", "rotationStepDeg", "priority", "modifiers", "targets"], "Interaction binding");
-    (head.type === "keyboard" ? keyboard : ["select", "legend", "brush", "lasso", "resize", "reorder", "moveNode", "annotate", "navigate"].includes(head.type) ? editing : head.type === "contextMenu" ? context : ["linkSelection", "linkFilter"].includes(head.type) ? linked : inspect).push(head);
+    (head.type === "keyboard" ? keyboard : ["select", "legend", "brush", "lasso", "resize", "moveRegion", "reorder", "moveNode", "annotate", "navigate"].includes(head.type) ? editing : head.type === "contextMenu" ? context : ["linkSelection", "linkFilter"].includes(head.type) ? linked : inspect).push(head);
   }
   if (inspect.length > 1 || context.length > 1) throw new TypeError("Interaction bindings support at most one inspect and one context menu.");
   if (keyboard.length > 1) throw new TypeError("Interaction bindings support at most one keyboard binding.");
@@ -54,7 +54,7 @@ function bindings(program, value) {
   const pointers = editing.map((head, index) => {
     const { priority, modifiers, ...domain } = head;
     const normalize = head.type === "navigate" ? normalizeCameraNavigation : head.type === "annotate" ? normalizeAnnotationMovement : head.type === "moveNode" ? normalizeNodeMovement
-      : head.type === "reorder" ? normalizeReorderBinding : head.type === "resize" ? normalizeResizeBinding : ["brush", "lasso"].includes(head.type) ? normalizeRegionBinding : head.type === "legend" ? (head.effect === "visibility" ? normalizeLegendVisibility : normalizeLegendSelection) : normalizeClickSelection;
+      : head.type === "reorder" ? normalizeReorderBinding : ["resize", "moveRegion"].includes(head.type) ? normalizeResizeBinding : ["brush", "lasso"].includes(head.type) ? normalizeRegionBinding : head.type === "legend" ? (head.effect === "visibility" ? normalizeLegendVisibility : normalizeLegendSelection) : normalizeClickSelection;
     return { binding: normalize(program, domain, links), policy: policies[index] };
   });
   return { pointers, linked: links, keyboard: keyboard.length ? normalizeKeyboardBinding(program, keyboard[0], links) : null, inspect: freezeOwned([...inspect, ...context].map(binding => {
@@ -392,7 +392,7 @@ export function createInteractionSession(input) {
     }
     for (const {binding} of configured.pointers) {
       const resolve = binding.type === "navigate" ? resolveCameraNavigation : binding.type === "annotate" ? resolveAnnotationMovement : binding.type === "moveNode" ? resolveNodeMovement
-        : binding.type === "reorder" ? resolveReorderBinding : binding.type === "resize" ? resolveResizeBinding : ["brush", "lasso"].includes(binding.type) ? resolveRegionBinding : resolvePointerSelection;
+        : binding.type === "reorder" ? resolveReorderBinding : ["resize", "moveRegion"].includes(binding.type) ? resolveResizeBinding : ["brush", "lasso"].includes(binding.type) ? resolveRegionBinding : resolvePointerSelection;
       resolve(linked.program, binding, true);
     }
     const verified = reconcileSelections(linked.program, linked.records ?? reconciled.records, selectionPolicy, { verify: true });
@@ -629,7 +629,7 @@ export function createInteractionSession(input) {
           }
           const editing = [];
           for (const { binding, policy } of configured.pointers.filter(({ binding }) => !["select", "legend"].includes(binding.type))) {
-            const resizing = binding.type === "resize", reordering = binding.type === "reorder", navigating = binding.type === "navigate", moving = reordering || navigating || binding.type === "moveNode" || binding.type === "annotate", eventType = navigating ? "setViewport" : moving ? binding.type : "select";
+            const resizing = binding.type === "resize" || binding.type === "moveRegion", reordering = binding.type === "reorder", navigating = binding.type === "navigate", moving = reordering || navigating || binding.type === "moveNode" || binding.type === "annotate", eventType = navigating ? "setViewport" : moving ? binding.type : "select";
             const movement = binding.type === "annotate" ? { prepare: prepareAnnotationMovement, command: annotationMovementCommand }
               : { prepare: prepareNodeMovement, command: nodeMovementCommand };
             const scheduler = element.ownerDocument?.defaultView ?? element;

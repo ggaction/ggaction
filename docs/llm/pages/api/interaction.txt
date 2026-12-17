@@ -161,6 +161,8 @@ const program = chart().createCanvas({ width: 300, height: 200, margin: 0 })
   .selectMarks({ id: "window", target: "points",
     region: { x: { ranges: [{ min: 2, max: 6 }] } } });
 const session = createInteractionSession({ program, bindings: [
+  { type: "brush", target: "points", selection: "window", axis: "x" },
+  { type: "moveRegion", target: "points", selection: "window", axis: "x", modifiers: { shift: false } },
   { type: "resize", target: "points", selection: "window", axis: "x" }
 ] });
 const handles = session.getSelectionHandles();
@@ -171,7 +173,16 @@ session.dispatch({ type: "select", target: "points", payload: {
 session.destroy();
 ```
 
-Mount the session on the rendered surface to enable pointer dragging. Draw idle UI
+Mount the session on the rendered surface. Drag inside the selection to move it,
+drag a handle to resize it, or drag outside to draw a new selection. Holding Shift
+disables movement in this example so a fresh brush can start inside the selection.
+`moveRegion` accepts `x`, `y` or `xy` with the corresponding brush channels. It
+preserves the visible width or height on continuous scales and the number of
+consecutive categories on discrete scales. Movement stops at the scale limits.
+A full-span selection leaves the gesture available for a new brush. Releasing
+commits one selection change. Escape cancels the preview.
+
+Draw idle UI
 from `getSelectionHandles()` and give it focusable host controls with descriptive
 ARIA labels. The query returns immutable `{frameVersion,handles}`; each handle has
 an exact scoped `target`, `selection`, `axis`, `handle` name and CSS-local `point`.
@@ -1460,7 +1471,7 @@ view is disposed, then call `disposeRoutes()`.
 
 Use `modifiers` to choose an explicit binding and `priority` to override its default rank. Each optional
 `alt`, `ctrl`, `meta` and `shift` flag is a boolean requirement; omitted flags impose no condition.
-Default ranks are selection resize and category reorder 60, annotation 50, brush/lasso 40, node movement 30,
+Default ranks are selection resize and category reorder 60, annotation 50, region movement 45, brush/lasso 40, node movement 30,
 navigation 20 and click/legend 10. Priority
 must be an integer between -1,000,000 and 1,000,000. Equal ranks with overlapping conditions are rejected
 before mounting, including bindings with different targets. Reordering the binding array does not resolve a tie.

@@ -2846,7 +2846,7 @@
       "selection: \"window\""
     ],
     "prerequisites": "Run the complete ES module with its inline observations and public imports. Inspect native CSS handle coordinates and replace the same persistent region with an explicit command.",
-    "sha256": "0c89bcf6d00d602bae637430428c852502af7b2cd7c003c9cf09e0bbead4469e",
+    "sha256": "6014e1fa189f3f6b2b2eaafb40e0ec510338b5bcc505fcc8351f6a9a1e62f598",
     "executable": true
   },
   {

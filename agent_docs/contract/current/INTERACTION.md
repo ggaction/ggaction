@@ -399,6 +399,17 @@ Evidence: `test/unit/selection-region.test.js`, `test/unit/actions/selection/reg
 
 ### Selection-region and category handles
 
+Full sessions accept `{type:"moveRegion",target,selection,axis,channels?,priority?,modifiers?}`
+for a contiguous Cartesian region. The explicit axis is x, y or xy. The binding uses
+the same position channels, eligibility and native projection as resize. A drag
+starts inside the projected region and plot clips. Empty, disjoint or full-span
+regions yield to lower-priority bindings. Starting from the pointer-down state,
+each preview clamps the visual span to the scale range, preserves continuous
+endpoint inclusion, and snaps categorical axes by whole steps without changing
+the number of categories. Release commits a single select replacement through
+the ordinary selection transaction. Cancellation and unchanged moves leave
+history untouched. Only a resize binding adds handles to getSelectionHandles().
+
 Full sessions accept `{type:"resize",target,selection,axis,channels?,slop?,priority?,modifiers?}`.
 `axis` is required and is exactly `x`, `y`, `xy`, or `theta`; channels use the same matching
 x/x2, y/y2 and theta bindings as brush. Resize always replaces an existing persistent region
@@ -880,7 +891,7 @@ test/unit/interaction-preview-preparation.test.js, test/unit/animation/graph-dra
 
 Every select, legend-selection/visibility, brush, lasso, moveNode, annotate or navigate binding accepts
 optional `priority` and `modifiers`. Priority is an integer from -1,000,000 to 1,000,000. Defaults are
-selection resize and category reorder 60, annotation 50, brush/lasso 40, node 30, navigation 20 and click/legend 10. Modifiers are an own-data record
+selection resize and category reorder 60, annotation 50, region movement 45, brush/lasso 40, node 30, navigation 20 and click/legend 10. Modifiers are an own-data record
 with optional boolean alt, ctrl, meta and shift conjunctions; omission leaves that key unconstrained.
 Equal priorities whose modifier conditions can overlap are initialization errors, even for different
 owners. Explicit priority or disjoint modifier conditions resolve the ambiguity; array order never does.
