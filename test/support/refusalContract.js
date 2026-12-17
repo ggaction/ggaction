@@ -337,7 +337,7 @@ const sourceFiles = dir => readdirSync(new URL(`../../src/${dir}/`, import.meta.
 // file of its own, so the parts run side by side: the kinds that take longest,
 // the sweep of every action, and the rest. A kind whose requests take longer
 // than every other kind's together is itself dealt into slices of them.
-const SLICED = Object.freeze({ raincloud: 3 });
+const SLICED = Object.freeze({ raincloud: 4 });
 const SLOWER = Object.freeze(["scatter", "ecdf", "line", "box", "gradient", "rose"]);
 const slicesOf = kind => SLICED[kind] ?? 1;
 const partOf = (kind, slice) => kind in SLICED ? `${kind}-${slice + 1}` : SLOWER.includes(kind) ? "distributions" : "charts";

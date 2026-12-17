@@ -22,14 +22,14 @@ Normal-suite files that need more than `npm test` sets up are named in
 `browser-runtime` files (they launch Chromium themselves) run with
 `npm run test:browser`, and `installed-package` files (they install the packed
 package into consumers, up to 15 minutes) run with `npm run test:installed`.
-Pull requests run the complete normal suite on Node 20 and under coverage on
-Node 22. Node 24 runs the quick checks on pull requests and the full suite on
-pushes to main. All three versions test the packed package. The installed
-suite runs once on Node 22. Browser examples run alongside the pixel and
-offline scenario checks. The required `test` check waits for all three and
-every Node 20 shard.
+Pull requests run every normal test under coverage on Node 22 across seven
+shards. Node 20 and 24 run the quick checks on pull requests and the full
+suite across four shards each on pushes to main. All three versions test the
+packed package. The installed suite runs once on Node 22. The required
+`test` check waits for every coverage shard, both browser example shards and
+the pixel and offline scenario checks. The separate `coverage` check joins
+all seven recordings and enforces the thresholds.
 
-The normal and coverage runs use the same four disjoint file lists.
 `test/normal-timings.json` holds scheduling estimates for slow files from
 successful Ubuntu coverage runs. Update them from comparable runs after
 large runtime changes. Unlisted files still run with the default weight.
