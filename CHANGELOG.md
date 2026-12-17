@@ -15,6 +15,7 @@ All notable changes to `ggaction` are recorded in this file.
   `editLegend` for layout, symbols and borders. Existing calls to `encodeRadius`,
   `editLegendLayout`, `editLegendSymbols` and `editLegendBorder` remain supported.
 - Polar position errors and radial scale inspection now point to `encodeR`.
+- Hiding legend labels now preserves clipped sample symbols and their offsets.
 
 ### Documentation and tests
 

@@ -3,7 +3,7 @@ import test from 'node:test';
 import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {resolveConcreteGraphicBounds} from '../../../../src/grammar/schemas/graphicBounds.js';
-import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertParentUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import { assertClose } from "../../../support/numeric-assertions.js";
 const seed=()=>chart().createCanvas({width:1000,height:800,margin:250}).createData({values:[{x:1,y:2,v:0,g:'A'},{x:2,y:3,v:10,g:'B'}]}).createScatterPlot({x:'x',y:'y',guides:false});
 const size=()=>seed().encodeSize({field:'v',scale:{domain:[0,10],range:[5000,6000]}}).createLegend({channels:['size'],values:[0,10]});
@@ -30,6 +30,16 @@ test('size sample window preserves physical area, typed sample identity and rese
  assert.deepEqual(clipped.rematerializeLegend().graphicSpec,clipped.graphicSpec);
  for(const [id]of windows(clipped))assert.equal(clipped.removeLegend().graphicSpec.objects[id],undefined);
 });
+test("hiding legend labels keeps the clipped samples at their authored offset", () => {
+  const clipped = size().editLegend({ channel: "size", clipHeight: 30, itemsOffset: { y: 7 } });
+  const hidden = assertParentUntouched(clipped, p => p.editLegend({ channel: "size", labels: { visible: false } }));
+  assert.equal(windows(hidden).length, 2);
+  assert.deepEqual(windows(hidden), windows(clipped));
+  assert.ok(hidden.graphicSpec.objects.sizeLegendLabels.items.every(item => item.properties.opacity === 0));
+  const shown = hidden.editLegend({ channel: "size", labels: { visible: true } });
+  assert.deepEqual(shown.graphicSpec, clipped.graphicSpec);
+});
+
 test('point-bearing composite clips every layer once and retains zero opacity geometry',()=>{
  const base=seed().encodeShape({field:'g'}).createLegend({channels:['shape'],symbol:{layers:[{type:'line',length:70,lineWidth:6},{type:'point',size:40,opacity:0}]}});
  const p=base.editLegendBlock({target:base.guideConfigs.legend.series.target,channel:'shape',clipHeight:24});

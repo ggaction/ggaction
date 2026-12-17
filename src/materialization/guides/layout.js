@@ -45,10 +45,12 @@ export function withoutGuideLayoutPass(program, apply) {
   return result._clone({ context });
 }
 
-function* applyGuidePassStages(program, apply) {
+function* applyGuidePassStages(program, apply, before = program) {
   let result = yield* apply(program);
-  if (hasLegendClipGraphics(program) && !hasLegendClipGraphics(result) &&
-      Object.values(result.guideConfigs.legend ?? {}).some(config => config.clipHeight !== undefined)) {
+  // An authored-margin pass has already unwrapped the sample windows on its
+  // candidate. Check the original chart when an edit leaves the symbols alone.
+  if (Object.values(result.guideConfigs.legend ?? {}).some(config => config.clipHeight !== undefined) &&
+      hasLegendClipGraphics(before) && !hasLegendClipGraphics(result)) {
     result = result.rematerializeLegend();
   }
   if (result.compositionSpec === undefined && needsSideLegendAxisReflow(program, result)) {
@@ -324,7 +326,7 @@ function settledAroundExactPlot(program) {
 }
 
 function* exactPlotPassStages(program, candidate, apply, scope) {
-  let result = yield* applyGuidePassStages(candidate, apply);
+  let result = yield* applyGuidePassStages(candidate, apply, program);
   const resources = yield* prepareCanvasResourceRevisionStages(result, scope);
   if (resources !== undefined) {
     result = applyCanvasResourceRevision(result, resources);
