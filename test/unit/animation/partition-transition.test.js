@@ -136,3 +136,18 @@ test('a gap that consumes an intermediate cell falls back with both body and lab
  assert.deepEqual(sampleTransition(restored(plan),50),frame);
  assert.ok(prepare(frame,after).tracks.every(track=>track.kind==='crossfade'));
 });
+test('labels entering and leaving do not dissolve the matching partition bodies',()=>{
+ const {before,after}=partitionFrameEndpoints({padding:2});
+ const plain=after.editPartitionPlot({labels:false});
+ for(const [from,to] of [[before,plain],[plain,before]]) for(const formatVersion of [undefined,6]) {
+  const options={durationMs:100,easing:'linear',...(formatVersion?{formatVersion}:{})};
+  const plan=planTransition({from,to,options});
+  assert.equal(plan.tracks.filter(t=>t.kind==='semantic-partition').length,5);
+  assert.ok(!plan.tracks.some(t=>t.reason==='visibility'));
+  const mid=sampleTransition(plan,50);
+  assert.deepEqual(sampleTransition(restored(plan),50),mid);
+  const reverse=planTransition({from:mid,to:from,options});
+  assert.equal(reverse.tracks.filter(t=>t.kind==='semantic-partition').length,5);
+  assert.deepEqual(sampleTransition(restored(reverse),30),sampleTransition(reverse,30));
+ }
+});

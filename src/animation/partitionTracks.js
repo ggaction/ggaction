@@ -18,13 +18,15 @@ export const partitionAnimationPaint = properties => {
   if (paint === undefined) ownedPaint.set(properties, paint = freezeOwned(paintOf(properties)));
   return paint;
 };
-function roles(state) {
+// Label thresholds can hide individual names while every cell stays visible.
+// Unmatched labels already have independent enter/exit tracks.
+function visibleBodies(state) {
   const values = state.groups.map(() => new Set());
-  for (const item of state.items) if (item !== null) values[item.group].add(JSON.stringify([item.key, item.role]));
+  for (const item of state.items) if (item?.role === "body") values[item.group].add(JSON.stringify(item.key));
   return values;
 }
 export function partitionTrackPreparation(from, to, a, b, resources) {
-  const pairs = [], indices = new Map(), equalities = new WeakMap(), aRoles = roles(a), bRoles = roles(b); let work = 0;
+  const pairs = [], indices = new Map(), equalities = new WeakMap(), aBodies = visibleBodies(a), bBodies = visibleBodies(b); let work = 0;
   const track = match => {
     const source = a.items[match.sourceIndex], target = b.items[match.targetIndex];
     if (source === null && target === null) return undefined;
@@ -37,7 +39,8 @@ export function partitionTrackPreparation(from, to, a, b, resources) {
     const key = JSON.stringify([source.group, target.group]); let pair = indices.get(key);
     if (pair === undefined) {
       for (const group of [a.groups[source.group], b.groups[target.group]]) validateAnimationResourceWork(work += partitionAnimationGroupWork(group) * 4, "Partition animation track work",resources);
-      const firstRoles = aRoles[source.group], lastRoles = bRoles[target.group], visibility = firstRoles.size !== lastRoles.size || [...firstRoles].some(role => !lastRoles.has(role));
+      const firstBodies = aBodies[source.group], lastBodies = bBodies[target.group];
+      const visibility = firstBodies.size !== lastBodies.size || [...firstBodies].some(key => !lastBodies.has(key));
       const plan = preparePartitionAnimationState(a.groups[source.group].meaning, b.groups[target.group].meaning);
       pair = pairs.length; indices.set(key, pair); pairs.push({ sourceGroup: source.group, targetGroup: target.group, plan, ...(visibility ? { reason: "visibility" } : {}) });
     }
