@@ -1,3 +1,4 @@
+import { interpolateGuideFrame } from "./guideFrame.js";
 import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
@@ -164,7 +165,7 @@ export function sampleSizeLegendInterpolation(plan, progress, intrinsicMode = fa
     labels: { ...a.config.labels, offset: interpolateNumber(a.config.labels.offset, b.config.labels.offset, progress) } };
   try {
     const state = normalizeSizeLegendAnimationState({ ...prepared.from, layout: { ...a, config,
-      frame: { plot: numbers(a.frame.plot, b.frame.plot), canvas: numbers(a.frame.canvas, b.frame.canvas) }, mapping: { value: mapped.value, scale: mapped.scale } } }, intrinsicMode);
+      frame: { plot: interpolateGuideFrame(a.frame.plot, b.frame.plot, progress), canvas: numbers(a.frame.canvas, b.frame.canvas) }, mapping: { value: mapped.value, scale: mapped.scale } } }, intrinsicMode);
     if (!sampleCache.has(a)) sampleCache.set(a, new WeakMap()); sampleCache.get(a).set(b, { progress, layout: state.layout });
     return cloneAndFreeze({ kind: "guide", state, ...resolveSizeLegendAnimationGeometry(state, intrinsicMode) });
   } catch (error) {

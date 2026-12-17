@@ -1,3 +1,4 @@
+import { interpolateGuideFrame } from "./guideFrame.js";
 import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { legendAnimationFamily as owner, legendBlockEntryProperties } from "./legendBlockState.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
@@ -150,7 +151,7 @@ export function sampleLegendGroupInterpolation(plan, progress) {
       if (sampled.kind === "crossfade") return fade(sampled.reason);
       const { frame, ...values } = sampled.state.layout; blocks.push({ kind: block.kind, values });
     }
-    const state = normalizeLegendGroupAnimationState({ ...prepared.from, layout: { ...a, frame: { plot: numbers(a.frame.plot, b.frame.plot), canvas: numbers(a.frame.canvas, b.frame.canvas) }, group: { ...a.group, placement }, blocks } });
+    const state = normalizeLegendGroupAnimationState({ ...prepared.from, layout: { ...a, frame: { plot: interpolateGuideFrame(a.frame.plot, b.frame.plot, progress), canvas: numbers(a.frame.canvas, b.frame.canvas) }, group: { ...a.group, placement }, blocks } });
     if (!samples.has(a)) samples.set(a, new WeakMap()); samples.get(a).set(b, { progress, layout: state.layout });
     return cloneAndFreeze({ kind: "guide", state, ...resolveLegendGroupAnimationGeometry(state) });
   } catch (error) {

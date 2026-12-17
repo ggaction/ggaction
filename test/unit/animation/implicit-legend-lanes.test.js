@@ -193,3 +193,23 @@ test("stroke gradient lanes retain native stroke widths and explicit continuous 
   const plan = transition(from, from.editCanvas({ width: 1400 })), frame = sampleTransition(plan, 50);
   assert.ok(visible(frame).length > 0 && visible(frame).every(item => item.decision.kernel === "guide-geometry")); offline(plan);
 });
+
+test("the right legend stays pixel-exact when only the left margin changes", () => {
+  const make = left => chart().createCanvas({ width: 840, height: 440, margin: { left, right: 115.5, top: 25, bottom: 62 } })
+    .createData({ id: "data", values: [{ x: 1, y: 1, g: "A" }, { x: 2, y: 2, g: "B" }] })
+    .createPointMark({ id: "points" }).encodeX({ field: "x" }).encodeY({ field: "y" })
+    .encodeColor({ field: "g", fieldType: "nominal" })
+    .createLegend({ channels: ["color"], position: "right", title: "Group", offset: 8 });
+  const from = make(91.75), to = make(82);
+  const plan = planTransition({ from, to, options: { durationMs: 620 } });
+  const fixed = plan.tracks.filter(t => t.guideKey?.includes("legend-"));
+  assert.ok(fixed.length >= 5);
+  for (const t of [62, 310, 558]) {
+    const frame = sampleTransition(plan, t);
+    for (const { sourceIndex, targetIndex } of fixed) {
+      const expected = plan.from.scene.nodes[sourceIndex].properties;
+      assert.deepEqual(plan.to.scene.nodes[targetIndex].properties, expected);
+      assert.deepEqual(frame.scene.nodes[frame.decisions.findIndex(d => d.targetIndex === targetIndex)].properties, expected);
+    }
+  }
+});

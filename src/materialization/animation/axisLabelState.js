@@ -1,3 +1,4 @@
+import { interpolateGuideFrame } from "./guideFrame.js";
 import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
@@ -201,7 +202,7 @@ export function sampleAxisAnimationLayout(from, to, progress) {
     // Use the exact measured font that the appearance kernel displays.
     const measured = progress < .5 ? a : b;
     const layout = normalizeLayout({ ...measured, mapping: { value: mapped.value, scale: mapped.scale },
-      frame: numbers(a.frame, b.frame), canvas: numbers(a.canvas, b.canvas), config: { ...measured.config,
+      frame: interpolateGuideFrame(a.frame, b.frame, progress), canvas: numbers(a.canvas, b.canvas), config: { ...measured.config,
         offset: interpolateNumber(a.config.offset, b.config.offset, progress), alongOffset: interpolateNumber(a.config.alongOffset, b.config.alongOffset, progress) } });
     if (!sampledLayouts.has(a)) sampledLayouts.set(a, new WeakMap());
     sampledLayouts.get(a).set(b, { progress, layout });

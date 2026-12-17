@@ -1,3 +1,4 @@
+import { interpolateGuideFrame } from "./guideFrame.js";
 import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
@@ -193,7 +194,7 @@ export function sampleCategoricalLegendInterpolation(plan, progress, intrinsicMo
     labels: { ...a.config.labels, offset: interpolateNumber(a.config.labels.offset, b.config.labels.offset, progress) },
     symbol: { layers: a.config.symbol.layers.map((layer, i) => ({ ...layer, ...Object.fromEntries(numericSymbol(layer.type).map(key => [key, interpolateNumber(layer[key], b.config.symbol.layers[i][key], progress)])) })) } };
   try {
-    const state = normalizeCategoricalLegendAnimationState({ ...prepared.from, layout: { ...a, config, frame: { plot: numbers(a.frame.plot, b.frame.plot), canvas: numbers(a.frame.canvas, b.frame.canvas) } } }, intrinsicMode);
+    const state = normalizeCategoricalLegendAnimationState({ ...prepared.from, layout: { ...a, config, frame: { plot: interpolateGuideFrame(a.frame.plot, b.frame.plot, progress), canvas: numbers(a.frame.canvas, b.frame.canvas) } } }, intrinsicMode);
     if (!sampleCache.has(a)) sampleCache.set(a, new WeakMap()); sampleCache.get(a).set(b, { progress, layout: state.layout });
     return cloneAndFreeze({ kind: "guide", state, ...resolveCategoricalLegendAnimationGeometry(state, intrinsicMode) });
   } catch (error) {
