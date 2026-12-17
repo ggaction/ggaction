@@ -29,6 +29,9 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check core chart behavior on Node 24 before packaging
+        if: ${{ github.event_name == 'pull_request' && matrix.node-version == 24 }}
+        run: node scripts/run-check.js test-quick -- npm run test:quick
       - name: Audit the packed package
         run: npm run package:check
       - name: Install Chromium for tutorial consumers
@@ -63,10 +66,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # npm test runs on Node 20 here, on Node 24 in node-spread and, instrumented,
-  # on Node 22 in coverage. One runner needs most of an hour and a half for the
-  # whole suite, which is the limit of one check, so the files are dealt over
-  # four runners here and in node-spread. Coverage measures one whole run.
+  # Every PR runs the whole suite on Node 20 and again under coverage on 22.
+  # Node 24 runs the quick suite and packed consumers on PRs, and all files on main.
   test-shards:
     strategy:
       fail-fast: false
@@ -77,8 +78,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
@@ -86,8 +85,6 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Install Chromium for documentation and browser tests
-        run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and documentation tests
         run: node scripts/run-check.js test -- npm test -- --shard=${{ matrix.shard }}/4
       - name: Collect bounded failure evidence
@@ -104,16 +101,44 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # What a browser and the pixel comparisons check, and the generated editing
-  # scenarios: on Node 20, beside the test shards.
+  # The examples and pixel comparisons both use Chromium but share no output.
+  browser-examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium for documentation and browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Test browser examples and the packed browser entry
+        run: node scripts/run-check.js test-browser -- npm run test:browser
+      - name: Collect bounded failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: node scripts/collect-failure-artifacts.js
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
+          path: .artifacts/ci-evidence
+          if-no-files-found: ignore
+          retention-days: 7
+
   rendering:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
@@ -133,8 +158,6 @@ jobs:
         # a minute. The limit here is well over that, and over the 8 s default,
         # which suits a development machine.
         run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2 --timeout=180000
-      - name: Test browser examples and the packed browser entry
-        run: node scripts/run-check.js test-browser -- npm run test:browser
       - name: Install PDF pixel-test decoder
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - name: Render PNG regression charts
@@ -155,7 +178,7 @@ jobs:
 
   test:
     if: ${{ always() }}
-    needs: [test-shards, rendering]
+    needs: [test-shards, rendering, browser-examples]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -165,12 +188,13 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Require every test shard and the rendering checks
+      - name: Require every test shard, pixel comparison and browser example
         env:
           GGACTION_JOB_RESULTS: ${{ toJSON(needs) }}
-        run: node scripts/test-sharding.js --check-jobs test-shards rendering
+        run: node scripts/test-sharding.js --check-jobs test-shards rendering browser-examples
 
   node-spread:
+    if: ${{ github.event_name == 'push' }}
     strategy:
       fail-fast: false
       matrix:
@@ -181,8 +205,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
@@ -190,8 +212,6 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Install Chromium for documentation tests
-        run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and documentation tests
         run: node scripts/run-check.js test-node-spread -- npm test -- --shard=${{ matrix.shard }}/4
       - name: Collect bounded failure evidence
@@ -405,8 +425,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
@@ -414,8 +432,6 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Install Chromium for documentation source tests
-        run: npx playwright install --with-deps chromium
       - name: Record what this shard of the suite covers
         # One instrumented run of the whole suite takes a runner over an hour.
         # Each shard records what its files execute; the report job joins them.
@@ -450,8 +466,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:

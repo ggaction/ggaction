@@ -158,8 +158,8 @@ test("the test suite is dealt over four runners and joined by an aggregate that 
   }
   const aggregate = workflowJob(ci, "test");
   assert.match(aggregate, /if: \$\{\{ always\(\) \}\}/);
-  assert.match(aggregate, /needs: \[test-shards, rendering\]/);
-  assert.match(aggregate, /--check-jobs test-shards rendering/);
+  assert.match(aggregate, /needs: \[test-shards, rendering, browser-examples\]/);
+  assert.match(aggregate, /--check-jobs test-shards rendering browser-examples/);
   assert.match(aggregate, /GGACTION_JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
   assert.match(workflowJob(workflow, "verify"), /needs: \[candidate, verify-source, verify-rendering,/);
 });
@@ -172,7 +172,7 @@ test("the test suite is dealt over four runners and joined by an aggregate that 
 // shard is, and never skipped.
 test("the checks main requires are reported by the jobs that join the shards", () => {
   const jobs = parse(readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8")).jobs;
-  for (const [required, shards, others] of [["test", "test-shards", ["rendering"]], ["coverage", "coverage-shards", []]]) {
+  for (const [required, shards, others] of [["test", "test-shards", ["rendering", "browser-examples"]], ["coverage", "coverage-shards", []]]) {
     const joined = jobs[required];
     assert.ok(joined, required);
     assert.equal(joined.strategy, undefined, `${required} reports under its own name, so it has no matrix`);
@@ -224,7 +224,7 @@ test("coverage is recorded by four shards and reported by one job that requires 
 
 test("test and documentation failures retain bounded artifacts without forgiving required checks", () => {
   const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
-  for (const [source, jobs] of [[ci, ["package", "test-shards", "rendering", "realistic", "coverage-shards", "documentation"]],
+  for (const [source, jobs] of [[ci, ["package", "test-shards", "rendering", "browser-examples", "realistic", "coverage-shards", "documentation"]],
     [workflow, ["verify-source", "verify-rendering", "verify-coverage", "verify-package", "verify-documentation", "verify-realistic"]]]) {
     for (const name of jobs) {
       const job = workflowJob(source, name);
@@ -253,12 +253,33 @@ const qualificationCommands = {
   browsers: ["node scripts/run-check.js test-browser-compat -- npm run test:browser:compat"]
 };
 
+test("PRs run quick checks on Node 24 and only browser consumers install Chromium", () => {
+  const { jobs } = parse(readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8"));
+  const quick = jobs.package.steps.find(step => step.run === "node scripts/run-check.js test-quick -- npm run test:quick");
+  assert.equal(quick.if, "${{ github.event_name == 'pull_request' && matrix.node-version == 24 }}");
+  assert.ok(!quick["continue-on-error"]);
+  assert.equal(jobs["node-spread"].if, "${{ github.event_name == 'push' }}");
+  for (const name of ["test-shards", "node-spread", "coverage-shards"]) {
+    assert.ok(!jobs[name].steps.some(step => step.run?.includes("playwright install")), name);
+  }
+  for (const name of ["browser-examples", "rendering"]) {
+    assert.ok(jobs[name].steps.some(step => step.run === "npx playwright install --with-deps chromium"), name);
+    assert.equal(jobs[name].needs, undefined);
+  }
+});
+
 // In CI the suite and its coverage run as matrix jobs; the names `test` and
 // `coverage` belong to the jobs that join them (see the test below).
 const ciQualificationJob = { source: "test-shards", coverage: "coverage-shards" };
 
+function qualifiedChecks(release) {
+  if (release) return qualificationCommands;
+  const [examples, pixels] = qualificationCommands.rendering;
+  return { ...qualificationCommands, rendering: [pixels], "browser-examples": [examples] };
+}
+
 function assertRequiredExecution(document, release) {
-  for (const [kind, commands] of Object.entries(qualificationCommands)) {
+  for (const [kind, commands] of Object.entries(qualifiedChecks(release))) {
     const name = release ? `verify-${kind}` : ciQualificationJob[kind] ?? kind;
     const job = document.jobs[name];
     assert.ok(job, name);
@@ -280,7 +301,7 @@ test("every qualification rejects disabled, forgiven, and echo-only commands", (
   for (const [source, release] of [[ci, false], [workflow, true]]) {
     const document = parse(source);
     assertRequiredExecution(document, release);
-    for (const [kind, commands] of Object.entries(qualificationCommands)) {
+    for (const [kind, commands] of Object.entries(qualifiedChecks(release))) {
       const name = release ? `verify-${kind}` : ciQualificationJob[kind] ?? kind;
       for (const command of commands) {
         for (const mutation of ["echo", "if", "continue-on-error"]) {

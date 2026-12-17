@@ -1700,6 +1700,48 @@
         "path": "contracts/realistic-pyramid-plots.test.js"
       }
     ],
+    "quick": [
+      {
+        "type": "file",
+        "path": "charts/cars-histogram/public.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/actions/charts/bar-histogram-facades.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/actions/charts/basic-chart-facades.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/actions/charts/role-revision-admission.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/animation/positions.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/core/action.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/core/chart-program.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/interaction-history.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/renderers/svg-renderer.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/support/test-sharding.test.js"
+      }
+    ],
     "radial-gradient": [
       {
         "type": "prefix",

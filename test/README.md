@@ -1,27 +1,39 @@
 # Test Guide
 
-Install dependencies and the browser runtime before running tests:
+After `npm ci`, start a short development cycle with:
 
 ```sh
-npm ci
-npx playwright install chromium
+npm run test:quick
+npm run test:quick -- unit/actions/scales
 ```
 
-The default suite runs unit, contract, chart, gate, and documentation tests.
-Documentation consumers of paired HTML examples still open pages in Chromium,
-so install the browser runtime first:
+The first command checks immutable state, action traces, chart
+creation and editing, rendering, animation, interaction and test scheduling.
+The second adds the affected tests to that list. Selectors are combined and
+each file runs once. For just the affected files, use `npm test -- <selector>`.
 
-```sh
-npm test
-```
+Run `npm test` before integration. It runs all unit, contract, chart, gate and
+documentation source tests in the normal suite without downloading a browser.
+Use `npx playwright install chromium` before the browser, pixel and installed
+tutorial checks. Paired HTML documentation examples execute in the browser suite.
 
 Normal-suite files that need more than `npm test` sets up are named in
 `test/capabilities.json` and run with the suite that has it:
 `browser-runtime` files (they launch Chromium themselves) run with
 `npm run test:browser`, and `installed-package` files (they install the packed
 package into consumers, up to 15 minutes) run with `npm run test:installed`.
-CI runs `npm test` on Node 20 and 24 and, instrumented, on Node 22 (coverage);
-the browser suite on Node 20; and the installed suite once in the package job.
+Pull requests run the complete normal suite on Node 20 and under coverage on
+Node 22. Node 24 runs the quick checks on pull requests and the full suite on
+pushes to main. All three versions test the packed package. The installed
+suite runs once on Node 22. Browser examples run alongside the pixel and
+offline scenario checks. The required `test` check waits for all three and
+every Node 20 shard.
+
+The normal and coverage runs use the same four disjoint file lists.
+`test/normal-timings.json` holds scheduling estimates for slow files from
+successful Ubuntu coverage runs. Update them from comparable runs after
+large runtime changes. Unlisted files still run with the default weight.
+The realistic suite has its own timings and seven independent shards.
 
 `test/contracts/append-only-properties.test.js` runs 60 generated sequences
 (seeds 1-60) in `npm test`. CI also runs 300 sequences whose seeds move on

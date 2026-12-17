@@ -18,11 +18,12 @@ import {
   TEST_CAPABILITIES,
   TEST_FILE_TIMEOUT_MS,
   supportsTestTimeout,
-  testRunnerArguments
+  planTestRun
 } from "../../scripts/run-tests.js";
 import { collectReachableModules } from "../support/module-imports.js";
-import { REALISTIC_TIMINGS, partitionTestFiles } from "../../scripts/test-sharding.js";
+import { REALISTIC_TIMINGS, NORMAL_TIMINGS, partitionNormalTests } from "../../scripts/test-sharding.js";
 
+const testRunnerArguments = (...args) => planTestRun(...args).args;
 const testRoot = fileURLToPath(new URL("../", import.meta.url));
 const ciWorkflow = readFileSync(
   new URL("../../.github/workflows/ci.yml", import.meta.url),
@@ -135,7 +136,7 @@ test("keeps Chromium and installed-package files out of the default suite and ru
   const normal = collectTestFiles("all", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
   const browser = collectTestFiles("browser", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
   const installed = collectTestFiles("installed", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
-  for (const file of ["docs/interaction-regressions.test.js", "unit/support/failure-artifacts.test.js"]) {
+  for (const file of ["docs/executable-browser-programs.test.js", "docs/interaction-regressions.test.js", "unit/support/failure-artifacts.test.js"]) {
     assert.equal(normal.includes(file), false, file);
     assert.equal(browser.includes(file), true, file);
   }
@@ -147,13 +148,15 @@ test("keeps Chromium and installed-package files out of the default suite and ru
     assert.doesNotMatch(readFileSync(path.join(testRoot, file), "utf8"), /chromium\.launch\(/, file);
   }
   // npm test on Node 20 (test-shards), 22 (coverage-shards) and 24 (node-spread).
-  const testJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  test-shards:"), ciWorkflow.indexOf("\n  rendering:"));
+  const testJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  test-shards:"), ciWorkflow.indexOf("\n  browser-examples:"));
+  const examplesJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  browser-examples:"), ciWorkflow.indexOf("\n  rendering:"));
   const renderingJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  rendering:"), ciWorkflow.indexOf("\n  test:"));
   const spreadJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  node-spread:"), ciWorkflow.indexOf("\n  realistic-data:"));
   assert.match(testJob, /node-version: 20/);
   assert.match(testJob, /npm test/);
   assert.match(renderingJob, /node-version: 20/);
-  assert.match(renderingJob, /npm run test:browser/);
+  assert.match(examplesJob, /node-version: 20/);
+  assert.match(examplesJob, /npm run test:browser/);
   assert.match(renderingJob, /npm run test:render/);
   assert.match(spreadJob, /node-version: \[24\]/);
   assert.match(spreadJob, /-- npm test/);
@@ -380,10 +383,36 @@ test("validates realistic shard coordinates before invoking Node", () => {
 
 test("the default suite is dealt over four runners without losing or repeating a file", () => {
   const files = collectTestFiles("all");
-  const shards = partitionTestFiles(files, 4);
-  assert.deepEqual(shards.flatMap(shard => shard.files).sort(), [...files].sort());
-  const sizes = shards.map(shard => shard.files.length);
-  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, `${sizes}`);
+  const shards = partitionNormalTests(files, 4);
+  assert.deepEqual(shards.flatMap(shard => shard.files).sort(), files);
+  assert.deepEqual(partitionNormalTests([...files].reverse(), 4), shards);
+  const known = new Set(files.map(file => path.relative(testRoot, file).split(path.sep).join("/")));
+  for (const file of Object.keys(NORMAL_TIMINGS)) assert.ok(known.has(file), file);
+  const slowest = Object.keys(NORMAL_TIMINGS)
+    .sort((a, b) => NORMAL_TIMINGS[b] - NORMAL_TIMINGS[a]).slice(0, shards.length)
+    .map(file => path.join(testRoot, file));
+  for (const shard of shards) {
+    assert.equal(shard.files.filter(file => slowest.includes(file)).length, 1);
+  }
+  const weights = shards.map(shard => shard.estimatedMs);
+  assert.ok(Math.max(...weights) / Math.min(...weights) < 1.05, weights.join(", "));
+  for (const { index, files: expected } of shards) {
+    for (const suite of ["all", "coverage"]) {
+      const plan = planTestRun(suite, files, { index, total: shards.length });
+      assert.deepEqual(plan.selected, expected);
+      assert.deepEqual(plan.args.filter(arg => arg.endsWith(".test.js")), expected);
+    }
+  }
+});
+
+test("quick checks are explicit normal files and accept additional focused selectors", () => {
+  const quick = collectTestFiles("all", testRoot, ["capability:quick"]);
+  assert.ok(quick.length > 0);
+  assert.equal(quick.length, TEST_CAPABILITIES.quick.length);
+  assert.ok(TEST_CAPABILITIES.quick.every(entry => entry.type === "file"));
+  const extra = "contracts/test-discovery.test.js";
+  assert.deepEqual(collectTestFiles("all", testRoot, ["capability:quick", extra]),
+    [...quick, path.join(testRoot, extra)].sort());
 });
 
 test("a coverage shard records without reporting, and the joined run reports from one file under the thresholds", () => {

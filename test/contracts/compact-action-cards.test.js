@@ -29,6 +29,11 @@ const relationshipFile = path.join(root, "knowledge/action-relationships.json");
 const declarationFile = path.join(root, "types/program.d.ts");
 const tscFile = path.join(root, "node_modules/.bin/tsc");
 
+// Each assertion reads the same generated snapshot. The route-removal
+// negative control makes its own copies before changing anything.
+let generation;
+const generatedCards = () => generation ??= buildActionCards();
+
 test("deferred chart owner cards distinguish creation from completed geometry", async () => {
   const { cards } = JSON.parse(await readFile(cardFile, "utf8"));
   for (const name of ["createBoxPlot", "createGradientPlot"]) {
@@ -43,7 +48,7 @@ test("deferred chart owner cards distinguish creation from completed geometry", 
 
 test("compact action cards are generated from the current action contract", async () => {
   const [{ artifact, context, stats }, currentSource] = await Promise.all([
-    buildActionCards(),
+    generatedCards(),
     readFile(cardFile, "utf8")
   ]);
   assert.equal(currentSource, `${JSON.stringify(artifact, null, 2)}\n`);
@@ -86,7 +91,7 @@ test("compact action cards are generated from the current action contract", asyn
 });
 
 test("missing generated routes fail closed even when card and route map both omit one", async () => {
-  const { artifact, context } = await buildActionCards();
+  const { artifact, context } = await generatedCards();
   const card = artifact.cards[0];
   const routes = { ...context.routes };
   delete routes[card.name];
@@ -341,7 +346,7 @@ test("advertised bar calls execute and direction-only guide branches retain thei
 });
 
 test("plot creator cards name the actions that revise them, as the library defines them", async () => {
-  const { artifact } = await buildActionCards();
+  const { artifact } = await generatedCards();
   const byName = new Map(artifact.cards.map(card => [card.name, card]));
   const redrawable = Object.values(PLOT_KINDS).map(kind => kind.action);
   assert.equal(redrawable.length, 20);
@@ -384,7 +389,7 @@ test("plot creator cards name the actions that revise them, as the library defin
 });
 
 test("editPlot and switchMark cards state their options and the recovery the library reports", async () => {
-  const { artifact } = await buildActionCards();
+  const { artifact } = await generatedCards();
   const byName = new Map(artifact.cards.map(card => [card.name, card]));
   const optionTypes = name => Object.fromEntries(byName.get(name).options.map(option => [option.name, option.type]));
   assert.deepEqual(optionTypes("editPlot"), {
