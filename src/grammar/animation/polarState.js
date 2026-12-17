@@ -109,7 +109,16 @@ export function samplePolarInterpolation(input,progress) {
     const state=normalizePolarAnimationState({...from,frame:Object.fromEntries(Object.keys(from.frame).map(key=>[key,at(from.frame[key],to.frame[key])])),
       points:from.points.map((point,i)=>{
         if(progress===0)return point;if(progress===1)return to.points[i];
-        const theta=interpolatePolarAngle(point.theta,to.points[i].theta,progress);
+        // Adjacent sectors share an unwrapped boundary. Choosing a shortest
+        // turn independently can send one side of that boundary around the
+        // opposite side of the circle when a share changes by over 50%.
+        const next = to.points[i];
+        if (from.kind === "arc" && (Math.abs(point.endTheta - point.theta) < 360 ||
+            Math.abs(next.endTheta - next.theta) < 360)) {
+          return { theta: at(point.theta, next.theta), endTheta: at(point.endTheta, next.endTheta),
+            radius: at(point.radius, next.radius), innerRadius: at(point.innerRadius, next.innerRadius) };
+        }
+        const theta=interpolatePolarAngle(point.theta,next.theta,progress);
         return Object.fromEntries(Object.entries(point).map(([key,value])=>[key,key==="theta"?theta:key==="endTheta"?theta+at(point.endTheta-point.theta,to.points[i].endTheta-to.points[i].theta):at(value,to.points[i][key])]));
       })});
     return cloneAndFreeze({kind:"polar",state,...geometry(state)});

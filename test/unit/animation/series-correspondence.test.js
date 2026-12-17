@@ -90,3 +90,22 @@ test("rounded bars retain their native path throughout a value change", () => {
   assert.equal(mid.scene.nodes.filter(n => n.type === "path").length, 4);
   assert.equal(mid.decisions.filter(d => d.kernel === "cartesian-geometry").length, 4);
 });
+
+test("gradient profiles keep a single native band when only density changes", () => {
+  const values = rows.flatMap(r => ["A", "B"].map(group => ({ ...r, group })));
+  const from = base(values).createGradientPlot({ id: "profile", x: { field: "group", fieldType: "nominal" },
+    y: { field: "y" }, density: { bandwidth: "auto", steps: 64 }, width: { band: .7 }, guides: false });
+  const to = from.editGradientPlot({ target: "profile", density: { bandwidth: 1.5, steps: 64 } });
+  const p = plan(from, to), mid = checkMotion(from, to);
+  const bands = frame => frame.scene.nodes.filter(n => n.properties.fill?.type === "linear-gradient").map(n => n.properties);
+  const first = bands(sampleTransition(p, 0)), last = bands(sampleTransition(p, 100));
+  const moving = bands(mid);
+  assert.equal(moving.length, 2);
+  moving.forEach((v, i) => {
+    assert.equal(v.width, first[i].width);
+    assert.equal(v.x, first[i].x);
+    assert.equal(v.fill.stops.length, 64);
+    assert.notDeepEqual(v.fill, first[i].fill);
+    assert.notDeepEqual(v.fill, last[i].fill);
+  });
+});

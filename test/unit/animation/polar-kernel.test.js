@@ -60,3 +60,15 @@ test("polar sampling rejects a nonfinite interior even when both endpoint coordi
   assert.ok(Object.values(resolvePolarAnimationGeometry(b).properties).every(Number.isFinite));
   assert.equal(at(a,b,.5).reason,"nonfinite-geometry");
 });
+
+test("neighbouring sectors keep a shared boundary across changes larger than half a turn", () => {
+  for (const sign of [1, -1]) for (const [a, b] of [[125, 317], [317, 125]]) {
+    for (const t of [.01, .25, .5, .75, .99]) {
+      const first = at(arc(0, sign * a), arc(0, sign * b), t).state.points[0];
+      const next = at(arc(sign * a, sign * 360), arc(sign * b, sign * 360), t).state.points[0];
+      assert.equal(first.endTheta, next.theta);
+      near(first.endTheta, sign * (a + (b - a) * t));
+      assert.equal(next.endTheta, sign * 360);
+    }
+  }
+});

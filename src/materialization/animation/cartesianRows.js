@@ -19,7 +19,7 @@ import { requireLayer } from "../../selectors/layers.js";
 
 export function projectCartesianRows(program,layer,dataset) {
   const config=program.markConfigs[layer.id]??{}, type=layer.mark.type;
-  if(type==="rule"&&config.fixedSpan===undefined&&config.boxSpanOwner===undefined&&resolveRuleMode(layer)===undefined || type==="rect"&&resolveRectMode(layer)===undefined || type==="bar"&&resolveBarGrain(layer)===undefined)return unavailable("incomplete-position");
+  if(type==="rule"&&config.fixedSpan===undefined&&config.boxSpanOwner===undefined&&resolveRuleMode(layer)===undefined || type==="rect"&&!config.gradientPlot?.materialized&&resolveRectMode(layer)===undefined || type==="bar"&&resolveBarGrain(layer)===undefined)return unavailable("incomplete-position");
   const items=resolveMarkItems(program,layer.id), output=new Map(), resolvers={resolveMarkItems,resolveMarkSourceItems};
   const itemSources=resolveItemPositionBindings(program,layer,items,resolvers);
   const template=conditionalPositionTemplate(layer,BAR_POSITION_CHANNELS);
@@ -75,6 +75,15 @@ export function projectCartesianRows(program,layer,dataset) {
           width:normalizeBarWidth(ownerConfig.barWidth),...(ownerConfig.boxPlot?.median?.width?.pixels===undefined?{}:{pixels:ownerConfig.boxPlot.median.width.pixels}),
           ...(slot===undefined?{}:{slotBand:slot.band})}};
       }
+    } else if (type === "rect" && config.gradientPlot?.materialized) {
+      // A gradient profile has one band centre and a pair of measured
+      // endpoints, the same native placement as a ranged bar.
+      const { orientation, width } = config.gradientPlot;
+      const [category, measure] = orientation === "vertical" ? ["x", "y"] : ["y", "x"];
+      const center = at(category);
+      state = { kind: "bar", grid: [], radius,
+        policy: { orientation, width: normalizeBarWidth(width), layout: "overlay", aggregate: false, explicitGroup: false },
+        points: [measure, measure + "2"].map(channel => ({ [category]: center, [measure]: at(channel) })) };
     } else if(type==="rect") {
       const mode=resolveRectMode(layer),x=at("x"),y=at("y");
       if(mode===undefined)return unavailable("incomplete-position");

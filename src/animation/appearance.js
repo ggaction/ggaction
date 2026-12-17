@@ -18,7 +18,7 @@ function rgba(value) {
 
 // Each native track owner removes its geometry before calling this shared style
 // policy. Complex paint/effects remain concrete; no renderer resolves colors here.
-export function prepareAnimationAppearance(from, to) {
+export function prepareAnimationAppearance(from, to, allowGradient = false) {
   ownRecord(from, 'Animation source appearance');
   ownRecord(to, 'Animation target appearance');
   for (const style of [from, to]) for (const key of ['opacity', 'strokeWidth']) {
@@ -26,7 +26,8 @@ export function prepareAnimationAppearance(from, to) {
     if (key === 'opacity') validateUnitInterval(style[key], 'Animation opacity');
     else validateNonNegativeFinite(style[key], 'Animation stroke width');
   }
-  if (typeof from.fill === 'object' || typeof to.fill === 'object') return fallback;
+  const structured = typeof from.fill === 'object' || typeof to.fill === 'object';
+  if (structured && !allowGradient) return fallback;
   // Other structured properties already belong to an admitted native endpoint.
   // Do not traverse arbitrary host objects or execute nested getters as style data.
   for (const value of [...Object.values(from), ...Object.values(to)]) {
@@ -36,6 +37,18 @@ export function prepareAnimationAppearance(from, to) {
   if (!sameConcreteValue(staticValues(from), staticValues(to))) return fallback;
   const entries = [];
   for (const key of properties) {
+    if (key === 'fill' && structured) {
+      const first = from.fill, last = to.fill;
+      if (first?.type !== 'linear-gradient' || last?.type !== 'linear-gradient' ||
+          !sameConcreteValue(first.from, last.from) || !sameConcreteValue(first.to, last.to) ||
+          first.stops.length !== last.stops.length ||
+          first.stops.some((stop, i) => stop.offset !== last.stops[i].offset)) return fallback;
+      try {
+        entries.push({ key, kind: 'gradient', source: first, target: last,
+          stops: first.stops.map((stop, i) => ({ offset: stop.offset, from: rgba(stop.color), to: rgba(last.stops[i].color) })) });
+      } catch { return fallback; }
+      continue;
+    }
     if (from[key] === to[key]) continue;
     if (key === 'fill' || key === 'stroke') {
       if (typeof from[key] !== 'string' || typeof to[key] !== 'string') return fallback;
@@ -55,6 +68,11 @@ export function prepareAnimationAppearance(from, to) {
   return plan;
 }
 
+function sampleColor(entry, progress) {
+  const [r, g, b, a] = interpolateRGBA(entry.from, entry.to, progress);
+  return `rgba(${r * 255},${g * 255},${b * 255},${a})`;
+}
+
 export function sampleAnimationAppearance(plan, progress) {
   if (!plans.has(plan)) throw new TypeError('Appearance sampling requires an authentic compatible plan.');
   validateUnitInterval(progress, 'Appearance progress');
@@ -62,7 +80,8 @@ export function sampleAnimationAppearance(plan, progress) {
   return cloneAndFreeze(Object.fromEntries(plan.entries.map(entry => {
     if (entry.kind === 'number') return [entry.key, interpolateNumber(entry.from, entry.to, progress)];
     if (progress === 0 || progress === 1) return [entry.key, progress === 0 ? entry.source : entry.target];
-    const [r, g, b, a] = interpolateRGBA(entry.from, entry.to, progress);
-    return [entry.key, `rgba(${r * 255},${g * 255},${b * 255},${a})`];
+    if (entry.kind === 'gradient') return [entry.key, { ...entry.source,
+      stops: entry.stops.map(stop => ({ offset: stop.offset, color: sampleColor(stop, progress) })) }];
+    return [entry.key, sampleColor(entry, progress)];
   })));
 }

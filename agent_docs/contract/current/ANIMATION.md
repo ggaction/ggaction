@@ -226,9 +226,11 @@ path hit는 현재 shape와 정확한 native item metadata를 재사용한다. O
 Native polar coordinate의 point(circle), ordered line, proportional/radial/measured arc는
 `polar-geometry` kernel을 사용한다. Native mapping/sector owner에서 준비한 각도(degree),
 반지름, frame, exact member-key grid를 보존하며 x/y 역산을 하지 않는다. 매 frame 기존
-polar projection·line·annular-sector builder를 재사용한다. 각도는 shortest 방향을 따르고
-180도 동률은 양의 방향이다. 현재 frame에는 unwrapped 각도를 보존한다. Arc의 signed sweep은
-별도로 보간하여 full turn을 유지하며 반대 sweep 방향은 crossfade한다.
+polar projection·line·annular-sector builder를 재사용한다. 점과 선의 각도는 shortest 방향을 따르고
+180도 동률은 양의 방향이다. 현재 frame에는 unwrapped 각도를 보존한다. 인접 부채꼴의 공유 경계는
+양 끝 각도를 각각 같은 unwrapped 범위에서 보간한다. 각도 변화가 180도를 넘어도 경계가
+갈라지지 않는다. 양쪽 모두 한 바퀴 전체이면 최단 방향과 signed sweep을 사용한다.
+반대 sweep 방향은 crossfade한다.
 
 이 kernel은 resolved polar-coordinate 의미를 보간한다. Raw 값과 nonlinear scale 자체를
 동시에 보간한다고 주장하지 않는다. 원 native mapping descriptor(domain, range, clamp 및
@@ -397,7 +399,9 @@ drawing order를 검산한다. 현재 sample/rebase/offline에서 같은 drawing
 StrokeWidth는 양 endpoint에 명시된 finite non-negative 값일 때만 보간한다.
 원 endpoint의 작성된 CSS 색 문자열과 graphicSpec은 정확히 보존한다.
 
-Structured fill 변경·미해결 host color·다른 font/text/effect/static policy 변경은
+Cartesian 사각형은 방향과 각 stop 위치가 같은 선형 그라디언트의 색과 alpha도 같은 방식으로
+보간한다. 밀도 띠는 색 인코딩이 없어도 생성 시점부터 각 프로필의 행 키를 유지한다. 범주 중심·대역폭 비율·측정값 양 끝으로 매번 하나의 사각형을 구성한다.
+이외의 structured fill 변경·미해결 host color·다른 font/text/effect/static policy 변경은
 appearance 사유 crossfade다. 동일 structured Geo style의 native part 재물질화는 기존대로
 유지하며 structured paint 자체를 보간하지 않는다. 현재 solid 색/수치는 concrete properties에서
 재기준하고 별도 semantic state나 이전 plan 연쇄를 보존하지 않는다. Decision kernel은 해당

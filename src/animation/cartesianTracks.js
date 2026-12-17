@@ -29,7 +29,7 @@ export function prepareCartesianTrack(match,from,to,a,b) {
   if(sameConcreteValue(source,target)&&sameConcreteValue(a,b))return {...match,kind:"exact"};
   if(!clipInterpolationCompatible(source,target))return fade("clip-topology");
   const staticPaint=value=>Object.fromEntries(Object.entries(value).filter(([key])=>!["x","y","width","height","x1","x2","y1","y2","commands","radius"].includes(key)));
-  const appearance=prepareAnimationAppearance(staticPaint(source.properties),staticPaint(target.properties));
+  const appearance=prepareAnimationAppearance(staticPaint(source.properties),staticPaint(target.properties),source.type === "rect");
   if(appearance.kind==="crossfade")return fade(appearance.reason);
   const cartesian=prepareCartesianInterpolation(a,b);
   return cartesian.kind==="crossfade"?fade(cartesian.reason):{...match,kind:"semantic-cartesian",cartesian,appearance};
