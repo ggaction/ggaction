@@ -54,3 +54,37 @@ export function interpolateNodeFrame(from,to,progress) {
   return {offset:vector(from.offset,to.offset),clip:vector(from.clip,to.clip),
     clips:from.clips.map((clip,i)=>Array.isArray(clip)?vector(clip,to.clips[i]):clip)};
 }
+
+// A panel permutation can move each owner while the visible axis or canvas
+// stays identical. Only pin complete multisets of equal local ink and frames.
+// This preserves multiplicity, clip chains and the original scoped owners.
+export function stationaryPanelTargets(matches, from, to, eligible) {
+  const groups = new Map(), stationary = new Set();
+  const placement = node => JSON.stringify([node.offset, node.clip, node.clips]);
+  for (const { sourceIndex, targetIndex, role } of matches) {
+    const a = from.scene.nodes[sourceIndex], b = to.scene.nodes[targetIndex];
+    if (sameConcreteValue(a.offset, b.offset) || a.type !== b.type || a.topology !== b.topology ||
+        !sameConcreteValue(a.properties, b.properties) || !eligible(sourceIndex, targetIndex)) continue;
+    const key = JSON.stringify([role, a.type, a.topology, a.properties]);
+    if (!groups.has(key)) groups.set(key, { counts: new Map(), targets: [] });
+    const { counts, targets } = groups.get(key);
+    const left = placement(a), right = placement(b);
+    counts.set(left, (counts.get(left) ?? 0) + 1);
+    counts.set(right, (counts.get(right) ?? 0) - 1);
+    targets.push(targetIndex);
+  }
+  for (const { counts, targets } of groups.values()) {
+    if ([...counts.values()].every(count => count === 0)) for (const target of targets) stationary.add(target);
+  }
+  return stationary;
+}
+
+// During a panel swap, a later sibling's opaque canvas must not hide a
+// series crossing it. The same applies when reversing from a sampled frame.
+export function needsPanelUnderlay(plan) {
+  if (plan.frameTracks.length < 2 || plan.frameTracks.length !== plan.to.backgrounds.length ||
+      !plan.frameTracks.every(track => track.kind === "exact")) return false;
+  const moves = track => !sameConcreteValue(plan.from.scene.nodes[track.sourceIndex].offset,
+    plan.to.scene.nodes[track.targetIndex].offset);
+  return plan.frameTracks.some(moves) || plan.tracks.some(moves);
+}

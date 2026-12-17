@@ -22,7 +22,7 @@ import { transitionSampleState,interpolateNumber } from "../grammar/animation/va
 import { requireTransitionPlan, transitionResources, transitionEndpointPositions, transitionEndpointFrame, transitionGraphs, transitionCartesian, transitionPartitions, transitionPolars, transitionGeos, transitionGuides, transitionGeoTexts, transitionAxisLabels, transitionTimeline, transitionOwners } from "./planner.js";
 import { sampleTransitionTimeline } from "./timelineSample.js";
 import { registerAnimationFrame, registerAnimationFrameView, animationFrameProvenance, animationPlanProvenance } from "./frameProvenance.js";
-import { blendAnimationNodes,fadeAnimationNode,interpolateNodeFrame } from "./concrete.js";
+import { blendAnimationNodes,fadeAnimationNode,interpolateNodeFrame,needsPanelUnderlay } from "./concrete.js";
 
 // With deeply owned endpoints, every value in the sampled node is owned, a
 // primitive, or a numeric vector built here, so it is frozen without copying.
@@ -220,7 +220,13 @@ export function sampleTransitionWithBudget(input,timeMs,accountWork) {
   };
   // Reserve target keys even when their nodes have not been sampled yet.
   const reserved = gridExits.size ? new Set(plan.to.scene.nodes.map(node => node.key)) : null;
+  const underlay = needsPanelUnderlay(plan) ? new Set(plan.frameTracks.map(track => track.targetIndex)) : null;
+  if (underlay) for (const index of underlay) {
+    nodes.push(timeline.node(sampleNode(plan.to.scene.nodes[index], index), index));
+    geoFrame.append(null);geoTextFrame.append(null);axisFrame.append(null);
+  }
   for (const [targetIndex, to] of plan.to.scene.nodes.entries()) {
+    if (underlay?.has(targetIndex)) continue;
     if (gridExits.has(targetIndex)) {
       for (const index of gridExits.get(targetIndex)) appendExit(index, reserved);
       gridExits.delete(targetIndex);

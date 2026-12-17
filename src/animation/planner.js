@@ -42,7 +42,7 @@ import { ANIMATION_POSITION_VERSION, createPositionPreparationContext, preparePo
 import { validateGraphic } from "../persistence/validation.js";
 import { validatePointAnimationPosition } from "../grammar/animation/pointState.js";
 import { easeProgress } from "../grammar/animation/values.js";
-import { sameConcreteValue, clipInterpolationCompatible, blendAnimationNodes, validateAnimationFallbackReason } from "./concrete.js";
+import { sameConcreteValue, stationaryPanelTargets, clipInterpolationCompatible, blendAnimationNodes, validateAnimationFallbackReason } from "./concrete.js";
 
 import { projectGraphAnimationState, validateAnimationGraphState } from "../materialization/animation/graph.js";
 import { ANIMATION_GRAPH_VERSION } from "../grammar/animation/graphState.js";
@@ -102,13 +102,14 @@ function budget(endpoints, restored = false, resources) {
 function frameTracks(from, to) {
   const backgrounds = endpoint => new Map(endpoint.backgrounds.map(value=>[value.owner,value.index]));
   const a = backgrounds(from), b = backgrounds(to);
-  return [...b].flatMap(([owner, targetIndex]) => {
+  const tracks = [...b].flatMap(([owner, targetIndex]) => {
     const sourceIndex = a.get(owner);
     if (sourceIndex === undefined) return [];
-    return [{ sourceIndex, targetIndex, owner, role: "canvas-background",
-      ...(sameConcreteValue(from.scene.nodes[sourceIndex], to.scene.nodes[targetIndex])
-        ? { kind: "exact" } : { kind: "crossfade", reason: "canvas-background" }) }];
+    return [{ sourceIndex, targetIndex, owner, role: "canvas-background" }];
   });
+  const stationary = stationaryPanelTargets(tracks, from, to, () => true);
+  return tracks.map(t => stationary.has(t.targetIndex) || sameConcreteValue(from.scene.nodes[t.sourceIndex], to.scene.nodes[t.targetIndex])
+    ? { ...t, kind: "exact" } : { ...t, kind: "crossfade", reason: "canvas-background" });
 }
 function track(match,from,to,a,b,context) {
   const metadata={...match},source=from.scene.nodes[match.sourceIndex],target=to.scene.nodes[match.targetIndex];

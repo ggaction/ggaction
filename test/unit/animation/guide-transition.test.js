@@ -181,3 +181,30 @@ test("emphasis changes keep one label, title and grid with measured weights and 
     assert.doesNotThrow(() => sampleTransition(plan(f, from), 50));
   }
 });
+
+test("reordered panels keep repeated axes and backgrounds at their original screen positions", () => {
+  const panel = fill => axis().editPointMark({ fill }).createVerticalGrid({ values: [0,5,10] });
+  const a = hconcat({ id: "pair", gap: 20, programs: [
+    { id: "left", program: panel("red") }, { id: "right", program: panel("blue") }
+  ] });
+  const b = a.reorderCompositionChildren({ order: ["right","left"] });
+  for (const [from,to] of [[a,b],[b,a]]) {
+    const prepared = plan(from,to);
+    for (const time of [25,50,75]) {
+      const frame = sampleTransition(prepared,time), items = guides(frame);
+      assert.ok(items.length >= 12);
+      assert.deepEqual([...new Set(items.map(item=>item.node.offset[0]))].sort((a,b)=>a-b), [0,520]);
+      for (const { decision,node } of items) {
+        assert.equal(decision.kind,"exact");
+        assert.deepEqual(node,prepared.to.scene.nodes[decision.targetIndex]);
+      }
+      assert.ok(frame.decisions.filter(d=>d.role==="canvas-background").every(d=>d.kind==="exact"));
+      const lastBackground = frame.decisions.findLastIndex(d=>d.role==="canvas-background");
+      assert.ok(lastBackground < frame.decisions.findIndex(d=>d.role==="body"));
+      const reverse = plan(frame,from);
+      assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(reverse)).plan,50),sampleTransition(reverse,50));
+    }
+  }
+  const expanded = sampleTransition(plan(a,b.editCompositionLayout({gap:70})),50);
+  assert.ok(guides(expanded).some(({decision})=>decision.kind!=="exact"));
+});
