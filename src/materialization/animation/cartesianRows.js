@@ -39,7 +39,8 @@ export function projectCartesianRows(program,layer,dataset) {
     resolveRowEncodingValues(program,layer,dataset,channel,resolvers,{mapped:false,includeScale:true})]));
   const bounds=resolveCoordinateBounds(program,layer.coordinate);
   const frame=(channel,end)=>cartesianPosition(end?1:0,{type:"linear",domain:[0,1],range:channel==="x"?[bounds.x,bounds.x+bounds.width]:[bounds.y,bounds.y+bounds.height]});
-  const radius=Object.fromEntries(RECT_RADIUS_PROPERTIES.filter(key=>Object.hasOwn(config,key)).map(key=>[key,config[key]]));
+  const appearance = type === "bar" ? config.barAppearance ?? {} : config;
+  const radius = Object.fromEntries(RECT_RADIUS_PROPERTIES.filter(key => Object.hasOwn(appearance, key)).map(key => [key, appearance[key]]));
   for(const [itemIndex,item] of items.entries()) {
     const source=itemSources?.[itemIndex]??layer;
     let failure;

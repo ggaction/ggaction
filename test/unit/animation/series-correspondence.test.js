@@ -80,3 +80,13 @@ test("derived interval points and spans stay together when the statistic changes
   assert.equal(p.tracks.filter(t => t.kind === "semantic-cartesian").length, 12);
   assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50), sampleTransition(p, 50));
 });
+
+test("rounded bars retain their native path throughout a value change", () => {
+  const values = rows.map(r => ({ ...r, category: String(r.x) }));
+  const from = base(values).createBarPlot({ id: "bars", x: "category", y: { field: "y", aggregate: "sum" }, guides: false })
+    .editBarMark({ target: "bars", cornerRadiusTopLeft: 4, cornerRadiusTopRight: 4 });
+  const to = revise(from, values.map(r => ({ ...r, y: 8 - r.y })));
+  const mid = checkMotion(from, to);
+  assert.equal(mid.scene.nodes.filter(n => n.type === "path").length, 4);
+  assert.equal(mid.decisions.filter(d => d.kernel === "cartesian-geometry").length, 4);
+});
