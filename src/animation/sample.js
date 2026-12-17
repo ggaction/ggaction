@@ -213,12 +213,19 @@ export function sampleTransitionWithBudget(input,timeMs,accountWork) {
     if(guides[guides.length-1]!==null)guides[guides.length-1]={identity:guides[guides.length-1].identity,reason:"guide-unavailable"};
     positions.push(null);cartesian.push(null);polars.push(null);graphFrame.append(undefined,null);partitionFrame.append(undefined,null);decisions.push({...metadata,kind:"crossfade",reason});return blendAnimationNodes(from,to,progress,width,height,reason);
   };
+  // Merging bins stay at their target layer beneath later marks.
   // Fading grid lines belong to their original underlay. Emitting them
   // with the final exit pass would paint them over opaque data marks.
   const gridExits = new Map(), pending = [];
   let gridSlots, retained, cursor = 0, after = 0;
   for (const index of plan.exits) {
     if (fixedText.exit.has(index) || bins.skipFrom.has(index) || geoState.skipFrom.has(index) || geoTextState.skipFrom.has(index) || axisFrame.skipFrom.has(index)) continue;
+    const binSlot = bins.from.get(index)?.slot;
+    if (binSlot !== undefined) {
+      if (!gridExits.has(binSlot)) gridExits.set(binSlot, []);
+      gridExits.get(binSlot).push(index);
+      continue;
+    }
     if (guideState.from[index]?.identity.component !== "grid") { pending.push(index); continue; }
     if (!gridSlots) {
       gridSlots = new Map();

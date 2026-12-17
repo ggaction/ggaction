@@ -217,3 +217,34 @@ test("adding and removing a point outline keeps its fill, position and item corr
     assert.doesNotMatch(renderToSVG(mid), /feComposite/);
   }
 });
+
+test("complete 2D bin grids split and merge along shared edges across interruptions", () => {
+  const scale = { domain: [0, 6], nice: false, zero: false };
+  const a = base(rows).createBin2DData({ id: "cells", x: "x", y: "y", bins: { x: 2, y: 2 },
+    extent: { x: [0, 6], y: [0, 6] }, includeEmpty: true,
+    as: { x0: "left", x1: "right", y0: "bottom", y1: "top", count: "n" } })
+    .createRectMark({ stroke: "#fff", strokeWidth: 1 })
+    .encodeXRange({ lower: "left", upper: "right", fieldType: "quantitative", scale })
+    .encodeYRange({ lower: "bottom", upper: "top", fieldType: "quantitative", scale })
+    .encodeColor({ field: "n", fieldType: "quantitative", scale: { type: "sequential", range: ["#eee", "#123456"] } });
+  const b = a.editBin2DData({ target: "cells", bins: { x: 3, y: 5 } });
+  function check(frame) {
+    const cells = frame.scene.nodes.filter(n => n.properties.stroke === "#fff").map(n => n.properties);
+    assert.equal(cells.length, 15);
+    assert.ok(cells.every(v => (v.opacity ?? 1) === 1 && v.width > 0 && v.height > 0));
+    const area = cells.reduce((sum, v) => sum + v.width * v.height, 0);
+    const extent = (k, size) => Math.max(...cells.map(v => v[k] + v[size])) - Math.min(...cells.map(v => v[k]));
+    assert.ok(Math.abs(area - extent("x", "width") * extent("y", "height")) < 1e-6);
+    return cells;
+  }
+  for (const [from, to] of [[a,b], [b,a]]) {
+    const p = plan(from, to), mid = sampleTransition(p, 50);
+    assert.deepEqual(mid, sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50));
+    const first = check(sampleTransition(p, 25)), last = check(sampleTransition(p, 75));
+    assert.notDeepEqual(first.map(v => v.width), last.map(v => v.width));
+    assert.notDeepEqual(first.map(v => v.fill), last.map(v => v.fill));
+    const reverse = plan(mid, from);
+    assert.equal(sampleTransition(reverse, 0), mid);
+    check(sampleTransition(reverse, 50));
+  }
+});

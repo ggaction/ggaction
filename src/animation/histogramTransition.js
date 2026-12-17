@@ -1,6 +1,8 @@
 import { prepareCartesianInterpolation, sampleCartesianInterpolation } from "../grammar/animation/cartesianState.js";
 import { sameConcreteValue, clipInterpolationCompatible, interpolateNodeFrame } from "./concrete.js";
 import { cloneAndFreeze } from "../core/immutable.js";
+import { binGrids, splitGrid, sampleGridCell } from "./binGrid.js";
+import { sampleAnimationAppearance } from "./appearance.js";
 
 const cache = new WeakMap();
 
@@ -72,26 +74,32 @@ export function histogramTransition(plan, states) {
   if (cache.has(plan)) return cache.get(plan);
   const from = cells(plan, states, "from", plan.exits), to = cells(plan, states, "to", plan.enters);
   const result = { skipFrom: new Set(), skipTo: new Set(), from: new Map(), to: new Map() };
-  for (const [key, a] of from) {
-    const b = to.get(key);
-    if (!b) continue;
-    const split = subdivision(a, b), motions = split ?? subdivision(b, a);
-    if (!motions) continue;
-    for (const item of motions) {
-      (split ? result.skipFrom : result.skipTo).add(item.parent.index);
-      (split ? result.to : result.from).set(item.child.index, item);
-    }
-  }
+  addMotions(result, from, to, subdivision);
+  addMotions(result, binGrids(plan.from, states.from, plan.exits), binGrids(plan.to, states.to, plan.enters), splitGrid);
   cache.set(plan, result);
   return result;
 }
 
+function addMotions(result, from, to, divide) {
+  for (const [key, a] of from) {
+    const b = to.get(key);
+    if (!b) continue;
+    const split = divide(a, b), motions = split ?? divide(b, a);
+    if (!motions) continue;
+    for (const item of motions) {
+      if (!split) item.slot = b[0].index;
+      (split ? result.skipFrom : result.skipTo).add(item.parent.index);
+      (split ? result.to : result.from).set(item.child.index, item);
+    }
+  }
+}
+
 export function sampleBin(item, progress, key) {
   const { parent, child, motion } = item;
-  const sampled = sampleCartesianInterpolation(motion, progress);
-  if (sampled.kind !== "cartesian") return;
+  const sampled = item.edges ? sampleGridCell(item, progress) : sampleCartesianInterpolation(motion, progress);
+  if (sampled?.kind !== "cartesian") return;
   const node = cloneAndFreeze({ ...child.node, key,
-    properties: { ...child.node.properties, ...sampled.properties },
+    properties: { ...child.node.properties, ...(item.appearance && sampleAnimationAppearance(item.appearance, progress)), ...sampled.properties },
     ...interpolateNodeFrame(parent.node, child.node, progress) });
   return { node, state: sampled.state };
 }
