@@ -25,6 +25,7 @@ import { interactionOptions as options, snapshotInteractionInput, interactionOri
 import { prepareInteractionEdit, interactionTransaction, INTERACTION_EDIT_TYPES } from "./selection.js";
 import { getErrorDetails } from "../core/diagnostics.js";
 import { resolveHitCoordinates, transformHitPoint } from "../grammar/hitCoordinates.js";
+import { selectRegionItemKeys } from "../grammar/selectionRegion.js";
 import { normalizeHitQuery } from "../grammar/hitShapes.js";
 import { prepareProgramHitFrame, rebindProgramHitFrame, prepareAnimationHitFrame, requireAnimationFrameProgram } from "./hitProgram.js";
 import { createHitFrameBridge } from "./hitFrame.js";
@@ -670,10 +671,14 @@ function createSession(input, present) {
               if (token.previous !== program) throw new Error("Selection gesture baseline is stale.");
               const result = navigating ? cameraNavigationDraft(token.context, token.pointers) : (reordering ? reorderGestureCommand : resizing ? resizeGestureCommand : moving ? movement.command : regionGestureCommand)(token.context, token.points, final);
               if ((resizing || reordering) && final && result.unchanged) return { unchanged: true };
-              const direct = present && (resizing || binding.type === "brush") &&
+              const direct = present && (resizing || binding.type === "brush") && binding.mode === "replace" &&
                 result.command.payload.select?.region && Array.isArray(result.overlay);
               if (direct && !final) {
-                present(cloneAndFreeze({ region: result.command.payload.select.region, overlay: result.overlay }));
+                const { region } = result.command.payload.select;
+                // Use the committed final item grain for the whole gesture.
+                // This is the same predicate as the native selection edit.
+                const itemKeys = selectRegionItemKeys(token.context.owner.resolved.items, region);
+                present(cloneAndFreeze({ region, overlay: result.overlay, itemKeys }));
                 return;
               }
               const command = interactionTransaction(result.command, token.transactionId), draft = result.frame && !final ? null : prepareEdit(command, result.prepared);

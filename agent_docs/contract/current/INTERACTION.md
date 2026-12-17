@@ -51,7 +51,9 @@ An unchanged, authenticated hit scene with an identical host transform and prepa
 policy can reuse its prepared shapes across revisions. A filled circle with a solid
 outline has a single analytic outer disk for its stroke footprint. Hollow circles
 and dashed strokes still preserve their gaps. An internal Cartesian region presenter
-can consume the projected overlay and region on each animation frame. Only the
+can consume the projected overlay, region and matching local item keys on each
+animation frame for replace gestures. The preview and commit use the same
+region predicate at the committed final mark grain. Only the
 final native gesture applies the edit in that mode. The public session retains
 its materialized preview, event and history contracts.
 

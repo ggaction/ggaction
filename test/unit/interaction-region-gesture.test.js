@@ -264,6 +264,9 @@ test("direct region presentation coalesces samples and commits the final native 
   host.flush();
   assert.equal(previews.length, 1);
   assert.ok(Object.isFrozen(previews[0].region));
+  assert.ok(Object.isFrozen(previews[0].itemKeys));
+  const keys = getMarkItems(p, { target: "points" }).map(item => item.key);
+  assert.deepEqual(previews[0].itemKeys, keys.slice(0,1));
   assert.deepEqual(previews[0].overlay, [{ x:20, y:20 },{ x:120, y:20 },{ x:120, y:90 },{ x:20, y:90 }]);
   assert.equal(session.getState().previewProgram, null);
   assert.equal(session.getState().program,p);
@@ -272,9 +275,12 @@ test("direct region presentation coalesces samples and commits the final native 
   host.fire("pointerdown", 20, 20);
   host.fire("pointermove", 120, 90);
   host.flush();
+  host.fire("pointermove", 230, 160);
+  host.flush();
   host.fire("pointerup", 230, 160);
+  assert.deepEqual(previews.at(-1).itemKeys, resolveStoredSelection(session.getState().program, "picked").keys);
   assert.deepEqual(ids(session.getState().program), ["a","b"]);
   assert.equal(session.getState().revision,1);
-  assert.equal(previews.length,2);
+  assert.equal(previews.length,3);
   session.destroy();
 });
