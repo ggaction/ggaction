@@ -430,6 +430,16 @@
       "category mark",
       "switch between bars and points"
     ],
+    "Aggregate": [
+      "plot statistic",
+      "change aggregate",
+      "summarize the current measure"
+    ],
+    "Orientation": [
+      "plot orientation",
+      "turn the plot",
+      "horizontal or vertical"
+    ],
     "Plot": [
       "plot",
       "change the statistic, field, series or orientation of a chart",
@@ -1570,6 +1580,12 @@
     },
     "switchCategoryMark": {
       "to": "point"
+    },
+    "changeAggregate": {
+      "to": "mean"
+    },
+    "changeOrientation": {
+      "to": "horizontal"
     },
     "editPlot": {
       "orientation": "horizontal"

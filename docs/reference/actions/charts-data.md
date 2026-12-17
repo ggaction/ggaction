@@ -4157,6 +4157,82 @@ two orientations. Omit `target` when the chart has one plot.
 [Editing Charts](../../editing-charts.md#revise-or-redraw-any-plot)
 
 
+## `changeAggregate`
+
+**API layer:** user-facing.
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`ChangeAggregateOptions`](./../types.md#type-changeaggregateoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `to` | Required | `false \| AggregateOperation` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+changeAggregate({ target?, to })
+```
+
+Change the statistic of the current measure without choosing an axis. Use
+`to: "mean"` for an average, `to: "count"` for a row count, or a supported
+operation such as `to: { op: "quantile", probability: 0.9 }`. Use `to: false`
+only on plots that can draw unsummarized values. A pie accepts only counts
+and sums. To change the field too, use `editPlot({ value: { field, aggregate } })`.
+Omit `target` for the current or only plot.
+[Editing Charts](../../editing-charts.md#revise-or-redraw-any-plot)
+
+
+## `changeOrientation`
+
+**API layer:** user-facing.
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`ChangeOrientationOptions`](./../types.md#type-changeorientationoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `to` | Required | `"horizontal" \| "vertical"` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+changeOrientation({ target?, to })
+```
+
+Set the direction of the current or targeted plot to `"horizontal"` or
+`"vertical"`. The measure, statistic and axis settings follow the turn.
+Setting the same direction again keeps it. Plots with one direction, such
+as a pie or an ECDF, refuse the request.
+[Editing Charts](../../editing-charts.md#revise-or-redraw-any-plot)
+
+
 ## `switchMark`
 
 **API layer:** user-facing.

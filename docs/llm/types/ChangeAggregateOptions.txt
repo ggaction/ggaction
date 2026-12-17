@@ -1,0 +1,5 @@
+export type ChangeAggregateOptions = {
+  target?: string;
+  to: AggregateOperation | false;
+};
+/** Set the direction of a plot that can turn. */

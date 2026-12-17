@@ -35,11 +35,11 @@ test("a change request may carry the chart's snapshot; the packet then names its
   assert.notEqual(result.isError, true);
   const packet = JSON.parse(result.content[0].text);
   assert.equal(new Ajv2020({ strict: false }).validate(packetSchema, packet), true);
-  assert.deepEqual(packet.exactCalls, ['program.editPlot({ orientation: "horizontal" })']);
+  assert.deepEqual(packet.exactCalls, ['program.changeOrientation({ to: "horizontal" })']);
   assert.deepEqual(packet.chart.plots.map(plot => [plot.id, plot.edit.plot]), [["bars", "editPlot"]]);
   assert.ok(packet.chart.resources.some(entry => entry.kind === "scale" && entry.edit === "editScale"));
   // The named call runs on the chart it describes.
-  assert.equal(program.editPlot({ target: packet.chart.plots[0].id, orientation: "horizontal" }).semanticSpec !== undefined, true);
+  assert.equal(program.changeOrientation({ target: packet.chart.plots[0].id, to: "horizontal" }).semanticSpec !== undefined, true);
 
   const refused = await call({ query: "make the chart horizontal", program: "not a snapshot" });
   assert.equal(refused.isError, true);
@@ -74,12 +74,28 @@ test("with a snapshot, every planned step is tried on that chart: a refused step
   assert.equal(mean.chart.steps[0].applicability, "incompatible");
   assert.equal(mean.chart.steps[0].reason, "no-such-role");
   assert.equal(mean.chart.steps[0].use, "switchMark");
-  assert.ok(mean.unresolved.some(entry => entry.constraint === "chart.step1" && entry.reason.startsWith("editPlot is incompatible on this chart; use switchMark")));
+  assert.ok(mean.unresolved.some(entry => entry.constraint === "chart.step1" && entry.reason.startsWith("changeAggregate is incompatible on this chart; use switchMark")));
   // The named way on runs on this chart.
   assert.equal(program.switchMark({ target: "pts", to: "bar", x: "a", aggregate: "mean" }).semanticSpec.layers.length > 0, true);
 
   const data = await ask("update the data with the new rows");
   assert.equal(data.chart.steps[0].applicability, "needs-input");
+});
+
+test("explicit plot changes keep the requested destination and the named action", () => {
+  for (const query of ["changeOrientation to diagonal", "changeAggregate to unknown"]) {
+    const packet = searchGgaction(query);
+    assert.deepEqual(packet.exactCalls, [], query);
+    assert.ok(packet.unresolved.length > 0);
+  }
+  for (const [query, call] of [
+    ["changeAggregate to false", 'program.changeAggregate({ to: false })'],
+    ["changeAggregate to stdevP", 'program.changeAggregate({ to: "stdevP" })'],
+    ["changeAggregate to median", 'program.changeAggregate({ to: "median" })'],
+    ["changeOrientation vertical", 'program.changeOrientation({ to: "vertical" })'],
+    ["editPlot orientation vertical", 'program.editPlot({ orientation: "vertical" })'],
+    ["show the mean of revenue", 'program.editPlot({ value: { field: "revenue", aggregate: "mean" } })']
+  ]) assert.deepEqual(searchGgaction(query).exactCalls, [call], query);
 });
 
 test("a request in another script is told the words it is read in; a plan too large is cut, never refused", () => {

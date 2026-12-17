@@ -40,13 +40,13 @@ const authoringPrerequisites = [
 
 // A request to change the chart the caller holds, and the calls appended for it.
 const revisionCases = [
-  ["make it horizontal", ['program = program.editPlot({ orientation: "horizontal" })']],
+  ["make it horizontal", ['program = program.changeOrientation({ to: "horizontal" })']],
   ["switch to a line chart", ['program = program.switchMark({ to: "line" })']],
   ["convert the chart to a horizontal bar chart", ['program = program.switchMark({ to: "bar", orientation: "horizontal" })']],
   ["use an area chart instead", ['program = program.switchMark({ to: "area" })']],
   ["sort by revenue descending", ['program = program.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })']],
   ["sort alphabetically", ['program = program.orderCategories({ by: "category" })']],
-  ["show the average instead", ['program = program.editPlot({ aggregate: "mean" })']],
+  ["show the average instead", ['program = program.changeAggregate({ to: "mean" })']],
   ["set the value to cost", ['program = program.editPlot({ value: "cost" })']],
   ["colour by segment", ['program = program.encodeColor({ field: "segment" })']],
   ["only show rows where revenue > 20", ['program = program.filterMarks({ field: "revenue", op: "gt", value: 20 })']],
@@ -71,8 +71,8 @@ const revisionCases = [
   ["update the data", ["program = program.reviseData({ values: values })"]],
   ["use the new rows", ["program = program.reviseData({ values: values })"]],
   ["make it horizontal, show the mean, and add data labels", [
-    'program = program.editPlot({ orientation: "horizontal" })',
-    'program = program.editPlot({ aggregate: "mean" })',
+    'program = program.changeOrientation({ to: "horizontal" })',
+    'program = program.changeAggregate({ to: "mean" })',
     "program = program.createMarkLabels({})"
   ]]
 ];
@@ -1264,7 +1264,7 @@ test("a revision the request does not determine stays open, and a named chart is
   assert.deepEqual(reference.unresolved.map(entry => entry.constraint), ["request.referenceLine.axis"]);
 
   const partial = searchGgaction("make it horizontal and sparkly");
-  assert.deepEqual(partial.authoring.steps, ['program = program.editPlot({ orientation: "horizontal" })']);
+  assert.deepEqual(partial.authoring.steps, ['program = program.changeOrientation({ to: "horizontal" })']);
   assert.deepEqual(partial.unresolved.map(entry => entry.constraint), ["request.unconsumed"]);
   assert.deepEqual(partial.unmatchedRequirements, ["and sparkly"]);
 

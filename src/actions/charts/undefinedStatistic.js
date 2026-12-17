@@ -67,6 +67,10 @@ function statisticUndefined(source, args, error, operation) {
   };
   // An interval about a mean: the one about a median is defined for one value.
   if (details.candidates?.includes("iqr")) {
+    if (operation === "changeAggregate" && draws(() => source.changeAggregate({ ...request, to: "median" }))) {
+      return guided(error, details, operation,
+        'An interval about a median is defined for a group of one value: changeAggregate({ to: "median" }).');
+    }
     for (const channel of ["y", "x"]) {
       const said = request[channel];
       const { aggregate: _aggregate, ...role } = typeof said === "string" ? { field: said } : isPlainObject(said) ? said : {};
@@ -79,7 +83,9 @@ function statisticUndefined(source, args, error, operation) {
   }
   for (const replacement of details.candidates ?? []) {
     // The request states the statistic: the same request with another one.
-    const restated = restate(request, details.statistic, replacement);
+    const restated = operation === "changeAggregate"
+      ? { count: 1, first: ["to"], value: { ...request, to: replacement } }
+      : restate(request, details.statistic, replacement);
     if (restated.count > 0 && draws(() => source[operation](restated.value))) {
       return guided(error, details, operation,
         `Name a statistic every group has in the same call, such as ${sketch(operation, restated.first, replacement)}.`);

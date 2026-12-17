@@ -2556,7 +2556,7 @@
   },
   {
     "id": "docs/llm-authoring.md#editing-an-existing-program:1",
-    "sha256": "111353ee2feeb37025edc15e68e1fc73a6d7870ed285c47c1ed328360b1ac89b",
+    "sha256": "bffcf9348d0060465752b02378e6a35d194f44a2d96d9c33fedddfde10624846",
     "mode": "contextual-fragment",
     "owner": "docs/llm-authoring.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing an existing program\" on docs/llm-authoring.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2577,7 +2577,7 @@
   },
   {
     "id": "docs/mcp.md#revision-requests:1",
-    "sha256": "769518bb756da56581353a4013e5ae09c801255f2f478b8b8b167ca56741ce5c",
+    "sha256": "89d1e0a95927fa61d423e619f1da3fa8615b8d6fb511913336490e5a68e2edc2",
     "mode": "contextual-fragment",
     "owner": "docs/mcp.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revision requests\" on docs/mcp.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."

@@ -13,10 +13,11 @@ read, repeat, or rewrite the calls that built it.
 const next = program.editTitle({ text: "Sales by country" });
 ```
 
-**One request, one appended call.** Use `editPlot` to change the plot's roles,
-statistic, or series; `switchMark` to redraw it as another kind; a `remove*`
-action to take a part away; and an `edit*` or `create*` action for a guide or a
-style. Never rebuild the chart.
+**One request, one appended call.** Use `changeAggregate` for the statistic,
+`changeOrientation` for the direction, and `editPlot` for a field, a series, or
+several plot options together. Use `switchMark` to redraw the plot as another
+kind, a `remove*` action to take a part away, and an `edit*` or `create*` action
+for a guide or a style. Never rebuild the chart.
 
 This page lists what an appended call can rely on, the call for each common
 request, and what to do when a call is rejected. For a worked sequence of six requests on one
@@ -75,7 +76,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Change opacity | `encodeOpacity({ value })` |
 | Order categories by what the plot shows | `orderCategories({ direction: "descending" })` |
 | Order categories by another measure | `orderCategories({ by: { field, aggregate }, direction })` |
-| Change the statistic (aggregate) of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
+| Change the statistic (aggregate) of the same field | `changeAggregate({ to: "mean" })` (or `encodeY({ aggregate: "mean" })` for the y channel) |
 | Change or switch the chart type, such as to a line or dot chart | `switchMark({ to: "line" })` (a histogram or ECDF names the category to lay the marks along: `switchMark({ to: "line", x: "country" })`) |
 | Show only some marks | `filterMarks({ field, op, value })`; undo with `removeMarkFilter()` |
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
@@ -155,17 +156,19 @@ type of a scale that other marks read (repeat the call with
 
 ## Revise or redraw any plot
 
-Two calls change the plot itself, whatever action created it and whatever was
-added to it since.
+Use `changeAggregate` and `changeOrientation` for individual changes. A
+horizontal bar and a vertical bar accept the same request for a mean.
+Use `editPlot` to change several options in one call. The plot keeps the
+decisions you made after creation whenever they still apply.
 
 | Request | Call |
 | --- | --- |
-| Show another statistic | `editPlot({ aggregate: "mean" })` |
+| Show another statistic | `changeAggregate({ to: "mean" })` |
 | Measure another field | `editPlot({ value: field })` |
 | Measure another field another way | `editPlot({ value: { field, aggregate: "mean" } })` |
 | Group by another category | `editPlot({ category: field })` |
 | Split into series | `editPlot({ color: field })` |
-| Turn the plot | `editPlot({ orientation: "horizontal" })` |
+| Turn the plot | `changeOrientation({ to: "horizontal" })` |
 | Draw it as another kind | `switchMark({ to: "line" })` |
 
 `category`, `value`, and `aggregate` name the same three things on every kind
@@ -186,7 +189,7 @@ no statistic to change and says so (`no-such-role`), whatever else the call
 changes.
 
 A statistic can be undefined for some groups: a standard deviation or a
-confidence bound needs two values, so `editPlot({ aggregate: "ciLower" })` on a
+confidence bound needs two values, so `changeAggregate({ to: "ciLower" })` on a
 chart where one category has a single row has nothing to draw for that
 category. Every kind answers the same way: the category is left out of the
 marks, the axis and the legend, and the rest of the chart is drawn. (An area
@@ -196,7 +199,7 @@ category defines the statistic, the call is rejected with reason
 `editPlot({ aggregate: "mean" })`.
 
 An order set with `orderCategories` without `by` follows what the plot draws:
-after `editPlot({ aggregate: "mean" })` the categories are ordered by their
+after `changeAggregate({ to: "mean" })` the categories are ordered by their
 means. An order that names its statistic, as in the example below, keeps it.
 An order given as a list of `values` belongs to the category field it lists:
 `editPlot({ category })` to another field draws the new categories in their
@@ -303,10 +306,10 @@ const revised = chart()
   .createBarPlot({ id: "revenue", x: "country", y: { field: "revenue", aggregate: "sum" } })
   .orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })
   .editYAxisTitle({ text: "Revenue" })
-  .editPlot({ aggregate: "mean" })          // mean instead of sum; order and title stay
+  .changeAggregate({ to: "mean" })         // mean instead of sum; order and title stay
   .switchMark({ to: "lollipop" })           // the same means as lollipops
-  .editPlot({ aggregate: "median" })        // the same line again, now on a lollipop plot
-  .editPlot({ orientation: "horizontal" }); // countries down the side
+  .changeAggregate({ to: "median" })       // now show medians on the lollipop plot
+  .changeOrientation({ to: "horizontal" }); // countries down the side
 ```
 
 When the new kind needs a variable the plot does not have, the call is
@@ -319,10 +322,10 @@ const bars = histogram.switchMark({ to: "bar", x: "country" });
 
 A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
 and counts only; switching from a mean asks for `aggregate: "sum"` in the same
-call. A histogram turns like a bar plot: `editPlot({ orientation: "horizontal" })`
+call. A histogram turns like a bar plot. `changeOrientation({ to: "horizontal" })`
 bins along y and counts along x, and a density plot turns its curve onto its
 side (`densityChannel: "x"`). A histogram or density assembled from a mark and
-its encoder turns the same way, by `editPlot({ target, orientation })` or by
+its encoder turns the same way, by `changeOrientation({ target, to })` or by
 saying the encoder again with the other side
 (`encodeHistogram({ orientation: "horizontal" })`,
 `editDensity({ densityChannel: "x" })`); the bins, the counts and the curve are

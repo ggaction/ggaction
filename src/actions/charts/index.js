@@ -10,7 +10,7 @@ import { createRosePlot, createRadialBarPlot } from "./radial.js";
 import { createAreaPlot } from "./area.js";
 import { createHeatmap } from "./heatmap.js";
 import { switchCategoryMark } from "./switchCategoryMark.js";
-import { editPlot, registerPlotEncodingRules, switchMark } from "./plots.js";
+import { changeAggregate, changeOrientation, editPlot, registerPlotEncodingRules, switchMark } from "./plots.js";
 import { registerUndefinedStatisticRefusal } from "./undefinedStatistic.js";
 import { registerFrameRefusal } from "./frameRefusal.js";
 import { createBarPlot } from "./bar.js";
@@ -42,7 +42,7 @@ export function registerChartActions(ProgramClass) {
   ProgramClass.prototype.createRadialBarPlot = createRadialBarPlot;
   ProgramClass.prototype.createAreaPlot = createAreaPlot;
   ProgramClass.prototype.switchCategoryMark = switchCategoryMark;
-  ProgramClass.prototype.editPlot = editPlot;
+  Object.assign(ProgramClass.prototype, { editPlot, changeAggregate, changeOrientation });
   ProgramClass.prototype.switchMark = switchMark;
   registerPlotEncodingRules();
   registerUndefinedStatisticRefusal();

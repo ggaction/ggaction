@@ -222,7 +222,11 @@ const publicInventory = () => publicInventoryPromise ??= buildPublicOptionInvent
 test("derives a bounded public option inventory without runtime prototype paths", async () => {
   const inventory = await publicInventory();
 
-  assert.equal(inventory.counts.publicActions, 382);
+  assert.equal(inventory.counts.publicActions, 384);
+  for (const action of ["changeAggregate", "changeOrientation"]) {
+    const paths = inventory.optionPaths.filter(option => option.action === action && option.topLevel);
+    assert.deepEqual(paths.map(option => option.path).sort(), ["target", "to"]);
+  }
   const markSwitch = inventory.optionPaths.filter(option => option.action === "switchCategoryMark" && option.topLevel);
   assert.deepEqual(markSwitch.map(option => option.path).sort(), ["fill", "radius", "target", "to"]);
   // switchCategoryMark redraws as switchMark does: `to` takes every plot kind switchMark takes.
@@ -233,11 +237,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
   // Round 4: density x/y scales (createDensityPlot, editDensity, encodeDensity), treemap
   // category/value/data role words, scoped targets of removeTitle/removeTheme/removeTextMetrics,
   // schema field title/format, axis-label `responsive: true | "auto"` and canvas `margin: "auto"`.
-  assert.equal(inventory.counts.topLevelOptionPaths, 3934);
-  assert.equal(inventory.counts.nestedOptionPaths, 36762);
-  assert.equal(inventory.counts.optionPaths, 40696);
-  assert.equal(inventory.counts.requiredOptionPaths, 27104);
-  assert.equal(inventory.counts.excludedOptionPaths, 13592);
+  assert.equal(inventory.counts.topLevelOptionPaths, 3938);
+  assert.equal(inventory.counts.nestedOptionPaths, 36787);
+  assert.equal(inventory.counts.optionPaths, 40725);
+  assert.equal(inventory.counts.requiredOptionPaths, 27121);
+  assert.equal(inventory.counts.excludedOptionPaths, 13604);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
@@ -274,20 +278,20 @@ test("derives a bounded public option inventory without runtime prototype paths"
       "option-path:createTitle.subtitleLineHeight",
       "option-path:editTitle.subtitleLineHeight"
     ]);
-  assert.equal(inventory.counts.topLevelCategoricalPaths, 1449);
+  assert.equal(inventory.counts.topLevelCategoricalPaths, 1451);
   // A regression grouping also takes `true` for the points' series (createRegression, editRegression,
   // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
-  assert.equal(inventory.counts.topLevelLiteralValues, 5475);
+  assert.equal(inventory.counts.topLevelLiteralValues, 5496);
   assert.equal(inventory.counts.literalFamilies, 292);
   // An option's neighbour words (`missing: "omit"` where the action's own word
   // is `skip`) are restated values, not requirements: 21780 -> 20322, the
   // count the declarations' own words alone give.
-  assert.equal(inventory.counts.pathLiteralRequirements, 20322);
+  assert.equal(inventory.counts.pathLiteralRequirements, 20335);
   assert.equal(inventory.counts.restatedOptionValues, 1458);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
-  assert.equal(inventory.counts.familyLiteralRequirements, 994);
-  assert.equal(inventory.counts.pathDiversityRequirements, 673);
+  assert.equal(inventory.counts.familyLiteralRequirements, 996);
+  assert.equal(inventory.counts.pathDiversityRequirements, 674);
   for (const action of ["createAreaPlot", "layoutSeries", "encodeColor"]) {
     const path = action === "layoutSeries" ? "mode" : "layout";
     assert.ok(inventory.optionPaths.find(option => option.action === action && option.path === path).values.includes("string:wiggle"));
@@ -567,7 +571,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 12996, "restated-word": 36, "role-word": 560 }
+    { "redacted-array": 13008, "restated-word": 36, "role-word": 560 }
   );
   // A shared role word is read as the action's own option: the own option is
   // required, the role word is recorded with its reason.
@@ -757,8 +761,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  // 1458 restated neighbour values are not requirements (50266 -> 48808).
-  assert.equal(ledger.requirements.length, 48808);
+  // 1458 restated neighbour values are not requirements (50300 -> 48842).
+  assert.equal(ledger.requirements.length, 48842);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [

@@ -4,6 +4,14 @@ All notable changes to `ggaction` are recorded in this file.
 
 ## Unreleased
 
+### Plot editing
+
+- `changeAggregate` sets the statistic of the current measure and
+  `changeOrientation` sets the plot direction. Use `editPlot` to change
+  several options together.
+- Switching an interval between the median and mean now replaces the previous
+  center and selects a compatible extent.
+
 ### Documentation and tests
 
 - Context7 no longer indexes `docs/reference/types.md` and

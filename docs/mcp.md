@@ -217,7 +217,7 @@ For the revision request above, the steps are this fragment. It needs the
 caller's `program`; here that is a bar chart of `revenue` by category:
 
 ```javascript
-program = program.editPlot({ orientation: "horizontal" })
+program = program.changeOrientation({ to: "horizontal" })
 program = program.orderCategories({
   by: { field: "revenue", aggregate: "sum" },
   direction: "descending"
@@ -226,8 +226,8 @@ program = program.orderCategories({
 
 | Request | Appended call |
 | --- | --- |
-| `make it horizontal` | `editPlot({ orientation: "horizontal" })` |
-| `show the average instead` | `editPlot({ aggregate: "mean" })` |
+| `make it horizontal` | `changeOrientation({ to: "horizontal" })` |
+| `show the average instead` | `changeAggregate({ to: "mean" })` |
 | `set the value to cost` | `editPlot({ value: "cost" })` |
 | `switch to a line chart` | `switchMark({ to: "line" })` |
 | `sort by revenue descending` | `orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })` |

@@ -5901,6 +5901,16 @@ export type EditPlotOptions = {
   summary?: AggregateOperation | false;
   [option: string]: unknown;
 };
+/** Replace only the statistic of the measured value, on either axis. */
+export type ChangeAggregateOptions = {
+  target?: string;
+  to: AggregateOperation | false;
+};
+/** Set the direction of a plot that can turn. */
+export type ChangeOrientationOptions = {
+  target?: string;
+  to: "vertical" | "horizontal";
+};
 /** `to` and any option of the new kind's create action, given in the same call. */
 export type SwitchMarkOptions = {
   target?: string;
@@ -7930,6 +7940,8 @@ export class ChartProgram {
   createAreaPlot(options: TargetedOptions<CreateAreaPlotOptions>): ChartProgram;
   switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
   editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
+  changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram;
+  changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram;
   switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
   createBarPlot(options: TargetedOptions<CreateBarPlotOptions>): ChartProgram;
   createHistogram(options: TargetedOptions<CreateHistogramOptions>): ChartProgram;

@@ -1,4 +1,5 @@
 import { plotKindOfAction, resolvePlotKind } from "../src/actions/charts/plotKinds.js";
+import { SCALAR_AGGREGATE_OPERATIONS } from "../src/grammar/aggregate.js";
 import { IMPUTE_REQUIRED_OPTIONS } from "../src/core/optionRequirements.js";
 import { parsePaintColor } from "../src/grammar/color.js";
 import { readFileSync } from "node:fs";
@@ -1180,6 +1181,11 @@ const statisticWords = Object.freeze({
   count: "count", counts: "count",
   min: "min", minimum: "min", max: "max", maximum: "max"
 });
+const aggregateDestinations = new Map([
+  ...Object.entries(statisticWords),
+  ...SCALAR_AGGREGATE_OPERATIONS.map(name => [name.toLowerCase(), name]),
+  ["false", false]
+]);
 const comparisonWords = Object.freeze({
   "=": "eq", "==": "eq", is: "eq", are: "eq", equals: "eq", equal: "eq", "equal to": "eq", "!=": "neq",
   ">": "gt", above: "gt", over: "gt", "greater than": "gt", "more than": "gt",
@@ -1295,18 +1301,22 @@ function readKindInstead(match) {
   return undefined;
 }
 
+// An explicitly named editPlot keeps its original option vocabulary.
+function readPlotChange(match, role, action, value) {
+  return match.groups.edit
+    ? revisionCall("editPlot", [[role, codeString(value)]])
+    : revisionCall(action, [["to", codeString(value)]]);
+}
+
 function readOrientation(match) {
-  return revisionCall("editPlot", [
-    ["orientation", codeString(orientationWords[match.groups.orientation.toLowerCase()])]
-  ]);
+  return readPlotChange(match, "orientation", "changeOrientation", orientationWords[match.groups.orientation.toLowerCase()]);
 }
 
 function readStatistic(match) {
   const aggregate = statisticWords[match.groups.statistic.toLowerCase()];
   const field = readToken(match.groups, "field");
-  return revisionCall("editPlot", field === undefined
-    ? [["aggregate", codeString(aggregate)]]
-    : [["value", `{ field: ${codeString(field)}, aggregate: ${codeString(aggregate)} }`]]);
+  if (field === undefined) return readPlotChange(match, "aggregate", "changeAggregate", aggregate);
+  return revisionCall("editPlot", [["value", `{ field: ${codeString(field)}, aggregate: ${codeString(aggregate)} }`]]);
 }
 
 function readRole(match) {
@@ -1523,8 +1533,20 @@ const revisionFrames = Object.freeze([
     read: readCategoryOrder
   },
   {
+    // Read scalar names as written on the action, including false. A card's
+    // example must never replace a destination the caller actually supplied.
     rank: 22,
-    pattern: new RegExp(String.raw`\b(?:(?:show|use|plot|display|take|compute)\s+(?:the\s+|an?\s+)?|(?:switch|change)\s+(?:it\s+|the\s+(?:aggregate|aggregation|statistic|summary)\s+)?to\s+(?:the\s+|an?\s+)?|(?:aggregate|aggregation|statistic|summary)\s*(?:=|:|\b(?:is|to|by|with|using)\b)?\s*(?:the\s+)?)${statisticToken("statistic")}\b(?:\s+of\s+(?:the\s+)?${fieldToken("field")})?(?:\s+(?:values?|instead)\b)*`, "gi"),
+    pattern: /\bchangeAggregate\b\s*(?<separator>[:=]|to\b)?\s*(?<destination>[a-z0-9]+)\b(?!\s+of\b)/gi,
+    read: match => {
+      const to = aggregateDestinations.get(match.groups.destination.toLowerCase());
+      if (to !== undefined) return revisionCall("changeAggregate", [["to", codeString(to)]]);
+      if (match.groups.separator) return { unresolved: ["request.aggregate",
+        "Specify a scalar aggregate or false. A parameterized statistic needs the complete operation object."] };
+    }
+  },
+  {
+    rank: 22,
+    pattern: new RegExp(String.raw`\b(?:(?:show|use|plot|display|take|compute)\s+(?:the\s+|an?\s+)?|(?:switch|change)\s+(?:it\s+|the\s+(?:aggregate|aggregation|statistic|summary)\s+)?to\s+(?:the\s+|an?\s+)?|(?:(?<edit>editPlot)\s+)?(?:changeAggregate|aggregate|aggregation|statistic|summary)\s*(?:=|:|\b(?:is|to|by|with|using)\b)?\s*(?:the\s+)?)${statisticToken("statistic")}\b(?:\s+of\s+(?:the\s+)?${fieldToken("field")})?(?:\s+(?:values?|instead)\b)*`, "gi"),
     read: readStatistic
   },
   {
@@ -1534,21 +1556,28 @@ const revisionFrames = Object.freeze([
   },
   {
     rank: 20,
+    pattern: /\bchangeOrientation\b\s*(?:[:=]|to\b)\s*(?<orientation>[a-z]+)\b/gi,
+    read: match => Object.hasOwn(orientationWords, match.groups.orientation.toLowerCase())
+      ? readOrientation(match)
+      : { unresolved: ["request.orientation", 'Specify "horizontal" or "vertical" for changeOrientation.'] }
+  },
+  {
+    rank: 20,
     pattern: /\b(?:make|turn|flip|rotate|switch|change|set|lay|draw|show|display|orient)\b(?:\s+(?!(?:legend|grid|gridlines?|lines?|rule|labels?|axis|title|text)\b)[A-Za-z]+){0,4}?\s+(?<orientation>horizontal|vertical|sideways|upright)(?:ly)?\b(?!\s+(?:legend|grid|gridlines?|lines?|rule|reference|labels?|axis|direction))(?:\s+instead\b)?/gi,
     read: readOrientation
   },
   {
     rank: 20,
-    pattern: /\b(?:orientation\s*(?:=|:|\bis\b|\bto\b)?\s*(?<orientation>horizontal|vertical)|(?<orientationWord>horizontal|vertical)(?:ly)?\s+(?:instead|orientation|layout))\b/gi,
+    pattern: /\b(?:(?:(?<edit>editPlot)\s+)?(?:changeOrientation|orientation)\s*(?:=|:|\bis\b|\bto\b)?\s*(?<orientation>horizontal|vertical)|(?<orientationWord>horizontal|vertical)(?:ly)?\s+(?:instead|orientation|layout))\b/gi,
     read: match => readOrientation({
-      groups: { orientation: match.groups.orientation ?? match.groups.orientationWord }
+      groups: { edit: match.groups.edit, orientation: match.groups.orientation ?? match.groups.orientationWord }
     })
   },
   {
     rank: 20,
     pattern: /\b(?:flip|swap|transpose|rotate)\s+(?:it|(?:the\s+)?(?:chart|plot|axes|x\s+and\s+y|orientation|bars))\b/gi,
     read: () => ({ unresolved: ["request.orientation",
-      "editPlot({ orientation }) takes the orientation wanted, \"horizontal\" or \"vertical\"; the request names neither."] })
+      "changeOrientation({ to }) takes the orientation wanted, \"horizontal\" or \"vertical\"; the request names neither."] })
   },
   {
     rank: 24,
@@ -1647,7 +1676,7 @@ const revisionFrames = Object.freeze([
 
 // Every action a frame can answer with; each must have an action card.
 const revisionActionNames = Object.freeze([
-  "editPlot", "switchMark", "orderCategories", "encodeColor", "encodeSize", "encodeShape",
+  "editPlot", "changeAggregate", "changeOrientation", "switchMark", "orderCategories", "encodeColor", "encodeSize", "encodeShape",
   "filterMarks", "highlightMarks", "createMarkLabels", "createReferenceLine",
   "editTitle", "editXAxisTitle", "editYAxisTitle", ...removalActions.map(([, name]) => name), ...removalByPhrase.values(),
   "editLegend", "editXAxisLabels", "editYAxisLabels", "editXScale", "editYScale",

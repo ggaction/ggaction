@@ -158,7 +158,7 @@ test("calls every user-facing action directly from a generated scenario root", (
   assert.deepEqual(publicActions.filter(name => typeof actionPrototype[name] !== "function"), [],
     "user-facing cards name actions of the chart");
   for (const operation of [
-    "switchCategoryMark", "editPlot", "switchMark", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot",
+    "switchCategoryMark", "editPlot", "changeAggregate", "changeOrientation", "switchMark", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot",
     "bundleGraphEdges", "editEdgeRoute", "applyGraphEdgeRoutesUpdate",
     "createGeometryData", "editGeometryData", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeoLODData", "editGeoLODData", "createProjection", "editProjection", "navigateProjection",
     "createGeoAnnotation", "editGeoAnnotation", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark",

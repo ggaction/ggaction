@@ -210,6 +210,8 @@ export type {
   CreateGridOptions,
   CreateBarPlotOptions,
   SwitchCategoryMarkOptions,
+  ChangeAggregateOptions,
+  ChangeOrientationOptions,
   EditPlotOptions,
   SwitchMarkOptions,
   PlotKind,

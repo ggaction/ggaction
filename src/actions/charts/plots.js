@@ -1,10 +1,10 @@
 import { followSharedPosition, revisedPositionFollowers } from "./sharedPosition.js";
 import { ACTION_OPTIONS } from "../../core/actionContract.js";
 import { hasAction } from "../../core/programActions.js";
-import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute, restatesRecordedRequest } from "../../core/action.js";
+import { action, closedAction, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute, restatesRecordedRequest } from "../../core/action.js";
 import { withRevisedGuides } from "../guides/reuse.js";
 import { withPositionScaleBindings } from "../encodings/position/scope.js";
-import { annotateError, getErrorDetails, nothingStated, unavailableField } from "../../core/diagnostics.js";
+import { annotateError, getErrorDetails, restateErrorDetails, nothingStated, unavailableField } from "../../core/diagnostics.js";
 import { callText, useDetails, workingCall } from "../../core/suggestion.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
@@ -819,7 +819,8 @@ function describeStatistic(value) {
 function assertStatistic(kind, value, previous, owner, operation, optionPath, { to } = {}) {
   const definition = PLOT_KINDS[kind];
   const statistics = definition.statistics;
-  const call = `${operation}({ ${to === undefined ? "" : `to: "${to}", `}aggregate: `;
+  const call = operation === "changeAggregate" ? "changeAggregate({ to: "
+    : `${operation}({ ${to === undefined ? "" : `to: "${to}", `}aggregate: `;
   if (statistics === undefined) {
     // A kind that summarizes rows into its own dataset first draws the
     // statistic a plot is handed over with, and keeps drawing one it has.
@@ -940,14 +941,15 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
   // wide radar's category names a column it makes, and is its own reading).
   assertStatedFields(program, changes, current.source, operation, current.kind !== undefined);
   const kind = current.kind;
-  const statisticWord = kind === undefined ? undefined : statisticPath(kind, measureRevision(changes), owner, operation);
-  const asked = statedStatistic(measureRevision(changes), statisticWord);
+  const revision = measureRevision(changes);
+  const statisticWord = kind === undefined ? undefined : statisticPath(kind, revision, owner, operation);
+  const asked = statedStatistic(revision, statisticWord);
   if (asked.stated && !sameWritten(asked.value, current.roles.value?.aggregate) &&
     (asked.value === null || PLOT_KINDS[kind].statistics === undefined)) {
     assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
   }
   // The shared role words, read the way the plot's create action reads them.
-  const restated = restateRoleWords(program, current.action, measureRevision(changes),
+  const restated = restateRoleWords(program, current.action, revision,
     { ...current.options, data: current.options.data ?? current.source }, owner.id, operation);
   const { literal: { orientation, ...literal }, worded } = kind === undefined
     ? { literal: restated, worded: {} } : inOwnWords(kind, current, restated, owner, operation);
@@ -1224,34 +1226,68 @@ export function plotKindEditor({ op, description, owner, restate, whole = false 
   }));
 }
 
+// A single-role edit and a compound edit share ownership, validation and
+// propagation to readers of the same axis. Each is one authored request.
+function applyPlotRevision(program, target, changes, operation) {
+  const owner = resolvePlot(program, target, operation);
+  if (Object.keys(changes).length === 0) {
+    throw annotateError(new Error("editPlot requires at least one option of the plot's create action."),
+      { code: "invalid-option", target: owner.id });
+  }
+  if (Object.hasOwn(changes, "id")) {
+    throw annotateError(new Error("editPlot keeps the plot's id; a plot is renamed by creating it under the new id."),
+      { code: "invalid-option", optionPath: "id", target: owner.id });
+  }
+  try {
+    const revised = revisePlot(program, owner, changes, operation);
+    let next = revised;
+    for (const { channel, readers, encoding, meaning } of revisedPositionFollowers(program, revised, owner.id)) {
+      next = followSharedPosition(next, readers, channel, encoding, meaning);
+    }
+    return next;
+  } catch (error) {
+    throw partStyleRefusal(program, target, owner, error) ?? error;
+  }
+}
+
 export const editPlot = /* @__PURE__ */ action(
   { op: "editPlot", description: "Revise a plot by restating any option it can be created with." },
-  withGuideLayoutValidation(function (args = {}) {
-    const operation = "editPlot";
-    const { target, ...said } = args;
-    const changes = withoutNullSeries(said);
-    const owner = resolvePlot(this, target, operation);
-    if (Object.keys(changes).length === 0) {
-      throw annotateError(new Error("editPlot requires at least one option of the plot's create action."),
-        { code: "invalid-option", target: owner.id });
+  withGuideLayoutValidation(function ({ target, ...said } = {}) {
+    return applyPlotRevision(this, target, withoutNullSeries(said), "editPlot");
+  })
+);
+
+function plotRoleChange(op, role, description) {
+  return closedAction({ op, description }, ["target", "to"], withGuideLayoutValidation(function ({ target, to }) {
+    if (to === undefined) {
+      throw annotateError(new Error(`${op} requires a destination in "to".`), { code: "missing-input", optionPath: "to" });
     }
-    if (Object.hasOwn(changes, "id")) {
-      throw annotateError(new Error("editPlot keeps the plot's id; a plot is renamed by creating it under the new id."),
-        { code: "invalid-option", optionPath: "id", target: owner.id });
+    if (role === "orientation" && !ORIENTATIONS.includes(to)) {
+      throw annotateError(new Error('changeOrientation requires "horizontal" or "vertical" in "to".'),
+        { code: "invalid-option", optionPath: "to", candidates: ORIENTATIONS });
+    }
+    if (role === "aggregate" && !isStatistic(to)) {
+      throw annotateError(new Error('changeAggregate requires an aggregate operation, parameter object or false in "to".'),
+        { code: "invalid-value", optionPath: "to" });
     }
     try {
-      const revised = revisePlot(this, owner, changes, operation);
-      let next = revised;
-      for (const { channel, readers, encoding, meaning } of revisedPositionFollowers(this, revised, owner.id)) {
-        next = followSharedPosition(next, readers, channel, encoding, meaning);
-      }
-      return next;
+      return applyPlotRevision(this, target, { [role]: to }, op);
     } catch (error) {
-      // A part named as the target (a plot's labels) is the plot for its
-      // roles; an option of the part's own style is said to the part's editor.
-      throw partStyleRefusal(this, target, owner, error) ?? error;
+      const details = getErrorDetails(error);
+      if (details?.optionPath === role || details?.optionPath?.endsWith("." + role) ||
+        (role === "aggregate" && details?.reason === "statistic-undefined")) {
+        throw restateErrorDetails(error, { ...details, optionPath: "to", operation: op });
+      }
+      throw error;
     }
-  })
+  }));
+}
+
+export const changeAggregate = /* @__PURE__ */ plotRoleChange(
+  "changeAggregate", "aggregate", "Change how the current plot summarizes its measured values."
+);
+export const changeOrientation = /* @__PURE__ */ plotRoleChange(
+  "changeOrientation", "orientation", "Draw the current plot horizontally or vertically."
 );
 
 function partStyleRefusal(program, target, owner, error) {

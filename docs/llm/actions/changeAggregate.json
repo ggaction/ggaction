@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 3,
+  "name": "changeAggregate",
+  "layer": "user-facing",
+  "domain": "charts",
+  "summary": "Change the statistic of the current measure without choosing an axis.",
+  "signature": "changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram;",
+  "intents": [
+    "change aggregate",
+    "edit",
+    "change",
+    "complete chart",
+    "chart facade",
+    "plot statistic",
+    "summarize the current measure"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing plot",
+      "canvas and dataset context"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark",
+    "removeScale",
+    "createDotPlot",
+    "createBarPlot"
+  ],
+  "editableVia": [
+    "changeAggregate",
+    "editPlot",
+    "removeMark"
+  ],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing plot",
+      "canvas and dataset context"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    },
+    {
+      "name": "to",
+      "required": true,
+      "type": "false | AggregateOperation"
+    }
+  ],
+  "callPatterns": [
+    "changeAggregate({ to, target? })"
+  ],
+  "snippet": "program.changeAggregate({ to: \"mean\" })",
+  "errors": [
+    {
+      "error": "code \"missing-input\", reason \"unsupported-request\" at \"to\": changeAggregate requires a destination in \"to\".",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown changeAggregate option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, to)."
+    }
+  ],
+  "route": "/reference/actions/charts-data/#changeaggregate"
+}

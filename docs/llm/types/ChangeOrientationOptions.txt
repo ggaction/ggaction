@@ -1,0 +1,5 @@
+export type ChangeOrientationOptions = {
+  target?: string;
+  to: "vertical" | "horizontal";
+};
+/** `to` and any option of the new kind's create action, given in the same call. */

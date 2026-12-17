@@ -294,7 +294,7 @@ export function keepColorDecision(result) {
 // encoder, or the edit action of the mark's own type. It is the one mark the
 // request changed, else the one plot whose marks it changed. Layers are
 // immutable, so a changed one is a different object.
-const plotRevisions = new Set(["editPlot", "switchMark"]);
+const plotRevisions = new Set(["editPlot", "changeAggregate", "changeOrientation", "switchMark"]);
 const channelEncoders = new Set(ENCODING_CHANNELS.map(channel => `encode${channel[0].toUpperCase()}${channel.slice(1)}`));
 export function requestTarget(source, result, operation) {
   const after = new Map(result.semanticSpec.layers.map(layer => [layer.id, layer]));

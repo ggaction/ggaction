@@ -290,6 +290,40 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - Evidence: `test/unit/actions/charts/plot-revision.test.js`, `test/unit/actions/charts/horizontal-histogram.test.js`,
   `test/unit/actions/charts/binned-bar-aggregate.test.js`, `test/unit/actions/charts/plot-edits-keep-decisions.test.js`.
 
+## `changeAggregate`
+
+현재 그리는 값의 집계만 바꾼다. `editPlot({ aggregate: to })`와 대상 선택, 역할 판정, 재생성, 공유 축 동기화 및 기존 편집 유지 규칙이 같다. 가로와 세로에서 같은 측정값을 찾는다. 데이터 자체의 요약 정의를 수정하지 않는다. 요청 하나에 실제 액션 이름과 확정한 대상이 남는다.
+
+### Formal values — `changeAggregate`
+
+- Implemented: `changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram`.
+- Required: `to: AggregateOperation | false`. 허용 연산과 매개변수는 [editPlot](#editplot)의 통계 규칙과 같다. `false`는 집계 없이 그릴 수 있는 종류에서만 유효하다.
+- Optional: `target`. 생략하면 현재 또는 유일한 플롯을 선택한다. 모호하거나 지원하지 않으면 변경 없이 거부한다. 잘못된 통계의 입력 경로는 `to`다.
+- Planned (NOT IMPLEMENTED): —
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `changeAggregate`
+
+- ✅ Covered: 방향별 측정값 유지, 집계 교체와 해제, 매개변수, interval 중심 통계 재변경, 진단과 호출 기록.
+- Evidence: `test/unit/actions/charts/plot-role-changes.test.js`.
+
+## `changeOrientation`
+
+플롯의 방향만 지정한다. `editPlot({ orientation: to })`와 같은 규칙으로 위치와 그에 연결된 축, 가이드, 저자 결정을 옮긴다. 같은 방향을 반복 요청해도 뒤집지 않는다. 요청에는 실제 액션 이름과 확정한 대상이 남는다.
+
+### Formal values — `changeOrientation`
+
+- Implemented: `changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram`.
+- Required: `to: "horizontal" | "vertical"`. 방향이 하나인 종류는 `single-orientation` 등 기존 진단으로 거부한다.
+- Optional: `target`. 단일 대상, 목록, 조합 차트 안의 대상과 생략 시 선택 규칙은 [editPlot](#editplot)과 같다.
+- Planned (NOT IMPLEMENTED): —
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `changeOrientation`
+
+- ✅ Covered: 방향 왕복, 반복, 대상 선택, 집계와 축 유지, 지원하지 않는 방향의 원자적 거부.
+- Evidence: `test/unit/actions/charts/plot-role-changes.test.js`.
+
 ## `switchMark`
 
 `switchMark({ target?, to, orientation?, ...새 종류 생성 action의 option })`
