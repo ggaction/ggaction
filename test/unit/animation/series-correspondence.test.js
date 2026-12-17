@@ -161,3 +161,16 @@ test("curve edits move one shared path through interrupted and restored frames",
     assert.ok(next.every(s => JSON.stringify(s.properties.commands) === JSON.stringify(next[0].properties.commands)));
   }
 });
+
+test("parallel axis reversal moves the same lines without a filter per row", () => {
+  const values = Array.from({ length: 133 }, (_, i) => ({ a: i, b: i % 7, c: 132 - i, key: String(i) }));
+  const from = base(values).createParallelCoordinates({ id: "lines", dimensions: ["a", "b", "c"], key: "key", guides: false });
+  const to = from.editParallelScale({ target: "lines", dimension: "b", reverse: true });
+  const p = plan(from, to), mid = sampleTransition(p, 50);
+  const [a, b] = mid.scene.nodes[1].properties.sources;
+  assert.deepEqual(a.properties.commands, b.properties.commands);
+  const y = scene => scene.nodes[1].properties.commands[1].y;
+  assert.notEqual(y(p.from.scene), y(p.to.scene));
+  assert.equal(a.properties.commands[1].y, (y(p.from.scene) + y(p.to.scene)) / 2);
+  assert.doesNotMatch(renderToSVG(mid), /feComposite/);
+});

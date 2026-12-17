@@ -113,3 +113,13 @@ test("item, scene and source-pixel budgets reject before full allocations or des
   }), /Unreadable source/);
   assert.deepEqual(ctx.getImageData(0, 0, 12, 12).data, old);
 });
+
+test("SVG elides filters only for identical active layers including their clips and offsets", () => {
+  const a = source(.2, "red");
+  const b = source(.8, "red");
+  assert.doesNotMatch(renderToSVG(program([a, b, source(0, "blue")])), /feComposite/);
+  for (const changed of [source(.8, "blue"), { ...b, offset: [1, 0] },
+    { ...b, clip: { ...b.clip, width: 4 } }, { ...b, clips: [b.clip] }]) {
+    assert.match(renderToSVG(program([a, changed])), /feComposite/);
+  }
+});

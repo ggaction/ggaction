@@ -5,7 +5,7 @@ const fields = {
   circle: ["x", "y", "radius"], rect: ["x", "y", "width", "height"],
   line: ["x1", "y1", "x2", "y2"], text: ["x", "y", "fontSize"]
 };
-const allowed = new Set(["computed-point-position", "scale-type", "geometry-policy", "visibility", "unsupported-family", "primitive-role", "guide-layout", "sampled-concrete", "primitive-kind"]);
+const allowed = new Set(["coordinate-family", "polar-mapping", "computed-point-position", "scale-type", "geometry-policy", "visibility", "unsupported-family", "primitive-role", "guide-layout", "sampled-concrete", "primitive-kind"]);
 
 // A fallback can still have exact item correspondence. Blend incompatible
 // paints or text at one moving footprint instead of at two fixed positions.
