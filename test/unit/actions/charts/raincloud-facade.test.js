@@ -3,7 +3,12 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { mapOrdinalPositionValues } from "../../../../src/grammar/scales/index.js";
-import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { getErrorDetails } from "../../../../src/core/diagnostics.js";
+import { deserializeProgram, serializeProgram } from "../../../../src/persistence.js";
+import { renderToSVG } from "../../../../src/renderers/svg.js";
+import {
+  assertParentUntouched, assertRefusedUntouched, assertStateUnchanged, stateSnapshot
+} from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   { category: "A", value: 1, id: "a1" },
@@ -218,4 +223,38 @@ test("raincloud palette range edits rebuild retained roles and preserve immutabl
   assert.throws(()=>edited.editRaincloudPlot({target:"rain",color:{...color,scale:{...color.scale,
     range:{palette:{name:"viridis",count:0}}}}}),/count|positive/i);
   assert.deepEqual(edited.graphicSpec,restored.graphicSpec);
+});
+
+test("the raincloud ID follows its owner through edits and restoration", () => {
+  let program = create();
+  for (const [change, expectedId] of [
+    [{ side: "after" }, "rainCloud"],
+    [{ density: false }, "rainSummary"],
+    [{ summary: false }, "rainPoints"]
+  ]) {
+    const edited = assertParentUntouched(program, p => p.editPlot({ target: "rain", ...change }));
+    assert.equal(owner(edited)[0], expectedId);
+    assert.equal(renderToSVG(edited), renderToSVG(program.editRaincloudPlot({ target: "rain", ...change })));
+    program = deserializeProgram(serializeProgram(edited));
+    const horizontal = assertParentUntouched(program,
+      p => p.changeOrientation({ target: ["rain"], to: "horizontal" }));
+    assert.equal(owner(horizontal)[1].raincloudPlot.orientation, "horizontal");
+    assert.equal(renderToSVG(horizontal),
+      renderToSVG(program.changeOrientation({ target: expectedId, to: "horizontal" })));
+  }
+});
+
+test("a raincloud ID resolves for switches and retains role-specific refusals", () => {
+  const program = create();
+  const violin = assertParentUntouched(program, p => p.switchMark({ target: "rain", to: "violin" }));
+  assert.equal(renderToSVG(violin), renderToSVG(program.switchMark({ target: "rainCloud", to: "violin" })));
+  assertRefusedUntouched(program, p => p.changeAggregate({ target: "rain", to: "mean" }),
+    error => getErrorDetails(error)?.reason === "no-such-role");
+  assertRefusedUntouched(program, p => p.changeOrientation({ target: "unknown", to: "horizontal" }),
+    error => getErrorDetails(error)?.code === "missing-resource");
+});
+
+test("an explicit mark wins when its ID also names a raincloud", () => {
+  const program = create().createPointMark({ id: "rain" });
+  assertRefusedUntouched(program, p => p.editPlot({ target: "rain", side: "after" }), /point plots/);
 });

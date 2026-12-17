@@ -163,6 +163,10 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   [Authored state through owner rebuilds](#authored-state-through-owner-rebuilds)의 규칙으로 생성 이후의 결정을 넘긴다.
 - 병합은 한 단계다. object option은 변경이 말하지 않은 key를 유지하고, field를 문자열로 쓴 option에 `field` 없는
   object를 주면 그 field를 유지한다(`editPlot({ y: { aggregate: "mean" } })`). `undefined`는 option을 철회한다.
+- `editPlot`, `changeOrientation`, `changeAggregate`, `switchMark`는 레인클라우드 생성 시 지정한 부모 ID도
+  `target`으로 받는다. 같은 ID의 마크가 있으면 마크를 먼저 찾는다. 부모 ID는 구성 요소를 끄거나 저장 후 복원해도
+  현재 소유 마크를 가리킨다. 집계처럼 지원하지 않는 역할은 그대로 거부한다
+  (`test/unit/actions/charts/raincloud-facade.test.js`).
 - `target` 생략 시 chart의 유일한 plot, 여럿이면 current mark가 속한 plot. plot에 붙은 것(overlay, reference line,
   label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다. current mark의 plot이 요청을 받을 수 없으면
   (scatter에 `aggregate`) 다른 plot으로 옮기지 않고 거부하며, 거부 details의 `candidates`가 그 요청을 받는 mark를

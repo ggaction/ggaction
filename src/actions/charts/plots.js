@@ -17,6 +17,7 @@ import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { formatAggregateTitle } from "../../grammar/aggregate.js";
 import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
+import { findRaincloudParent } from "../../selectors/raincloud.js";
 import { ownedClosure, ownership, plotOwner, registerPlotReader } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/common.js";
@@ -91,6 +92,10 @@ function resolvePlot(program, target, operation) {
   if (target !== undefined) {
     const id = validateUserId(target, `${operation} target`);
     if (findLayer(program, id) === undefined) {
+      // A raincloud's public id survives changes to the enabled components.
+      const parent = findRaincloudParent(program, id);
+      const owner = parent && plots.find(layer => layer.id === parent.ownerId);
+      if (owner !== undefined) return owner;
       throw annotateError(new Error(`${operation} target "${id}" is not a mark of this chart.`),
         { code: "missing-resource", optionPath: "target", candidates: plots.map(layer => layer.id) });
     }
