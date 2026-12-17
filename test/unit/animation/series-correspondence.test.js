@@ -281,3 +281,33 @@ test("identical anonymous decorations keep their original ink without creating a
   assert.deepEqual(mid.filter(n => n.properties.fill === "blue").map(n => n.properties.opacity ?? 1), [1]);
   assert.deepEqual(mid.filter(n => n.properties.fill !== "blue").map(n => n.properties.opacity), [.5,.5]);
 });
+
+test("derived interval bars retain the leading bin and grow new bins from zero", () => {
+  for (const axis of ["x","y"]) {
+    const p = base([1,3,7,9,16,18].map(x => ({ x })))
+      .createBinData({ id:"bins",field:"x",step:10,extent:[0,20],nice:false,
+        as:{lower:"lo",upper:"hi",count:"n"} })
+      .createRectMark({fill:"#365f89"});
+    const bounds = {lower:"lo",upper:"hi",fieldType:"quantitative",scale:{domain:[0,20],nice:false}};
+    const height = {lower:{datum:0},upper:"n",fieldType:"quantitative",scale:{zero:true}};
+    const coarse = p.encodeXRange(axis === "x" ? bounds : height).encodeYRange(axis === "x" ? height : bounds);
+    const fine = coarse.editBinData({target:"bins",step:5});
+    for (const [a,b] of [[coarse,fine],[fine,coarse]]) {
+      const track = plan(a,b);
+      const sample = t => sampleTransition(track,t).scene.nodes.slice(1).map(n => n.properties);
+      const early = sample(10), late = sample(90);
+      assert.equal(early.length,3);
+      assert.equal(late.length,3);
+      for (const bar of [...early,...late]) {
+        assert.equal(bar.opacity ?? 1,1);
+        assert.ok(bar.width>0 && bar.height>0);
+      }
+      const size = axis === "x" ? "height" : "width";
+      assert.equal(early[1][size] < late[1][size],a === coarse);
+      const reverse = plan(sampleTransition(track,50),a);
+      const frame = sampleTransition(reverse,50);
+      assert.deepEqual(frame,sampleTransition(deserializeAnimation(serializeAnimation(reverse)).plan,50));
+      assert.ok(frame.scene.nodes.slice(1).every(n => (n.properties.opacity ?? 1) === 1));
+    }
+  }
+});

@@ -5,18 +5,25 @@ import { prepareAnimationAppearance } from "./appearance.js";
 
 // Only complete lattices of native two-dimensional bins are interchangeable.
 // A rectangular mark by itself says nothing about adjacency or data identity.
-export function binGrids(endpoint, states, indices) {
+export function binGrids(endpoint, states, indices, dimension = 2) {
   const groups = new Map();
   for (const index of indices) {
     const state = states[index], node = endpoint.scene.nodes[index];
     if (state.kind !== "rect-range" || node.type !== "rect" || Object.keys(state.radius ?? {}).length) continue;
     const identity = endpoint.identities[index], keys = identity?.lineage.rowKeys;
-    if (keys?.length !== 1 || !keys[0].startsWith('["bin2d",')) continue;
+    if (keys?.length !== 1 || !keys[0].startsWith(dimension === 2 ? '["bin2d",' : '["bin",')) continue;
     const [scope, owner, kind, [source, grain]] = JSON.parse(identity.key);
     if (kind !== "rect" || !source.startsWith("derived:") || source !== identity.lineage.logicalDataId ||
         grain !== JSON.stringify(["array", ["row", keys[0]]])) continue;
     let row;
     try { row = JSON.parse(keys[0]); } catch { continue; }
+    if (dimension === 1) {
+      if (row.length !== 4 || !(row[2] < row[3]) || !row.slice(2).every(Number.isFinite)) continue;
+      const key = JSON.stringify([scope, owner, source, identity.role, row[1]]);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({ index, node, state, low: row[2], high: row[3], sampled: endpoint.format === "sampled" });
+      continue;
+    }
     if (row.length !== 7 || !row.slice(3).every(Number.isFinite)) continue;
     const key = JSON.stringify([scope, owner, source, identity.role, row[1], row[2]]);
     if (!groups.has(key)) groups.set(key, []);

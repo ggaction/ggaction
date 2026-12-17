@@ -326,6 +326,11 @@ oppositely wound hole interpolate separately along their respective perimeters.
 A missing or ambiguous ring correspondence retains the concrete fallback.
 Identical anonymous decorations keep their original opacity through a transition.
 
+For range rectangles drawn from the edges and positive counts of the same
+one-dimensional bin dataset, a nested split keeps the leading occupied interval.
+The remaining bars grow from zero as the first bar narrows. A merge reverses
+this motion. Keys still enter and exit because the underlying intervals change.
+
 Incompatible sample membership, curve/layout/width/corner policy, categorical domain,
 scale policy, unsupported style, or structured paint uses an explicit crossfade reason.
 Conditional positions use the branch values and scales selected at each endpoint;

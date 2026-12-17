@@ -70,11 +70,55 @@ function subdivision(parents, children) {
   return motions;
 }
 
+// Derived interval rectangles carry bin edges in their row keys. Require a
+// complete partition of occupied parents, even when empty bins were omitted.
+// The first child takes over the parent. Its siblings unfold from the trailing
+// edge and baseline, so the entire old bar is painted exactly once at t=0.
+function splitIntervals(coarse, fine) {
+  if (coarse.length > fine.length) return;
+  const order = (a,b) => a.low - b.low;
+  coarse.sort(order);
+  fine.sort(order);
+  const items = [...coarse,...fine];
+  const matches = axis => items.every(({ state,low,high,sampled }) => {
+    const [a,b] = state.points;
+    const value = axis === "x" ? "y" : "x";
+    return !a[axis].offset && !b[axis].offset && !a[value].offset && !b[value].offset &&
+      a[value].value === 0 && b[value].value > 0 &&
+      (sampled || (a[axis].value === low && b[axis].value === high));
+  });
+  const axes = ["x","y"].filter(matches);
+  if (axes.length !== 1) return;
+  const [axis] = axes, value = axis === "x" ? "y" : "x";
+  let i = 0;
+  const motions = [];
+  for (const [k,parent] of coarse.entries()) {
+    if (k && parent.low < coarse[k-1].high) return;
+    const first = i;
+    while (i < fine.length && fine[i].low < parent.high) {
+      const child = fine[i];
+      if (child.low < parent.low || child.high > parent.high || (i && child.low < fine[i-1].high) ||
+          !clipInterpolationCompatible(parent.node,child.node) ||
+          !sameConcreteValue(appearance(parent.node.properties),appearance(child.node.properties))) return;
+      const [a,b] = parent.state.points;
+      const origin = { [axis]: b[axis], [value]: a[value] };
+      const start = i === first ? parent.state : { ...parent.state, points: [origin,origin] };
+      const motion = prepareCartesianInterpolation(start,child.state);
+      if (motion.kind !== "cartesian") return;
+      motions.push({ parent,child,motion });
+      i++;
+    }
+    if (i === first) return;
+  }
+  if (i === fine.length) return motions;
+}
+
 export function histogramTransition(plan, states) {
   if (cache.has(plan)) return cache.get(plan);
   const from = cells(plan, states, "from", plan.exits), to = cells(plan, states, "to", plan.enters);
   const result = { skipFrom: new Set(), skipTo: new Set(), from: new Map(), to: new Map() };
   addMotions(result, from, to, subdivision);
+  addMotions(result, binGrids(plan.from, states.from, plan.exits, 1), binGrids(plan.to, states.to, plan.enters, 1), splitIntervals);
   addMotions(result, binGrids(plan.from, states.from, plan.exits), binGrids(plan.to, states.to, plan.enters), splitGrid);
   cache.set(plan, result);
   return result;

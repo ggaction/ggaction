@@ -175,6 +175,9 @@ Offline 복원 frame은 렌더링·재기준 가능하나 native 프로그램 me
 공통 연속축 관측 순서가 일치하는 선형 단색 실선과 비누적 선형 면은 선의 양쪽 가장자리를
 면으로 보간한다. nonzero 등고선 띠의 외곽과 반대로 감긴 내곽 하나는 둘레에 따라 각각
 대응한다. 동일 위치와 외형의 익명 장식은 중복 그리지 않는다.
+동일한 1차원 bin 파생 데이터에 양쪽 경계와 0 기준의 양수 높이로 매핑한 사각형은
+세부 구간이 한 부모 안에 들어갈 때 첫 구간이 부모를 이어받고 그 외 구간은 기준선에서
+펼쳐진다. 분할과 병합 모두 실제 구간 키의 진입·퇴장과 계보를 유지한다.
 
 동일 final item key/role과 실제 source row lineage를 가진 Cartesian rule, range/band rect,
 aggregate/ranged/centered bar, histogram, ordered line 및 area는 `cartesian-geometry` kernel을
