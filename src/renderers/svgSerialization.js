@@ -568,7 +568,7 @@ function serializeWeightedBlend(state, id, properties) {
   const first = active[0];
   if (active.every(source => source.type === first.type && equalMeaning(source.offset, first.offset) &&
       equalMeaning(source.clip, first.clip) && equalMeaning(source.clips, first.clips) &&
-      equalMeaning(source.properties, first.properties))) {
+      equalMeaning({ opacity: 1, ...source.properties }, { opacity: 1, ...first.properties }))) {
     return element("g", effects, serializeWeightedSource(state, first));
   }
   let bounds;

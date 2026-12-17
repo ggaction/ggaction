@@ -32,9 +32,13 @@ function scalar(value) {
 function identityValue(component, value) {
   if (component.startsWith("legend-")) {
     ownArray(value, "Legend identity value");
-    if (value.length !== 2 || !["gradient", "strokeGradient", "size", "series", "color", "stroke"].includes(value[0])) throw new TypeError("Legend identity requires an exact native family.");
+    if (value.length !== 2 || !["gradient", "strokeGradient", "size", "series", "color", "stroke", "interval", "strokeInterval", "opacity", "strokeWidth", "colorSize"].includes(value[0])) throw new TypeError("Legend identity requires an exact native family.");
     const sample = ownArray(value[1], "Legend sample identity");
     const valid = component === "legend-title" ? sample.length === 1 && sample[0] === "title"
+      : ["interval", "strokeInterval"].includes(value[0]) ? ["legend-symbol", "legend-label"].includes(component) &&
+        sample.length === 3 && sample[0] === "interval" && sample.slice(1).every(v => v === null || Number.isFinite(v))
+      : ["opacity", "strokeWidth", "colorSize"].includes(value[0]) ? ["legend-symbol", "legend-label"].includes(component) &&
+        sample.length === 2 && sample[0] === "value" && Number.isFinite(sample[1])
       : component === "legend-strip" ? sample.length === 3 && sample[0] === "segment" && Number.isSafeInteger(sample[1]) &&
         Number.isSafeInteger(sample[2]) && sample[2] > 0 && sample[1] >= 0 && sample[1] < sample[2]
       : ["series", "color", "stroke"].includes(value[0]) ? (sample[0] === "value" && (sample[1] === null || scalar(sample[1])) &&

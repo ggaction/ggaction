@@ -174,3 +174,46 @@ test("parallel axis reversal moves the same lines without a filter per row", () 
   assert.equal(a.properties.commands[1].y, (y(p.from.scene) + y(p.to.scene)) / 2);
   assert.doesNotMatch(renderToSVG(mid), /feComposite/);
 });
+
+test("moving cells keep their viewport around the label while sorting", () => {
+  const from = base(rows).createTablePlot({ id: "list", rowHeight: 34, columns: [{field:"x",width:94},{field:"y",width:94}] });
+  const to = from.editTablePlot({ target: "list", sortBy: [{ field: "x", order: "descending" }] });
+  const p = plan(from, to);
+  for (const ms of [20, 50, 80]) {
+    const mid = sampleTransition(p, ms);
+    const labels = mid.scene.nodes.filter(n => n.properties.sources?.[0].type === "text");
+    assert.equal(labels.length, 10);
+    const reverse = sampleTransition(plan(mid, from), 60);
+    assert.doesNotMatch(renderToSVG(reverse), /feComposite/);
+    for (const node of labels) for (const s of node.properties.sources) {
+      for (const r of [s.clip, ...s.clips]) assert.ok(s.properties.y >= r.y && s.properties.y <= r.y + r.height);
+    }
+    assert.doesNotMatch(renderToSVG(mid), /feComposite/);
+  }
+});
+
+test("discretized legend items stay present once through unrelated point edits", () => {
+  const from = base(rows).createPointMark({id:"dots"}).encodeX({field:"x"}).encodeY({field:"y"})
+    .encodeColor({field:"x",fieldType:"quantitative",scale:{type:"threshold",domain:[2,3],range:["red","green","blue"]}})
+    .createLegend({target:"dots",channels:["color"],title:"Intervals"});
+  const to = from.editPointMark({ target:"dots", strokeWidth: 3, stroke:"black" });
+  const p = plan(from, to);
+  const mid = sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50);
+  assert.equal(mid.decisions.filter(d => d.guideKey).length, 7);
+  assert.equal(mid.decisions.filter(d => ["enter", "exit"].includes(d.kind)).length, 0);
+  assert.equal(renderToSVG(mid).split("Intervals").length, 2);
+});
+
+test("adding and removing a point outline keeps its fill, position and item correspondence", () => {
+  const values = base(rows);
+  const point = style => values.createPointMark({id:"dots", fill:"#285f98", ...style})
+    .encodeX({field:"x"}).encodeY({field:"y"});
+  const a = point({ stroke: "#fff", strokeWidth: .6 }), b = point({});
+  for (const [from, to] of [[a,b], [b,a]]) {
+    const mid = sampleTransition(plan(from, to), 50);
+    const dots = mid.scene.nodes.filter(n => n.type === "circle");
+    assert.equal(dots.length, rows.length);
+    for (const dot of dots) assert.equal(dot.properties.strokeWidth, .3);
+    assert.doesNotMatch(renderToSVG(mid), /feComposite/);
+  }
+});

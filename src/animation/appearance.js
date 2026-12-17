@@ -27,6 +27,13 @@ export function prepareAnimationAppearance(from, to, allowGradient = false, guid
     if (key === 'opacity') validateUnitInterval(style[key], 'Animation opacity');
     else validateNonNegativeFinite(style[key], 'Animation stroke width');
   }
+  // An absent outline contributes zero ink. When the opposite endpoint
+  // defines both its color and width, grow that outline from zero width.
+  // Never infer a color for an incomplete width-only edit.
+  const startsOutline = (a, b) => a.stroke === undefined && a.strokeWidth === undefined &&
+    typeof b.stroke === 'string' && b.strokeWidth !== undefined;
+  if (startsOutline(from, to)) from = { ...from, stroke: 'none', strokeWidth: 0 };
+  else if (startsOutline(to, from)) to = { ...to, stroke: 'none', strokeWidth: 0 };
   const structured = typeof from.fill === 'object' || typeof to.fill === 'object';
   if (structured && !allowGradient) return fallback;
   // Other structured properties already belong to an admitted native endpoint.

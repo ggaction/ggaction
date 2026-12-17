@@ -1,3 +1,4 @@
+import { prepareAnimationAppearance, sampleAnimationAppearance } from "./appearance.js";
 import { sharePath } from "./pathGeometry.js";
 import { interpolateNumber } from "../grammar/animation/values.js";
 
@@ -23,7 +24,7 @@ function footprint(sources) {
   return first;
 }
 
-export function shareGeometry(a, b, t, reason) {
+function movingSources(a, b, t, reason) {
   if (!allowed.has(reason)) return;
   if (a[0]?.type === "path") return sharePath(a, b, t);
   const left = footprint(a), right = footprint(b);
@@ -42,4 +43,47 @@ export function shareGeometry(a, b, t, reason) {
   const origin = (item, i) => mix(center(left, i), center(right, i)) - (item.type === "rect" ? item.values[i + 2] / 2 : 0);
   const position = item => ({ x: origin(item, 0), y: origin(item, 1) });
   return [...patch(a, position(left)), ...patch(b, position(right))];
+}
+
+// A cell's label, background and embedded bar move inside its viewport.
+// Never detach a moving primitive from a clip that belongs to the same item.
+function sharedClip(sources, depth) {
+  const { clip, clips } = sources[0];
+  const stack = [clip, ...clips];
+  if (stack.some(c => c.type === "path")) return;
+  if (sources.length > 1 && sources.some(s => JSON.stringify([s.clip, ...s.clips]) !== JSON.stringify(stack))) return;
+  // Rebased blends add enclosing viewports. Drop only wrappers that
+  // provably contain the whole local clip before pairing clip stacks.
+  if (sources.length > 1) {
+    while (stack.length > depth) {
+      const r = stack[1];
+      if (r.x > clip.x || r.y > clip.y || r.x + r.width < clip.x + clip.width ||
+          r.y + r.height < clip.y + clip.height) break;
+      stack.splice(1, 1);
+    }
+  }
+  return stack;
+}
+function sharedPaint(sources, t) {
+  if (sources.length !== 2 || sources[0].type !== sources[1].type) return sources;
+  const [a, b] = sources.map(s => s.properties);
+  if (a.fill === b.fill && a.stroke === b.stroke && a.opacity === b.opacity) return sources;
+  const paint = p => ({ fill: p.fill, stroke: p.stroke, opacity: p.opacity ?? 1 });
+  if ([a, b].some(p => typeof p.fill === "object")) return sources;
+  const plan = prepareAnimationAppearance(paint(a), paint(b));
+  if (plan.kind === "crossfade") return sources;
+  const patch = { opacity: a.opacity ?? 1, ...sampleAnimationAppearance(plan, t) };
+  return sources.map(s => ({ ...s, properties: { ...s.properties, ...patch } }));
+}
+
+export function shareGeometry(a, b, t, reason) {
+  const moving = movingSources(a, b, t, reason);
+  if (!moving) return;
+  const left = sharedClip(a, b[0].clips.length + 1), right = sharedClip(b, a[0].clips.length + 1);
+  if (!left || !right || left.length !== right.length) return moving;
+  const [clip, ...clips] = left.map((rect, i) => Object.fromEntries(
+    ["x", "y", "width", "height"].map(key => [key, interpolateNumber(rect[key], right[i][key], t)])));
+  const sources = moving.map(s => ({ ...s, clip, clips }));
+  return ["primitive-role", "unsupported-family", "guide-layout"].includes(reason)
+    ? sharedPaint(sources, t) : sources;
 }
