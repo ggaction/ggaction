@@ -301,7 +301,7 @@ function adaptProviderDependencies(selected) {
     adapted = [dependencyEntry("createPointMark", {}), ...adapted];
   }
   const legendLayout = adapted.find(entry =>
-    entry.provider.name === "editLegendLayout" &&
+    entry.provider.name === "editLegend" &&
     entry.coverage.some(constraint => constraint.startsWith("layout.legend."))
   );
   if (legendLayout) {
@@ -1625,6 +1625,29 @@ const revisionFrames = Object.freeze([
     read: readRemoval
   },
   {
+    rank: 50,
+    pattern: /\b(?:set|change)\s+(?:the\s+)?point\s+radius\s+to\s+(?<radius>\d+(?:\.\d+)?)(?![\w.]*\w)/gi,
+    read: match => {
+      const radius = Number(match.groups.radius);
+      if (!Number.isFinite(radius)) return undefined;
+      return revisionCall("encodePointRadius", [["value", String(radius)]]);
+    }
+  },
+  {
+    rank: 76,
+    pattern: /\b(?:show|add)\s+(?:(?:the|a)\s+)?legend\s+border\b/gi,
+    read: () => revisionCall("editLegend", [["border", "true"]])
+  },
+  {
+    rank: 76,
+    pattern: /\bset\s+(?:the\s+)?legend\s+sample\s+count\s+to\s+(?<count>[1-9]\d*)(?![\w.]*\w)/gi,
+    read: match => {
+      const count = Number(match.groups.count);
+      if (!Number.isSafeInteger(count) || count < 2) return undefined;
+      return revisionCall("editLegend", [["count", match.groups.count]]);
+    }
+  },
+  {
     rank: 76,
     pattern: /\b(?:move|put|place|position|set|shift)\s+(?:the\s+)?legend\s+(?:(?:to|at|on|in)\s+)?(?:the\s+)?(?<position>top|bottom|left|right)\b/gi,
     read: match => revisionCall("editLegend", [["position", codeString(match.groups.position.toLowerCase())]])
@@ -1676,7 +1699,7 @@ const revisionFrames = Object.freeze([
 
 // Every action a frame can answer with; each must have an action card.
 const revisionActionNames = Object.freeze([
-  "editPlot", "changeAggregate", "changeOrientation", "switchMark", "orderCategories", "encodeColor", "encodeSize", "encodeShape",
+  "editPlot", "changeAggregate", "changeOrientation", "switchMark", "orderCategories", "encodeColor", "encodeSize", "encodeShape", "encodePointRadius",
   "filterMarks", "highlightMarks", "createMarkLabels", "createReferenceLine",
   "editTitle", "editXAxisTitle", "editYAxisTitle", ...removalActions.map(([, name]) => name), ...removalByPhrase.values(),
   "editLegend", "editXAxisLabels", "editYAxisLabels", "editXScale", "editYScale",
@@ -1957,7 +1980,7 @@ function applyRequestedOptions(entries, query, revising = false) {
     (hasLegendChannel || exactLegendAction || hasLegendPolicyOwner)
   ) {
     const source = [position?.[0], columns?.[0], direction?.[0]].filter(Boolean).join(", ");
-    if (!apply(["editLegendLayout", "createLegend"], legendOptions, source)) {
+    if (!apply(["editLegend", "editLegendLayout", "createLegend"], legendOptions, source)) {
       const legend = [...legendOptions]
         .map(([name, value]) => `${name}: ${value}`)
         .join(", ");

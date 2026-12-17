@@ -11,6 +11,10 @@ All notable changes to `ggaction` are recorded in this file.
   several options together.
 - Switching an interval between the median and mean now replaces the previous
   center and selects a compatible extent.
+- New examples and MCP suggestions use `encodePointRadius` for point size and
+  `editLegend` for layout, symbols and borders. Existing calls to `encodeRadius`,
+  `editLegendLayout`, `editLegendSymbols` and `editLegendBorder` remain supported.
+- Polar position errors and radial scale inspection now point to `encodeR`.
 
 ### Documentation and tests
 

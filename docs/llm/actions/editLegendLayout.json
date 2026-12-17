@@ -3,7 +3,7 @@
   "name": "editLegendLayout",
   "layer": "user-facing",
   "domain": "legend_and_title",
-  "summary": "Edits one legend's position, alignment, direction, columns, title placement, and item spacing.",
+  "summary": "Edits one legend's position, alignment, direction, columns, title placement, and item spacing. Prefer editLegend for new calls.",
   "signature": "editLegendLayout(options: TargetedOptions<EditLegendLayoutOptions>): ChartProgram;",
   "intents": [
     "edit legend layout",

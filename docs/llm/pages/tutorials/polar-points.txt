@@ -75,8 +75,7 @@ const zoomed = program.editScale({
 });
 ```
 
-`encodePointRadius` controls glyph size. It is an alias of `encodeRadius` and is
-separate from the data radial position in `encodeR`.
+Use `encodePointRadius` for glyph size in pixels and `encodeR` for radial position in data units.
 
 ## Add Polar guides
 

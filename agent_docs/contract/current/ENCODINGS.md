@@ -1884,6 +1884,8 @@ Evidence: `test/unit/actions/encodings/restated-encoders.test.js`, `test/unit/ac
 
 ## `encodeRadius`
 
+새 코드는 점의 픽셀 반지름에 `encodePointRadius`, 극좌표의 거리 위치에 `encodeR`을 사용한다. 기존 `encodeRadius` 호출과 자식 기록은 유지한다.
+
 - Signature: `encodeRadius({ value, target? })`
 - `value`: 필수 non-negative finite number. 0은 보이지 않는 point다. 양수 `r`은 circle radius이며
   모든 point shape에 같은 면적 `πr²`을 적용한다. Square의 한 변 길이는 `sqrt(π) * r`이다.

@@ -3165,8 +3165,7 @@ const zoomed = program.editScale({
 });
 ```
 
-`encodePointRadius` controls glyph size. It is an alias of `encodeRadius` and is
-separate from the data radial position in `encodeR`.
+Use `encodePointRadius` for glyph size in pixels and `encodeR` for radial position in data units.
 
 ## Add Polar guides
 
@@ -8460,7 +8459,7 @@ Encodings, selections, and axes:
 | `encoded-property` | The wrapped action's message; `use` names the encoder | A wrapped call set a constant on a property that a field encoding holds. A call you append is not rejected for this: the constant replaces the encoding | The encoder in `use` with `value`, such as `encodeColor({ value })` |
 | `series-layout` | `Remove active series layout before removing its group.` | `removeEncoding({ channel: "group" })` named a group that an active series layout reads; `resourceId` is the mark | `layoutSeries({ target, mode: "overlay" })` (in `use`), then the call again |
 | `position-required` | `removeEncoding cannot remove the <channel> position of mark "<id>":` | `removeEncoding` named a position (`x`, `y`, `x2`, `y2`, `theta` or `radius`) that the drawn mark needs; without it the mark would draw nothing. `resourceId` is the mark | The call in `use` that replaces the position: `editPlot({ target, <role>: field })` for a plot, the encoder (such as `encodeY` or `encodeR`) for a mark, `encodeHistogram`, `editDensity`, or `editHorizon` for a derived position. To take the whole mark away, `removeMark({ target })`. An offset is never refused: removing `xOffset` or `yOffset` from grouped series stacks them, as `layoutSeries({ target, mode: "stack" })` does |
-| `position-missing` | `… It has no <channel> position yet: encode one before rendering` | A renderer was given a point mark that never had both positions. A point mark keeps its items, with their appearance, while it waits for its positions, and cannot be drawn until it has them (a line, bar, area, text, tick, or rect mark without positions has no items and renders nothing). Code `incompatible-resource`; `resourceId` is the item, `optionPath` the missing position. A path glyph (diamond, triangle, custom shape) keeps no position of its own, so `optionPath` and `use` are left out and the message names both pairs | The encoder in `use` (`encodeX` or `encodeY`), or `encodeTheta` and `encodeRadius` on a polar mark, then render again |
+| `position-missing` | `… It has no <channel> position yet: encode one before rendering` | A renderer was given a point mark that never had both positions. A point mark keeps its items, with their appearance, while it waits for its positions, and cannot be drawn until it has them (a line, bar, area, text, tick, or rect mark without positions has no items and renders nothing). Code `incompatible-resource`; `resourceId` is the item, `optionPath` the missing position. A path glyph (diamond, triangle, custom shape) keeps no position of its own, so `optionPath` and `use` are left out and the message names both pairs | The encoder in `use` (`encodeX` or `encodeY`), or `encodeTheta` and `encodeR` on a polar mark, then render again |
 | `selection-reference` | The message ends `Call removeMarkSelection({ selection: "<id>" }) first, then repeat this call.` | The call would remove or replace an encoding that a stored selection reads; `resourceId` is the selection | `removeMarkSelection({ selection })` (in `use`), then the call again |
 | `shared-scale` | `Scale "<id>" cannot change type from "<type>" to "<type>".` | Re-encoding a position with a field of another kind would change the type of a scale that other marks read; `resourceId` is the scale | The same call with `scale: { id: "<new id>" }` |
 | `no-change` | Not seen by an appended call | Not seen by an appended call: a request that restates the chart returns it unchanged. A wrapped call receives the refusal | Nothing to do |
@@ -13631,7 +13630,7 @@ editable Full program. See [Saved programs](./data-updates/#save-and-restore-sna
 
 `encodeColor`, `encodeStroke`, `encodeSize`, `encodeShape`, `encodeOpacity`,
 `encodeStrokeWidth`, `encodeStrokeDash`, `encodeAngle`, the position encoders,
-`encodeText`, `encodeDx`, `encodeDy`, and `encodePointRadius`/`encodeRadius` accept ordered
+`encodeText`, `encodeDx`, `encodeDy`, and `encodePointRadius` accept ordered
 `conditions` and a required `otherwise`. Each branch contains the corresponding
 encoder's usual payload without `target`. The first true predicate wins; opacity
 `0` remains fully transparent. Every branch is validated, including inactive ones.
@@ -13802,8 +13801,8 @@ const variable = fixed.encodeColor({ field: "group" })
 
 `encodeStroke` likewise accepts constant colors or field mappings. Field-driven
 Line/Area appearance must still be unambiguous within each series; fixed values
-work without requiring a suitable field. `encodeRadius` remains a direct radius
-assignment; said after an active size mapping it replaces that mapping and its
+work without requiring a suitable field. `encodePointRadius` sets the radius directly.
+After a size mapping, it replaces that mapping and its
 legend. Use `encodeSize({ value })` to state a constant area instead.
 
 For an aggregate bar with no existing group or layout, coloring the same
@@ -17535,7 +17534,7 @@ layout as the static legend. Hidden and multiline labels remain associated with 
 original values. Changed text, fonts, shapes, domain order, or layout policies fade
 explicitly; clipped, bordered, or overflow layouts retain their explicit fallbacks.
 
-Explicit `editLegendLayout` groups can combine categorical, size, and color/stroke-gradient
+Explicit `editLegend` groups can combine categorical, size, and color/stroke-gradient
 blocks. The current frame uses the same measured block bounds and `row`, `column`, or
 `wrap` packing as a static legend, including edge, corner, and plot-relative `at` placement.
 A wrap layout can change rows as the available width changes. Each item keeps its raw
@@ -17578,7 +17577,7 @@ const from = chart().createCanvas({ width: 800, height: 500, margin: 140 })
   .encodeSize({ field: "value", scale: { range: [20, 80] } })
   .createLegend({ channels: ["color"], title: "Group", offset: 20 })
   .createLegend({ channels: ["size"], title: "Value", values: [1, 4], offset: 20 })
-  .editLegendLayout({ target: "points", position: "bottom", blockLayout: "row", offset: 20 });
+  .editLegend({ target: "points", position: "bottom", blockLayout: "row", offset: 20 });
 const to = from.editCanvas({ width: 1000 }).editScale({ id: "size", range: [80, 320] });
 const transition = planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
 const restored = deserializeAnimation(serializeAnimation(transition));
@@ -21813,7 +21812,7 @@ Appearance actions change how marks look (color, size, shape, opacity, stroke, a
 
 | Action | Shortest call | Inference/defaults | Result |
 | --- | --- | --- | --- |
-| `encodeRadius` / `encodePointRadius` | `encodePointRadius({ value: 3 })` | Current point mark | Concrete point glyph radius |
+| `encodePointRadius` | `encodePointRadius({ value: 3 })` | Current point mark | Concrete point glyph radius |
 | `removePointRadius` | `removePointRadius()` | Current point with explicit radius | Theme-default glyph radius |
 | `encodeSize` | `encodeSize({ field: "Acceleration" })` | Current point; linear scale; area range `[24, 196]` | Semantic size and concrete equal-area symbols |
 | `encodeShape` | `encodeShape({ field: "Origin" })` | Current point; 12-value ordinal shape range | Semantic shape and mixed concrete symbols |
@@ -22258,20 +22257,21 @@ membership after resize and load. Angle metadata cannot be combined with a Carte
 
 Set the size of every point to one radius, or let a field decide each point's size.
 
-## `encodeRadius({ value, target? })`
+## `encodePointRadius({ value, target? })`
 
 Broadcast a non-negative finite graphical radius to a point mark.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-const updated = program.encodeRadius({ value: 3 });
+const updated = program.encodePointRadius({ value: 3 });
 ```
 
 `encodePointRadius({ value, target? })` is available in default and Basic entries.
 Scatter `point.radius` delegates to it and conflicts with top-level `size`.
-The older `encodeRadius` alias and `removePointRadius` remain default-entry APIs.
-It records `encodeRadius` as a wrapped child and remains distinct from
+Use `encodePointRadius` for new calls. It records `encodeRadius` as a wrapped child.
+The default entry still exposes `encodeRadius` and `removePointRadius`.
+Point radius is distinct from
 `encodeR`, which assigns semantic radial position.
 
 | Option | Type | Default |
@@ -24442,7 +24442,7 @@ keep blocks of their own. Options a block does not have (`gradient` or `count` o
 
 ## Fine positioning
 
-Keep an edge anchor while adjusting its position with `editLegend` or `editLegendLayout`. `offset` sets the perpendicular gap from the plot; `alongOffset` is a signed pixel shift along that edge. Positive values move right on top/bottom and in-plot corners, and down on left/right. Omission preserves the value; `0` resets the shift.
+Keep an edge anchor while adjusting its position with `editLegend`. `offset` sets the perpendicular gap from the plot; `alongOffset` is a signed pixel shift along that edge. Positive values move right on top/bottom and in-plot corners, and down on left/right. Omission preserves the value; `0` resets the shift.
 
 > **Runnable complete example.** Import chart from ggaction. This complete example includes two observations, an explicit color legend and sufficient margins. Keep the returned shifted program to render the revised position.
 
@@ -24509,7 +24509,7 @@ blocks sample the domain; discrete size blocks show every interval.
 Side positions stack the blocks; horizontal positions place them in rows. A left block must
 fit outside any left y-axis guides; omitted offsets reserve this clearance automatically.
 Stroke-width legends support all four edges and plot corners through `createLegend` and
-`editLegendLayout`. Use `layout: "edge"`, `offset`, `itemGap`, and horizontal
+`editLegend`. Use `layout: "edge"`, `offset`, `itemGap`, and horizontal
 `align`, `direction`, `columns`, and `titlePosition` controls. Title, count,
 label/title styles, and border are editable. Side positions require vertical
 direction, center alignment, one column, and a top title. Symbol recipes,
@@ -24540,7 +24540,7 @@ an existing item-based legend:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-const updated = program.editLegendLayout({ rowPadding: 7, titlePadding: 20 });
+const updated = program.editLegend({ rowPadding: 7, titlePadding: 20 });
 ```
 
 `rowPadding` is the empty vertical distance between adjacent rows' occupied
@@ -24555,7 +24555,7 @@ reserve no distance. Text bounds use the library's deterministic font-size and
 hard-line-break measurement, rather than browser-specific glyph ink.
 
 Both values accept finite non-negative logical pixels, including zero.
-`editLegend` and `editLegendLayout` accept `"auto"` to remove either policy;
+`editLegend` accepts `"auto"` to remove either policy;
 omitting a value preserves it. Creation accepts numbers only. The original
 layout is unchanged when neither policy is supplied. Gradient strips accept
 `titlePadding` only; reset `rowPadding` before switching an item legend to a
@@ -24998,7 +24998,7 @@ Keep an encoded size while showing only a vertical slice of its symbol:
 ```js
 const clipped = program
   .createLegend({ channels: ["size"], clipHeight: 30 })
-  .editLegendSymbols({ channel: "size", clipHeight: 24 })
+  .editLegend({ channel: "size", clipHeight: 24 })
   .editLegendBlock({ target: "points", channel: "size", clipHeight: "auto" });
 ```
 
@@ -25028,7 +25028,7 @@ not change. Omission keeps separate legends.
 ```js
 const combined = program
   .createLegend({ combine: "color-size", values: [0, 5, 10] })
-  .editLegendSymbols({ channel: "color", symbol: { stroke: "black", strokeWidth: 1, opacity: 0.7 } })
+  .editLegend({ channel: "color", symbol: { stroke: "black", strokeWidth: 1, opacity: 0.7 } })
   .editLegendBlock({ target: "points", channel: "size", labelMap: [{ value: 5, label: "middle" }] });
 const separate = combined.editLegend({ combine: "separate" });
 ```
@@ -25111,8 +25111,7 @@ ramp's geometry and space. Mark opacity is independent and is never inferred
 into this option. Ramp opacity applies once and does not rewrite mapped colors.
 The existing continuous-color vocabulary is unchanged.
 
-Use `editLegend({ gradient: { opacity: 0.4 } })` or
-`editLegendSymbols({ gradient: { opacity: 0.4 } })` to revise it. Omitted fields
+Use `editLegend({ gradient: { opacity: 0.4 } })` to revise it. Omitted fields
 retain their stored values. `representation: "symbols"` rejects `gradient`;
 switching back to a gradient resets its dimensions and opacity to their creation
 defaults unless the switching call supplies them. Existing saved ramps without
@@ -25124,7 +25123,7 @@ appearance without reversing labels. Its neutral default symbol is a circle
 with radius `7` and fill `#4c78a8`; pass one `{ type: "point", ... }` recipe to
 override it. `type` is optional and only accepts `"point"`; `radius` must be
 positive. `fill`, `stroke`, and non-negative `strokeWidth` are also supported.
-The same recipe works with `editLegend`, `editLegendSymbols`, and
+The same recipe works with `editLegend` and
 `createGuides({ legend: ... })`, including TypeScript.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
@@ -25205,7 +25204,7 @@ bottom to top with labels on the left at a left anchor and on the right otherwis
 Scale reverse and transformed-scale sampling retain their existing behavior.
 
 Gradient titles accept `titlePosition: "top" | "bottom"` in creation and editing,
-including `editLegendLayout`; `"left"` is unsupported. A bottom title clears the
+including `editLegend`; `"left"` is unsupported. A bottom title clears the
 complete strip, tick and label bounds by 12 pixels. Its default anchor is the
 strip center for a horizontal ramp and the strip left for a vertical ramp;
 `titleStyle.align` still applies. Explicit line breaks and blank lines are retained.
@@ -25284,7 +25283,7 @@ const program = chart()
     values: [2, 4, 6, 8],
     position: "top-left"
   })
-  .editLegendSymbols({ symbol: { type: "point", radius: 5 } });
+  .editLegend({ symbol: { type: "point", radius: 5 } });
 ```
 
 With no exact `values`, symbols uses five samples by default; `count` chooses
@@ -25362,7 +25361,7 @@ legends support four edges and four plot corners with `layout: "edge"`. Side leg
 single vertical column, center alignment and a top title. At top/bottom, use
 `align`, `direction`, `columns` and `titlePosition` to arrange the item grid.
 `titlePosition: "left"` places the title beside the grid. The same controls
-are editable through `editLegend` and `editLegendLayout`. Symbol size, label
+are editable through `editLegend`. Symbol size, label
 style, spacing and borders remain editable. Swatch layout includes its full
 stroke width in both dimensions. The default `labels.offset: 8` is the gap
 after the painted swatch edge. Large samples and text expand rows and keep
@@ -25419,7 +25418,7 @@ const updated = lineProgram.createLegend({
 Histogram, grouped-bar, and grouped-area swatch shorthand supports `width`,
 `height`, `stroke`, and `strokeWidth`.
 
-Use `editLegendSymbols({ symbol })` to replace an existing sample recipe,
+Use `editLegend({ symbol })` to replace an existing sample recipe,
 including a rounded bar sample with a plain swatch. Setting `symbol: "auto"`
 restores the sample inferred from the mark, including its rounded corners.
 
@@ -25580,7 +25579,7 @@ all legend blocks owned by one target, such as color, size, and opacity:
 | `at: { x, y }` | Complete occupied group top-left at plot origin plus the finite logical-pixel coordinates |
 
 For example, after a target's legends exist, call
-`program.editLegendLayout({ position: "bottom-right", blockLayout: "row" })`
+`program.editLegend({ position: "bottom-right", blockLayout: "row" })`
 to move the complete group inside that plot corner. A top or bottom row may be
 wider than the plot; on the default layout the Canvas grows to hold a
 `blockLayout: "row"` group that is wider than the Canvas. It retains every
@@ -25609,7 +25608,7 @@ corners default to a row; existing sides use a column and existing top/bottom
 edges retain wrapping. Native corner inset is 8 pixels, corner block gap is 24,
 and external row gap is 40.
 
-For a free anchor, use `program.editLegendLayout({ at: { x: 120, y: 40 } })`.
+For a free anchor, use `program.editLegend({ at: { x: 120, y: 40 } })`.
 The anchor measures the complete visible group, including borders and strokes,
 from the plot rectangle's origin. Negative finite coordinates are allowed when
 the group still fits the Canvas. An anchor that puts the group outside the
@@ -25692,7 +25691,7 @@ const updated = program.editLegend({
 Nested label, title, border, and gradient objects merge only the supplied
 leaves. Categorical layout mode is also preserved: styling a `legacy-bottom`
 legend does not move it into the edge grid. Switch explicitly with
-`editLegendLayout({ layout: "edge" })`; changing a legacy legend to another
+`editLegend({ layout: "edge" })`; changing a legacy legend to another
 position also requires `layout: "edge"` in that edit. A string title becomes explicit, `title: "auto"` restores field-name
 inference, and `title: false` hides the concrete title without discarding the
 stored semantic title. A hidden categorical title contributes no height or inline
@@ -25701,7 +25700,7 @@ legend unchanged; a restored title takes the room it needs. Legacy-bottom
 sample positions stay fixed, with a border around the visible items. Gradient and opacity legends accept only their
 kind-compatible options. Both require center alignment at the left or right
 side. Gradient title placement accepts `titlePosition: "top" | "bottom"` through
-creation, `editLegend` and `editLegendLayout`. Gradient direction is independent
+creation and `editLegend`. Gradient direction is independent
 of its position; editing `direction: "auto"` removes the explicit orientation.
 Bottom titles follow the complete strip/tick/label bounds with a 12-pixel gap. Every legend title style accepts only
 color and typography; use `labels.offset` for label spacing. Interval legends support the four edges and four plot corners and
@@ -25853,8 +25852,7 @@ The selection also works on facet parent shared legends and scoped chart targets
 
 A block-local `position` accepts the eight named anchors. `"inherit"` removes
 only that override, restoring the target group's placement or the legacy family
-placement. The same override is used by `editLegend({ channel, position })` and
-`editLegendLayout({ channel, position })`; without a singular selector, position
+placement. The same override is used by `editLegend({ channel, position })`; without a singular selector, position
 continues to move the whole group. Group position, `at`, and block-layout edits
 preserve local overrides. Locally placed blocks are excluded from inherited
 packing and are measured independently, including titles, labels and frames.
@@ -25943,20 +25941,21 @@ An omitted stroke retains the existing unoutlined sample.
 
 ## Focused edits
 
-Focused actions avoid constructing nested `editLegend()` options when only one
-legend component should change:
+Use `editLegend` for layout, symbols, and borders. Combine changes that share
+a selector in one call. Use `editLegendLabels` and `editLegendTitle` to edit
+text and styles directly. The focused actions below retain their narrower
+option checks for existing programs.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
 const updated = program
-  .editLegendLayout({ position: "left", offset: 12 })
-  .editLegendLabels({ color: "#475569", fontSize: 11, format: ".2e" })
-  .editLegendTitle({ title: "Country", fontWeight: 700 })
-  .editLegendSymbols({ count: 5 })
-  .editLegendBorder({
+  .editLegend({
+    position: "left", offset: 12, count: 5,
     border: { color: "#cbd5e1", lineWidth: 1, padding: 8 }
-  });
+  })
+  .editLegendLabels({ color: "#475569", fontSize: 11, format: ".2e" })
+  .editLegendTitle({ title: "Country", fontWeight: 700 });
 ```
 
 | Action | Accepted component options |
@@ -26068,7 +26067,7 @@ or standalone field-opacity legends automatically.
 Pass `createGuides({ legend: false })` to opt out.
 
 Combined categorical-size legends can also move between all four edges with
-`editLegendLayout({ position })`. Moving to a different edge infers the direction
+`editLegend({ position })`. Moving to a different edge infers the direction
 when it is omitted; explicit incompatible grid controls still fail. On top and
 bottom the categorical layout controls position both blocks. The size block's
 own stored layout returns when the categorical channels are removed. A title
@@ -26101,7 +26100,7 @@ Pass an even-length dash sequence on a legend border:
 
 ```js
 // Fragment: program already owns one legend.
-const updated = program.editLegendBorder({ border: { strokeDash: [4, 2, 6, 1] } });
+const updated = program.editLegend({ border: { strokeDash: [4, 2, 6, 1] } });
 ```
 
 The pattern continues around all four sides. Use `strokeDash: []` for a solid frame or `border: false`
@@ -38327,7 +38326,7 @@ encodeRadius({ value, target? })
 encodeRadius({ target?, conditions: [{ when, value }], otherwise })
 ```
 
-Apply a constant or conditionally selected point pixel radius, separate from Polar distance. [Constant appearance](./api/appearance/)
+Use `encodePointRadius` for new calls that assign a constant or conditional point radius in pixels. For Polar distance use `encodeR`. [Constant appearance](./api/appearance/)
 
 Ordered conditional branches retain the native payload and final item grain. Every branch is validated.
 See [Conditional encodings](./api/encodings/#choose-appearance-with-conditions).
@@ -44365,6 +44364,10 @@ See [Coordinates](./api/coordinates/) and
 
 ## Focused legend edits
 
+Use `editLegend` for layout, symbols, and borders. The focused actions below
+remain available with narrower option checks. Use `editLegendLabels` and
+`editLegendTitle` for direct label and title changes.
+
 ```javascript
 editLegendLayout({
   target?, channel?, position?, layout?, align?, direction?, columns?, offset?, alongOffset?,
@@ -44378,7 +44381,7 @@ editLegendSymbols({ target?, channel?, symbol?, count?, gradient? })
 editLegendBorder({ target?, channel?, border })
 ```
 
-`editLegendLayout` owns content spacing and its edit-only `"auto"` reset. Title editing remains text/style-only; block editing retains its original gap contract. See [content spacing](./api/legends/#space-rows-by-content).
+Use `editLegend` for content spacing and its edit-only `"auto"` reset. Title editing remains text/style-only; block editing retains its original gap contract. See [content spacing](./api/legends/#space-rows-by-content).
 
 Edit one legend component without constructing the nested options accepted by
 `editLegend`. Each action uses the same target inference, validation, and

@@ -46,7 +46,7 @@ all legend blocks owned by one target, such as color, size, and opacity:
 | `at: { x, y }` | Complete occupied group top-left at plot origin plus the finite logical-pixel coordinates |
 
 For example, after a target's legends exist, call
-`program.editLegendLayout({ position: "bottom-right", blockLayout: "row" })`
+`program.editLegend({ position: "bottom-right", blockLayout: "row" })`
 to move the complete group inside that plot corner. A top or bottom row may be
 wider than the plot; on the default layout the Canvas grows to hold a
 `blockLayout: "row"` group that is wider than the Canvas. It retains every
@@ -75,7 +75,7 @@ corners default to a row; existing sides use a column and existing top/bottom
 edges retain wrapping. Native corner inset is 8 pixels, corner block gap is 24,
 and external row gap is 40.
 
-For a free anchor, use `program.editLegendLayout({ at: { x: 120, y: 40 } })`.
+For a free anchor, use `program.editLegend({ at: { x: 120, y: 40 } })`.
 The anchor measures the complete visible group, including borders and strokes,
 from the plot rectangle's origin. Negative finite coordinates are allowed when
 the group still fits the Canvas. An anchor that puts the group outside the
@@ -162,7 +162,7 @@ const updated = program.editLegend({
 Nested label, title, border, and gradient objects merge only the supplied
 leaves. Categorical layout mode is also preserved: styling a `legacy-bottom`
 legend does not move it into the edge grid. Switch explicitly with
-`editLegendLayout({ layout: "edge" })`; changing a legacy legend to another
+`editLegend({ layout: "edge" })`; changing a legacy legend to another
 position also requires `layout: "edge"` in that edit. A string title becomes explicit, `title: "auto"` restores field-name
 inference, and `title: false` hides the concrete title without discarding the
 stored semantic title. A hidden categorical title contributes no height or inline
@@ -171,7 +171,7 @@ legend unchanged; a restored title takes the room it needs. Legacy-bottom
 sample positions stay fixed, with a border around the visible items. Gradient and opacity legends accept only their
 kind-compatible options. Both require center alignment at the left or right
 side. Gradient title placement accepts `titlePosition: "top" | "bottom"` through
-creation, `editLegend` and `editLegendLayout`. Gradient direction is independent
+creation and `editLegend`. Gradient direction is independent
 of its position; editing `direction: "auto"` removes the explicit orientation.
 Bottom titles follow the complete strip/tick/label bounds with a 12-pixel gap. Every legend title style accepts only
 color and typography; use `labels.offset` for label spacing. Interval legends support the four edges and four plot corners and
@@ -339,8 +339,7 @@ The selection also works on facet parent shared legends and scoped chart targets
 
 A block-local `position` accepts the eight named anchors. `"inherit"` removes
 only that override, restoring the target group's placement or the legacy family
-placement. The same override is used by `editLegend({ channel, position })` and
-`editLegendLayout({ channel, position })`; without a singular selector, position
+placement. The same override is used by `editLegend({ channel, position })`; without a singular selector, position
 continues to move the whole group. Group position, `at`, and block-layout edits
 preserve local overrides. Locally placed blocks are excluded from inherited
 packing and are measured independently, including titles, labels and frames.
@@ -438,8 +437,10 @@ An omitted stroke retains the existing unoutlined sample.
 
 ## Focused edits
 
-Focused actions avoid constructing nested `editLegend()` options when only one
-legend component should change:
+Use `editLegend` for layout, symbols, and borders. Combine changes that share
+a selector in one call. Use `editLegendLabels` and `editLegendTitle` to edit
+text and styles directly. The focused actions below retain their narrower
+option checks for existing programs.
 
 <!-- snippet-context:start -->
 
@@ -449,13 +450,12 @@ legend component should change:
 
 ```javascript
 const updated = program
-  .editLegendLayout({ position: "left", offset: 12 })
-  .editLegendLabels({ color: "#475569", fontSize: 11, format: ".2e" })
-  .editLegendTitle({ title: "Country", fontWeight: 700 })
-  .editLegendSymbols({ count: 5 })
-  .editLegendBorder({
+  .editLegend({
+    position: "left", offset: 12, count: 5,
     border: { color: "#cbd5e1", lineWidth: 1, padding: 8 }
-  });
+  })
+  .editLegendLabels({ color: "#475569", fontSize: 11, format: ".2e" })
+  .editLegendTitle({ title: "Country", fontWeight: 700 });
 ```
 
 | Action | Accepted component options |
@@ -575,7 +575,7 @@ or standalone field-opacity legends automatically.
 Pass `createGuides({ legend: false })` to opt out.
 
 Combined categorical-size legends can also move between all four edges with
-`editLegendLayout({ position })`. Moving to a different edge infers the direction
+`editLegend({ position })`. Moving to a different edge infers the direction
 when it is omitted; explicit incompatible grid controls still fail. On top and
 bottom the categorical layout controls position both blocks. The size block's
 own stored layout returns when the categorical channels are removed. A title
@@ -617,7 +617,7 @@ Pass an even-length dash sequence on a legend border:
 
 ```js
 // Fragment: program already owns one legend.
-const updated = program.editLegendBorder({ border: { strokeDash: [4, 2, 6, 1] } });
+const updated = program.editLegend({ border: { strokeDash: [4, 2, 6, 1] } });
 ```
 
 The pattern continues around all four sides. Use `strokeDash: []` for a solid frame or `border: false`

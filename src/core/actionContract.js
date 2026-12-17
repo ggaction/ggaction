@@ -484,7 +484,7 @@ export const ACTION_MAKERS = /* @__PURE__ */ Object.freeze({
 "editPointMark":["createPointMark","createOverlay"],
 "editProjection":["createProjection","navigateProjection"],
 "editPyramidPlot":["createPyramidPlot"],
-"editRScale":["encodeRadius"],
+"editRScale":["encodeR"],
 "editRadarPlot":["createRadarPlot"],
 "editRadialAxis":["createRadialAxis"],
 "editRadialAxisLabels":["createRadialAxisLabels"],

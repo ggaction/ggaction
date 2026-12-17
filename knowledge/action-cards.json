@@ -14075,7 +14075,7 @@
       "name": "encodeRadius",
       "layer": "user-facing",
       "domain": "encodings",
-      "summary": "Apply a constant or conditionally selected point pixel radius, separate from Polar distance.",
+      "summary": "Use encodePointRadius for new calls that assign a constant or conditional point radius in pixels.",
       "signature": "encodeRadius(options: TargetedOptions<{ value: number; target?: string } | ConditionalEncodingOptions<{ value: number }>>): ChartProgram;",
       "intents": [
         "encode radius",
@@ -25808,7 +25808,7 @@
       "name": "editLegendLayout",
       "layer": "user-facing",
       "domain": "legend_and_title",
-      "summary": "Edits one legend's position, alignment, direction, columns, title placement, and item spacing.",
+      "summary": "Edits one legend's position, alignment, direction, columns, title placement, and item spacing. Prefer editLegend for new calls.",
       "signature": "editLegendLayout(options: TargetedOptions<EditLegendLayoutOptions>): ChartProgram;",
       "intents": [
         "edit legend layout",
@@ -26237,7 +26237,7 @@
       "name": "editLegendSymbols",
       "layer": "user-facing",
       "domain": "legend_and_title",
-      "summary": "Edits one legend's discrete symbols or continuous gradient.",
+      "summary": "Edits one legend's discrete symbols or continuous gradient. Prefer editLegend for new calls.",
       "signature": "editLegendSymbols(options: TargetedOptions<EditLegendSymbolsOptions>): ChartProgram;",
       "intents": [
         "edit legend symbols",
@@ -26346,7 +26346,7 @@
       "name": "editLegendBorder",
       "layer": "user-facing",
       "domain": "legend_and_title",
-      "summary": "Adds, removes, or styles the border around one legend.",
+      "summary": "Adds, removes, or styles the border around one legend. Prefer editLegend for new calls.",
       "signature": "editLegendBorder(options: TargetedOptions<EditLegendBorderOptions>): ChartProgram;",
       "intents": [
         "edit legend border",

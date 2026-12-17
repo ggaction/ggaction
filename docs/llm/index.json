@@ -6,8 +6,8 @@
   "artifacts": [
     {
       "path": "actions.json",
-      "sha256": "de11c02e4793bae4135f05a6863da58ef70f0387b3f6a08c4ad159fa817c0294",
-      "bytes": 1496527
+      "sha256": "7d0bc0b270ebad87708b39a0ca56ce5713ddebfc76322182cc9748dc1ad6fcf4",
+      "bytes": 1496631
     },
     {
       "path": "mcp-resources.json",
@@ -16,8 +16,8 @@
     },
     {
       "path": "intent-taxonomy.json",
-      "sha256": "4edeb6fbc2c6fbc10918b1d90fef3434c9e7977e782037132ea00461df860e7e",
-      "bytes": 60661
+      "sha256": "ed8f63afcf16bbf92186c83ab83345433f26d41d8d089ba50d968dbb1c8a8610",
+      "bytes": 60637
     },
     {
       "path": "schemas/task-packet.schema.json",
@@ -40,13 +40,13 @@
       "count": 192,
       "path": "llm/pages.json",
       "bytes": 47497,
-      "sha256": "c49c010474d04b1745baacc8cd6fd3e03a0397a8d8dea7311abd9baa5fbb6a51"
+      "sha256": "3a100a46935eae6bf01ea8aac14fcdfbf439f59b7a2dd71771ba0181d235eb44"
     },
     "actions": {
       "count": 393,
       "path": "llm/actions.json",
       "bytes": 112146,
-      "sha256": "ece70a299c911e78e488b5abb212f95132070b9230b7bdac444dba48f8fc3eb8"
+      "sha256": "7c9efd43331b6a88a80bca78db3652fb14eef4b744d8e5623b7fb2f61363ce6d"
     },
     "types": {
       "count": 1126,

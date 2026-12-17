@@ -3402,6 +3402,10 @@ See [Coordinates](../../api/coordinates.md) and
 
 ## Focused legend edits
 
+Use `editLegend` for layout, symbols, and borders. The focused actions below
+remain available with narrower option checks. Use `editLegendLabels` and
+`editLegendTitle` for direct label and title changes.
+
 ```javascript
 editLegendLayout({
   target?, channel?, position?, layout?, align?, direction?, columns?, offset?, alongOffset?,
@@ -3415,7 +3419,7 @@ editLegendSymbols({ target?, channel?, symbol?, count?, gradient? })
 editLegendBorder({ target?, channel?, border })
 ```
 
-`editLegendLayout` owns content spacing and its edit-only `"auto"` reset. Title editing remains text/style-only; block editing retains its original gap contract. See [content spacing](../../api/legends.md#space-rows-by-content).
+Use `editLegend` for content spacing and its edit-only `"auto"` reset. Title editing remains text/style-only; block editing retains its original gap contract. See [content spacing](../../api/legends.md#space-rows-by-content).
 
 Edit one legend component without constructing the nested options accepted by
 `editLegend`. Each action uses the same target inference, validation, and

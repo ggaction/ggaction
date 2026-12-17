@@ -2610,7 +2610,7 @@
     {
       "id": "action.legendBottom",
       "kind": "action",
-      "name": "editLegendLayout",
+      "name": "editLegend",
       "order": 80,
       "anchors": [
         "layout.legend.bottom"
@@ -2625,7 +2625,7 @@
     {
       "id": "action.legendTop",
       "kind": "action",
-      "name": "editLegendLayout",
+      "name": "editLegend",
       "order": 80,
       "anchors": [
         "layout.legend.top"
@@ -2640,7 +2640,7 @@
     {
       "id": "action.legendLeft",
       "kind": "action",
-      "name": "editLegendLayout",
+      "name": "editLegend",
       "order": 80,
       "anchors": [
         "layout.legend.left"
@@ -2655,7 +2655,7 @@
     {
       "id": "action.legendRight",
       "kind": "action",
-      "name": "editLegendLayout",
+      "name": "editLegend",
       "order": 80,
       "anchors": [
         "layout.legend.right"

@@ -9,7 +9,9 @@ Set the size of every point to one radius, or let a field decide each point's si
 
 {% include chart-example.html id="regression" lead=true %}
 
-## `encodeRadius({ value, target? })`
+<a id="encoderadius-value-target-"></a>
+
+## `encodePointRadius({ value, target? })`
 
 Broadcast a non-negative finite graphical radius to a point mark.
 
@@ -20,13 +22,14 @@ Broadcast a non-negative finite graphical radius to a point mark.
 <!-- snippet-context:end -->
 
 ```javascript
-const updated = program.encodeRadius({ value: 3 });
+const updated = program.encodePointRadius({ value: 3 });
 ```
 
 `encodePointRadius({ value, target? })` is available in default and Basic entries.
 Scatter `point.radius` delegates to it and conflicts with top-level `size`.
-The older `encodeRadius` alias and `removePointRadius` remain default-entry APIs.
-It records `encodeRadius` as a wrapped child and remains distinct from
+Use `encodePointRadius` for new calls. It records `encodeRadius` as a wrapped child.
+The default entry still exposes `encodeRadius` and `removePointRadius`.
+Point radius is distinct from
 `encodeR`, which assigns semantic radial position.
 
 | Option | Type | Default |

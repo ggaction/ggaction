@@ -3,7 +3,7 @@
   "name": "encodeRadius",
   "layer": "user-facing",
   "domain": "encodings",
-  "summary": "Apply a constant or conditionally selected point pixel radius, separate from Polar distance.",
+  "summary": "Use encodePointRadius for new calls that assign a constant or conditional point radius in pixels.",
   "signature": "encodeRadius(options: TargetedOptions<{ value: number; target?: string } | ConditionalEncodingOptions<{ value: number }>>): ChartProgram;",
   "intents": [
     "encode radius",

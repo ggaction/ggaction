@@ -216,7 +216,7 @@ const MADE_BY = Object.freeze({
   editLegendBlock: ["createLegend"], editLegendLayout: ["createLegend"], editLegendLabels: ["createLegend"],
   editLegendTitle: ["createLegend"], editLegendSymbols: ["createLegend"], editLegendBorder: ["createLegend"],
   editXScale: ["encodeX"], editYScale: ["encodeY"], editXOffsetScale: ["encodeXOffset"], editYOffsetScale: ["encodeYOffset"],
-  editThetaScale: ["encodeTheta"], editRScale: ["encodeRadius"], editColorScale: ["encodeColor"],
+  editThetaScale: ["encodeTheta"], editRScale: ["encodeR"], editColorScale: ["encodeColor"],
   editStrokeScale: ["encodeStroke"], editSizeScale: ["encodeSize"], editOpacityScale: ["encodeOpacity"],
   editShapeScale: ["encodeShape"], editStrokeWidthScale: ["encodeStrokeWidth"], editStrokeDashScale: ["encodeStrokeDash"]
 });

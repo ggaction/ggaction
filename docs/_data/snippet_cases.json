@@ -836,7 +836,7 @@
   {
     "id": "animation-grouped-legend",
     "file": "api/animation.md",
-    "contains": ".editLegendLayout({ target: \"points\", position: \"bottom\", blockLayout: \"row\", offset: 20 })",
+    "contains": ".editLegend({ target: \"points\", position: \"bottom\", blockLayout: \"row\", offset: 20 })",
     "environment": "node-esm",
     "rendering": "authoring-only",
     "mode": "complete",

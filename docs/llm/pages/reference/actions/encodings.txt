@@ -570,7 +570,7 @@ encodeRadius({ value, target? })
 encodeRadius({ target?, conditions: [{ when, value }], otherwise })
 ```
 
-Apply a constant or conditionally selected point pixel radius, separate from Polar distance. [Constant appearance](../../../../api/appearance/)
+Use `encodePointRadius` for new calls that assign a constant or conditional point radius in pixels. For Polar distance use `encodeR`. [Constant appearance](../../../../api/appearance/)
 
 Ordered conditional branches retain the native payload and final item grain. Every branch is validated.
 See [Conditional encodings](../../../../api/encodings/#choose-appearance-with-conditions).

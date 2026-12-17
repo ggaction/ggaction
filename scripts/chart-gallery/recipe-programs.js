@@ -15,7 +15,7 @@ function marginal() {
   let program = createMarginal(observations, { xDomain: [30, 62], yDomain: [12, 24], xBins, yBins, countDomain: [0, countMax] });
   const center = program.children.lower.children.center
     .editCanvas({ width: 720, height: 540, margin: { left: 90, right: 25, top: 25, bottom: 80 } })
-    .encodeRadius({ target: "points", value: 2.5 })
+    .encodePointRadius({ target: "points", value: 2.5 })
     .editPointMark({ target: "points", opacity: .45 })
     .createGuides({ axes: { x: { title: { text: "Bill length (mm)" } }, y: { title: { text: "Bill depth (mm)" } } }, legend: false });
   const x = program.children.x.editCanvas({ width: 720, height: 180, margin: { left: 90, right: 25, top: 25, bottom: 25 } });

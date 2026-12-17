@@ -3,7 +3,7 @@
   "name": "editLegendSymbols",
   "layer": "user-facing",
   "domain": "legend_and_title",
-  "summary": "Edits one legend's discrete symbols or continuous gradient.",
+  "summary": "Edits one legend's discrete symbols or continuous gradient. Prefer editLegend for new calls.",
   "signature": "editLegendSymbols(options: TargetedOptions<EditLegendSymbolsOptions>): ChartProgram;",
   "intents": [
     "edit legend symbols",

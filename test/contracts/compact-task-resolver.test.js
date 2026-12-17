@@ -39,6 +39,33 @@ const authoringPrerequisites = [
 ];
 
 // A request to change the chart the caller holds, and the calls appended for it.
+test("explicit requests still resolve the four original action names", () => {
+  for (const name of ["encodeRadius", "editLegendLayout", "editLegendSymbols", "editLegendBorder"]) {
+    assert.deepEqual(searchGgaction(name).actionPlan.map(entry => entry.name), [name]);
+  }
+});
+
+test("new point and legend revisions use the shared public names", () => {
+  const points = chart().createCanvas().createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 4 }] })
+    .createScatterPlot({ x: "x", y: "y", guides: false });
+  const legend = points.encodeSize({ field: "y" }).createLegend({ channels: ["size"] });
+  for (const [base, query, call] of [
+    [points, "set point radius to 5", "encodePointRadius({ value: 5 })"],
+    [legend, "add a legend border", "editLegend({ border: true })"],
+    [legend, "set legend sample count to 5", "editLegend({ count: 5 })"],
+    [legend, "move the legend to the bottom", 'editLegend({ position: "bottom" })']
+  ]) {
+    const packet = searchGgaction(query);
+    assert.deepEqual(packet.authoring.steps, ["program = program." + call], query);
+    assert.deepEqual(packet.unresolved, [], query);
+    assert.deepEqual(packet.unmatchedRequirements, [], query);
+    assert.match(renderToSVG(appendAuthoringSteps(base, packet)), /^<svg/, query);
+  }
+  for (const query of ["set legend sample count to 1", "set point radius to -1"]) {
+    assert.deepEqual(searchGgaction(query).exactCalls, [], query);
+  }
+});
+
 const revisionCases = [
   ["make it horizontal", ['program = program.changeOrientation({ to: "horizontal" })']],
   ["switch to a line chart", ['program = program.switchMark({ to: "line" })']],
@@ -1097,7 +1124,7 @@ test("task packets reject ambiguous, unsupported, empty, and oversized input exp
     "layout.legend.top",
     "guide.legend"
   ]);
-  assert.equal(conflict.actionPlan.some(entry => entry.name === "editLegendLayout"), false);
+  assert.equal(conflict.actionPlan.some(entry => ["editLegend", "editLegendLayout"].includes(entry.name)), false);
 
   const geo = searchGgaction("map chart");
   assert.deepEqual(geo.unsupported.map(entry => entry.constraint), ["unsupported.geo"]);

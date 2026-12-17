@@ -37,6 +37,7 @@ test("a point mark without both positions is refused at render with the encoder 
     for (const [program, missing, use] of [[none, "x", "encodeX"], [xOnly, "y", "encodeY"], [yOnly, "x", "encodeX"]]) {
       const refused = refusal(program);
       assert.match(refused.message, new RegExp(`^Graphic "m:0" requires a finite ${missing} property\\.`));
+      assert.match(refused.message, /encodeTheta and encodeR on a polar mark/);
       assert.equal(refused.code, "incompatible-resource", shape);
       assert.equal(refused.reason, "position-missing", shape);
       assert.equal(refused.optionPath, missing, shape);
@@ -50,6 +51,7 @@ test("a point mark without both positions is refused at render with the encoder 
   }
   // A path glyph keeps no x or y of its own, so the refusal names both pairs.
   const diamond = refusal(base().createPointMark({ id: "m", shape: "diamond" }).encodeX({ field: "t" }));
+  assert.match(diamond.message, /encodeTheta and encodeR on a polar mark/);
   assert.equal(diamond.reason, "position-missing");
   assert.equal(diamond.use, undefined);
   assert.match(diamond.message, /^Graphic "m:0" requires concrete path commands\. .*encodeX and encodeY/);

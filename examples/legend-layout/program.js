@@ -9,8 +9,8 @@ export function createGradientBlockProgram() {
   .encodeSize({field:'v',scale:{domain:[0,10],range:[25,100]}})
   .createLegend({channels:['color'],title:'Bottom title',at:{x:30,y:48}})
   .editLegend({gradient:{length:120,thickness:16},count:2})
-  .editLegendLayout({channel:'color',direction:'horizontal',titlePosition:'bottom'})
-  .editLegendBorder({border:{color:'#999',strokeDash:[4,2,6,1]}})
+  .editLegend({channel:'color',direction:'horizontal',titlePosition:'bottom'})
+  .editLegend({border:{color:'#999',strokeDash:[4,2,6,1]}})
   .createLegend({channels:['size'],values:[0,10],title:false})
   .editLegendBlock({target:'scatterPlot',channel:'size',position:'bottom-left'});
 }
@@ -24,8 +24,8 @@ export const gradientBlockCalls=[
  {op:'encodeSize',args:{field:'v',scale:{domain:[0,10],range:[25,100]}}},
  {op:'createLegend',args:{channels:['color'],title:'Bottom title',at:{x:30,y:48}}},
  {op:'editLegend',args:{gradient:{length:120,thickness:16},count:2}},
- {op:'editLegendLayout',args:{channel:'color',direction:'horizontal',titlePosition:'bottom'}},
- {op:'editLegendBorder',args:{border:{color:'#999',strokeDash:[4,2,6,1]}}},
+ {op:'editLegend',args:{channel:'color',direction:'horizontal',titlePosition:'bottom'}},
+ {op:'editLegend',args:{border:{color:'#999',strokeDash:[4,2,6,1]}}},
  {op:'createLegend',args:{channels:['size'],values:[0,10],title:false}},
  {op:'editLegendBlock',args:{target:'scatterPlot',channel:'size',position:'bottom-left'}}
 ];

@@ -2694,7 +2694,7 @@ encodeRadius({ value, target? })
 encodeRadius({ target?, conditions: [{ when, value }], otherwise })
 ```
 
-Apply a constant or conditionally selected point pixel radius, separate from Polar distance. [Constant appearance](../api/appearance.md)
+Use `encodePointRadius` for new calls that assign a constant or conditional point radius in pixels. For Polar distance use `encodeR`. [Constant appearance](../api/appearance.md)
 
 Ordered conditional branches retain the native payload and final item grain. Every branch is validated.
 See [Conditional encodings](../api/encodings.md#choose-appearance-with-conditions).
@@ -3524,6 +3524,10 @@ numeric keys only; unmatched samples keep their normal formatter. `"auto"` remov
 
 ### Focused legend edits
 
+Use `editLegend` for layout, symbols, and borders. The focused actions below
+remain available with narrower option checks. Use `editLegendLabels` and
+`editLegendTitle` for direct label and title changes.
+
 ```javascript
 editLegendLayout({
   target?, channel?, position?, layout?, align?, direction?, columns?, offset?, alongOffset?,
@@ -3537,7 +3541,7 @@ editLegendSymbols({ target?, channel?, symbol?, count?, gradient? })
 editLegendBorder({ target?, channel?, border })
 ```
 
-`editLegendLayout` owns content spacing and its edit-only `"auto"` reset. Title editing remains text/style-only; block editing retains its original gap contract. See [content spacing](../api/legends.md#space-rows-by-content).
+Use `editLegend` for content spacing and its edit-only `"auto"` reset. Title editing remains text/style-only; block editing retains its original gap contract. See [content spacing](../api/legends.md#space-rows-by-content).
 
 Edit one legend component without constructing the nested options accepted by
 `editLegend`. Each action uses the same target inference, validation, and

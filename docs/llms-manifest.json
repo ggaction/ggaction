@@ -329,8 +329,8 @@
         "current-boundary",
         "related"
       ],
-      "bytes": 4549,
-      "sha256": "c8e5c60622d5c0a310d5c9120d3d8ad110e6c432ad8943f8e95fe167a480661e"
+      "bytes": 4513,
+      "sha256": "44232134dd9cbf9b5c40980dff156735c552971e730442397a886ef87e6b0e38"
     },
     {
       "order": 20,
@@ -1030,8 +1030,8 @@
         "diagnosis-order",
         "related"
       ],
-      "bytes": 56268,
-      "sha256": "983f6c8d0f29ca84b0cc150748b5090acd313260c79bc0ce74fe51502890d1e9"
+      "bytes": 56263,
+      "sha256": "3d8090ca497f58463310642061e5e68ddc31b5d682a38376e712bf7700cd7a55"
     },
     {
       "order": 66,
@@ -1459,8 +1459,8 @@
         "calendar-interval-bar-widths",
         "related"
       ],
-      "bytes": 28126,
-      "sha256": "897f3a2ee7931418dae9e32e22f6ab1b87ba68000d7eb591fbb9ec124c75f9ba"
+      "bytes": 28094,
+      "sha256": "0c3deebab85e64cc0a0327911721400f43b753ffb0de2e478ebba025fc4c3e22"
     },
     {
       "order": 89,
@@ -1682,8 +1682,8 @@
         "play-with-an-explicit-clock",
         "offline-replay-and-limits"
       ],
-      "bytes": 47880,
-      "sha256": "61fa6130cdb58452b65be3d7f9fe3b7a93049ee9e7ff1999ff677b76bc5b0d92"
+      "bytes": 47868,
+      "sha256": "929c7ae7fd2fbd5da0eabd0ce556d669168fda70f494eb2a2036a87ebdb875c6"
     },
     {
       "order": 100,
@@ -1965,8 +1965,8 @@
         "errors-and-limitations",
         "related"
       ],
-      "bytes": 6776,
-      "sha256": "84caaa329ff2c43097e2c6cd042f42193905e0fd31866e600f516b86ef9e23d0"
+      "bytes": 6759,
+      "sha256": "d73e4f233d133a16403cbb3d724cbef67c4971f19f125cdcb7ce8c59c9c95f3e"
     },
     {
       "order": 115,
@@ -1992,13 +1992,13 @@
       "source": "api/appearance/point.md",
       "headings": [
         "point-appearance",
-        "encoderadius-value-target",
+        "encodepointradius-value-target",
         "removepointradius-target",
         "point-field-encodings",
         "related"
       ],
-      "bytes": 5237,
-      "sha256": "542649e96c69fb46d392b9bbb13f967aa7c703485efc9c3529924bac0df82f47"
+      "bytes": 5281,
+      "sha256": "a60b1aaa6d7814812af8da0def341f57d84ebdc44aeb2911152710e90eb2c238"
     },
     {
       "order": 117,
@@ -2197,8 +2197,8 @@
         "combine-interval-color-size-and-shape",
         "related"
       ],
-      "bytes": 19395,
-      "sha256": "4d7fdf5a9b6263ee9dad9ae70a91d81425c472fc5878d6dc7ae6cf76c79cd6bf"
+      "bytes": 19339,
+      "sha256": "b015b59df5433daad6207dfbb2816a12ed9ffa02e9ef59537bdba75d37125a2d"
     },
     {
       "order": 128,
@@ -2218,8 +2218,8 @@
         "quantitative-color-and-size",
         "related"
       ],
-      "bytes": 22222,
-      "sha256": "39fc94016689a3965c25693ed92f417d9696e5826f720d70f382709c598bd893"
+      "bytes": 22208,
+      "sha256": "b46e506673617d13e6658452ae2ea45d9524db76518fe0ddd1ef7e491c3d5656"
     },
     {
       "order": 129,
@@ -2234,8 +2234,8 @@
         "show-a-continuous-color-scale-as-symbols",
         "related"
       ],
-      "bytes": 19387,
-      "sha256": "064e7fddd7741da85a7299d69d4ae61c19f0a742ed2db1bc572a5bfb080b40da"
+      "bytes": 19274,
+      "sha256": "a29a46a28191a5db0bedbde3f8048f823ddef2f51e3301404a1ed01f92ad9d76"
     },
     {
       "order": 130,
@@ -2250,8 +2250,8 @@
         "facade-combinations",
         "related"
       ],
-      "bytes": 5154,
-      "sha256": "5bb5eeb3a066ed3801af82e8d6e80d09fed271ae12a950656729e88f786d5234"
+      "bytes": 5147,
+      "sha256": "5a08af91bd262952e8d92887c8983947620c8d2250e15dadc41d67d285596b03"
     },
     {
       "order": 131,
@@ -2273,8 +2273,8 @@
         "dashed-frames",
         "related"
       ],
-      "bytes": 30960,
-      "sha256": "c47fd029543124f630ac823a931b3b42b3c6a11199bf5e883e7f166a3ea17b8a"
+      "bytes": 30968,
+      "sha256": "8ed65987d7d14c7d38d3a842c5d5c61cb21e6ac195e171efb2fef8aad4c8247c"
     },
     {
       "order": 132,
@@ -2825,8 +2825,8 @@
         "encodechannels",
         "related"
       ],
-      "bytes": 81695,
-      "sha256": "e9095e471e378c82f8b8311d7dd2767635785da81c20f7df592614741b170f49"
+      "bytes": 81736,
+      "sha256": "f2864969821a2bc2937292a71daf1eca9f0534d79d351e12ef708306528ccff3"
     },
     {
       "order": 150,
@@ -2989,8 +2989,8 @@
         "removeaxes-removeguides",
         "related"
       ],
-      "bytes": 146332,
-      "sha256": "d0502bdb87dd1260ec7dd7fed547afac1aab7834cb004663f5d8a25784665fa6"
+      "bytes": 146534,
+      "sha256": "482a3350f10a957d49f2d7d4f0eaf2a6dce44e93cf22e12e4eee3a42cd29fa4d"
     },
     {
       "order": 152,

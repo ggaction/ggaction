@@ -98,11 +98,11 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeBarWidth({ band?, pixels?, target? })`\" on docs/api/appearance/mark-style.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/api/appearance/point.md#-encoderadius-value-target-:1",
-    "sha256": "b21392f9c7f111773c026e90f563b185b8e7a364f16ad9b8759992e7b9150df9",
+    "id": "docs/api/appearance/point.md#-encodepointradius-value-target-:1",
+    "sha256": "f41fa2d6d31615fa44ae268741f5c352bcccb2a5de348d610c3881296d6d8e0f",
     "mode": "contextual-fragment",
     "owner": "docs/api/appearance/point.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodeRadius({ value, target? })`\" on docs/api/appearance/point.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`encodePointRadius({ value, target? })`\" on docs/api/appearance/point.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/appearance/point.md#-removepointradius-target-:1",
@@ -1184,14 +1184,14 @@
   },
   {
     "id": "docs/api/legends/categorical.md#sample-windows:1",
-    "sha256": "eb06d913dc0af7ae62a25005c712fb03434329fa6e9212434f84738e73f53eec",
+    "sha256": "ca9418b98801a586901d48eee3416ebbbfc455dba773a14b3c2f7d955e5a4af1",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Sample windows\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/legends/categorical.md#quantitative-color-and-size:1",
-    "sha256": "d79933270b14010ccb69a504a207d600d60af26fdbc559dcc3d9289b52883c9f",
+    "sha256": "a29c655d5e5331c6c52842cbf3ae363f592b26922d40ec99342571993125b97e",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/categorical.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Quantitative color and size\" on docs/api/legends/categorical.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1268,7 +1268,7 @@
   },
   {
     "id": "docs/api/legends/continuous.md#show-a-continuous-color-scale-as-symbols:1",
-    "sha256": "e30cf524f54b8e467c3fb71f40bb9e199b4bb93c56375fdb1a392598e5597c7d",
+    "sha256": "cdcac44dbcbcef911c872edceb87396f2299689e008e37f461d1c914f2d2e64f",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/continuous.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Show a continuous color scale as symbols\" on docs/api/legends/continuous.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1338,7 +1338,7 @@
   },
   {
     "id": "docs/api/legends/editing.md#focused-edits:1",
-    "sha256": "86d687d1d728f689b486cd2b720212280cdb0aa209896c5ad0a814bc7bb77e0c",
+    "sha256": "66e30b9bfdf0372423d4e2b13c4b32fede7361ddcf8e52a94ca7425f1c2a422c",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/editing.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Focused edits\" on docs/api/legends/editing.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1366,7 +1366,7 @@
   },
   {
     "id": "docs/api/legends/editing.md#dashed-frames:1",
-    "sha256": "112c80cff39fc60f6caec6332038e124ae42621291acd6d6f1e114c04ef45c96",
+    "sha256": "f06d2de3e11c3c710ad1dd82c44e73b8e7dd7cbc5398082979e92950ef7a46c4",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends/editing.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Dashed frames\" on docs/api/legends/editing.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -1380,7 +1380,7 @@
   },
   {
     "id": "docs/api/legends.md#space-rows-by-content:1",
-    "sha256": "dd270d76798f9c860aa4a955f74fd11b1ad391020323f78c49afd95fd23e0ae6",
+    "sha256": "7041d2ff4bb98789d37410360652af93900017fc786c0970c69d82cdfec42ee4",
     "mode": "contextual-fragment",
     "owner": "docs/api/legends.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Space rows by content\" on docs/api/legends.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."

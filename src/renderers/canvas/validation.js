@@ -9,9 +9,9 @@ const POSITION_ENCODERS = { x: "encodeX", y: "encodeY" };
 function positionMissing(error, graphicId, property) {
   error.message += property === undefined
     ? " Its positions are incomplete: encode both before rendering " +
-      "(encodeX and encodeY, or encodeTheta and encodeRadius on a polar mark)."
+      "(encodeX and encodeY, or encodeTheta and encodeR on a polar mark)."
     : ` It has no ${property} position yet: encode one before rendering ` +
-      `(${POSITION_ENCODERS[property]}, or encodeTheta and encodeRadius on a polar mark).`;
+      `(${POSITION_ENCODERS[property]}, or encodeTheta and encodeR on a polar mark).`;
   // A path glyph keeps no x or y of its own, so which position is missing is
   // not in the graphic: the message names both pairs and `use` is left out.
   return annotateError(error, {

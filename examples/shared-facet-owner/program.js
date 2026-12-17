@@ -17,5 +17,5 @@ export const facets = Object.freeze({ field: "panel", columns: 4, spacing: "plot
 export function createSharedFacetOwner() {
   return chart().createCanvas(layout).createData({ id: "source", values: rows }).createScatterPlot(scatter)
     .editCanvas({ plotBorder: { color: "#dddddd", lineWidth: 1 } })
-    .facet(facets).editLegendLayout({ position: "bottom" });
+    .facet(facets).editLegend({ position: "bottom" });
 }
