@@ -13,7 +13,8 @@
     "docs/assets",
     "docs/README.md",
     "docs/llm",
-    "docs/reference/types.md"
+    "docs/reference/types.md",
+    "docs/reference/actions"
   ],
   "excludeFiles": [
     "AGENTS.md",

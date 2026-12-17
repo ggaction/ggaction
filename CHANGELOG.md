@@ -6,11 +6,12 @@ All notable changes to `ggaction` are recorded in this file.
 
 ### Documentation and tests
 
-- Context7 no longer indexes `docs/reference/types.md`, the generated copy of
-  `types/program.d.ts` that the action reference already presents per action.
-  Context7 had refused the automatic refresh since 0.0.28 because the indexed
-  documentation was too large. A contract test now keeps the indexed text under
-  3,000,000 bytes, below the last size Context7 refreshed.
+- Context7 no longer indexes `docs/reference/types.md` and
+  `docs/reference/actions`, the generated copies of the TypeScript declarations
+  the package ships. Context7 had refused the automatic refresh since 0.0.28:
+  it stored 1,274,550 tokens at the 0.0.27 refresh, over its 1,000,000-token
+  limit. The indexed text drops from 3,506,635 to 2,096,731 bytes (about 860,000
+  tokens), and a contract test keeps it under 2,300,000 bytes.
 
 ## [0.0.30] - 2026-12-16
 

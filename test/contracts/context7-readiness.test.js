@@ -113,9 +113,10 @@ test("Context7 indexes canonical public documentation without duplicate bundles"
   assert.ok(config.excludeFolders.includes("docs/_sources"));
   assert.ok(config.excludeFolders.includes("docs/assets"));
   assert.ok(config.excludeFolders.includes("docs/README.md"));
-  // The generated TypeScript dump repeats types/program.d.ts, which the action
-  // reference already presents per action.
+  // The generated TypeScript dump and the per-action signature tables repeat
+  // the declarations the package ships; Context7 serves the guides instead.
   assert.ok(config.excludeFolders.includes("docs/reference/types.md"));
+  assert.ok(config.excludeFolders.includes("docs/reference/actions"));
   for (const filename of [
     "AGENTS.md",
     "CHANGELOG.md",
@@ -136,11 +137,12 @@ test("Context7 indexes canonical public documentation without duplicate bundles"
   );
 });
 
-// Context7 refuses an automatic refresh once a library's indexed documentation
-// is too large. The refusal sits between the indexed text of v0.0.27
-// (3,091,510 bytes, refreshed) and v0.0.28 (3,179,287 bytes, refused). The
-// budget stays under the last size that refreshed.
-const CONTEXT7_INDEXED_BYTES = 3_000_000;
+// Context7 refuses an automatic refresh for a library over 1,000,000 tokens,
+// judged by the size it stored at the last refresh. v0.0.27 indexed 3,091,510
+// bytes and Context7 stored 1,274,550 tokens (about 2.43 bytes per token), so
+// every later refresh was refused. The budget keeps the indexed text near
+// 950,000 tokens.
+const CONTEXT7_INDEXED_BYTES = 2_300_000;
 const indexedDocument = /\.(md|mdx|markdown|txt|rst|ipynb|html)$/;
 
 function indexedFiles(config) {
