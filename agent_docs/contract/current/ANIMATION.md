@@ -165,6 +165,8 @@ Continuous mapping은 point와 같은 linear/time/log/pow/sqrt/symlog owner를 �
 보간하고 기존 native band resolver를 사용한다. 선의 linear/step/step-before/step-after/basis/
 cardinal/monotone/monotone-steffen/natural 및 area의 허용 curve는 기존 path 계산기를 재사용한다.
 수평/수직 방향, 명시 pixel/band/calendar interval 폭과 native grouped offset placement를 보존한다.
+시간축에서 관측 시점의 간격으로 정해진 막대 폭은 준비 단계에서 해당 척도의 bandwidth와 band 비율로
+계산해 pixel 폭으로 보존한다. 명시한 달력 구간은 기존 interval 정책을 유지한다.
 
 곡선·layout·radius·폭 policy, ordered vertex row membership, categorical domain/order 또는
 scale policy가 달라지면 명시 reason crossfade다. Conditional position은 native final item/vertex의

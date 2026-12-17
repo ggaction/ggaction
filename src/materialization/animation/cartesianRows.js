@@ -11,7 +11,7 @@ import { resolveRuleMode } from "../../grammar/rules.js";
 import { fixedRuleSpanSize } from "../../grammar/ruleGeometry.js";
 import { resolveRectMode } from "../../grammar/rects.js";
 import { resolveBarGrain, resolveBarChannels, resolveBarColorLayout, resolveBarOffsetChannel } from "../../grammar/bars/policy.js";
-import { normalizeBarWidth } from "../../grammar/bars/geometry.js";
+import { normalizeBarWidth, resolveBarSlotBandwidth, resolveBarWidth } from "../../grammar/bars/geometry.js";
 import { RECT_RADIUS_PROPERTIES } from "../../grammar/roundedRect.js";
 import { cartesianPosition } from "../../grammar/animation/cartesianPosition.js";
 import { unavailableCartesianAnimation as unavailable } from "../../grammar/animation/cartesianState.js";
@@ -93,7 +93,14 @@ export function projectCartesianRows(program,layer,dataset) {
         const category=channels.category,measure=channels.measure;
         const a={[category]:position(category,item.channels[category]),[measure]:position(measure,item.channels[measure])};
         const b={...a,[measure]:position(measure,item.channels[`${measure}2`])};
-        state={kind:"bar",policy:{orientation:channels.orientation,layout,aggregate:grain==="aggregate",explicitGroup:layer.encoding.group!==undefined&&layer.encoding.group.inferredFrom===undefined,...(offset===undefined?{}:{seriesIndex:offsetScale.domain.indexOf(offset.value)}),width:normalizeBarWidth(config.barWidth??(grain==="centered"?{pixels:5}:{}))},grid:[],radius,...(offset===undefined?{}:{offset}),points:[a,b]};
+        let width=normalizeBarWidth(config.barWidth??(grain==="centered"?{pixels:5}:{}));
+        // A time position retains the continuous mapping, but its slot comes from
+        // all observed dates. Resolve it while that shared scale is still available.
+        if (offset===undefined && width.band!==undefined && a[category]?.scale.type==="time") {
+          const scale=program.resolvedScales[source.encoding[category].scale];
+          width={pixels:resolveBarWidth(width,resolveBarSlotBandwidth(scale))};
+        }
+        state={kind:"bar",policy:{orientation:channels.orientation,layout,aggregate:grain==="aggregate",explicitGroup:layer.encoding.group!==undefined&&layer.encoding.group.inferredFrom===undefined,...(offset===undefined?{}:{seriesIndex:offsetScale.domain.indexOf(offset.value)}),width},grid:[],radius,...(offset===undefined?{}:{offset}),points:[a,b]};
       }
     }
     if(config.categorySlotOffset!==undefined)state={...state,slot:config.categorySlotOffset};
