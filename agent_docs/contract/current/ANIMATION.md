@@ -172,6 +172,10 @@ Offline 복원 frame은 렌더링·재기준 가능하나 native 프로그램 me
 
 ## Cartesian Rule·Rect·Bar·Line·Area 전환
 
+공통 연속축 관측 순서가 일치하는 선형 단색 실선과 비누적 선형 면은 선의 양쪽 가장자리를
+면으로 보간한다. nonzero 등고선 띠의 외곽과 반대로 감긴 내곽 하나는 둘레에 따라 각각
+대응한다. 동일 위치와 외형의 익명 장식은 중복 그리지 않는다.
+
 동일 final item key/role과 실제 source row lineage를 가진 Cartesian rule, range/band rect,
 aggregate/ranged/centered bar, histogram, ordered line 및 area는 `cartesian-geometry` kernel을
 사용한다. 준비 시 기존 native owner에서 각 item의 값·resolved scale·구간 endpoint와
@@ -577,6 +581,9 @@ Mercator의 극점을 포함하지 않을 때 경위도를 선형 보간한다. 
 `sourceIndex`/`targetIndex`를 만들지 않는다. 실제 현재 geometry와 native item identity를
 같은 순서로 만들고 native scene key 규칙을 재사용한다. 정확 t0/t1은 원 scene/graphicSpec을
 그대로 반환한다. Hidden source도 명시 collection slot에 보존하여 drawing order를 유지한다.
+
+같은 논리 소스의 단일 지점 LOD 레벨이 바뀌어도 원래 typed feature key와 원본 좌표가
+일치할 때만 연속 투영하며 도착 레벨의 키를 사용한다.
 
 동일 키의 Geo line은 두 LineString의 2차원 꼭짓점 수가 같으면 순서대로 대응한다.
 지리 좌표는 최단 구면 호, 평면 좌표는 직선으로 이동한 뒤 현재 카메라로 투영하고 자른다.

@@ -1,3 +1,4 @@
+import { prepareAreaLine } from "./areaLine.js";
 import { alignSeries } from "./seriesCorrespondence.js";
 import { prepareAnimationAppearance } from "./appearance.js";
 import { cloneAndFreeze } from "../core/immutable.js";
@@ -21,6 +22,10 @@ export function prepareCartesianTrack(match,from,to,a,b) {
   const fade=reason=>({...match,kind:"crossfade",reason});
   if(a.reason||b.reason)return hasAnimationCartesian([a,b])?fade(a.reason??b.reason):undefined;
   if(source.type!==target.type)return fade("primitive-kind");
+  if (source.type === "path" && ((a.kind === "area" && b.kind === "line") || (a.kind === "line" && b.kind === "area"))) {
+    const ribbon = prepareAreaLine(match, a, b, source, target);
+    if (ribbon) return ribbon;
+  }
   if (source.topology !== target.topology || !sameConcreteValue(a.grid, b.grid)) {
     const aligned = source.type === "path" && alignSeries(a, b, { sampled: from.format === "sampled" || to.format === "sampled" });
     if (!aligned) return fade(source.topology !== target.topology ? "topology" : "series-grid");

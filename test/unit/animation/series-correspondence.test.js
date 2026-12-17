@@ -248,3 +248,36 @@ test("complete 2D bin grids split and merge along shared edges across interrupti
     check(sampleTransition(reverse, 50));
   }
 });
+
+test("a solid line and an area on the same observations share a continuous ribbon", () => {
+  const p = base(rows), spec = { id: "series", x: { field: "x", scale: { zero: false } },
+    y: { field: "y", scale: { zero: true } }, guides: false };
+  const area = p.createAreaPlot({ ...spec, area: { fill: "#34826a", opacity: .8 } });
+  const line = p.createLinePlot({ ...spec, line: { stroke: "#8a4b85", strokeWidth: 3 } });
+  for (const [a,b] of [[area,line],[line,area]]) {
+    checkMotion(a,b);
+    const transition = plan(a,b);
+    for (const t of [10,50,90]) {
+      const frame = sampleTransition(transition,t);
+      const [path] = frame.scene.nodes.filter(n => n.type === "path");
+      assert.equal(path.properties.commands.length, rows.length * 2 + 1);
+      assert.equal(path.properties.commands.at(-1).op, "Z");
+      assert.ok(path.properties.opacity > .8 && path.properties.opacity < 1);
+      assert.equal(renderToSVG(frame).match(/<path /g)?.length, 1);
+    }
+  }
+  const stepped = p.createLinePlot({ ...spec, line: { stroke: "red", curve: "step-before" } });
+  assert.equal(plan(area,stepped).tracks[0].kind, "crossfade");
+});
+
+test("identical anonymous decorations keep their original ink without creating an identity", () => {
+  const dots = fill => chart().createCanvas().createGraphics({ id: "raw", type: "circle", length: 2 })
+    .editGraphics({ target: "raw", property: "items", value: ["blue",fill].map((color,i) => ({
+      type: "circle", properties: { x: 10 + 20*i, y: 10, radius: 2, fill: color }
+    })) });
+  const p = plan(dots("red"), dots("green"));
+  assert.equal(p.tracks.length,0);
+  const mid = sampleTransition(p,50).scene.nodes.filter(n => n.type === "circle");
+  assert.deepEqual(mid.filter(n => n.properties.fill === "blue").map(n => n.properties.opacity ?? 1), [1]);
+  assert.deepEqual(mid.filter(n => n.properties.fill !== "blue").map(n => n.properties.opacity), [.5,.5]);
+});

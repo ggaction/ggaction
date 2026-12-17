@@ -76,11 +76,14 @@ function sharedClip(sources, depth) {
   }
   return stack;
 }
-function sharedPaint(sources, t) {
-  if (sources.length !== 2 || sources[0].type !== sources[1].type) return sources;
-  const [a, b] = sources.map(s => s.properties);
-  if (a.fill === b.fill && a.stroke === b.stroke && a.opacity === b.opacity) return sources;
-  const paint = p => ({ fill: p.fill, stroke: p.stroke, opacity: p.opacity ?? 1 });
+function sharedPaint(sources, t, split) {
+  if (sources.some(s => s.type !== sources[0].type)) return sources;
+  const a = sources[0].properties, b = sources[split].properties;
+  const matches = (x, y) => x.fill === y.fill && x.stroke === y.stroke &&
+    x.strokeWidth === y.strokeWidth && (x.opacity ?? 1) === (y.opacity ?? 1);
+  if (sources.some((s, i) => !matches(s.properties, i < split ? a : b))) return sources;
+  if (matches(a,b)) return sources;
+  const paint = p => ({ fill: p.fill, stroke: p.stroke, ...(p.strokeWidth === undefined ? {} : {strokeWidth: p.strokeWidth}), opacity: p.opacity ?? 1 });
   if ([a, b].some(p => typeof p.fill === "object")) return sources;
   const plan = prepareAnimationAppearance(paint(a), paint(b));
   if (plan.kind === "crossfade") return sources;
@@ -96,5 +99,5 @@ export function shareGeometry(a, b, t, reason) {
   const [clip, ...clips] = left.map((rect, i) => Object.fromEntries(
     ["x", "y", "width", "height"].map(key => [key, interpolateNumber(rect[key], right[i][key], t)])));
   const sources = moving.map(s => ({ ...s, clip, clips }));
-  return sharedPaint(sources, t);
+  return sharedPaint(sources, t, a.length);
 }

@@ -17391,7 +17391,14 @@ step and smooth lines, closed areas, horizontal and vertical bars, rounded corne
 and explicit band, pixel, or calendar-interval widths. Categorical transitions require
 the same typed domain order, item value, and padding policy; their ranges may change.
 
-Changed sample membership, curve/layout/width/corner policy, categorical domain,
+A solid linear line and an unstacked linear area with the same ordered continuous
+observations can change into one another. The line expands into a narrow ribbon
+with bounded joins. For filled nonzero contour bands, the outer ring and a single
+oppositely wound hole interpolate separately along their respective perimeters.
+A missing or ambiguous ring correspondence retains the concrete fallback.
+Identical anonymous decorations keep their original opacity through a transition.
+
+Incompatible sample membership, curve/layout/width/corner policy, categorical domain,
 scale policy, unsupported style, or structured paint uses an explicit crossfade reason.
 Conditional positions use the branch values and scales selected at each endpoint;
 the sampler does not rerun expressions. Native ordinal offsets, error-bar caps,
@@ -17657,6 +17664,10 @@ console.log(renderToSVG(sampleTransition(plan, 500)));
 ```
 
 ## Move geographic cameras
+
+A point can persist across two detail levels of the same logical resource when
+its original typed feature key and coordinates agree. During reprojection it
+takes the destination level’s key. A coincident point alone is insufficient.
 
 Native Geo shape, point, line, and graticule items use their original geometry and
 resolved camera parameters. Sampling applies quaternion rotation, logarithmic positive
