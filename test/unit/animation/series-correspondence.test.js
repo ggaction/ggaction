@@ -145,3 +145,19 @@ test("partly overlapping step series expand both grids at shared observations", 
     assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50), mid);
   }
 });
+
+test("curve edits move one shared path through interrupted and restored frames", () => {
+  const from = base(rows).createLineMark({ id: "series" }).encodeX({ field: "x" }).encodeY({ field: "y" });
+  const step = from.editLineMark({ target: "series", curve: "step" });
+  const smooth = from.editLineMark({ target: "series", curve: "monotone" });
+  for (const [a, b] of [[from, step], [step, smooth], [smooth, from]]) {
+    const p = plan(a, b), mid = sampleTransition(p, 50);
+    const [left, right] = mid.scene.nodes[1].properties.sources;
+    assert.deepEqual(left.properties.commands, right.properties.commands);
+    assert.equal(left.properties.commands.length,
+      Math.max(p.from.scene.nodes[1].properties.commands.length, p.to.scene.nodes[1].properties.commands.length));
+    assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50), mid);
+    const next = sampleTransition(plan(mid, a), 25).scene.nodes[1].properties.sources;
+    assert.ok(next.every(s => JSON.stringify(s.properties.commands) === JSON.stringify(next[0].properties.commands)));
+  }
+});
