@@ -6,7 +6,19 @@ const fields = {
   circle: ["x", "y", "radius"], rect: ["x", "y", "width", "height"],
   line: ["x1", "y1", "x2", "y2"], text: ["x", "y", "fontSize"]
 };
-const allowed = new Set(["coordinate-family", "polar-mapping", "computed-point-position", "scale-type", "geometry-policy", "visibility", "unsupported-family", "primitive-role", "guide-layout", "sampled-concrete", "primitive-kind"]);
+
+// This runs only after matching. A failed semantic interpolation need not
+// erase the correspondence of two concrete marks. Reject ambiguous identity,
+// incompatible reference frames and unsafe geometry before comparing shapes.
+function compatibleFrame(reason, type) {
+  if (!reason || reason === "anonymous" || reason === "guide-ambiguity" || reason === "clip-topology" ||
+      reason.startsWith("nonfinite") || reason.startsWith("projection-") || reason.startsWith("graph-") ||
+      reason === "geo-binding" || reason === "geo-identity" || reason === "geo-feature-topology" ||
+      reason === "edge-identity" || reason === "collapsed-route" || reason === "route-stretch") return false;
+  // Geographic outlines and reversed winding cannot be aligned by vertex
+  // index. Their point and text anchors can still move in screen space.
+  return type !== "path" || !["geo-feature-geometry", "edited-geo-graphics", "handedness", "polar-direction"].includes(reason);
+}
 
 // A fallback can still have exact item correspondence. Blend incompatible
 // paints or text at one moving footprint instead of at two fixed positions.
@@ -25,7 +37,7 @@ function footprint(sources) {
 }
 
 function movingSources(a, b, t, reason) {
-  if (!allowed.has(reason)) return;
+  if (!compatibleFrame(reason, a[0]?.type)) return;
   if (a[0]?.type === "path") return sharePath(a, b, t);
   const left = footprint(a), right = footprint(b);
   if (!left || !right) return;
@@ -80,10 +92,9 @@ export function shareGeometry(a, b, t, reason) {
   const moving = movingSources(a, b, t, reason);
   if (!moving) return;
   const left = sharedClip(a, b[0].clips.length + 1), right = sharedClip(b, a[0].clips.length + 1);
-  if (!left || !right || left.length !== right.length) return moving;
+  if (!left || !right || left.length !== right.length) return;
   const [clip, ...clips] = left.map((rect, i) => Object.fromEntries(
     ["x", "y", "width", "height"].map(key => [key, interpolateNumber(rect[key], right[i][key], t)])));
   const sources = moving.map(s => ({ ...s, clip, clips }));
-  return ["primitive-role", "unsupported-family", "guide-layout"].includes(reason)
-    ? sharedPaint(sources, t) : sources;
+  return sharedPaint(sources, t);
 }

@@ -46,6 +46,13 @@ export function sharePath(a, b, t) {
   const left = path(a), right = path(b);
   if (!left || !right || left.closed !== right.closed) return;
   const length = Math.max(left.count, right.count), sources = [...a, ...b];
+  // Retain stationary outlines exactly, including their line commands.
+  if (left.offset.every((v, i) => v === right.offset[i]) && left.count === right.count &&
+      left.commands.every((c, i) => {
+        const d = right.commands[i];
+        return c.op === d.op && c.x === d.x && c.y === d.y &&
+          c.x1 === d.x1 && c.x2 === d.x2 && c.y1 === d.y1 && c.y2 === d.y2;
+      })) return sources;
   if (sources.some(s => length + (left.closed ? 2 : 1) > pathCommandCapacity(s.properties))) return;
   const other = segments(right.commands, right.count, length);
   const commands = [{ op: "M", ...point(left.commands[0], right.commands[0], t) }];

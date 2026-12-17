@@ -563,13 +563,17 @@ function serializeWeightedBlend(state, id, properties) {
   const active = properties.sources.filter(source => source.weight > 0);
   const blend = properties.blend;
   const effects = [["opacity", properties.opacity], ["style", blend === undefined || blend === "normal" ? undefined : `mix-blend-mode:${blend}`]];
-  // The weights sum to one. Identical concrete layers need no filter
-  // surface, including when a shared path moves through a style fallback.
+  // With identical geometry, paint and clipping, premultiplied color
+  // and alpha both scale linearly with the source opacity. One drawing
+  // therefore also covers interrupted blends with different opacities.
   const first = active[0];
-  if (active.every(source => source.type === first.type && equalMeaning(source.offset, first.offset) &&
-      equalMeaning(source.clip, first.clip) && equalMeaning(source.clips, first.clips) &&
-      equalMeaning({ opacity: 1, ...source.properties }, { opacity: 1, ...first.properties }))) {
-    return element("g", effects, serializeWeightedSource(state, first));
+  const appearance = { ...first.properties, opacity: 1 };
+  if (active.every(source => source === first || source.type === first.type &&
+      equalMeaning(source.offset, first.offset) && equalMeaning(source.clip, first.clip) &&
+      equalMeaning(source.clips, first.clips) && equalMeaning({ ...source.properties, opacity: 1 }, appearance))) {
+    const alpha = active.reduce((sum, s) => sum + s.weight * (s.properties.opacity ?? 1), 0);
+    const opacity = Math.min(1, alpha / active.reduce((sum, s) => sum + s.weight, 0));
+    return element("g", effects, serializeWeightedSource(state, { ...first, properties: { ...appearance, opacity } }));
   }
   let bounds;
   for (const source of active) {

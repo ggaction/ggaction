@@ -40,3 +40,22 @@ test("rectangular placements interpolate while path clip topology remains explic
   assert.equal(blendAnimationNodes(nonnormal, nonnormal, .5, 100, 100).properties.blend, "multiply");
   assert.throws(() => blendAnimationNodes(a, nonnormal, .5, 100, 100), /backdrop blend/);
 });
+
+test("matching and geometry are independent of the failing semantic kernel", () => {
+  const path = commands => node("none", { type: "path", properties: { commands, stroke: "red", strokeWidth: 2 } });
+  const a = path([{ op: "M", x: 10, y: 20 }, { op: "L", x: 80, y: 20 }]);
+  const b = path([{ op: "M", x: 10, y: 60 }, { op: "L", x: 30, y: 80 }, { op: "L", x: 80, y: 40 }]);
+  const sources = (end, why) => blendAnimationNodes(a, end, .5, 100, 100, why).properties.sources;
+  for (const reason of ["topology", "edited-position", "appearance", "series-grid"]) {
+    const [left, right] = sources(b, reason);
+    assert.deepEqual(left.properties.commands, right.properties.commands);
+    assert.equal(left.properties.commands[0].y, 40);
+    assert.equal(left.properties.commands.at(-1).y, 30);
+  }
+  for (const reason of ["projection-type", "guide-ambiguity", "clip-topology"]) {
+    const [left, right] = sources(b, reason);
+    assert.notDeepEqual(left.properties.commands, right.properties.commands);
+  }
+  const split = path([...b.properties.commands, ...a.properties.commands]);
+  assert.deepEqual(sources(split, "topology")[0].properties.commands, a.properties.commands);
+});

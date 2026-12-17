@@ -132,7 +132,7 @@ export function samplePreparedBatch(plan, timeMs, progress) {
       positions.push(freezeOwned({ kind: 'path-run' })); continue;
     }
     if (group.kind === 'single') {
-      const node = group.track.kind === 'exact' ? group.to : blendAnimationNodes(group.from, group.to, progress, width, height);
+      const node = group.track.kind === 'exact' ? group.to : blendAnimationNodes(group.from, group.to, progress, width, height, group.track.reason);
       entries.push(freezeOwned({ kind: 'single', node, decision: group.decision }));
       positions.push(freezeOwned({ kind: 'single', value: freezeOwned({ reason: 'anonymous' }) })); logical++; continue;
     }

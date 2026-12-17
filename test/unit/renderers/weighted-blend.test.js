@@ -123,3 +123,12 @@ test("SVG elides filters only for identical active layers including their clips 
     assert.match(renderToSVG(program([a, changed])), /feComposite/);
   }
 });
+
+test("equivalent layers with different opacity combine without allocating SVG filters", () => {
+  const sources = [.25, .75].map(weight => source(weight, "red"));
+  sources[0].properties.opacity = .5;
+  const svg = renderToSVG(program(sources));
+  assert.doesNotMatch(svg, /feComposite/);
+  assert.match(svg, /opacity="0.875"/);
+  assert.equal(svg.match(/fill="red"/g)?.length, 1);
+});
