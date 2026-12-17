@@ -20,7 +20,12 @@
     "data-visualization"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/actions/guides/grids/index.js",
+    "./src/actions/guides/grids/removalRecord.js",
+    "./src/actions/guides/legends/removalRecord.js",
+    "./src/actions/regression/follow.js"
+  ],
   "files": [
     "src/",
     "!src/**/AGENTS.md",
