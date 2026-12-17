@@ -11,6 +11,12 @@ clock·render callback을 가진 일시적 controller다.
 durationMs는0이상 finite, easing은 `linear|cubic-in-out`이며 기본값은 cubic-in-out이다.
 양 endpoint의 실제 materialized graphics와 typed identity·row grain을 사용한다.
 행 인덱스·draw order·label을 item correspondence로 추정하지 않는다.
+정확한 key와 role 일치를 우선한다. 남은 항목은 같은 child path·owner·role에서 양쪽 모두
+유일한 경우에만 다음 대응을 허용한다. 같은 데이터의 집계 막대는 범주·계열·측정 필드가
+같으면 집계 함수가 달라도 이어진다. 자동 행 키인 점과 선분은 같은 논리 데이터의 단일 범주형
+축 값으로 대응한다. 사용자가 지정한 행 키와 범주 중복은 이 규칙에서 제외한다.
+파생 선·영역은 통계 설정으로 데이터 ID가 달라져도 계열 키와 전체 꼭짓점 소속 행이 같으면
+연결한다. 파생 통계의 점·선분도 동일한 그룹 행 키로 추적한다. 선택 키와 원본 데이터는 그대로 두고 중간 장면은 도착 항목의 identity를 사용한다.
 
 기존 format3–5의 `sampleTransition(plan,timeMs)`는 `{graphicSpec,scene,progress,decisions}`를 반환한다.
 이미 sampled frame을 endpoint로 재사용한 경우 그 endpoint에서는 원본 객체와 원래
@@ -168,7 +174,13 @@ cardinal/monotone/monotone-steffen/natural 및 area의 허용 curve는 기존 pa
 시간축에서 관측 시점의 간격으로 정해진 막대 폭은 준비 단계에서 해당 척도의 bandwidth와 band 비율로
 계산해 pixel 폭으로 보존한다. 명시한 달력 구간은 기존 interval 정책을 유지한다.
 
-곡선·layout·radius·폭 policy, ordered vertex row membership, categorical domain/order 또는
+일반 원형 점도 범주형 축에서는 선분과 같은 좌표 계산을 사용하며 반지름은 수치로 보간한다.
+선과 영역의 관측 행이 교체되면 같은 계열 안에서 순서가 같은 고유 축 값을 대응시킨다.
+영역은 양쪽 경계의 독립 축을 함께 검사한다. 선형·계단형에서 한쪽의 오름차순 수치 좌표가
+다른 쪽에 포함되고 공통 좌표가 둘 이상이면 빠진 꼭짓점을 앞쪽 이웃으로 접는다. 시작 부분은
+첫 이웃을 사용한다. 계단형의 첫 수직 변은 양쪽에 모두 있을 때 별도로 유지한다.
+같은 행이 다른 꼭짓점으로 재배열되면 이 대응을 쓰지 않는다.
+곡선·layout·radius·폭 policy, 대응 불가능한 꼭짓점, categorical domain/order 또는
 scale policy가 달라지면 명시 reason crossfade다. Conditional position은 native final item/vertex의
 선택된 branch 값과 scale을 준비한다. Sample/restore는 조건 AST를 다시 실행하지 않는다.
 Rule과 원형 point의 ordinal offset, error-bar fixed span, box median span 및 실제 raincloud
@@ -224,7 +236,8 @@ available radius에 대한 비율로 비교하여 같은 상대 범위의 Canvas
 arc는 실제 sector owner가 쓰는 theta range만 비교한다. Digest는 호환성 표식이고 실제 재생 값은
 payload의 angle/radius/frame/grid다.
 
-Line은 ordered member grid와 closed policy를 유지한다. 순서·누락·break·categorical domain 변경,
+Line은 closed policy와 mapping을 유지한다. 행이 교체돼도 같은 순서의 고유한 각도가
+일치하면 해당 반지름을 보간한다. 순서·누락·break·categorical domain 변경,
 conditional position, 비원형 point, edited geometry, 지원되지 않는 style/structured paint 변경은 기존
 명시 fallback이다. Arc pad policy 변경도 fallback이다. Polar Rule/Rect authoring은 native vocabulary에
 없으며 새로 추가하지 않는다. Guide circle/rule의 typed 전환은 별도 범위다.
@@ -245,6 +258,8 @@ Cartesian axis line/tick/fixed label/grid와 polar axis/tick/fixed label/spoke/c
 `guide-parallel-line|guide-parallel-ticks|guide-parallel-labels|guide-parallel-title`이다.
 
 동일 raw value의 scale/domain/range와 frame을 먼저 보간한 뒤 native geometry를 만든다.
+사라지는 격자는 같은 격자 묶음의 위치에서 흐려진다. 묶음 전체가 없어지면 원래 그리기
+순서에서 직전에 남은 항목 뒤에 그려 막대 위로 올라오지 않게 한다.
 새 값과 제거된 값은 enter/exit이며 중복 raw value는 `guide-ambiguity` reason의 별도 enter/exit다.
 같은 값의 label 문자열·font/static policy 변경은 appearance crossfade다. 명시 geometry
 편집은 `guide-edited`다. 현재 crossfade guide는 identity만 보존한 `guide-unavailable` 상태에서

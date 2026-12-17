@@ -139,7 +139,8 @@ export function sampleTransitionWithBudget(input,timeMs,accountWork) {
     if(track.kind==="semantic-cartesian"){
       const sampled=sampleCartesianInterpolation(track.cartesian,progress);
       if(sampled.kind==="cartesian"&&sampled.type===to.type){
-        const properties={...to.properties,...appearance(),...sampled.properties};validateConcreteGraphicProperties(to.type,properties);
+        const radius = to.type === "circle" ? { radius: interpolateNumber(from.properties.radius, to.properties.radius, progress) } : {};
+        const properties={...to.properties,...appearance(),...sampled.properties,...radius};validateConcreteGraphicProperties(to.type,properties);
         decisions.push({...metadata,kind:"semantic-kernel",kernel:"cartesian-geometry"});positions.push(null);graphFrame.append(undefined,null);partitionFrame.append(undefined,null);cartesian.push(sampled.state);polars.push(null);
         return cloneAndFreeze({...to,properties,...interpolateNodeFrame(from,to,progress)});
       }
@@ -182,17 +183,52 @@ export function sampleTransitionWithBudget(input,timeMs,accountWork) {
     if(guides[guides.length-1]!==null)guides[guides.length-1]={identity:guides[guides.length-1].identity,reason:"guide-unavailable"};
     positions.push(null);cartesian.push(null);polars.push(null);graphFrame.append(undefined,null);partitionFrame.append(undefined,null);decisions.push({...metadata,kind:"crossfade",reason});return blendAnimationNodes(from,to,progress,width,height);
   };
-  for(const [targetIndex,to]of plan.to.scene.nodes.entries()){appendGeographic(targetIndex);if(geoState.skipTo.has(targetIndex)||geoTextState.skipTo.has(targetIndex)||axisFrame.skipTo.has(targetIndex))continue;nodes.push(timeline.node(sampleNode(to,targetIndex),targetIndex));geoFrame.append(null);geoTextFrame.append(null);axisFrame.append(null);}
-  appendGeographic(plan.to.scene.nodes.length);
-  const used=new Set(nodes.map(node=>node.key));
-  if(used.size!==nodes.length)throw new TypeError("Animation generated key collides with another scene key.");
-  for(const sourceIndex of plan.exits){if(geoState.skipFrom.has(sourceIndex)||geoTextState.skipFrom.has(sourceIndex)||axisFrame.skipFrom.has(sourceIndex))continue;const from=plan.from.scene.nodes[sourceIndex];let key=from.key;
+  // Fading grid lines belong to their original underlay. Emitting them
+  // with the final exit pass would paint them over opaque data marks.
+  const gridExits = new Map(), pending = [];
+  let gridSlots, retained, cursor = 0, after = 0;
+  for (const index of plan.exits) {
+    if (geoState.skipFrom.has(index) || geoTextState.skipFrom.has(index) || axisFrame.skipFrom.has(index)) continue;
+    if (guideState.from[index]?.identity.component !== "grid") { pending.push(index); continue; }
+    if (!gridSlots) {
+      gridSlots = new Map();
+      guideState.to.forEach((state, i) => {
+        if (state?.identity.component === "grid" && !gridSlots.has(owners.to[i])) gridSlots.set(owners.to[i], i);
+      });
+      retained = new Map([...updates.values()].map(t => [t.sourceIndex, t.targetIndex]));
+    }
+    // When the whole grid disappears use the last surviving predecessor
+    // (including the canvas background) as its drawing-order anchor.
+    for (; cursor < index; cursor++) if (retained.has(cursor)) after = retained.get(cursor) + 1;
+    const slot = gridSlots.get(owners.from[index]) ?? after;
+    if (!gridExits.has(slot)) gridExits.set(slot, []);
+    gridExits.get(slot).push(index);
+  }
+  const appendExit = (sourceIndex, used) => {
+    const from=plan.from.scene.nodes[sourceIndex];let key=from.key;
     if(used.has(key))key=JSON.stringify(["animation-exit",sourceIndex,key]);
     if(used.has(key))throw new TypeError("Animation exit key collides with a target scene key.");used.add(key);
     const ownerKey=owners.from[sourceIndex];
     guides.push(guideState.from[sourceIndex]);decisions.push({kind:"exit",sourceIndex,...(ownerKey===undefined?{}:{ownerKey}),...(guideState.ambiguousFrom.has(sourceIndex)?{reason:"guide-ambiguity"}:{})});nodes.push(fadeAnimationNode(from,1-timeline.progress(ownerKey),key));
     positions.push(meaning(fromPositions[sourceIndex]));cartesian.push(meaning(cartesianState.from[sourceIndex]));polars.push(meaning(polarState.from[sourceIndex]));appendGraph("from",sourceIndex);appendPartition("from",sourceIndex);geoFrame.append(null);geoTextFrame.append(null);axisFrame.append(null);
+  };
+  // Reserve target keys even when their nodes have not been sampled yet.
+  const reserved = gridExits.size ? new Set(plan.to.scene.nodes.map(node => node.key)) : null;
+  for (const [targetIndex, to] of plan.to.scene.nodes.entries()) {
+    if (gridExits.has(targetIndex)) {
+      for (const index of gridExits.get(targetIndex)) appendExit(index, reserved);
+      gridExits.delete(targetIndex);
+    }
+    appendGeographic(targetIndex);
+    if (geoState.skipTo.has(targetIndex) || geoTextState.skipTo.has(targetIndex) || axisFrame.skipTo.has(targetIndex)) continue;
+    nodes.push(timeline.node(sampleNode(to,targetIndex),targetIndex));
+    geoFrame.append(null);geoTextFrame.append(null);axisFrame.append(null);
   }
+  appendGeographic(plan.to.scene.nodes.length);
+  const used=new Set(nodes.map(node=>node.key));
+  if(used.size!==nodes.length)throw new TypeError("Animation generated key collides with another scene key.");
+  for (const index of pending) appendExit(index, used);
+  for (const indices of gridExits.values()) for (const index of indices) appendExit(index, used);
   validateGeneratedItemLimit(nodes.length,"Animation sampled nodes",animationResourceLimits(transitionResources(plan))?.maxOutputNodes);
   // Extra family emissions may still contain mutable local nodes.
   const scene=cloneAndFreeze({version:2,width,height,nodes:nodes.every(isOwned)?freezeOwned(nodes):nodes});

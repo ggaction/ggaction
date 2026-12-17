@@ -1,3 +1,4 @@
+import { matchCartesianCells } from "./cartesianMatching.js";
 import { prepareBatchSampling } from "./batchSample.js";
 import { projectBatchNumericColumns, restoreBatchNumericColumns, batchLogicalPlanWork } from "./batchCodec.js";
 import { createBatchSceneBuilder, projectBatchSceneRows } from "./batchScene.js";
@@ -148,7 +149,7 @@ export function normalizeTransitionOptions(input) {
 function assemble(from,to,a,b,options,graphs,cartesian,partitions,polars,geos,guides,geotexts,axislabels,resources,version=TRANSITION_PLAN_VERSION) {
   validatePreparedEndpointResources(from,guides.from,resources);validatePreparedEndpointResources(to,guides.to,resources);
   validateGeneratedItemLimit(from.scene.nodes.length+to.scene.nodes.length,"Animation endpoint nodes",animationResourceLimits(resources)?.maxEndpointNodes);
-  const matching=matchAnimationEndpoints(from,to);
+  const matching=matchCartesianCells(matchAnimationEndpoints(from,to),from,to,cartesian,{from:a,to:b});
   const axisPreparation=prepareAxisLabelTracks(axislabels.from,axislabels.to);
   const geoPreparation=prepareGeoTracks(geos.from,geos.to,version>=NUMERIC_TRANSITION_PLAN_VERSION);
   const geoTextPreparation=prepareGeoTextTracks(geotexts.from,geotexts.to);

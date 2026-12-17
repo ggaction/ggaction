@@ -180,7 +180,7 @@ test("categorical, computed and primitive-edited points are not mislabeled seman
     .createData({ id: "rows", keyField: "id", values: [{ id: "a", x: "A", y: 20 }, { id: "b", x: "B", y: 80 }] })
     .createPointMark({ id: "points" }).encodeX({ field: "x", fieldType: "nominal" }).encodeY({ field: "y" });
   const reordered = revise(categorical, [{ id: "a", x: "B", y: 40 }, { id: "b", x: "A", y: 60 }]);
-  assert.ok(prepare(categorical, reordered).tracks.every(t => t.reason === "scale-type"));
+  assert.ok(prepare(categorical, reordered).tracks.every(t => t.reason === "ordinal-domain"));
   const jittered = categorical.jitterPoints({ target: "points", channel: "x", maxOffset: { pixels: 4 }, seed: "stable" });
   assert.ok(prepare(jittered, categorical).tracks.every(t => t.reason === "computed-point-position"));
   const from = points(), changed = from.editGraphics({ target: "points", property: "x", value: 50 });

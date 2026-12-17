@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chart } from "../../../src/index.js";
+import { planTransition, sampleTransition, serializeAnimation, deserializeAnimation } from "../../../src/animation.js";
+import { renderToSVG } from "../../../src/renderers/svg.js";
+
+const plan = (from, to) => planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
+const base = values => chart().createCanvas().createData({ id: "data", values });
+const rows = [1, 2, 3, 4].map(x => ({ x, y: x + 1, high: x + 3 }));
+const revise = (p, values) => p.reviseData({ source: "data", id: "next", values });
+
+function checkMotion(from, to, kind = "semantic-cartesian") {
+  const p = plan(from, to);
+  assert.equal(p.tracks[0]?.kind, kind);
+  const mid = sampleTransition(p, 50);
+  assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50), mid);
+  const reverse = plan(mid, from);
+  assert.equal(reverse.tracks[0]?.kind, kind);
+  assert.equal(sampleTransition(reverse, 0), mid);
+  assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(reverse)).plan, 50), sampleTransition(reverse, 50));
+  return mid;
+}
+
+for (const family of ["line", "area"]) {
+  test(family + " follows independent values across replacement, missing observations and interruption", () => {
+    const p = base(rows);
+    const from = family === "line" ? p.createLineMark().encodeX({ field: "x" }).encodeY({ field: "y" })
+      : p.createAreaMark().encodeX({ field: "x" }).encodeYRange({ lower: "y", upper: "high" });
+    for (const omit of [0, 1, 2, 4]) {
+      const to = revise(from, rows.filter(r => r.x !== omit).map(r => ({ ...r, y: r.y + 2, high: r.high + 2 })));
+      for (const [a, b] of [[from, to], [to, from]]) {
+        const mid = checkMotion(a, b);
+        assert.equal(mid.decisions.filter(d => d.kernel === "cartesian-geometry").length, 1);
+        assert.equal(renderToSVG(mid).match(/<path /g)?.length, 1);
+      }
+    }
+  });
+}
+
+test("closed polar lines follow stable angles on new observations", () => {
+  const from = base(rows).createLineMark({ closed: true }).encodeTheta({ field: "x", scale: { domain: [0, 5] } })
+    .encodeR({ field: "y", scale: { domain: [0, 10] } });
+  const to = revise(from, rows.map(r => ({ ...r, y: r.y + 2 })));
+  const mid = checkMotion(from, to, "semantic-polar");
+  assert.equal(renderToSVG(mid).match(/<path /g)?.length, 1);
+});
+
+test("aggregate statistic changes move the same measured cells", () => {
+  const from = base(rows.map(r => ({ ...r, group: r.x < 3 ? "a" : "b" })))
+    .createBarPlot({ x: "group", y: { field: "y", aggregate: "mean", scale: { domain: [0, 10] } }, guides: false });
+  const to = from.changeAggregate({ to: "max" });
+  const mid = checkMotion(from, to);
+  assert.equal(mid.decisions.filter(d => d.kernel === "cartesian-geometry").length, 2);
+  const heights = ms => sampleTransition(plan(from, to), ms).scene.nodes.filter(n => n.type === "rect").map(n => n.properties.height);
+  const a = heights(0), b = heights(100);
+  heights(50).forEach((value, i) => assert.ok(Math.abs(value - (a[i] + b[i]) / 2) < 1e-8));
+});
+
+test("unique filtered slots move together, ambiguous and explicitly keyed rows stay independent", () => {
+  const values = rows.map(r => ({ ...r, group: r.x % 2 ? "A" : "B", period: r.x < 3 ? 1 : 2 }));
+  for (const mode of ["unique", "ambiguous", "keyed"]) {
+    const from = chart().createCanvas().createData({ id: "data", values: mode === "ambiguous" ? [...values, ...values] : values,
+      ...(mode === "keyed" ? { keyField: "x" } : {}) })
+      .filterData({ id: "selected", field: "period", oneOf: [1] })
+      .createPointMark().encodeX({ field: "group" }).encodeY({ field: "y", scale: { domain: [0, 10] } });
+    const to = from.editFilteredData({ target: "selected", field: "period", oneOf: [2] });
+    if (mode === "unique") checkMotion(from, to);
+    else assert.equal(plan(from, to).tracks.length, 0);
+  }
+});
+
+test("derived interval points and spans stay together when the statistic changes", () => {
+  const values = rows.flatMap(r => [r, { ...r, y: r.high }, { ...r, y: r.y + 5 }]);
+  const from = base(values).createIntervalPlot({ id: "stats",
+    x: { field: "x", fieldType: "quantitative", scale: { type: "linear", domain: [0, 5] } },
+    y: { field: "y", extent: "ci", scale: { domain: [-5, 15] } }, guides: false });
+  const to = from.editErrorBar({ target: "statsInterval", statistics: { center: "median", extent: "iqr" } });
+  const p = plan(from, to);
+  assert.equal(p.tracks.filter(t => t.kind === "semantic-point").length, 4);
+  assert.equal(p.tracks.filter(t => t.kind === "semantic-cartesian").length, 12);
+  assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50), sampleTransition(p, 50));
+});
