@@ -47,6 +47,14 @@ Filled paths honor nonzero/evenodd holes, strokes honor widths, dash gaps, caps 
 
 Preparation defaults to at most 100,000 scene nodes and independently bounded 10,000,000-unit binding and index work. `createInteractionSession` accepts optional `hitPreparation: {maxSceneNodes?, maxWork?, pathGeometry?}`. Omission, `undefined`, `{}`, and own undefined fields retain the defaults. `maxSceneNodes` is a safe integer from 1 through 200,000; `maxWork` is a safe integer from 1 through 128,000,000. Each binding and index preparation has its own maxWork bound (at most 256,000,000 combined), not one shared allowance. The closed plain record rejects null, unknown fields and accessors without reading inherited optional properties.
 
+An unchanged, authenticated hit scene with an identical host transform and preparation
+policy can reuse its prepared shapes across revisions. A filled circle with a solid
+outline has a single analytic outer disk for its stroke footprint. Hollow circles
+and dashed strokes still preserve their gaps. An internal Cartesian region presenter
+can consume the projected overlay and region on each animation frame. Only the
+final native gesture applies the edit in that mode. The public session retains
+its materialized preview, event and history contracts.
+
 The policy is snapshotted for one session, is absent from program/state/codec, and cannot be changed by commands, frames or mount options. It applies to initial, nested aggregate, current-frame, preview, replacement, history, mount and async commit preparation. Background and every actual child node count; there is no free background exemption. Cached native bases recheck the current count and recharge their original preparation work. Exact fully validated immutable metadata can reuse its normalized info, identity key and signature; every reuse recharges its full original validation and serialization cost against the current policy. Caller-owned, cloned, ordinarily frozen and partially owned metadata receive full validation and isolated normalization. Native owner, source revision, epoch, asset, clip and exact frame authority remain independent requirements. Failed candidates leave the previous program, scene and history intact.
 
 Indexed entries and lineage arrays remain limited to 100,000; a query retains its 2,000,000-unit budget. The default shape/path, 10,000,000-unit external snapshot, selection, keyboard and animation limits are unchanged. Explicit preparation does not grant those consumers larger budgets or prove a latency target. External frame snapshot work is bounded before canonical concrete validation. Guide layout reuse accounts for sample comparisons before computation. Frames containing accessors, cycles, unsupported objects, excessive work or mismatched semantic cardinality are rejected atomically.

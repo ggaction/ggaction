@@ -186,7 +186,14 @@ export function prepareHitShape(input, pathGeometry) {
   if (paint.stroke !== null) {
     // Validate even an empty text geometry or invisible shape's stroke options.
     prepareHitStroke({ subpaths: [] }, paint.stroke);
-    for (const commands of paths) {
+    // A filled disk covers the whole inner edge of its solid stroke. Keep
+    // the outer disk as one analytic stroke footprint, so slop, nearest
+    // queries and clips still see the painted edge after transformation.
+    const solidDisk = shape.circle?.radius > 0 && paint.fill && paint.stroke.width > 0 &&
+      (!Object.hasOwn(paint.stroke, "dash") || paint.stroke.dash.every(v => v === 0));
+    if (solidDisk) {
+      strokeParts.push({ type: "circle", ...shape.circle, radius: shape.circle.radius + paint.stroke.width / 2 });
+    } else for (const commands of paths) {
       const flat = requireComplete(calculateFlattenedPathCommands(commands, { tolerance, ...(maxCommands === undefined ? {} : { maxCommands }) }));
       const calculated = policy === undefined ? undefined : calculateHitStroke(flat, paint.stroke, policy);
       const parts = calculated?.parts ?? prepareHitStroke(flat, paint.stroke);

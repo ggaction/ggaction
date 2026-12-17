@@ -210,3 +210,20 @@ test("private geometry requires its exact authentic handle even for frozen or cl
     assert.throws(() => prepareHitShapeUnion([original, forged]), /prepared/);
   }
 });
+
+test("filled solid circle strokes share the analytic disk through transforms, clips and slop", () => {
+  const paint = { fill: true, stroke: { width: 4 }, opacity: 1 };
+  const transform = [2,0,0,1,4,0];
+  const disk = prepare(circle,{ paint, transform });
+  assert.equal(query(disk,68,20).hit,true);
+  assert.equal(query(disk,69,20,{slop:0}).hit,false);
+  assert.equal(query(disk,69,20,{slop:1.1}).hit,true);
+  assert.equal(query(disk,44,32).hit,true);
+  assert.equal(query(disk,44,33,{slop:0}).hit,false);
+  const clipped = prepare(circle,{ paint, clips:[{ geometry:rectangle,transform:identity }] });
+  assert.equal(query(clipped,31,20).hit,false);
+  assert.equal(query(prepare(circle,{paint:{...paint,fill:false}}),20,20).hit,false);
+  const dashed = prepare(circle,{paint:{...paint,stroke:{width:4,dash:[1,100]}}});
+  assert.equal(query(dashed,9,20,{slop:0}).hit,false);
+  assert.ok(hitShapeWork(disk) < hitShapeWork(prepare(circle,{paint:{...paint,fill:false}})));
+});

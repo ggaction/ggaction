@@ -7,7 +7,7 @@ import { chart as basic } from "../../src/basic.js";
 import { createTransitionScene, renderTransitionScene } from "../../src/scene.js";
 import { getMarkItems } from "../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
-import { prepareProgramHitFrame, programHitOwnerPlacement } from "../../src/interaction/hitProgram.js";
+import { prepareProgramHitFrame, programHitOwnerPlacement, rebindProgramHitFrame } from "../../src/interaction/hitProgram.js";
 import { prepareConcreteHitShape } from "../../src/interaction/hitConcrete.js";
 import { createHitFrameBridge } from "../../src/interaction/hitFrame.js";
 import { hitShape } from "../../src/grammar/hitShapes.js";
@@ -221,4 +221,19 @@ test("owner placement uses the authentic empty scene and exact nested path", () 
   assert.ok(programHitOwnerPlacement(frame,["two"]).offset[0] >= 300);
   assert.throws(() => programHitOwnerPlacement({...frame},["one"]), /authentic/);
   assert.throws(() => programHitOwnerPlacement(frame,["absent"]), /no materialized Canvas/);
+});
+
+test("reusing committed hit shapes requires the identical frame, transform and preparation limits", () => {
+  const base = prepareProgramHitFrame(pointProgram());
+  const transform = [.5,0,0,.5,20,10];
+  const mounted = rebindProgramHitFrame(base,base.scene,1,transform);
+  const updated = rebindProgramHitFrame(mounted,mounted.scene,2,[...transform]);
+  assert.equal(updated.entries,mounted.entries);
+  assert.equal(updated.version,2);
+  transform[4] = 50;
+  assert.notEqual(rebindProgramHitFrame(mounted,mounted.scene,3,transform).entries,mounted.entries);
+  transform[4] = 20;
+  assert.throws(() => rebindProgramHitFrame(mounted,mounted.scene,4,transform,{maxWork:1}),RangeError);
+  const copy = structuredClone(mounted.scene);
+  assert.notEqual(rebindProgramHitFrame(mounted,copy,5,transform).entries,mounted.entries);
 });

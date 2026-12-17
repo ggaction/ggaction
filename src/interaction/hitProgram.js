@@ -181,7 +181,7 @@ export function prepareProgramHitFrame(program, version = 0, budget, options) {
     const context = owners.get(collection.graphicId);
     if (context) collections.set(JSON.stringify([context.childPath, context.localId]), collection);
   }
-  registerHitFrameSource(frame, { profiles, placements, collections, nodeCount: count, work: budget.work - initialWork, nodes: new Map(Array.from(animationSceneRows(frame.scene, { decisions: false }), ({ node }) => [node.key, node])) });
+  registerHitFrameSource(frame, { transform: [1,0,0,1,0,0], policy, profiles, placements, collections, nodeCount: count, work: budget.work - initialWork, nodes: new Map(Array.from(animationSceneRows(frame.scene, { decisions: false }), ({ node }) => [node.key, node])) });
   return frame;
 }
 
@@ -211,6 +211,16 @@ export function rebindProgramHitFrame(base, scene, version, rootTransform = [1, 
   if (source === undefined) throw new TypeError("Frame binding requires an authentic program hit frame.");
   if (!Number.isSafeInteger(version) || version < 0) throw new TypeError("Hit frame version must be a non-negative safe integer.");
   transformHitPoint(rootTransform, { x: 0, y: 0 });
+  // A mounted frame is already in host coordinates. Handle queries and
+  // competing pointer bindings can reuse its authenticated immutable shapes.
+  // Never reuse a host snapshot, a different transform or a different budget.
+  if (scene === base.scene && source.transform?.every((v,i) => Object.is(v, rootTransform[i])) &&
+      JSON.stringify(policy) === JSON.stringify(source.policy)) {
+    if (base.version === version) return base;
+    const frame = freezeOwned({ ...base, version });
+    registerHitFrameSource(frame, source);
+    return frame;
+  }
   const owned = ownHitScene(scene, policy), metadata = new Map(base.entries.map(entry => [entry.nodeKey, entry.metadata]));
   const entries = [], budget = { work: 0, limit: policy.maxWork };
   for (const { node, index: zIndex } of animationSceneRows(owned, { decisions: false })) {
@@ -224,7 +234,7 @@ export function rebindProgramHitFrame(base, scene, version, rootTransform = [1, 
     entries.push(freezeOwned({ nodeKey: node.key, zIndex, metadata: metadata.get(node.key), shape }));
   }
   const frame = freezeOwned({ scene: owned, entries: freezeOwned(entries), version });
-  registerHitFrameSource(frame, { ...source, sample: owned === source.sample?.scene ? source.sample : undefined,
+  registerHitFrameSource(frame, { ...source, transform: [...rootTransform], policy, sample: owned === source.sample?.scene ? source.sample : undefined,
     nodes: new Map(Array.from(animationSceneRows(owned, { decisions: false }), ({ node }) => [node.key, node])) });
   return frame;
 }

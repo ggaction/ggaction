@@ -88,6 +88,19 @@ const emptyHit = (frameVersion, diagnostics) => cloneAndFreeze({ target: null, c
 
 /** Browser-safe inspection and atomic authoring command lifecycle. */
 export function createInteractionSession(input) {
+  return createSession(input);
+}
+
+// Internal host adapter for a transient Cartesian selection rectangle. Use the
+// native gesture's scale inversion, capture and frame scheduler. The host can
+// present the rectangle directly without preparing a new chart and hit index
+// on every pointer sample. The final edit still follows the normal lifecycle.
+export function createRegionPreviewSession(input, present) {
+  if (typeof present !== "function") throw new TypeError("A region presenter is required.");
+  return createSession(input, present);
+}
+
+function createSession(input, present) {
   const request = options(input, ["program"], ["bindings", "selectionPolicy", "historyLimit", "assetResolver", "hitPreparation"], "Interaction session");
   const hitPreparation = normalizeHitPreparation(request.hitPreparation);
   const programFrame = (program, version) => prepareProgramHitFrame(program, version, undefined, hitPreparation);
@@ -657,8 +670,14 @@ export function createInteractionSession(input) {
               if (token.previous !== program) throw new Error("Selection gesture baseline is stale.");
               const result = navigating ? cameraNavigationDraft(token.context, token.pointers) : (reordering ? reorderGestureCommand : resizing ? resizeGestureCommand : moving ? movement.command : regionGestureCommand)(token.context, token.points, final);
               if ((resizing || reordering) && final && result.unchanged) return { unchanged: true };
+              const direct = present && (resizing || binding.type === "brush") &&
+                result.command.payload.select?.region && Array.isArray(result.overlay);
+              if (direct && !final) {
+                present(cloneAndFreeze({ region: result.command.payload.select.region, overlay: result.overlay }));
+                return;
+              }
               const command = interactionTransaction(result.command, token.transactionId), draft = result.frame && !final ? null : prepareEdit(command, result.prepared);
-              if (final && preparation.enabled) return { command, draft };
+              if (final && (direct || preparation.enabled)) return { command, draft };
               const next = moving ? draft?.prepared.program ?? program : materializeRegisteredSelectionPreview(draft?.prepared.program ?? program, result.overlay);
               const accept = () => {
                 let frame;

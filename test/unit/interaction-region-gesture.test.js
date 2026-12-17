@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chart, hconcat } from "../../src/index.js";
 import { chart as basic } from "../../src/basic.js";
 import { createInteractionSession } from "../../src/interaction.js";
+import { createRegionPreviewSession } from "../../src/interaction/session.js";
 import { resolveStoredSelection } from "../../src/materialization/selection/state.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { getMarkItems } from "../../src/inspection.js";
@@ -249,4 +250,31 @@ test("linked filter brush previews cancel without writes and commit the complete
   assert.deepEqual(events.map(event => event.phase), ["preview", "cancel", "preview", "preview", "commit", "settled"]);
   assert.equal(events.at(-2).previous, p); assert.equal(events.at(-2).current, session.getState().program);
   assert.equal(session.getState().revision, 1); session.destroy();
+});
+
+test("direct region presentation coalesces samples and commits the final native selection once", () => {
+  const p = program(), previews = [], host = surface();
+  const session = createRegionPreviewSession({ program: p, bindings: [
+    { type: "brush", target: "points", selection: "picked", axis: "xy" }
+  ] }, presentation => previews.push(presentation));
+  session.mount(host);
+  host.fire("pointerdown", 20, 20);
+  host.fire("pointermove", 40, 50);
+  host.fire("pointermove", 120, 90);
+  host.flush();
+  assert.equal(previews.length, 1);
+  assert.ok(Object.isFrozen(previews[0].region));
+  assert.deepEqual(previews[0].overlay, [{ x:20, y:20 },{ x:120, y:20 },{ x:120, y:90 },{ x:20, y:90 }]);
+  assert.equal(session.getState().previewProgram, null);
+  assert.equal(session.getState().program,p);
+  host.fire("pointercancel");
+  assert.equal(session.getState().revision,0);
+  host.fire("pointerdown", 20, 20);
+  host.fire("pointermove", 120, 90);
+  host.flush();
+  host.fire("pointerup", 230, 160);
+  assert.deepEqual(ids(session.getState().program), ["a","b"]);
+  assert.equal(session.getState().revision,1);
+  assert.equal(previews.length,2);
+  session.destroy();
 });
