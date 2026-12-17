@@ -1,6 +1,7 @@
 import { validateAxisLabelDecision } from "../grammar/animation/axisLabelDecision.js";
 import { axisLabelGroupIdentity } from "../materialization/animation/axisLabelGroups.js";
 import { axisLabelReflowMatchesNodes, resolveAxisLabelReflow } from "../materialization/animation/axisLabelReflowState.js";
+import { canRetainGuide } from "./guideTracks.js";
 import { guideAnimationKey } from "../grammar/animation/guideState.js";
 import { graphicAnimationOwnerKey, guideAnimationOwnerKey } from "../grammar/animation/ownerKey.js";
 import { validateGeoAnimationDecision } from "../grammar/animation/geoDecision.js";
@@ -141,7 +142,7 @@ export function validateSampledEndpointMetadata(scene,identities,backgrounds,vie
       if(Object.hasOwn(decision,"guideKey")){
         const guide=guides[index];
         if(identity!==undefined||background!==undefined||guide==null||decision.guideKey!==guideAnimationKey(guide.identity)||decision.role!==`guide-${guide.identity.component}`)throw new TypeError("Sampled guide decision differs from its retained identity.");
-        if(decision.kind==="exact"&&guide.reason!==undefined)throw new TypeError("Exact guide decisions require retained native geometry.");
+        if(decision.kind==="exact"&&!canRetainGuide(guide,scene.nodes[index]))throw new TypeError("Exact guide decisions require retained native geometry.");
       }else if(guides[index]!=null || (identity?(decision.itemKey!==identity.key||decision.role!==identity.role):(background===undefined||decision.owner!==background.owner||decision.role!=="canvas-background")))throw new TypeError("Sampled decision differs from its retained identity.");
       if(decision.kind==="semantic-kernel"&&!["cartesian-point","completed-graph","cartesian-geometry","partition","polar-geometry","guide-geometry"].includes(decision.kernel))throw new TypeError("Unsupported sampled semantic kernel.");
       if((decision.kind==="semantic-kernel"&&(decision.kernel==="guide-geometry"?!["line","path","text","rect","circle"].includes(scene.nodes[index].type):decision.kernel==="polar-geometry"?!["circle","path"].includes(scene.nodes[index].type):decision.kernel==="cartesian-point"?scene.nodes[index].type!=="circle":decision.kernel==="cartesian-geometry"?!["line","rect","path","circle"].includes(scene.nodes[index].type):!["circle","path","text"].includes(scene.nodes[index].type)))||(decision.kind==="crossfade"&&scene.nodes[index].type!=="weighted-blend"))throw new TypeError("Sampled decision differs from its concrete primitive.");

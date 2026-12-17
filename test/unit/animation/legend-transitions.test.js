@@ -200,3 +200,19 @@ test("temporal gradient legends retain exact epoch values and native formatted l
     from.graphicSpec.objects.colorGradientLabels.items.map(item => item.properties.text));
   restoredEqual(prepared);
 });
+
+test("unchanged guides keep a single stationary node across edits and repeated interruptions", () => {
+  const a = base().editLegend({ values: "auto" }), b = a.editPointMark({ opacity: .4 });
+  let from = a;
+  for (const to of [b, a, b, a]) {
+    const prepared = plan(from, to), mid = sampleTransition(prepared, 45);
+    const entries = guides(mid);
+    assert.ok(entries.length > 10);
+    for (const { decision, node } of entries) {
+      assert.equal(decision.kind, "exact");
+      assert.deepEqual(node, prepared.to.scene.nodes[decision.targetIndex]);
+    }
+    restoredEqual(prepared);
+    from = mid;
+  }
+});

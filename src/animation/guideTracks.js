@@ -145,13 +145,21 @@ function indexStates(states) {
   });
   return index;
 }
+// Exact retention needs one concrete primitive, even when the layout
+// does not expose a geometry kernel. Never upgrade an interrupted blend.
+export function canRetainGuide(state, node) {
+  return (state.reason === undefined || state.reason === "guide-layout" || state.reason === "guide-edited") &&
+    ["line", "path", "text", "rect", "circle"].includes(node.type);
+}
 function prepareTrack(match, from, to, a, b) {
   const source = from.scene.nodes[match.sourceIndex], target = to.scene.nodes[match.targetIndex];
   const fade = reason => ({ ...match, kind: "crossfade", reason });
+  // A layout fallback limits interpolation, not exact retention. Check both
+  // guide meaning and concrete ink before introducing any blend sources.
+  if (canRetainGuide(a, source) && a.kind !== "legend-axis-lane" && a.layout?.labels?.group === undefined && sameConcreteValue(source, target) && sameConcreteValue(a, b)) return { ...match, kind: "exact" };
   if (a.reason !== undefined || b.reason !== undefined) return fade(a.reason ?? b.reason);
   if (source.type !== target.type) return fade("primitive-kind");
   if (source.topology !== target.topology) return fade("topology");
-  if (a.kind !== "legend-axis-lane" && a.layout?.labels?.group === undefined && sameConcreteValue(source, target) && sameConcreteValue(a, b)) return { ...match, kind: "exact" };
   if (!clipInterpolationCompatible(source, target)) return fade("clip-topology");
   const appearance = properties => Object.fromEntries(Object.entries(properties).filter(([key]) =>
     !["x", "y", "x1", "x2", "y1", "y2", "commands", "textAlign", "textBaseline", ...(["categorical-legend", "legend-group", "legend-lane", "legend-axis-lane"].includes(a.kind) ? ["width", "height", "radius"] : a.kind === "legend" ? ["width", "height"] : a.kind === "size-legend" ? ["radius"] : [])].includes(key)));
