@@ -109,3 +109,39 @@ test("gradient profiles keep a single native band when only density changes", ()
     assert.notDeepEqual(v.fill, last[i].fill);
   });
 });
+
+test("nested histogram intervals split and merge without fading or duplicated bars", () => {
+  const scale = { nice: false, zero: false };
+  const coarse = base([1, 3, 7, 9, 12, 16, 18].map(x => ({ x }))).createBarMark({ id: "bars" })
+    .encodeHistogram({ field: "x", binStep: 10, xScale: scale });
+  const fine = coarse.encodeHistogram({ target: "bars", field: "x", binStep: 5, xScale: scale });
+  for (const [a, b] of [[coarse, fine], [fine, coarse]]) {
+    const p = plan(a, b), restored = deserializeAnimation(serializeAnimation(p)).plan;
+    const heights = [25, 75].map(t => {
+      const frame = sampleTransition(p, t);
+      assert.deepEqual(sampleTransition(restored, t), frame);
+      const bars = frame.scene.nodes.slice(1).filter(node => node.type === "rect");
+      assert.equal(bars.length, 4);
+      assert.ok(bars.every(({ properties: v }) => (v.opacity ?? 1) === 1 && v.width > 0));
+      const reverse = plan(frame, a);
+      assert.equal(sampleTransition(reverse, 0), frame);
+      assert.doesNotThrow(() => sampleTransition(reverse, 50));
+      return bars.map(node => node.properties.height);
+    });
+    assert.notDeepEqual(heights[0], heights[1]);
+  }
+});
+
+test("partly overlapping step series expand both grids at shared observations", () => {
+  const values = [1, 2, 4, 6, 8, 2, 3, 5, 6, 7].map((x, i) => ({ x, sex: i < 5 ? "a" : "b" }));
+  const a = base(values).filterData({ id: "group", field: "sex", oneOf: ["a"] })
+    .createECDFPlot({ data: "group", field: "x", guides: false });
+  const b = a.editFilteredData({ target: "group", field: "sex", oneOf: ["b"] });
+  for (const [from, to] of [[a, b], [b, a]]) {
+    const p = plan(from, to);
+    assert.equal(p.tracks[0].kind, "semantic-cartesian");
+    const mid = sampleTransition(p, 50);
+    assert.equal(renderToSVG(mid).match(/<path /g)?.length, 1);
+    assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50), mid);
+  }
+});

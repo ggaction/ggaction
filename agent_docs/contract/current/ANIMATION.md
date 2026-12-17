@@ -32,6 +32,10 @@ finite time은 양 끝으로 clamp하며0duration의 time0은 target이다. exac
 계획 입력이 아니며 외부에서 재생결과처럼 꾸민 object를 허용하지 않는다.
 호환되는 bounded geometry를 반복 중단해도 이전 계획의 재귀 깊이를 누적하지 않는다.
 현재 sample의 identity·준비된 의미값만 유지하며 이전 playback controller를 보존하지 않는다.
+같은 항목으로 확인된 원·직사각형·선분·텍스트의 레이아웃이나 역할이 달라져도
+공통 좌표와 크기는 한 위치에서 보간하고, 서로 다른 글자와 스타일만 가중 합성한다.
+원과 직사각형 사이에서는 중심을 맞춘다. 중단한 프레임은 모든 합성 원본이 동일한
+기하를 가질 때만 이 경로를 재사용한다.
 Weighted crossfade의 실제 source/clip 수 제한은 그대로 적용한다.
 Exact endpoint 판정은 eased progress의 반올림이 아닌 원 timeMs 경계로만 한다. 엄밀한 중간 시각의
 progress는 floating-point underflow/rounding에도0과1 사이의 표현 가능한 값으로 유지하므로,
@@ -166,6 +170,11 @@ aggregate/ranged/centered bar, histogram, ordered line 및 area는 `cartesian-ge
 곡선/막대 폭/모서리 정책을 읽고 concrete endpoint로 forward 검산한다. 범위·stack·fill·center·
 wiggle은 이때 완성한 endpoint 값을 보존하며 sampling 때 집계·binning·stack/layout을 다시 하지 않는다.
 
+히스토그램의 구간 폭이 바뀌면 같은 계열에서 각 세부 구간이 한 상위 구간에 속하고
+원본 행을 빠짐없이 한 번씩 나누는지 검사한다. 막대 모양과 채움이 호환되면 상위 막대를
+세부 구간 경계로 나누고 양방향 모두 세부 막대의 좌표와 높이를 보간한다. 경계가 교차하거나
+그룹 슬롯이 여럿일 때는 기존 진입·퇴장 규칙을 유지한다.
+
 Continuous mapping은 point와 같은 linear/time/log/pow/sqrt/symlog owner를 사용한다.
 동일 typed categorical domain/order/value와 padding policy의 ordinal/band/point는 range를
 보간하고 기존 native band resolver를 사용한다. 선의 linear/step/step-before/step-after/basis/
@@ -177,8 +186,8 @@ cardinal/monotone/monotone-steffen/natural 및 area의 허용 curve는 기존 pa
 
 일반 원형 점도 범주형 축에서는 선분과 같은 좌표 계산을 사용하며 반지름은 수치로 보간한다.
 선과 영역의 관측 행이 교체되면 같은 계열 안에서 순서가 같은 고유 축 값을 대응시킨다.
-영역은 양쪽 경계의 독립 축을 함께 검사한다. 선형·계단형에서 한쪽의 오름차순 수치 좌표가
-다른 쪽에 포함되고 공통 좌표가 둘 이상이면 빠진 꼭짓점을 앞쪽 이웃으로 접는다. 시작 부분은
+영역은 양쪽 경계의 독립 축을 함께 검사한다. 선형·계단형에서 양쪽 오름차순 수치 좌표에
+공통값이 둘 이상이면 합집합 순서로 맞춰 양쪽의 빠진 꼭짓점을 앞쪽 이웃으로 접는다. 시작 부분은
 첫 이웃을 사용한다. 계단형의 첫 수직 변은 양쪽에 모두 있을 때 별도로 유지한다.
 같은 행이 다른 꼭짓점으로 재배열되면 이 대응을 쓰지 않는다.
 곡선·layout·radius·폭 policy, 대응 불가능한 꼭짓점, categorical domain/order 또는
@@ -264,7 +273,9 @@ Cartesian axis line/tick/fixed label/grid와 polar axis/tick/fixed label/spoke/c
 사라지는 격자는 같은 격자 묶음의 위치에서 흐려진다. 묶음 전체가 없어지면 원래 그리기
 순서에서 직전에 남은 항목 뒤에 그려 막대 위로 올라오지 않게 한다.
 새 값과 제거된 값은 enter/exit이며 중복 raw value는 `guide-ambiguity` reason의 별도 enter/exit다.
-같은 값의 label 문자열·font/static policy 변경은 appearance crossfade다. 명시 geometry
+점선 패턴의 길이가 같으면 각 간격을 보간하고 실선에서는 간격을 0부터 늘린다.
+축 제목·레이블의 굵기가 바뀌면 schema 1에서 측정된 양쪽 글꼴을 중간 시점에 교체하고
+색과 위치는 계속 보간한다. 표시 문자열이나 호환되지 않는 글꼴 변경은 교차 전환한다. 명시 geometry
 편집은 `guide-edited`다. 현재 crossfade guide는 identity만 보존한 `guide-unavailable` 상태에서
 다음 transition도 명시 fallback한다.
 

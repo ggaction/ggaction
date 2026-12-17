@@ -141,7 +141,11 @@ export function prepareAxisTitleInterpolation(fromInput, toInput) {
   const from = normalizeAxisTitleAnimationState(fromInput), to = normalizeAxisTitleAnimationState(toInput);
   if (guideAnimationKey(from.identity) !== guideAnimationKey(to.identity)) return fade("guide-policy");
   const a = from.layout, b = to.layout;
-  if (a.text !== b.text || !same(a.style, b.style) || !same(a.metrics, b.metrics) || a.clearance.kind !== b.clearance.kind ||
+  const weightChange = a.style.fontWeight !== b.style.fontWeight &&
+    a.metrics.schemaVersion === 1 && b.metrics.schemaVersion === 1;
+  const sameFont = weightChange ? same({ ...a.style, fontWeight: b.style.fontWeight }, b.style)
+    : same(a.style, b.style) && same(a.metrics, b.metrics);
+  if (a.text !== b.text || !sameFont || a.clearance.kind !== b.clearance.kind ||
       a.clearance.unclamped !== b.clearance.unclamped || a.labels?.group !== b.labels?.group || (a.labels === null) !== (b.labels === null)) return fade("guide-layout");
   const anchor = prepareGuideAnchor(anchorOf(a), anchorOf(b));
   if (anchor.kind === "crossfade") return anchor;
@@ -164,7 +168,7 @@ export function sampleAxisTitleInterpolation(input, progress, currentLabels) {
   const at = (a, b) => interpolateNumber(a, b, progress), { frame, ...value } = anchor.state;
   if (a.labels?.group !== undefined && (currentLabels === undefined || a.clearance.kind === "labels" && currentLabels.labelBounds.length === 0)) return fade("guide-layout");
   try {
-    const state = normalizeAxisTitleAnimationState({ ...prepared.from, layout: { ...a, frame, anchor: value,
+    const state = normalizeAxisTitleAnimationState({ ...prepared.from, layout: { ...(progress < .5 ? a : b), frame, anchor: value,
       canvas: { width: at(a.canvas.width, b.canvas.width), height: at(a.canvas.height, b.canvas.height) },
       labels: a.labels?.group !== undefined ? a.labels : labels === null ? null : (({ frame: ignored, canvas: ignoredCanvas, ...value }) => value)(labels.layout),
       clearance: a.clearance.kind === "inferred" ? { ...a.clearance, preferred: at(a.clearance.preferred, b.clearance.preferred) }

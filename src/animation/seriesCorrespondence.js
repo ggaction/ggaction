@@ -81,5 +81,7 @@ function orderedPairs(a, b, start, sampled, canExpand) {
   }
   // Missing vertices collapse to their preceding neighbour. Only linear
   // and step paths preserve the exact curve when a vertex is repeated.
-  if (common >= 2 && pairs.length === Math.max(a.length, b.length)) return pairs;
+  // Both sides can have missing observations. Expand onto the ordered
+  // union so neither series has to be a subset of the other.
+  if (common >= 2) return pairs;
 }

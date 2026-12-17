@@ -7,6 +7,7 @@ import { sameConcreteValue } from './concrete.js';
 
 export const ANIMATION_APPEARANCE_VERSION = ANIMATION_COLOR_VERSION;
 const properties = new Set(['fill', 'stroke', 'opacity', 'strokeWidth']);
+const guideProperties = new Set([...properties, 'fontWeight', 'strokeDash']);
 const plans = new WeakSet();
 const fallback = cloneAndFreeze({ kind: 'crossfade', reason: 'appearance' });
 const emptyPatch = cloneAndFreeze({});
@@ -18,7 +19,7 @@ function rgba(value) {
 
 // Each native track owner removes its geometry before calling this shared style
 // policy. Complex paint/effects remain concrete; no renderer resolves colors here.
-export function prepareAnimationAppearance(from, to, allowGradient = false) {
+export function prepareAnimationAppearance(from, to, allowGradient = false, guideKind) {
   ownRecord(from, 'Animation source appearance');
   ownRecord(to, 'Animation target appearance');
   for (const style of [from, to]) for (const key of ['opacity', 'strokeWidth']) {
@@ -33,10 +34,11 @@ export function prepareAnimationAppearance(from, to, allowGradient = false) {
   for (const value of [...Object.values(from), ...Object.values(to)]) {
     if (value !== null && typeof value === 'object' && !isOwned(value)) return fallback;
   }
-  const staticValues = value => Object.fromEntries(Object.entries(value).filter(([key]) => !properties.has(key)));
+  const animated = guideKind ? guideProperties : properties;
+  const staticValues = value => Object.fromEntries(Object.entries(value).filter(([key]) => !animated.has(key)));
   if (!sameConcreteValue(staticValues(from), staticValues(to))) return fallback;
   const entries = [];
-  for (const key of properties) {
+  for (const key of animated) {
     if (key === 'fill' && structured) {
       const first = from.fill, last = to.fill;
       if (first?.type !== 'linear-gradient' || last?.type !== 'linear-gradient' ||
@@ -50,7 +52,20 @@ export function prepareAnimationAppearance(from, to, allowGradient = false) {
       continue;
     }
     if (from[key] === to[key]) continue;
-    if (key === 'fill' || key === 'stroke') {
+    if (key === 'fontWeight') {
+      if (!['label-layout', 'title-layout'].includes(guideKind) || from[key] == null || to[key] == null) return fallback;
+      // Font measurements exist only for the two authored weights.
+      entries.push({ key, kind: 'weight', source: from[key], target: to[key] });
+    } else if (key === 'strokeDash') {
+      const first = from[key], last = to[key];
+      if (!Array.isArray(first) || !Array.isArray(last)) return fallback;
+      if (first.length && last.length && first.length !== last.length) return fallback;
+      // A solid line has zero gaps. Preserve the dash period while opening them.
+      const solid = pattern => pattern.map((v, i) => i % 2 ? 0 : v + pattern[i + 1]);
+      const a = first.length ? first : solid(last), b = last.length ? last : solid(first);
+      if (![...a, ...b].every(Number.isFinite)) return fallback;
+      entries.push({ key, kind: 'dash', from: a, to: b, source: first, target: last });
+    } else if (key === 'fill' || key === 'stroke') {
       if (typeof from[key] !== 'string' || typeof to[key] !== 'string') return fallback;
       let first, last;
       try { first = rgba(from[key]); last = rgba(to[key]); }
@@ -80,6 +95,8 @@ export function sampleAnimationAppearance(plan, progress) {
   return cloneAndFreeze(Object.fromEntries(plan.entries.map(entry => {
     if (entry.kind === 'number') return [entry.key, interpolateNumber(entry.from, entry.to, progress)];
     if (progress === 0 || progress === 1) return [entry.key, progress === 0 ? entry.source : entry.target];
+    if (entry.kind === 'weight') return [entry.key, progress < .5 ? entry.source : entry.target];
+    if (entry.kind === 'dash') return [entry.key, entry.from.map((v, i) => interpolateNumber(v, entry.to[i], progress))];
     if (entry.kind === 'gradient') return [entry.key, { ...entry.source,
       stops: entry.stops.map(stop => ({ offset: stop.offset, color: sampleColor(stop, progress) })) }];
     return [entry.key, sampleColor(entry, progress)];

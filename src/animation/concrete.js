@@ -1,3 +1,4 @@
+import { shareGeometry } from "./sharedGeometry.js";
 import { isGuideAnimationFallbackReason } from "../grammar/animation/guideState.js";
 import { isPartitionAnimationFallbackReason } from "../grammar/animation/partitionState.js";
 import { isGeoAnimationFallbackReason } from "../grammar/animation/geoState.js";
@@ -30,10 +31,12 @@ function sources(node, weight) {
 
 // Incompatible items retain their concrete sources. The shared primitive owns
 // linear-light compositing, retained assets and bounded flattening.
-export function blendAnimationNodes(from, to, progress, width, height) {
+export function blendAnimationNodes(from, to, progress, width, height, reason) {
   const a = from.properties.blend ?? "normal", b = to.properties.blend ?? "normal";
   if (a !== b) throw new TypeError("Animation crossfade cannot combine different backdrop blend modes.");
-  const properties = { sources:[...sources(from,1-progress), ...sources(to,progress)], ...(a === "normal" ? {} : {blend:a}) };
+  const first = sources(from, 1 - progress), last = sources(to, progress);
+  const moving = reason && shareGeometry(first, last, progress, reason);
+  const properties = { sources: moving ?? [...first, ...last], ...(a === "normal" ? {} : {blend:a}) };
   validateConcreteGraphicProperties("weighted-blend",properties);
   return cloneAndFreeze({key:to.key,type:"weighted-blend",topology:to.topology,properties,offset:[0,0],clip:[0,0,width,height],clips:[]});
 }

@@ -88,7 +88,7 @@ function restorePoints(points, context, edge, maximum) {
 
 // Only complete solver outputs cross this boundary. Methods may add their own
 // validated provenance after the common geometry has been finalized.
-export function finalizeRouteResult(context, algorithmVersion, routes) {
+export function finalizeRouteResult(context, algorithmVersion, routes, pathProvenance) {
   if (typeof algorithmVersion !== "string" || !algorithmVersion) throw new TypeError("Route algorithmVersion must be explicit.");
   ownArray(routes, "Route results");
   if (routes.length !== context.edges.length) throw new Error("Route results must cover every original edge.");
@@ -114,6 +114,13 @@ export function finalizeRouteResult(context, algorithmVersion, routes) {
     for (const values of [points, controls]) {
       values[0] = { x: source.x, y: source.y };
       values[values.length - 1] = { x: target.x, y: target.y };
+    }
+    // Interior edge-path controls are original nodes too. A normalized
+    // coordinate round trip can lose their low bits near the origin.
+    const path = pathProvenance?.get(route.edgeKey)?.pathNodes;
+    if (path) for (let i = 1; i < path.length - 1; i++) {
+      const { x, y } = anchors.get(path[i]);
+      controls[i] = { x, y };
     }
     const commands = buildLinearPathCommands(points);
     result[edge.index] = {

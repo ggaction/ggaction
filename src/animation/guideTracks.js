@@ -155,7 +155,7 @@ function prepareTrack(match, from, to, a, b) {
   if (!clipInterpolationCompatible(source, target)) return fade("clip-topology");
   const appearance = properties => Object.fromEntries(Object.entries(properties).filter(([key]) =>
     !["x", "y", "x1", "x2", "y1", "y2", "commands", "textAlign", "textBaseline", ...(["categorical-legend", "legend-group", "legend-lane", "legend-axis-lane"].includes(a.kind) ? ["width", "height", "radius"] : a.kind === "legend" ? ["width", "height"] : a.kind === "size-legend" ? ["radius"] : [])].includes(key)));
-  const style = prepareAnimationAppearance(appearance(source.properties), appearance(target.properties));
+  const style = prepareAnimationAppearance(appearance(source.properties), appearance(target.properties), false, a.kind);
   if (style.kind === "crossfade") return fade(style.reason);
   const guide = a.kind !== b.kind ? { kind: "crossfade", reason: "guide-policy" }
     : a.kind === "legend-axis-lane" ? prepareLegendAxisLaneInterpolation(a, b)

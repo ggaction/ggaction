@@ -162,3 +162,22 @@ test("sampled guide decisions cannot impersonate anonymous canvas backgrounds or
   }
   assert.deepEqual(exportTransitionPlan(restoreTransitionPlan(payload)), payload);
 });
+
+test("emphasis changes keep one label, title and grid with measured weights and moving dash gaps", () => {
+  const from = base().createXAxis({ ticksAndLabels: { values: [0, 5, 10] }, title: { text: "Time" } })
+    .createHorizontalGrid({ values: [5] });
+  const to = from.editXAxisLabels({ fontWeight: 700, color: "#332995" })
+    .editXAxisTitle({ fontWeight: 700, color: "#332995" }).editHorizontalGrid({ strokeDash: [4, 3] });
+  const p = plan(from, to);
+  for (const time of [25, 75]) {
+    const f = sampleTransition(p, time);
+    const entries = guides(f);
+    assert.ok(entries.every(({ decision }) => decision.kind !== "crossfade"));
+    assert.deepEqual(entries.find(e => e.key[3] === "grid").node.properties.strokeDash, [7 - time * .03, time * .03]);
+    const labels = entries.filter(e => e.node.type === "text");
+    assert.equal(labels.length, 4);
+    assert.ok(labels.every(e => (e.node.properties.fontWeight === 700) === (time > 50)));
+    assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, time), f);
+    assert.doesNotThrow(() => sampleTransition(plan(f, from), 50));
+  }
+});
