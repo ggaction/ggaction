@@ -67,6 +67,25 @@ test('visibility, hierarchy topology, edited geometry and paint retain explicit 
  const mirrored=prepare(before,after.editPartitionPlot({direction:'clockwise'}));assert.ok(mirrored.tracks.every(track=>track.reason==='handedness'));
  assert.deepEqual(sampleTransition(restored(focus),50),sampleTransition(focus,50));
 });
+test('partition focus resizes shared rectangular cells in both directions', () => {
+  const { before } = partitionFrameEndpoints();
+  const zoom = before.editPartitionPlot({ focus: { key: 'A' } });
+  for (const [from, to] of [[before, zoom], [zoom, before]]) {
+    const plan = prepare(from, to), frame = sampleTransition(plan, 50);
+    let resized = 0;
+    for (const { sourceIndex, targetIndex, reason } of plan.tracks) {
+      if (reason !== 'visibility') continue;
+      const a = plan.from.scene.nodes[sourceIndex], b = plan.to.scene.nodes[targetIndex];
+      if (a.type !== 'rect' || a.properties.width === b.properties.width) continue;
+      const sources = frame.scene.nodes[targetIndex].properties.sources;
+      for (const { properties } of sources)
+        assert.ok(Math.abs(properties.width - (a.properties.width + b.properties.width) / 2) < 1e-8);
+      resized++;
+    }
+    assert.ok(resized > 0);
+  }
+});
+
 test('closed partition transport rejects missing kernels, forged semantic state and unreferenced groups',()=>{
  const {before,after}=partitionFrameEndpoints({padding:2}),payload=exportTransitionPlan(prepare(before,after));
  const reject=change=>{const input=structuredClone(payload);change(input);assert.throws(()=>restoreTransitionPlan(input));};

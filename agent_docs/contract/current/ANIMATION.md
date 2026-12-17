@@ -225,7 +225,8 @@ namespace별 group은 flat provenance에 저장되며 앞선 계획을 붙잡지
 
 Hierarchy topology·보이는 item 집합·handedness·radial depth direction·radius policy·
 clip·appearance 불일치, 명시 geometry 편집은 사유가 있는 concrete crossfade다.
-현재 CSS gap이 cell을 소비하면 `partition-collapsed-cell` 사유로 body와 label이 함께
+가시 항목이 바뀌어도 양쪽에 있는 직사각형 셀과 레이블은 공통 위치와 크기를 보간하며
+한쪽에만 있는 항목은 진입·퇴장한다. 현재 CSS gap이 cell을 소비하면 `partition-collapsed-cell` 사유로 body와 label이 함께
 fallback한다. Structured paint를 의미별로 보간한다고 주장하지 않는다. Native 현재
 path hit는 현재 shape와 정확한 native item metadata를 재사용한다. Offline animation
 복원에는 editable native 프로그램 권한이 포함되지 않는다.
