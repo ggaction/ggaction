@@ -196,3 +196,28 @@ test("completed fit scale and translation are sampled without rerunning fit",()=
   const current=sampleGeoInterpolation(plan,.5);close(current.group.parameters.scalePx,Math.sqrt(50));
   nativeEqual(current.group,from.editProjection(current.group.parameters));
 });
+
+test("keyed line edits move source locations before projection and rebase from current geometry", () => {
+  const line = coordinates => feature("route", { type: "LineString", coordinates });
+  const a = make([line([[0, 0], [15, 0]])], {}, "line");
+  const b = a.editGeometryData({ target: "world", values: collection([line([[0, 0], [55, 0]])]) })
+    .editProjection({ translatePx: [230, 150] });
+  const track = prepareGeoInterpolation(group(a), group(b));
+  assert.deepEqual(track.failures, []);
+  const mid = sampleGeoInterpolation(track, .5).group;
+  assert.deepEqual(mid.features[0].geometry.coordinates[0], [0, 0]);
+  close(mid.features[0].geometry.coordinates[1][0], 35);
+  nativeEqual(mid, a.editGeometryData({ target: "world", values: collection([line(mid.features[0].geometry.coordinates)]) })
+    .editProjection(mid.parameters));
+  const reverse = prepareGeoInterpolation(mid, group(a));
+  close(sampleGeoInterpolation(reverse, .5).group.features[0].geometry.coordinates[1][0], 25);
+  const target = coordinates => group(a.editGeometryData({ target: "world", values: collection([line(coordinates)]) }));
+  for (const coords of [[[0,0],[-165,0]], [[0,0],[4,2],[5,4]]]) {
+    assert.equal(prepareGeoInterpolation(group(a), target(coords)).failures[0].reason, "geo-feature-geometry");
+  }
+  const across = prepareGeoInterpolation(target([[179, 0], [179, 10]]), target([[-179, 0], [-179, 10]]));
+  close(Math.abs(sampleGeoInterpolation(across, .5).group.features[0].geometry.coordinates[0][0]), 180);
+  const plain = make([line([[0,0],[2,4]])], { type: "identity" }, "line");
+  const other = plain.editGeometryData({ target: "world", values: collection([line([[2,2],[4,8]])]) });
+  assert.deepEqual(sampleGeoInterpolation(prepareGeoInterpolation(group(plain), group(other)), .5).group.features[0].geometry.coordinates, [[1,1],[3,6]]);
+});

@@ -578,7 +578,11 @@ Mercator의 극점을 포함하지 않을 때 경위도를 선형 보간한다. 
 같은 순서로 만들고 native scene key 규칙을 재사용한다. 정확 t0/t1은 원 scene/graphicSpec을
 그대로 반환한다. Hidden source도 명시 collection slot에 보존하여 drawing order를 유지한다.
 
-Projection type·static clip/parameter·binding·원 geometry/winding·source paint 정책이 다른
+동일 키의 Geo line은 두 LineString의 2차원 꼭짓점 수가 같으면 순서대로 대응한다.
+지리 좌표는 최단 구면 호, 평면 좌표는 직선으로 이동한 뒤 현재 카메라로 투영하고 자른다.
+대척점과 같이 경로가 모호한 경우는 제외한다.
+
+Projection type·static clip/parameter·binding·비호환 geometry/winding·source paint 정책이 다른
 feature는 명시 reason의 concrete crossfade다. 같은 owner의 다른 호환 feature는 typed camera
 경로를 유지한다. 변경되는 structured paint 보간은 지원하지 않지만 동일 paint의 현재 geometry
 bounds는 기존 materializer로 계산한다. Primitive 직접 편집도 `edited-geo-graphics`로 구분한다.

@@ -6,7 +6,7 @@ import {
   geoAzimuthalEquidistant, geoAzimuthalEquidistantRaw,
   geoConicEqualArea, geoConicEqualAreaRaw, geoConicConformal, geoConicConformalRaw,
   geoConicEquidistant, geoConicEquidistantRaw, geoTransverseMercator,
-  geoIdentity, geoAlbers, geoRotation, geoStream, geoCircle, geoCentroid, geoPath
+  geoIdentity, geoAlbers, geoRotation, geoInterpolate, geoStream, geoCircle, geoCentroid, geoPath
 } from "geographic-math";
 
 const FACTORIES = {
@@ -70,6 +70,12 @@ export function rawProjectionMath(options) {
 
 export function streamGeometryMath(geometry, projection, sink) {
   geoStream(geometry, projection.stream(sink));
+}
+
+// This is an interpolation between two source locations. Projection,
+// antimeridian splitting and clipping happen later in the native stream.
+export function sphericalMotion(a, b) {
+  return geoInterpolate(a, b);
 }
 
 // geoInterpolate(a, b)(0.5) with the same operations in the same order,

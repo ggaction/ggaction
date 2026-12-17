@@ -603,6 +603,12 @@ These current parts report a `geographic` decision with `kernel: 'native-geo'`,
 endpoints preserve the original scene and graphics; current frames remain directly
 renderable, interruptible, and serializable with their actual source geometry.
 
+A keyed Geo line can change its source `LineString` while the camera moves.
+For equal counts of two-dimensional vertices in traversal order, each vertex
+travels along the shortest spherical arc or a straight planar segment. The map
+projects and clips the resulting route at each frame. Ambiguous antipodal
+motions and incompatible vertex layouts retain separate paths.
+
 Incompatible projection policies, source geometry, winding, or appearance retain an
 explicit crossfade reason. Other compatible features of the same owner still move
 through the native camera. Current native hit testing uses each actual feature and
