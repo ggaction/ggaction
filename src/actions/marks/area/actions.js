@@ -57,6 +57,7 @@ const AREA_OPTIONS = Object.freeze([
 const CREATE_OPTIONS = Object.freeze(["id", "data", "missing", ...AREA_OPTIONS]);
 const EDIT_OPTIONS = Object.freeze(["target", "missing", ...AREA_OPTIONS]);
 const REMATERIALIZE_OPTIONS = Object.freeze(["id", "scales"]);
+const DEFAULT_OUTLINE_WIDTH = 1;
 const STROKE_FROM_FILL_OPTIONS = Object.freeze(["id", "strokeWidth"]);
 
 export function validateAreaCreateOutline(args, operation = "createAreaMark") {
@@ -70,7 +71,7 @@ export function validateAreaCreateOutline(args, operation = "createAreaMark") {
     stroke,
     strokeWidth: stroke === undefined
       ? undefined
-      : validateNonNegativeFinite(args.strokeWidth ?? 1, "Area strokeWidth")
+      : validateNonNegativeFinite(args.strokeWidth ?? DEFAULT_OUTLINE_WIDTH, "Area strokeWidth")
   };
 }
 
@@ -154,7 +155,7 @@ const configureAreaStrokeFromFill = /* @__PURE__ */ action(
       ...config,
       strokeFromFill: true,
       strokeWidth: validateNonNegativeFinite(
-        args.strokeWidth ?? 1,
+        args.strokeWidth ?? DEFAULT_OUTLINE_WIDTH,
         "Area strokeWidth"
       )
     }));
@@ -242,7 +243,9 @@ const rematerializeAreaMark = /* @__PURE__ */ action(
       opacity: opacities ?? config.opacity ?? 0.2,
       ...(hasOutline ? {
         stroke: strokes ?? (config.strokeFromFill === true ? fills : config.stroke),
-        strokeWidth: config.strokeWidth ?? (strokes === undefined ? undefined : 1)
+        // A carried constant outline can supply only its colour, just
+        // like a field stroke. Both use the area creator's width.
+        strokeWidth: config.strokeWidth ?? DEFAULT_OUTLINE_WIDTH
       } : {}),
       ...requestedStrokeDetails(config, "Area mark")
     });
@@ -307,14 +310,14 @@ const editAreaMark = /* @__PURE__ */ action(
         void removedWidth;
         config = rest;
       } else {
-        const hadStroke = config.stroke !== undefined || config.strokeFromFill === true;
+        const width = config.stroke !== undefined || config.strokeFromFill === true ? config.strokeWidth : undefined;
         const { strokeFromFill: _strokeFromFill, ...withoutFillStroke } = config;
         void _strokeFromFill;
         config = withoutFillStroke;
         config.stroke = validateNonEmptyString(args.stroke, "Area stroke");
         config.strokeWidth = Object.hasOwn(args, "strokeWidth")
           ? validateNonNegativeFinite(args.strokeWidth, "Area strokeWidth")
-          : hadStroke ? config.strokeWidth : 1;
+          : width ?? DEFAULT_OUTLINE_WIDTH;
       }
     } else if (Object.hasOwn(args, "strokeWidth")) {
       if (config.stroke === undefined) {

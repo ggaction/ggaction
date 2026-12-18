@@ -138,6 +138,10 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   field의 나열 순서(`orderCategories({ values })`)는 그 field가 category로 돌아오면, 꺼진 part의 paint(error bar cap,
   gradient center, regression band)는 part가 다시 켜지면, 직접 쓴 legend 제목은 그 field의 colour가 돌아오면, plot
   부품에 묶은 data(`bindMarkData`)는 재생성 뒤에 다시 적용된다. 같은 대상에 대한 뒤의 결정이 dormant 결정을 대체한다.
+- 선이나 규칙선의 상수 점선 패턴은 `strokeDash.datum`에 지정한 이름 또는 배열을 보관하고 해당 선이 돌아오면
+  `encodeStrokeDash`로 복원한다. 박스 중앙값이나 그라데이션 중심선이 사라졌다 돌아오는 경우도 포함한다.
+  필드에 따라 그린 점선은 상수로 바꾸지 않는다. 영역으로 이월한 테두리 색에 굵기가 없으면 영역 생성과 같은
+  기본 굵기 1을 적용하고 명시한 0은 보존한다. 검증은 `test/unit/actions/charts/dormant-decisions.test.js`에서 한다.
 - Inferred vs authored: record는 결정마다 누가 정했는지 가진다. 직접 쓴 `fieldType`은 같은 field 동안 유지되고 field가
   바뀌면 그 field의 type은 다시 추론된다(record의 `fieldType`·`temporalUnit`은 field와 함께 바뀐다). Encoder(`encodeX`
   등)도 같은 규칙이다(`src/actions/encodings/position/statedType.js`). 추론된 label 내용은 encoding을 따라간다.
