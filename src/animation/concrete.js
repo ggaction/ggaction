@@ -5,7 +5,7 @@ import { isGeoAnimationFallbackReason } from "../grammar/animation/geoState.js";
 import { isPolarAnimationFallbackReason } from "../grammar/animation/polarState.js";
 import { isCartesianAnimationFallbackReason } from "../grammar/animation/cartesianState.js";
 import { cloneAndFreeze } from "../core/immutable.js";
-import { interpolateNumber } from "../grammar/animation/values.js";
+import { interpolateNumber, sameConcreteValue } from "../grammar/animation/values.js";
 import { translateWeightedBlendSources } from "../grammar/schemas/weightedBlend.js";
 import { validateConcreteGraphicProperties } from "../grammar/schemas/concreteGraphic.js";
 import { isPointAnimationFallbackReason } from "../grammar/animation/pointState.js";
@@ -18,7 +18,7 @@ export function validateAnimationFallbackReason(reason) {
   if(!isGuideAnimationFallbackReason(reason)&&!isGeoAnimationFallbackReason(reason)&&!isPolarAnimationFallbackReason(reason)&&!isPartitionAnimationFallbackReason(reason)&&!isCartesianAnimationFallbackReason(reason)&&!isPointAnimationFallbackReason(reason)&&!isGraphAnimationFallbackReason(reason)&&!reasons.has(reason))throw new TypeError("Unknown animation crossfade reason.");
 }
 
-export const sameConcreteValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export { sameConcreteValue };
 const rectangle = value => Array.isArray(value) ? { x:value[0], y:value[1], width:value[2], height:value[3] } : value;
 function sources(node, weight) {
   const { blend: _blend, ...properties } = node.properties;

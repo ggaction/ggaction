@@ -305,7 +305,7 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 ### Formal values — `changeAggregate`
 
 - Implemented: `changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram`.
-- Required: `to: AggregateOperation | false`. 허용 연산과 매개변수는 [editPlot](#editplot)의 통계 규칙과 같다. `false`는 집계 없이 그릴 수 있는 종류에서만 유효하다.
+- Required: `to: AggregateOperation | false`. 허용 연산과 매개변수는 [editPlot](#editplot)의 통계 규칙과 같다. `false`는 집계 없이 그릴 수 있는 종류에서만 유효하다. `to`가 없으면 대상을 찾기 전에 `required-option`으로 거부하고 후보에 `to`를 제시한다.
 - Optional: `target`. 생략하면 현재 또는 유일한 플롯을 선택한다. 모호하거나 지원하지 않으면 변경 없이 거부한다. 잘못된 통계의 입력 경로는 `to`다.
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
@@ -322,7 +322,7 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 ### Formal values — `changeOrientation`
 
 - Implemented: `changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram`.
-- Required: `to: "horizontal" | "vertical"`. 방향이 하나인 종류는 `single-orientation` 등 기존 진단으로 거부한다.
+- Required: `to: "horizontal" | "vertical"`. 방향이 하나인 종류는 `single-orientation` 등 기존 진단으로 거부한다. `to`가 없으면 대상을 찾기 전에 `required-option`으로 거부하고 후보에 `to`를 제시한다.
 - Optional: `target`. 단일 대상, 목록, 조합 차트 안의 대상과 생략 시 선택 규칙은 [editPlot](#editplot)과 같다.
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —

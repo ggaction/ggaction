@@ -1284,7 +1284,8 @@ export const editPlot = /* @__PURE__ */ action(
 function plotRoleChange(op, role, description) {
   return closedAction({ op, description }, ["target", "to"], withGuideLayoutValidation(function ({ target, to }) {
     if (to === undefined) {
-      throw annotateError(new Error(`${op} requires a destination in "to".`), { code: "missing-input", optionPath: "to" });
+      throw annotateError(new Error(`${op} requires a destination in "to".`),
+        { code: "invalid-option", reason: "required-option", optionPath: "to", candidates: ["to"] });
     }
     if (role === "orientation" && !ORIENTATIONS.includes(to)) {
       throw annotateError(new Error('changeOrientation requires "horizontal" or "vertical" in "to".'),

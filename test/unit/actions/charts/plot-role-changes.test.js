@@ -156,3 +156,19 @@ test("invalid destinations and incompatible plots refuse the public to option at
     });
   }
 });
+
+test("plot role changes name the missing destination before resolving a target", () => {
+  const parent = bars();
+  for (const action of ["changeAggregate", "changeOrientation"]) {
+    for (const request of [undefined, {}, { target: "absent" }, { to: undefined }]) {
+      assertRefusedUntouched(parent, p => p[action](request), error => {
+        const details = getErrorDetails(error);
+        assert.equal(details.code, "invalid-option");
+        assert.equal(details.reason, "required-option");
+        assert.equal(details.optionPath, "to");
+        assert.deepEqual(details.candidates, ["to"]);
+        return true;
+      });
+    }
+  }
+});

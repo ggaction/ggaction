@@ -1,9 +1,8 @@
-import { equalMeaning } from "../core/programMeaning.js";
 import { visitGraphicSources } from "../grammar/schemas/graphicSources.js";
 import { isBatchGraphicType } from "../grammar/schemas/batchGraphic.js";
 import { resolvePrimitiveOccupiedBounds } from "../grammar/schemas/graphicBounds.js";
 import { graphicClipBounds, intersectClipBounds } from "../grammar/schemas/graphicClip.js";
-import { MAX_BLEND_ITEM_PIXELS, MAX_BLEND_SCENE_PIXELS, MAX_BLEND_PIXEL_WORK } from "../grammar/weightedBlend.js";
+import { collapseOpacityBlend, MAX_BLEND_ITEM_PIXELS, MAX_BLEND_SCENE_PIXELS, MAX_BLEND_PIXEL_WORK } from "../grammar/weightedBlend.js";
 import { readPreparedShadows } from "./shadowState.js";
 import { readBlendMode } from "../grammar/compositing.js";
 import { patternFillGeometry, validatePatternWork } from "../grammar/patterns.js";
@@ -563,18 +562,8 @@ function serializeWeightedBlend(state, id, properties) {
   const active = properties.sources.filter(source => source.weight > 0);
   const blend = properties.blend;
   const effects = [["opacity", properties.opacity], ["style", blend === undefined || blend === "normal" ? undefined : `mix-blend-mode:${blend}`]];
-  // With identical geometry, paint and clipping, premultiplied color
-  // and alpha both scale linearly with the source opacity. One drawing
-  // therefore also covers interrupted blends with different opacities.
-  const first = active[0];
-  const appearance = { ...first.properties, opacity: 1 };
-  if (active.every(source => source === first || source.type === first.type &&
-      equalMeaning(source.offset, first.offset) && equalMeaning(source.clip, first.clip) &&
-      equalMeaning(source.clips, first.clips) && equalMeaning({ ...source.properties, opacity: 1 }, appearance))) {
-    const alpha = active.reduce((sum, s) => sum + s.weight * (s.properties.opacity ?? 1), 0);
-    const opacity = Math.min(1, alpha / active.reduce((sum, s) => sum + s.weight, 0));
-    return element("g", effects, serializeWeightedSource(state, { ...first, properties: { ...appearance, opacity } }));
-  }
+  const collapsed = collapseOpacityBlend(active);
+  if (collapsed !== undefined) return element("g", effects, serializeWeightedSource(state, collapsed));
   let bounds;
   for (const source of active) {
     // SVG retains native Text and its exact embedded font. The explicit source

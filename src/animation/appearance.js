@@ -2,8 +2,7 @@ import { cloneAndFreeze, isOwned } from '../core/immutable.js';
 import { ownRecord } from '../core/ownData.js';
 import { validateUnitInterval, validateNonNegativeFinite } from '../core/validation.js';
 import { parsePaintColor } from '../grammar/color.js';
-import { ANIMATION_COLOR_VERSION, interpolateRGBA, interpolateNumber } from '../grammar/animation/values.js';
-import { sameConcreteValue } from './concrete.js';
+import { ANIMATION_COLOR_VERSION, interpolateRGBA, interpolateNumber, sameConcreteValue } from '../grammar/animation/values.js';
 
 export const ANIMATION_APPEARANCE_VERSION = ANIMATION_COLOR_VERSION;
 const properties = new Set(['fill', 'stroke', 'opacity', 'strokeWidth']);
