@@ -2,7 +2,7 @@ import { lstatSync, readFileSync, readlinkSync, readdirSync, mkdirSync, rmSync, 
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { runCheck } from "./run-check.js";
-import { partitionTestFiles } from "./test-sharding.js";
+import { partitionNormalTests, partitionTestFiles } from "./test-sharding.js";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -237,7 +237,14 @@ export function missingCoverageShards(total, expected, read) {
   return problems;
 }
 
-export function testRunnerArguments(suite, files, shard, { nodeVersion = process.versions.node } = {}) {
+function selectShard(suite, files, shard) {
+  const partition = suite === "all" || suite === "coverage" ? partitionNormalTests : partitionTestFiles;
+  return partition(files, shard.total)[shard.index - 1];
+}
+
+export function planTestRun(suite, files, shard, { nodeVersion = process.versions.node } = {}) {
+  const partition = shard === undefined ? undefined : selectShard(suite, files, shard);
+  const selected = partition?.files ?? files;
   const concurrency = suite === "realistic" ? 2 : 4;
   // Keep long synchronous corpus sweeps under regular GC pressure. Private
   // generation/execution children retain their separately explicit heap limits.
@@ -246,11 +253,10 @@ export function testRunnerArguments(suite, files, shard, { nodeVersion = process
     "--test", `--test-concurrency=${concurrency}`,
     ...(supportsTestTimeout(nodeVersion) ? [`--test-timeout=${TEST_FILE_TIMEOUT_MS}`] : [])
   ];
-  const selected = shard === undefined ? files : partitionTestFiles(files, shard.total)[shard.index - 1].files;
   // A shard of a coverage run only records; the joined run reports.
   if (suite === "coverage" && shard === undefined) args.push(...COVERAGE_ARGUMENTS);
   args.push(...selected);
-  return args;
+  return { args, selected, partition };
 }
 
 // Decode only after joining a stream's bytes: a data event can split the
@@ -303,27 +309,26 @@ async function run(suite, selectors, shard, join) {
     mkdirSync(shardDirectory(shard), { recursive: true });
     process.env.NODE_V8_COVERAGE = shardDirectory(shard);
   }
-  if (shard !== undefined) {
-    const partition = partitionTestFiles(files, shard.total)[shard.index - 1];
+  const { args, partition, selected } = planTestRun(suite, files, shard);
+  if (partition !== undefined) {
     process.stdout.write(`${JSON.stringify({ shard, files: partition.files.map(file => path.relative(testRoot, file)), estimatedMs: partition.estimatedMs })}\n`);
     if (partition.files.length === 0) {
       process.stdout.write("No files assigned to this shard.\n");
       return;
     }
   }
-  const args = join !== undefined ? coverageJoinArguments() : testRunnerArguments(suite, files, shard);
   if (suite === "realistic") args.unshift("--import", path.join(repositoryRoot, "scripts/test-file-metrics.js"));
   const stdout = createTestOutputCapture(), stderr = createTestOutputCapture();
-  const code = await runCheck(`suite-${suite}`, process.execPath, args, {
+  const code = await runCheck(`suite-${suite}`, process.execPath, join === undefined ? args : coverageJoinArguments(), {
     cwd: repositoryRoot,
-    discovery: { suite, selectors, files: (shard === undefined ? files : partitionTestFiles(files, shard.total)[shard.index - 1].files).map(file => path.relative(repositoryRoot, file).split(path.sep).join("/")) },
+    discovery: { suite, selectors, files: relative(selected) },
     ...(coverage ? { stdout, stderr } : {})
   });
   if (suite === "coverage" && shard !== undefined) {
     keepLibraryCoverage(shardDirectory(shard));
     writeFileSync(path.join(shardDirectory(shard), "shard.json"), JSON.stringify({
       ...shard, status: code, node: process.version,
-      files: relative(partitionTestFiles(files, shard.total)[shard.index - 1].files)
+      files: relative(selected)
     }, null, 2));
   }
   if (coverage) {

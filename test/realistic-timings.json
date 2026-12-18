@@ -1,438 +1,77 @@
 {
   "schemaVersion": 1,
-  "source": "https://github.com/ggaction/ggaction/actions/runs/34802294379",
-  "environment": "Ubuntu, Node 22",
-  "measurement": "Sum of per-test duration_ms from the successful realistic run; scheduling estimates, not per-file elapsed-time guarantees.",
-  "durationMs": {
-    "contracts/realistic-animation-timeline.test.js": 2038,
-    "contracts/dataset-fixtures.test.js": 22252,
-    "contracts/generated-lifecycle-scenarios.test.js": 20882,
-    "contracts/generated-scenario-feature-coverage.test.js": 44770,
-    "contracts/realistic-arc-legend-layout.test.js": 67117,
-    "contracts/realistic-axis-facet-owner-witness.test.js": 60773,
-    "contracts/realistic-calendar-plots.test.js": 9353,
-    "contracts/realistic-cartesian-facade-coverage-recipes.test.js": 134704,
-    "contracts/realistic-combined-legend-witness.test.js": 1338,
-    "contracts/realistic-complete-chart-facades.test.js": 3510,
-    "contracts/realistic-composition-recipes.test.js": 1584,
-    "contracts/realistic-conditional-lifecycle.test.js": 958,
-    "contracts/realistic-contours.test.js": 3379,
-    "contracts/realistic-data-color-contracts.test.js": 50176,
-    "contracts/realistic-data-mark-recipes.test.js": 147131,
-    "contracts/realistic-direct-lifecycle-coverage-recipes.test.js": 799519,
-    "contracts/realistic-edge-routes.test.js": 6263,
-    "contracts/realistic-encoding-coverage-recipes.test.js": 209481,
-    "contracts/realistic-facade-option-recipes.test.js": 331156,
-    "contracts/realistic-facet-column-factors.test.js": 165289,
-    "contracts/realistic-facet-raster-bounds.test.js": 82744,
-    "contracts/realistic-flow-layouts.test.js": 1611,
-    "contracts/realistic-geographic-annotations.test.js": 1075,
-    "contracts/realistic-geographic-camera.test.js": 1222,
-    "contracts/realistic-geographic-encodings.test.js": 3039,
-    "contracts/realistic-geographic-join.test.js": 1652,
-    "contracts/realistic-geographic-levels.test.js": 997,
-    "contracts/realistic-geographic-marks.test.js": 1752,
-    "contracts/realistic-guide-scale-recipes.test.js": 268329,
-    "contracts/realistic-hierarchical-facade-matrix.test.js": 367033,
-    "contracts/realistic-hierarchy-lifecycle.test.js": 9912,
-    "contracts/realistic-inferred-graphs.test.js": 933,
-    "contracts/realistic-layer-plot.test.js": 23253,
-    "contracts/realistic-legend-option-witness.test.js": 5886,
-    "contracts/realistic-lifecycle-factor-effects.test.js": 63898,
-    "contracts/realistic-lifecycle-provenance.test.js": 106,
-    "contracts/realistic-logical-selection.test.js": 2181,
-    "contracts/realistic-mark-blends.test.js": 18646,
-    "contracts/realistic-mark-outlines.test.js": 2594,
-    "contracts/realistic-mark-shadows.test.js": 3052,
-    "contracts/realistic-observed-graphs.test.js": 197,
-    "contracts/realistic-ohlc-plots.test.js": 4654,
-    "contracts/realistic-partition-lifecycle.test.js": 5082,
-    "contracts/realistic-projections.test.js": 1055,
-    "contracts/realistic-pyramid-plots.test.js": 1121,
-    "contracts/realistic-responsive-layout.test.js": 3484,
-    "contracts/realistic-row-selection.test.js": 19760,
-    "contracts/realistic-scenario-generation-isolation-216.test.js": 354629,
-    "contracts/realistic-scenario-generation-isolation-360.test.js": 591049,
-    "contracts/realistic-scenario-generator.test.js": 535185,
-    "contracts/realistic-scenario-runner.test.js": 99611,
-    "contracts/realistic-scoped-composition.test.js": 843,
-    "contracts/realistic-statistical-facade-coverage-recipes.test.js": 98393,
-    "contracts/realistic-stream-baselines.test.js": 3162,
-    "contracts/realistic-structured-paints.test.js": 184876,
-    "contracts/realistic-table-plots.test.js": 3204,
-    "contracts/realistic-trail-plots.test.js": 2968,
-    "contracts/realistic-waterfall-plots.test.js": 3002,
-    "contracts/realistic-geographic-transitions.test.js": 1468,
-    "contracts/realistic-polar-transitions.test.js": 1593,
-    "contracts/realistic-guide-transitions.test.js": 11547.75675,
-    "contracts/realistic-graph-drag.test.js": 26125,
-    "contracts/realistic-cartesian-transitions.test.js": 3697,
-    "contracts/realistic-geographic-routes.test.js": 2355,
-    "contracts/realistic-axis-label-reflow.test.js": 2133
-  },
-  "localMeasurementNotes": {
-    "contracts/realistic-combined-legend-witness.test.js": {
-      "environment": "macOS, Node22.23.1",
-      "measurement": "Sum of actual three test durations556.128334+354.670833+426.879375ms, rounded up; three authentic TidyTuesday datasets, each five repetitions and three recipe opacities. Scheduling estimate only."
-    },
-    "contracts/realistic-legend-option-witness.test.js": {
-      "environment": "macOS, Node22.23.1, max-old-space-size512",
-      "measurement": "Sum of the four successful actual test durations from the official realistic selector, 5885.861667ms, rounded up; three authentic TidyTuesday datasets, five public facade/legend lifecycle repetitions. Scheduling weight only; no coverage instrumentation."
-    },
-    "contracts/realistic-scoped-composition.test.js": {
-      "environment": "macOS, Node 24.8.0",
-      "measurement": "Complete successful file duration 842.251625 ms rounded up; five pinned sources, each four constructor families with scoped and atomic edits. Scheduling estimate only."
-    },
-    "contracts/realistic-conditional-lifecycle.test.js": {
-      "environment": "macOS arm64, Node 22.23.1, max-old-space-size=512, test-concurrency=2",
-      "measurement": "Sum of successful canonical realistic runner per-test durations 957.163542 ms, rounded upward. Five pinned datasets; actual direct/atomic conditional option witnesses, with no source coverage instrumentation. Scheduling estimate only."
-    },
-    "contracts/realistic-encoding-coverage-recipes.test.js": {
-      "environment": "macOS arm64, Node 22.23.1, max-old-space-size=512, test-concurrency=2",
-      "measurement": "Sum of successful canonical realistic runner per-test durations 209480.579583 ms, rounded upward. Five pinned datasets; actual direct/atomic conditional option witnesses, with no source coverage instrumentation. Scheduling estimate only."
-    },
-    "contracts/realistic-data-mark-recipes.test.js": {
-      "environment": "macOS arm64, Node 22.23.1, max-old-space-size=512, test-concurrency=2",
-      "measurement": "Sum of successful canonical realistic runner per-test durations 147130.165289 ms, rounded upward. Five pinned datasets; actual direct/atomic conditional option witnesses, with no source coverage instrumentation. Scheduling estimate only."
-    },
-    "contracts/realistic-hierarchy-lifecycle.test.js": {
-      "environment": "macOS arm64, Node 22.23.1, max-old-space-size=512, test-concurrency=2",
-      "measurement": "Sum of successful canonical realistic runner per-test durations 9911.902084 ms, rounded upward. Five pinned datasets with three hierarchy recipes each, plus all nine public lifecycle actions. Scheduling estimate only."
-    },
-    "contracts/realistic-partition-lifecycle.test.js": {
-      "environment": "macOS arm64, Node 22.23.1, max-old-space-size=512, test-concurrency=2",
-      "measurement": "Successful canonical realistic runner file duration 5081.181792 ms, rounded upward. Five pinned datasets with three partition recipes each plus direct option evidence, 16/16 passed. Scheduling estimate only."
-    },
-    "contracts/realistic-inferred-graphs.test.js": {
-      "environment": "macOS arm64, Node 22.23.1, max-old-space-size=512, test-concurrency=2",
-      "measurement": "Sum of successful canonical realistic runner per-test durations 932.717834 ms, rounded upward. Five pinned datasets with three inference recipes each. Scheduling estimate only; no source coverage instrumentation."
-    },
-    "contracts/realistic-mark-blends.test.js": {
-      "environment": "macOS arm64, Node22.23.1, max-old-space-size512, test-concurrency2",
-      "measurement": "Sum of 15 successful canonical realistic runner test durations 18645.784710ms, rounded upward. Five pinned datasets, three recipes, nine public mark owners, five Text/Rule facades and four blend modes with create/edit/resize/fresh codec proof. Scheduling estimate only."
-    },
-    "contracts/realistic-mark-shadows.test.js": {
-      "environment": "macOS arm64, Node22.23.1, max-old-space-size512, test-concurrency2",
-      "measurement": "Sum of 15 successful canonical realistic test durations 3051.175250ms, rounded upward. Five pinned sources, three recipes, all nine mark owners and five label/rule facades with actual create/edit/remove/resize/codec witnesses. Scheduling estimate only."
-    },
-    "contracts/realistic-flow-layouts.test.js": {
-      "environment": "macOS arm64, Node 22.23.1, max-old-space-size=512, test-concurrency=2",
-      "measurement": "Sum of successful canonical realistic per-test durations 1610.233834 ms rounded upward. Five pinned datasets, three explicit flow recipes each; seven public actions have direct 5 by 3 witnesses. Scheduling estimate only."
-    },
-    "contracts/realistic-contours.test.js": {
-      "environment": "macOS arm64, Node22.23.1, max-old-space-size512, test-concurrency2",
-      "measurement": "Sum of 16 successful canonical realistic per-test durations 3378.905418ms, rounded upward. Five pinned sources, three contour recipes each, explicit density formula and all five public action witnesses. Scheduling estimate only."
-    },
-    "contracts/realistic-logical-selection.test.js": {
-      "environment": "macOS arm64, Node22.23.1, canonical realistic runner",
-      "measurement": "Successful file duration 2180.84525ms rounded up. Five pinned datasets and observations/categories/series recipes, all five set modes plus empty policy and codec. Scheduling estimate only."
-    },
-    "contracts/realistic-geographic-join.test.js": {
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "source": "Canonical realistic runner; successful isolated test process elapsed time, no coverage instrumentation.",
-      "measuredDurationMs": 1651.55975
-    },
-    "contracts/realistic-geographic-levels.test.js": {
-      "environment": "macOS arm64, Node22.23.1, max-old-space-size512, test-concurrency2",
-      "measurement": "Sum of 16 successful canonical realistic runner per-test durations 996.998583ms, rounded upward; five pinned sources and three level-of-detail recipes. Source: geo-evidence/levels-public/realistic.log.gz. Scheduling estimate only."
-    },
-    "contracts/realistic-pyramid-plots.test.js": {
-      "environment": "macOS arm64, Node22.23.1, canonical realistic heap and concurrency",
-      "measurement": "Sum of 16 successful canonical realistic per-test durations 1120.287626ms, rounded upward. Source: agent_docs/impl/roadmap9/chart/pyramid-evidence/pyramid-readable-realistic-2.log.gz. Scheduling estimate only."
-    },
-    "contracts/realistic-ohlc-plots.test.js": {
-      "environment": "macOS arm64, Node22.23.1, canonical realistic heap and concurrency",
-      "measurement": "Sum of 16 successful canonical realistic per-test durations 4653.623497ms, rounded upward. Source: agent_docs/impl/roadmap9/chart/ohlc-evidence/ohlc-realistic-final.log.gz. Scheduling estimate only."
-    },
-    "contracts/realistic-waterfall-plots.test.js": {
-      "environment": "macOS arm64, Node22.23.1, canonical realistic heap and concurrency",
-      "measurement": "Sum of 16 successful canonical realistic per-test durations 3001.387998ms, rounded upward. Source: agent_docs/impl/roadmap9/chart/waterfall-evidence/waterfall-realistic.log.gz. Scheduling estimate only."
-    },
-    "contracts/realistic-axis-label-reflow.test.js": {
-      "environment": "macOS arm64, Node 22.23.1, max-old-space-size=512, test-concurrency=2",
-      "measurement": "Sum of five successful canonical realistic per-test durations 2132.474418 ms, rounded upward. Original first-twelve positive rows and units from five pinned sources, native midpoint layout, independent raw-value positions, strict rebase/offline and SVG integrity. Scheduling estimate only."
-    }
-  },
-  "localMeasurements": {
-    "contracts/realistic-animation-timeline.test.js": {
-      "record": "1793337670561-67567.json",
-      "durationMs": 2037.9862919999998,
-      "maxRssKiB": 209328,
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "status": "passed"
-    },
-    "contracts/realistic-combined-legend-witness.test.js": {
-      "environment": "Darwin, Node 22",
-      "source": "local integration run",
-      "measuredDurationMs": 453.667499
-    },
-    "contracts/realistic-axis-facet-owner-witness.test.js": {
-      "environment": "Darwin, Node 22",
-      "source": "actual three TT datasets; five named-axis/facet/binned flows per dataset and 390 parent legend option programs with strict 5/3 evidence",
-      "measuredDurationMs": 60772.958958999996
-    },
-    "contracts/realistic-statistical-facade-coverage-recipes.test.js": {
-      "environment": "Darwin, Node 22",
-      "source": "540 scheduled real charts; strict axis/grid and palette evidence",
-      "measuredDurationMs": 98393.283417
-    },
-    "contracts/realistic-guide-scale-recipes.test.js": {
-      "environment": "Darwin, Node 22",
-      "source": "all fourteen guide/scale contracts including fifty-dataset replay and strict 5/3 witnesses",
-      "measuredDurationMs": 268329.086127
-    },
-    "contracts/realistic-legend-option-witness.test.js": {
-      "environment": "macOS, Node22.23.1, max-old-space-size512",
-      "source": "local official npm run test:realistic selector",
-      "measuredDurationMs": 5885.861667
-    },
-    "contracts/realistic-structured-paints.test.js": {
-      "environment": "macOS arm64, Node 22.23.1; concurrent repository verification jobs",
-      "source": "Canonical realistic runner, 2026-10-28; five pinned datasets, three recipes (two owners each, six total), ten paint variants including linear gradient; 15/15 passed.",
-      "measuredDurationMs": 184875.629333
-    },
-    "contracts/realistic-edge-routes.test.js": {
-      "source": "canonical scripts/run-tests.js realistic on macOS arm64, Node 22.23.1",
-      "measurement": "Successful whole-file duration_ms 6262.479167, rounded upward; five pinned datasets with three observed-membership route recipes each; no coverage instrumentation."
-    },
-    "contracts/realistic-geographic-marks.test.js": {
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "source": "Canonical realistic runner; successful isolated test process elapsed time, no coverage instrumentation.",
-      "measuredDurationMs": 1751.343584
-    },
-    "contracts/realistic-projections.test.js": {
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "source": "Canonical realistic runner; successful isolated test process elapsed time, no coverage instrumentation.",
-      "measuredDurationMs": 1054.071916
-    },
-    "contracts/realistic-responsive-layout.test.js": {
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "source": "Canonical realistic runner; successful isolated test process elapsed time, no coverage instrumentation.",
-      "measuredDurationMs": 3483.3687919999998
-    }
-  },
-  "measurementOverrides": {
-    "contracts/realistic-data-color-contracts.test.js": {
-      "environment": "macOS, Node22.23.1, npm10.9.8",
-      "measurement": "Successful local complete file duration_ms, rounded upward; unchanged159 requirements/100 programs plus restored124 palette paths/135 programs across the same five pinned datasets. Includes truthful redacted-array presence checks; no coverage instrumentation.",
-      "durationMs": 50176
-    },
-    "contracts/realistic-scenario-generation-isolation-216.test.js": {
-      "environment": "derived",
-      "measurement": "The 945,678 ms of the former realistic-scenario-generation-isolation.test.js (one worker run per limit, 216 and 360 descriptors) split in proportion to the limit; a scheduling estimate until a CI run measures the file."
-    },
-    "contracts/realistic-scenario-generation-isolation-360.test.js": {
-      "environment": "derived",
-      "measurement": "The 945,678 ms of the former realistic-scenario-generation-isolation.test.js (one worker run per limit, 216 and 360 descriptors) split in proportion to the limit; a scheduling estimate until a CI run measures the file."
-    }
-  },
-  "additionalMeasurements": [
-    {
-      "file": "contracts/realistic-layer-plot.test.js",
-      "durationMs": 23253,
-      "environment": "macOS arm64, Node 23.5.0",
-      "source": "Local 0.0.25 release verification, 2026-10-26; three native-layer real-data tests"
-    },
-    {
-      "file": "contracts/realistic-row-selection.test.js",
-      "durationMs": 19760,
-      "environment": "macOS arm64, Node 23.5.0",
-      "source": "Local canonical realistic runner, 2026-10-26; five pinned datasets with row selection and editable persistence"
-    },
-    {
-      "schemaVersion": 1,
-      "file": "contracts/realistic-geographic-annotations.test.js",
-      "durationMs": 1074.9137090000002,
-      "maxRssKiB": 147776,
-      "status": "passed",
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "run": null,
-      "attempt": null
-    },
-    {
-      "schemaVersion": 1,
-      "file": "contracts/realistic-geographic-camera.test.js",
-      "durationMs": 1221.6012079999998,
-      "maxRssKiB": 150128,
-      "status": "passed",
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "run": null,
-      "attempt": null
-    },
-    {
-      "schemaVersion": 1,
-      "file": "contracts/realistic-geographic-encodings.test.js",
-      "durationMs": 3038.8289590000004,
-      "maxRssKiB": 172992,
-      "status": "passed",
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "run": null,
-      "attempt": null
-    },
-    {
-      "schemaVersion": 1,
-      "file": "contracts/realistic-stream-baselines.test.js",
-      "durationMs": 3161.7817090000003,
-      "maxRssKiB": 203152,
-      "status": "passed",
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "run": null,
-      "attempt": null
-    },
-    {
-      "schemaVersion": 1,
-      "file": "contracts/realistic-trail-plots.test.js",
-      "durationMs": 2967.944792,
-      "maxRssKiB": 198464,
-      "status": "passed",
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "run": null,
-      "attempt": null
-    },
-    {
-      "schemaVersion": 1,
-      "file": "contracts/realistic-table-plots.test.js",
-      "durationMs": 3204.287084,
-      "maxRssKiB": 189344,
-      "status": "passed",
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "run": null,
-      "attempt": null
-    }
+  "sources": [
+    "https://github.com/ggaction/ggaction/actions/runs/49944946400",
+    "https://github.com/ggaction/ggaction/actions/runs/49937920165",
+    "https://github.com/ggaction/ggaction/actions/runs/49928618080"
   ],
-  "localAdditions": {
-    "contracts/realistic-projections.test.js": {
-      "record": "1793277879414-22302.json",
-      "durationMs": 896.14725,
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "status": "passed"
-    },
-    "contracts/realistic-responsive-layout.test.js": {
-      "record": "1793279805187-40300.json",
-      "durationMs": 3483.3687919999998,
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "status": "passed"
-    },
-    "contracts/realistic-composition-recipes.test.js": {
-      "record": "1793318509594-54262.json",
-      "durationMs": 1583.912208,
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "status": "passed"
-    },
-    "contracts/realistic-guide-transitions.test.js": {
-      "record": ".artifacts/checks/suite-realistic.json",
-      "durationMs": 11547.75675,
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "status": "passed",
-      "note": "Canonical focused runner; five real sources and fifteen native guide recipes including axis-dependent legend clearance; original rows and units preserved."
-    },
-    "contracts/realistic-geographic-transitions.test.js": {
-      "record": "1793321149548-80963.json",
-      "durationMs": 1467.8640830000002,
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "status": "passed"
-    },
-    "contracts/realistic-polar-transitions.test.js": {
-      "record": "1793321149672-80964.json",
-      "durationMs": 1592.425458,
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "status": "passed"
-    },
-    "contracts/realistic-graph-drag.test.js": {
-      "record": "1793322193413-95600.json",
-      "durationMs": 26124.708666,
-      "environment": {
-        "node": "v22.23.1",
-        "platform": "darwin",
-        "arch": "arm64",
-        "runner": "local"
-      },
-      "status": "passed"
-    }
+  "environment": "Ubuntu, Node 22",
+  "measurement": "Median elapsed milliseconds per file from successful realistic shards. Used only for scheduling.",
+  "durationMs": {
+    "contracts/dataset-fixtures.test.js": 21368,
+    "contracts/generated-lifecycle-scenarios.test.js": 88652,
+    "contracts/generated-scenario-feature-coverage.test.js": 175971,
+    "contracts/realistic-animation-timeline.test.js": 4087,
+    "contracts/realistic-arc-legend-layout.test.js": 56444,
+    "contracts/realistic-axis-facet-owner-witness.test.js": 168864,
+    "contracts/realistic-axis-label-reflow.test.js": 4952,
+    "contracts/realistic-calendar-plots.test.js": 8480,
+    "contracts/realistic-cartesian-facade-coverage-recipes.test.js": 334725,
+    "contracts/realistic-cartesian-transitions.test.js": 6875,
+    "contracts/realistic-combined-legend-witness.test.js": 6574,
+    "contracts/realistic-complete-chart-facades.test.js": 10281,
+    "contracts/realistic-composition-recipes.test.js": 4433,
+    "contracts/realistic-conditional-lifecycle.test.js": 2023,
+    "contracts/realistic-contours.test.js": 2417,
+    "contracts/realistic-data-color-contracts.test.js": 422661,
+    "contracts/realistic-data-mark-recipes.test.js": 132459,
+    "contracts/realistic-direct-lifecycle-coverage-recipes.test.js": 785999,
+    "contracts/realistic-edge-routes.test.js": 7271,
+    "contracts/realistic-encoding-coverage-recipes.test.js": 300822,
+    "contracts/realistic-facade-option-recipes.test.js": 455831,
+    "contracts/realistic-facet-column-factors.test.js": 193711,
+    "contracts/realistic-facet-raster-bounds.test.js": 157971,
+    "contracts/realistic-flow-layouts.test.js": 3081,
+    "contracts/realistic-geographic-annotations.test.js": 1983,
+    "contracts/realistic-geographic-camera.test.js": 1468,
+    "contracts/realistic-geographic-encodings.test.js": 5888,
+    "contracts/realistic-geographic-join.test.js": 1854,
+    "contracts/realistic-geographic-levels.test.js": 3068,
+    "contracts/realistic-geographic-marks.test.js": 2635,
+    "contracts/realistic-geographic-routes.test.js": 3413,
+    "contracts/realistic-geographic-transitions.test.js": 3842,
+    "contracts/realistic-graph-drag.test.js": 21678,
+    "contracts/realistic-guide-scale-recipes.test.js": 653559,
+    "contracts/realistic-guide-transitions.test.js": 26739,
+    "contracts/realistic-hierarchical-facade-matrix.test.js": 442603,
+    "contracts/realistic-hierarchy-lifecycle.test.js": 2644,
+    "contracts/realistic-inferred-graphs.test.js": 4012,
+    "contracts/realistic-layer-plot.test.js": 43443,
+    "contracts/realistic-legend-option-witness.test.js": 22036,
+    "contracts/realistic-lifecycle-factor-effects.test.js": 240049,
+    "contracts/realistic-lifecycle-provenance.test.js": 710,
+    "contracts/realistic-logical-selection.test.js": 43016,
+    "contracts/realistic-mark-blends.test.js": 17466,
+    "contracts/realistic-mark-outlines.test.js": 3258,
+    "contracts/realistic-mark-shadows.test.js": 15914,
+    "contracts/realistic-observed-graphs.test.js": 2060,
+    "contracts/realistic-ohlc-plots.test.js": 8458,
+    "contracts/realistic-partition-lifecycle.test.js": 5540,
+    "contracts/realistic-polar-transitions.test.js": 2670,
+    "contracts/realistic-projections.test.js": 1924,
+    "contracts/realistic-pyramid-plots.test.js": 2712,
+    "contracts/realistic-responsive-layout.test.js": 5806,
+    "contracts/realistic-row-selection.test.js": 54419,
+    "contracts/realistic-scenario-generation-isolation-216.test.js": 294754,
+    "contracts/realistic-scenario-generation-isolation-360.test.js": 783489,
+    "contracts/realistic-scenario-generator.test.js": 433488,
+    "contracts/realistic-scenario-runner.test.js": 212566,
+    "contracts/realistic-scoped-composition.test.js": 6068,
+    "contracts/realistic-statistical-facade-coverage-recipes.test.js": 500739,
+    "contracts/realistic-stream-baselines.test.js": 9217,
+    "contracts/realistic-structured-paints.test.js": 20319,
+    "contracts/realistic-table-plots.test.js": 5235,
+    "contracts/realistic-trail-plots.test.js": 5060,
+    "contracts/realistic-waterfall-plots.test.js": 5823
   }
 }

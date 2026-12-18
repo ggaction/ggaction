@@ -21,22 +21,23 @@ uses the Ruby version pinned in `.ruby-version` and Chromium through Playwright.
 
 ```bash
 npm ci
-bundle install
-npx playwright install chromium
-npm test
+npm run test:quick
 ```
 
-Use a focused selector while developing:
+Add a selector to the quick checks, or run just the affected tests:
 
 ```bash
+npm run test:quick -- chart:cars-histogram
 npm test -- chart:cars-histogram
 npm test -- capability:selection
 npm test -- unit/actions/scales
 ```
 
-Rendering and browser-facing changes may also need:
+Run `npm test` for the complete normal suite before integration. Rendering
+and browser-facing changes may also need:
 
 ```bash
+npx playwright install chromium
 npm run test:browser
 npm run test:render
 ```
@@ -51,6 +52,8 @@ Before opening a pull request with documentation changes, run the complete
 generated-content, site-build, link, and browser check:
 
 ```bash
+bundle install
+npx playwright install chromium
 npm run docs:verify
 ```
 
