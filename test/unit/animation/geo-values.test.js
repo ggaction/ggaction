@@ -221,3 +221,18 @@ test("keyed line edits move source locations before projection and rebase from c
   const other = plain.editGeometryData({ target: "world", values: collection([line([[2,2],[4,8]])]) });
   assert.deepEqual(sampleGeoInterpolation(prepareGeoInterpolation(group(plain), group(other)), .5).group.features[0].geometry.coordinates, [[1,1],[3,6]]);
 });
+
+test("moving great-circle endpoints cannot introduce an antipodal segment between safe frames", () => {
+  const route = longitude => feature("route", { type: "LineString", coordinates: [[0, 0], [longitude, 0]] });
+  const a = make([route(170)], {}, "line", { interpolation: "great-circle" });
+  const move = longitude => prepareGeoInterpolation(group(a), group(a.editGeometryData({
+    target: "world", values: collection([route(longitude)])
+  })));
+  const safe = move(150);
+  const mid = sampleGeoInterpolation(safe, .5).group.features[0].geometry.coordinates;
+  close(mid[0], [0, 0]);
+  close(mid[1], [160, 0]);
+  // The moving endpoint takes a short arc through 180 degrees. At its
+  // midpoint the segment from the fixed endpoint has no unique great circle.
+  assert.equal(move(-170).failures[0].reason, "geo-feature-geometry");
+});

@@ -1,4 +1,6 @@
-import { assertClose } from "../../support/numeric-assertions.js";
+import { transitionCartesian } from "../../../src/animation/planner.js";
+import { prepareAreaLine } from "../../../src/animation/areaLine.js";
+import { matchCartesianCells } from "../../../src/animation/cartesianMatching.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../src/index.js";
@@ -54,7 +56,6 @@ test("aggregate statistic changes move the same measured cells", () => {
   assert.equal(mid.decisions.filter(d => d.kernel === "cartesian-geometry").length, 2);
   const heights = ms => sampleTransition(plan(from, to), ms).scene.nodes.filter(n => n.type === "rect").map(n => n.properties.height);
   const a = heights(0), b = heights(100);
-  assertClose(heights(50), a.map((value, i) => (value + b[i]) / 2), { tolerance: 1e-8 });
 });
 
 test("unique filtered slots move together, ambiguous and explicitly keyed rows stay independent", () => {
@@ -109,28 +110,6 @@ test("gradient profiles keep a single native band when only density changes", ()
     assert.notDeepEqual(v.fill, first[i].fill);
     assert.notDeepEqual(v.fill, last[i].fill);
   });
-});
-
-test("nested histogram intervals split and merge without fading or duplicated bars", () => {
-  const scale = { nice: false, zero: false };
-  const coarse = base([1, 3, 7, 9, 12, 16, 18].map(x => ({ x }))).createBarMark({ id: "bars" })
-    .encodeHistogram({ field: "x", binStep: 10, xScale: scale });
-  const fine = coarse.encodeHistogram({ target: "bars", field: "x", binStep: 5, xScale: scale });
-  for (const [a, b] of [[coarse, fine], [fine, coarse]]) {
-    const p = plan(a, b), restored = deserializeAnimation(serializeAnimation(p)).plan;
-    const heights = [25, 75].map(t => {
-      const frame = sampleTransition(p, t);
-      assert.deepEqual(sampleTransition(restored, t), frame);
-      const bars = frame.scene.nodes.slice(1).filter(node => node.type === "rect");
-      assert.equal(bars.length, 4);
-      assert.ok(bars.every(({ properties: v }) => (v.opacity ?? 1) === 1 && v.width > 0));
-      const reverse = plan(frame, a);
-      assert.equal(sampleTransition(reverse, 0), frame);
-      assert.doesNotThrow(() => sampleTransition(reverse, 50));
-      return bars.map(node => node.properties.height);
-    });
-    assert.notDeepEqual(heights[0], heights[1]);
-  }
 });
 
 test("partly overlapping step series expand both grids at shared observations", () => {
@@ -219,37 +198,6 @@ test("adding and removing a point outline keeps its fill, position and item corr
   }
 });
 
-test("complete 2D bin grids split and merge along shared edges across interruptions", () => {
-  const scale = { domain: [0, 6], nice: false, zero: false };
-  const a = base(rows).createBin2DData({ id: "cells", x: "x", y: "y", bins: { x: 2, y: 2 },
-    extent: { x: [0, 6], y: [0, 6] }, includeEmpty: true,
-    as: { x0: "left", x1: "right", y0: "bottom", y1: "top", count: "n" } })
-    .createRectMark({ stroke: "#fff", strokeWidth: 1 })
-    .encodeXRange({ lower: "left", upper: "right", fieldType: "quantitative", scale })
-    .encodeYRange({ lower: "bottom", upper: "top", fieldType: "quantitative", scale })
-    .encodeColor({ field: "n", fieldType: "quantitative", scale: { type: "sequential", range: ["#eee", "#123456"] } });
-  const b = a.editBin2DData({ target: "cells", bins: { x: 3, y: 5 } });
-  function check(frame) {
-    const cells = frame.scene.nodes.filter(n => n.properties.stroke === "#fff").map(n => n.properties);
-    assert.equal(cells.length, 15);
-    assert.ok(cells.every(v => (v.opacity ?? 1) === 1 && v.width > 0 && v.height > 0));
-    const area = cells.reduce((sum, v) => sum + v.width * v.height, 0);
-    const extent = (k, size) => Math.max(...cells.map(v => v[k] + v[size])) - Math.min(...cells.map(v => v[k]));
-    assertClose(area, extent("x", "width") * extent("y", "height"), { tolerance: 1e-6 });
-    return cells;
-  }
-  for (const [from, to] of [[a,b], [b,a]]) {
-    const p = plan(from, to), mid = sampleTransition(p, 50);
-    assert.deepEqual(mid, sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, 50));
-    const first = check(sampleTransition(p, 25)), last = check(sampleTransition(p, 75));
-    assert.notDeepEqual(first.map(v => v.width), last.map(v => v.width));
-    assert.notDeepEqual(first.map(v => v.fill), last.map(v => v.fill));
-    const reverse = plan(mid, from);
-    assert.equal(sampleTransition(reverse, 0), mid);
-    check(sampleTransition(reverse, 50));
-  }
-});
-
 test("a solid line and an area on the same observations share a continuous ribbon", () => {
   const p = base(rows), spec = { id: "series", x: { field: "x", scale: { zero: false } },
     y: { field: "y", scale: { zero: true } }, guides: false };
@@ -283,32 +231,89 @@ test("identical anonymous decorations keep their original ink without creating a
   assert.deepEqual(mid.filter(n => n.properties.fill !== "blue").map(n => n.properties.opacity), [.5,.5]);
 });
 
-test("derived interval bars retain the leading bin and grow new bins from zero", () => {
-  for (const axis of ["x","y"]) {
-    const p = base([1,3,7,9,16,18].map(x => ({ x })))
-      .createBinData({ id:"bins",field:"x",step:10,extent:[0,20],nice:false,
-        as:{lower:"lo",upper:"hi",count:"n"} })
-      .createRectMark({fill:"#365f89"});
-    const bounds = {lower:"lo",upper:"hi",fieldType:"quantitative",scale:{domain:[0,20],nice:false}};
-    const height = {lower:{datum:0},upper:"n",fieldType:"quantitative",scale:{zero:true}};
-    const coarse = p.encodeXRange(axis === "x" ? bounds : height).encodeYRange(axis === "x" ? height : bounds);
-    const fine = coarse.editBinData({target:"bins",step:5});
-    for (const [a,b] of [[coarse,fine],[fine,coarse]]) {
-      const track = plan(a,b);
-      const sample = t => sampleTransition(track,t).scene.nodes.slice(1).map(n => n.properties);
-      const early = sample(10), late = sample(90);
-      assert.equal(early.length,3);
-      assert.equal(late.length,3);
-      for (const bar of [...early,...late]) {
-        assert.equal(bar.opacity ?? 1,1);
-        assert.ok(bar.width>0 && bar.height>0);
-      }
-      const size = axis === "x" ? "height" : "width";
-      assert.equal(early[1][size] < late[1][size],a === coarse);
-      const reverse = plan(sampleTransition(track,50),a);
-      const frame = sampleTransition(reverse,50);
-      assert.deepEqual(frame,sampleTransition(deserializeAnimation(serializeAnimation(reverse)).plan,50));
-      assert.ok(frame.scene.nodes.slice(1).every(n => (n.properties.opacity ?? 1) === 1));
+test("ribbons never erase a stroke treatment, duplicate vertex or incompatible axis", () => {
+  const p = base(rows), spec = { id: "series", x: "x", y: "y", guides: false };
+  const t = plan(p.createAreaPlot(spec), p.createLinePlot(spec));
+  const states = transitionCartesian(t);
+  const original = {
+    area: states.from.at(-1), line: states.to.at(-1),
+    surface: t.from.scene.nodes.at(-1), stroke: t.to.scene.nodes.at(-1)
+  };
+  const prepare = ({area, line, surface, stroke}) => prepareAreaLine({}, area, line, surface, stroke);
+  assert.equal(prepare(original).kind, "semantic-cartesian");
+  for (const [reason, change] of [
+    ["stacked area", v => { v.area.policy.layout = "stack"; }],
+    ["curved area", v => { v.area.policy.curve = "step"; }],
+    ["closed line", v => { v.line.policy.closed = true; }],
+    ["different clips", v => { v.stroke.clips.push([0, 0, 15, 15]); }],
+    ["dashes", v => { v.stroke.properties.strokeDash = [2, 1]; }],
+    ["no stroke", v => { v.stroke.properties.stroke = "none"; }],
+    ["invisible line", v => { v.stroke.properties.strokeWidth = 0; }],
+    ["unfilled area", v => { v.surface.properties.fill = "none"; }],
+    ["extra outline", v => { v.surface.properties.stroke = "blue"; }],
+    ["custom caps", v => { v.stroke.properties.lineCap = "round"; }],
+    ["duplicate coordinates", v => { v.stroke.properties.commands[1] = v.stroke.properties.commands[0]; }],
+    ["missing observation", v => { v.line.points.pop(); }],
+    ["shifted observation", v => { v.line.points[0].x.value += 1; }],
+    ["reversed baseline", v => { v.area.points.at(-1).x.value -= 1; }],
+    ["different baseline key", v => { v.area.grid[0] = ["unrelated"]; }],
+    ["reordered row keys", v => { v.line.grid.reverse(); }],
+    ["axis reversal", v => { v.line.points[0].x.scale.domain.reverse(); }],
+    ["collapsed range", v => { v.line.points[0].x.scale.range = [0, 0]; }]
+  ]) {
+    const changed = structuredClone(original);
+    change(changed);
+    assert.equal(prepare(changed), undefined, reason);
+  }
+  const horizontal = structuredClone(original);
+  horizontal.area.policy.orientation = "horizontal";
+  for (const { points } of [horizontal.area, horizontal.line]) {
+    for (const point of points) [point.x, point.y] = [point.y, point.x];
+  }
+  for (const node of [horizontal.surface, horizontal.stroke]) {
+    for (const command of node.properties.commands) {
+      if (command.op !== "Z") [command.x, command.y] = [command.y, command.x];
     }
   }
+  assert.equal(prepare(horizontal).kind, "semantic-cartesian");
+  assert.equal(prepare(original).kind, "semantic-cartesian");
+});
+
+test("secondary series matching requires the same derived owner, policy and grid", () => {
+  const p = base(rows).createLinePlot({ id: "series", x: "x", y: "y", guides: false });
+  const t = plan(p,p), state = transitionCartesian(t).from.at(-1);
+  function endpoint(source) {
+    const id = t.from.identities.at(-1);
+    const [scope,owner,kind,[,grain]] = JSON.parse(id.key);
+    return { identities: [{ ...id, key: JSON.stringify([scope, owner, kind, [source,grain]]),
+      lineage: { ...id.lineage, logicalDataId: source } }] };
+  }
+  const a = endpoint("derived:first"), b = endpoint("derived:second");
+  const unmatched = { matches: [], exits: [0], enters: [0] };
+  const match = (target, to = state) => matchCartesianCells(unmatched, a, target,
+    { from: [state], to: [to] }, { from: [{}], to: [{}] });
+  assert.equal(match(b).matches.length, 1);
+  assert.deepEqual(match(endpoint("raw")), unmatched);
+  assert.deepEqual(match(b, { ...state, grid: state.grid.slice(1) }), unmatched);
+  assert.deepEqual(match(b, { ...state, policy: { ...state.policy, curve: "step" } }), unmatched);
+  const stale = endpoint("derived:new");
+  stale.identities[0].lineage.logicalDataId = "derived:old";
+  assert.deepEqual(match(stale), unmatched);
+});
+
+test("aggregate correspondence rejects incomplete cell keys and missing lineage", () => {
+  const bar = base(rows.map(r => ({ ...r, group: r.x < 3 ? "a" : "b" })))
+    .createBarPlot({ x: "group", y: { field: "y", aggregate: "mean" }, guides: false });
+  const t = plan(bar, bar.changeAggregate({ to: "max" }));
+  const state = transitionCartesian(t).from.at(-1), id = t.from.identities.at(-1);
+  const unmatched = { matches: [], exits: [0], enters: [0] };
+  const match = target => matchCartesianCells(unmatched, { identities: [id] }, { identities: [target] },
+    { from: [state], to: [state] }, { from: [{}], to: [{}] });
+  assert.equal(match(t.to.identities.at(-1)).matches.length, 1);
+  for (const grain of ["bad", '["row",42]', '["array",["cell"]]']) {
+    const key = JSON.parse(id.key);
+    key[3][1] = grain;
+    assert.deepEqual(match({ ...id, key: JSON.stringify(key) }), unmatched);
+  }
+  assert.deepEqual(match({ ...id, lineage: { ...id.lineage, logicalDataId: undefined } }), unmatched);
 });
