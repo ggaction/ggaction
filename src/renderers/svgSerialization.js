@@ -2,7 +2,7 @@ import { visitGraphicSources } from "../grammar/schemas/graphicSources.js";
 import { isBatchGraphicType } from "../grammar/schemas/batchGraphic.js";
 import { resolvePrimitiveOccupiedBounds } from "../grammar/schemas/graphicBounds.js";
 import { graphicClipBounds, intersectClipBounds } from "../grammar/schemas/graphicClip.js";
-import { MAX_BLEND_ITEM_PIXELS, MAX_BLEND_SCENE_PIXELS, MAX_BLEND_PIXEL_WORK } from "../grammar/weightedBlend.js";
+import { collapseOpacityBlend, MAX_BLEND_ITEM_PIXELS, MAX_BLEND_SCENE_PIXELS, MAX_BLEND_PIXEL_WORK } from "../grammar/weightedBlend.js";
 import { readPreparedShadows } from "./shadowState.js";
 import { readBlendMode } from "../grammar/compositing.js";
 import { patternFillGeometry, validatePatternWork } from "../grammar/patterns.js";
@@ -560,6 +560,10 @@ function serializeWeightedSource(state, source) {
 function serializeWeightedBlend(state, id, properties) {
   validateConcreteGraphicProperties("weighted-blend", properties);
   const active = properties.sources.filter(source => source.weight > 0);
+  const blend = properties.blend;
+  const effects = [["opacity", properties.opacity], ["style", blend === undefined || blend === "normal" ? undefined : `mix-blend-mode:${blend}`]];
+  const collapsed = collapseOpacityBlend(active);
+  if (collapsed !== undefined) return element("g", effects, serializeWeightedSource(state, collapsed));
   let bounds;
   for (const source of active) {
     // SVG retains native Text and its exact embedded font. The explicit source
@@ -577,9 +581,6 @@ function serializeWeightedBlend(state, id, properties) {
   state.blendPixels = (state.blendPixels ?? 0) + pixels;
   state.blendWork = (state.blendWork ?? 0) + pixels * active.length;
   if (!Number.isSafeInteger(pixels) || pixels > MAX_BLEND_ITEM_PIXELS || state.blendPixels > MAX_BLEND_SCENE_PIXELS || state.blendWork > MAX_BLEND_PIXEL_WORK) throw new RangeError("Weighted blend SVG filter exceeds its pixel budget.");
-  const blend = properties.blend;
-  const effects = [["opacity", properties.opacity], ["style", blend === undefined || blend === "normal" ? undefined : `mix-blend-mode:${blend}`]];
-  if (active.length === 1 && active[0].weight === 1) return element("g", effects, serializeWeightedSource(state, active[0]));
   const filterId = `ggaction-weighted-${state.resourceNamespace}-${state.clipCount++}`, filter = [];
   let queue = active.map((source, index) => {
     const sourceId = `${filterId}-source-${index}`, result = `source-${index}`;

@@ -1,3 +1,4 @@
+import { interpolateGuideFrame } from "./guideFrame.js";
 import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
@@ -204,7 +205,7 @@ export function sampleLegendInterpolation(plan, progress, intrinsicMode = false)
   const numbers = (from, to) => Object.fromEntries(Object.keys(from).map(key => [key, interpolateNumber(from[key], to[key], progress)]));
   const mapped = sampleCartesianPosition(prepareCartesianPosition(a.mapping, b.mapping), progress);
   if (mapped.kind === "crossfade") return fade(mapped.reason);
-  const state = { ...prepared.from, layout: { ...a, frame: { plot: numbers(a.frame.plot, b.frame.plot), canvas: numbers(a.frame.canvas, b.frame.canvas) },
+  const state = { ...prepared.from, layout: { ...a, frame: { plot: interpolateGuideFrame(a.frame.plot, b.frame.plot, progress), canvas: numbers(a.frame.canvas, b.frame.canvas) },
     mapping: { value: mapped.value, scale: mapped.scale }, config: { ...a.config, gradient: numbers(a.config.gradient, b.config.gradient),
       offset: interpolateNumber(a.config.offset, b.config.offset, progress), blockGap: interpolateNumber(a.config.blockGap, b.config.blockGap, progress),
       titlePadding: a.config.titlePadding === null ? null : interpolateNumber(a.config.titlePadding, b.config.titlePadding, progress),

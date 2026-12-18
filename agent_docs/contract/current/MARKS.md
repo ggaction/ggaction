@@ -447,6 +447,8 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 
 ## `packPoints`
 
+- 두 점이 맞닿을 때 좌표 변환의 반올림 오차는 충돌에서 제외한다. 허용량은 좌표 크기와 필요 간격 양쪽으로 제한한다.
+
 - Signature: `packPoints({ target?, channel, maxOffset?, padding?, key?, overflow? })`.
 - Lifecycle: Assignment. 같은 target에 다시 호출하면 semantic position에서 policy 전체를 교체하며
   `removePointPacking`이 제거를 소유한다. 한 point에서 jitter와 packing은 동시에 활성화할 수 없다.

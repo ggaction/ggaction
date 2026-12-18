@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "generated lifecycle smoke corpus plus selection lifecycle",
-  "actionCount": 391,
+  "actionCount": 393,
   "relationships": [
     {
       "name": "createCanvas",
@@ -2018,7 +2018,6 @@
         "encodeY",
         "encodeX2",
         "createPointMark",
-        "encodeY2",
         "createGuides"
       ]
     },
@@ -2179,6 +2178,24 @@
     },
     {
       "name": "editPlot",
+      "wraps": [
+        "removeMark",
+        "removeScale",
+        "createDotPlot",
+        "createBarPlot"
+      ]
+    },
+    {
+      "name": "changeAggregate",
+      "wraps": [
+        "removeMark",
+        "removeScale",
+        "createDotPlot",
+        "createBarPlot"
+      ]
+    },
+    {
+      "name": "changeOrientation",
       "wraps": [
         "removeMark",
         "removeScale",

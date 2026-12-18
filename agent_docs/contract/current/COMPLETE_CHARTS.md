@@ -138,6 +138,10 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   field의 나열 순서(`orderCategories({ values })`)는 그 field가 category로 돌아오면, 꺼진 part의 paint(error bar cap,
   gradient center, regression band)는 part가 다시 켜지면, 직접 쓴 legend 제목은 그 field의 colour가 돌아오면, plot
   부품에 묶은 data(`bindMarkData`)는 재생성 뒤에 다시 적용된다. 같은 대상에 대한 뒤의 결정이 dormant 결정을 대체한다.
+- 선이나 규칙선의 상수 점선 패턴은 `strokeDash.datum`에 지정한 이름 또는 배열을 보관하고 해당 선이 돌아오면
+  `encodeStrokeDash`로 복원한다. 박스 중앙값이나 그라데이션 중심선이 사라졌다 돌아오는 경우도 포함한다.
+  필드에 따라 그린 점선은 상수로 바꾸지 않는다. 영역으로 이월한 테두리 색에 굵기가 없으면 영역 생성과 같은
+  기본 굵기 1을 적용하고 명시한 0은 보존한다. 검증은 `test/unit/actions/charts/dormant-decisions.test.js`에서 한다.
 - Inferred vs authored: record는 결정마다 누가 정했는지 가진다. 직접 쓴 `fieldType`은 같은 field 동안 유지되고 field가
   바뀌면 그 field의 type은 다시 추론된다(record의 `fieldType`·`temporalUnit`은 field와 함께 바뀐다). Encoder(`encodeX`
   등)도 같은 규칙이다(`src/actions/encodings/position/statedType.js`). 추론된 label 내용은 encoding을 따라간다.
@@ -163,6 +167,10 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   [Authored state through owner rebuilds](#authored-state-through-owner-rebuilds)의 규칙으로 생성 이후의 결정을 넘긴다.
 - 병합은 한 단계다. object option은 변경이 말하지 않은 key를 유지하고, field를 문자열로 쓴 option에 `field` 없는
   object를 주면 그 field를 유지한다(`editPlot({ y: { aggregate: "mean" } })`). `undefined`는 option을 철회한다.
+- `editPlot`, `changeOrientation`, `changeAggregate`, `switchMark`는 레인클라우드 생성 시 지정한 부모 ID도
+  `target`으로 받는다. 같은 ID의 마크가 있으면 마크를 먼저 찾는다. 부모 ID는 구성 요소를 끄거나 저장 후 복원해도
+  현재 소유 마크를 가리킨다. 집계처럼 지원하지 않는 역할은 그대로 거부한다
+  (`test/unit/actions/charts/raincloud-facade.test.js`).
 - `target` 생략 시 chart의 유일한 plot, 여럿이면 current mark가 속한 plot. plot에 붙은 것(overlay, reference line,
   label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다. current mark의 plot이 요청을 받을 수 없으면
   (scatter에 `aggregate`) 다른 plot으로 옮기지 않고 거부하며, 거부 details의 `candidates`가 그 요청을 받는 mark를
@@ -289,6 +297,40 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   graphic 비교.
 - Evidence: `test/unit/actions/charts/plot-revision.test.js`, `test/unit/actions/charts/horizontal-histogram.test.js`,
   `test/unit/actions/charts/binned-bar-aggregate.test.js`, `test/unit/actions/charts/plot-edits-keep-decisions.test.js`.
+
+## `changeAggregate`
+
+현재 그리는 값의 집계만 바꾼다. `editPlot({ aggregate: to })`와 대상 선택, 역할 판정, 재생성, 공유 축 동기화 및 기존 편집 유지 규칙이 같다. 가로와 세로에서 같은 측정값을 찾는다. 데이터 자체의 요약 정의를 수정하지 않는다. 요청 하나에 실제 액션 이름과 확정한 대상이 남는다.
+
+### Formal values — `changeAggregate`
+
+- Implemented: `changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram`.
+- Required: `to: AggregateOperation | false`. 허용 연산과 매개변수는 [editPlot](#editplot)의 통계 규칙과 같다. `false`는 집계 없이 그릴 수 있는 종류에서만 유효하다. `to`가 없으면 대상을 찾기 전에 `required-option`으로 거부하고 후보에 `to`를 제시한다.
+- Optional: `target`. 생략하면 현재 또는 유일한 플롯을 선택한다. 모호하거나 지원하지 않으면 변경 없이 거부한다. 잘못된 통계의 입력 경로는 `to`다.
+- Planned (NOT IMPLEMENTED): —
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `changeAggregate`
+
+- ✅ Covered: 방향별 측정값 유지, 집계 교체와 해제, 매개변수, interval 중심 통계 재변경, 진단과 호출 기록.
+- Evidence: `test/unit/actions/charts/plot-role-changes.test.js`.
+
+## `changeOrientation`
+
+플롯의 방향만 지정한다. `editPlot({ orientation: to })`와 같은 규칙으로 위치와 그에 연결된 축, 가이드, 저자 결정을 옮긴다. 같은 방향을 반복 요청해도 뒤집지 않는다. 요청에는 실제 액션 이름과 확정한 대상이 남는다.
+
+### Formal values — `changeOrientation`
+
+- Implemented: `changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram`.
+- Required: `to: "horizontal" | "vertical"`. 방향이 하나인 종류는 `single-orientation` 등 기존 진단으로 거부한다. `to`가 없으면 대상을 찾기 전에 `required-option`으로 거부하고 후보에 `to`를 제시한다.
+- Optional: `target`. 단일 대상, 목록, 조합 차트 안의 대상과 생략 시 선택 규칙은 [editPlot](#editplot)과 같다.
+- Planned (NOT IMPLEMENTED): —
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `changeOrientation`
+
+- ✅ Covered: 방향 왕복, 반복, 대상 선택, 집계와 축 유지, 지원하지 않는 방향의 원자적 거부.
+- Evidence: `test/unit/actions/charts/plot-role-changes.test.js`.
 
 ## `switchMark`
 

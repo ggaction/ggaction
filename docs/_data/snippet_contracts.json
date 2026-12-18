@@ -78,7 +78,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Run this ES module with ggaction installed. A color-and-size group retains its native packing while the Canvas width and size scale change.",
-    "sha256": "ee3e428352200bc842a1e131b6fc2078bab7550f4909adfc9c12e498b5efb015",
+    "sha256": "29e248438c4dbe4630af0a105fa0e79555b53edd26440ca1c5940da6b4993d63",
     "executable": true
   },
   {
@@ -238,7 +238,7 @@
   {
     "file": "api/appearance/point.md",
     "block": 1,
-    "heading": "`encodeRadius({ value, target? })`",
+    "heading": "`encodePointRadius({ value, target? })`",
     "mode": "fragment",
     "environment": "esm-context",
     "receivers": [
@@ -246,7 +246,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "b21392f9c7f111773c026e90f563b185b8e7a364f16ad9b8759992e7b9150df9",
+    "sha256": "f41fa2d6d31615fa44ae268741f5c352bcccb2a5de348d610c3881296d6d8e0f",
     "executable": false
   },
   {
@@ -2846,7 +2846,7 @@
       "selection: \"window\""
     ],
     "prerequisites": "Run the complete ES module with its inline observations and public imports. Inspect native CSS handle coordinates and replace the same persistent region with an explicit command.",
-    "sha256": "0c89bcf6d00d602bae637430428c852502af7b2cd7c003c9cf09e0bbead4469e",
+    "sha256": "6014e1fa189f3f6b2b2eaafb40e0ec510338b5bcc505fcc8351f6a9a1e62f598",
     "executable": true
   },
   {
@@ -3302,7 +3302,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "dd270d76798f9c860aa4a955f74fd11b1ad391020323f78c49afd95fd23e0ae6",
+    "sha256": "7041d2ff4bb98789d37410360652af93900017fc786c0970c69d82cdfec42ee4",
     "executable": false
   },
   {
@@ -3412,7 +3412,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "eb06d913dc0af7ae62a25005c712fb03434329fa6e9212434f84738e73f53eec",
+    "sha256": "ca9418b98801a586901d48eee3416ebbbfc455dba773a14b3c2f7d955e5a4af1",
     "executable": false
   },
   {
@@ -3428,7 +3428,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "d79933270b14010ccb69a504a207d600d60af26fdbc559dcc3d9289b52883c9f",
+    "sha256": "a29c655d5e5331c6c52842cbf3ae363f592b26922d40ec99342571993125b97e",
     "executable": false
   },
   {
@@ -3578,7 +3578,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "e30cf524f54b8e467c3fb71f40bb9e199b4bb93c56375fdb1a392598e5597c7d",
+    "sha256": "cdcac44dbcbcef911c872edceb87396f2299689e008e37f461d1c914f2d2e64f",
     "executable": false
   },
   {
@@ -3726,7 +3726,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "86d687d1d728f689b486cd2b720212280cdb0aa209896c5ad0a814bc7bb77e0c",
+    "sha256": "66e30b9bfdf0372423d4e2b13c4b32fede7361ddcf8e52a94ca7425f1c2a422c",
     "executable": false
   },
   {
@@ -3788,7 +3788,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "112c80cff39fc60f6caec6332038e124ae42621291acd6d6f1e114c04ef45c96",
+    "sha256": "f06d2de3e11c3c710ad1dd82c44e73b8e7dd7cbc5398082979e92950ef7a46c4",
     "executable": false
   },
   {

@@ -13,7 +13,7 @@ place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/v0.0.30/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/data/cars.json --output public/cars.json
 ```
 
 ## Complete program
@@ -75,8 +75,7 @@ const zoomed = program.editScale({
 });
 ```
 
-`encodePointRadius` controls glyph size. It is an alias of `encodeRadius` and is
-separate from the data radial position in `encodeR`.
+Use `encodePointRadius` for glyph size in pixels and `encodeR` for radial position in data units.
 
 ## Add Polar guides
 

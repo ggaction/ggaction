@@ -11,6 +11,12 @@ clock·render callback을 가진 일시적 controller다.
 durationMs는0이상 finite, easing은 `linear|cubic-in-out`이며 기본값은 cubic-in-out이다.
 양 endpoint의 실제 materialized graphics와 typed identity·row grain을 사용한다.
 행 인덱스·draw order·label을 item correspondence로 추정하지 않는다.
+정확한 key와 role 일치를 우선한다. 남은 항목은 같은 child path·owner·role에서 양쪽 모두
+유일한 경우에만 다음 대응을 허용한다. 같은 데이터의 집계 막대는 범주·계열·측정 필드가
+같으면 집계 함수가 달라도 이어진다. 자동 행 키인 점과 선분은 같은 논리 데이터의 단일 범주형
+축 값으로 대응한다. 사용자가 지정한 행 키와 범주 중복은 이 규칙에서 제외한다.
+파생 선·영역은 통계 설정으로 데이터 ID가 달라져도 계열 키와 전체 꼭짓점 소속 행이 같으면
+연결한다. 파생 통계의 점·선분도 동일한 그룹 행 키로 추적한다. 선택 키와 원본 데이터는 그대로 두고 중간 장면은 도착 항목의 identity를 사용한다.
 
 기존 format3–5의 `sampleTransition(plan,timeMs)`는 `{graphicSpec,scene,progress,decisions}`를 반환한다.
 이미 sampled frame을 endpoint로 재사용한 경우 그 endpoint에서는 원본 객체와 원래
@@ -26,6 +32,18 @@ finite time은 양 끝으로 clamp하며0duration의 time0은 target이다. exac
 계획 입력이 아니며 외부에서 재생결과처럼 꾸민 object를 허용하지 않는다.
 호환되는 bounded geometry를 반복 중단해도 이전 계획의 재귀 깊이를 누적하지 않는다.
 현재 sample의 identity·준비된 의미값만 유지하며 이전 playback controller를 보존하지 않는다.
+같은 항목으로 확인된 원·직사각형·선분·텍스트의 레이아웃이나 역할이 달라져도
+공통 좌표와 크기는 한 위치에서 보간하고, 서로 다른 글자와 스타일만 가중 합성한다.
+원과 직사각형 사이에서는 중심을 맞춘다. 중단한 프레임은 모든 합성 원본이 동일한
+기하를 가질 때만 이 경로를 재사용한다.
+평행좌표 축 반전, 극좌표 매핑 변경, 축 유형 변경, 지터, 점 밀집 배치에서도 같은 항목의 화면 좌표를 보간한다.
+선 연결법이나 레이아웃 정책을 바꿀 때 두 단일 경로의 닫힘 여부가 같으면 선분을
+3차 베지어로 표현하고 짧은 쪽을 원래 궤적 위에서 분할해 제어점을 맞춘다.
+기하 보간은 마크 대응이 확인된 다음 구체 도형의 종류, 클립, 경로 구조로 결정한다. 좌표가 편집됐거나 선의 정점 수가 달라도 양쪽에 단일 경로가 있으면 이동할 수 있다. 서로 다른 지도 도법과 대응이 불명확한 그래프 경로는 제외한다.
+복수 윤곽선과 명령 용량이 부족한 경우는 기존 합성 방식을 유지한다.
+행을 정렬하는 동안 같은 항목의 직사각형 클립도 함께 이동한다. 구간 및 표본 범례는 원래 값으로 대응하며, 같은 기하 위에서 보간 가능한 단색과 불투명도는 한 번만 그린다.
+윤곽선이 있는 상태와 없는 상태 사이에서는 색과 굵기가 함께 주어진 쪽을 기준으로 선 굵기를 0부터 보간한다. 계층의 명시적 ID가 다르면 값이 같아도 서로 다른 마크로 처리한다.
+SVG는 기하, 불투명도 이외의 스타일, 이동량과 클립이 일치하는 원본은 불투명도의 가중평균으로 한 번만 그린다.
 Weighted crossfade의 실제 source/clip 수 제한은 그대로 적용한다.
 Exact endpoint 판정은 eased progress의 반올림이 아닌 원 timeMs 경계로만 한다. 엄밀한 중간 시각의
 progress는 floating-point underflow/rounding에도0과1 사이의 표현 가능한 값으로 유지하므로,
@@ -154,19 +172,40 @@ Offline 복원 frame은 렌더링·재기준 가능하나 native 프로그램 me
 
 ## Cartesian Rule·Rect·Bar·Line·Area 전환
 
+공통 연속축 관측 순서가 일치하는 선형 단색 실선과 비누적 선형 면은 선의 양쪽 가장자리를
+면으로 보간한다. nonzero 등고선 띠의 외곽과 반대로 감긴 내곽 하나는 둘레에 따라 각각
+대응한다. 동일 위치와 외형의 익명 장식은 중복 그리지 않는다.
+동일한 1차원 bin 파생 데이터에 양쪽 경계와 0 기준의 양수 높이로 매핑한 사각형은
+세부 구간이 한 부모 안에 들어갈 때 첫 구간이 부모를 이어받고 그 외 구간은 기준선에서
+펼쳐진다. 분할과 병합 모두 실제 구간 키의 진입·퇴장과 계보를 유지한다.
+
 동일 final item key/role과 실제 source row lineage를 가진 Cartesian rule, range/band rect,
 aggregate/ranged/centered bar, histogram, ordered line 및 area는 `cartesian-geometry` kernel을
 사용한다. 준비 시 기존 native owner에서 각 item의 값·resolved scale·구간 endpoint와
 곡선/막대 폭/모서리 정책을 읽고 concrete endpoint로 forward 검산한다. 범위·stack·fill·center·
 wiggle은 이때 완성한 endpoint 값을 보존하며 sampling 때 집계·binning·stack/layout을 다시 하지 않는다.
 
+히스토그램의 구간 폭이 바뀌면 같은 계열에서 각 세부 구간이 한 상위 구간에 속하고
+원본 행을 빠짐없이 한 번씩 나누는지 검사한다. 막대 모양과 채움이 호환되면 상위 막대를
+세부 구간 경계로 나누고 양방향 모두 세부 막대의 좌표와 높이를 보간한다. 경계가 교차하거나
+그룹 슬롯이 여럿일 때는 기존 진입·퇴장 규칙을 유지한다.
+
 Continuous mapping은 point와 같은 linear/time/log/pow/sqrt/symlog owner를 사용한다.
 동일 typed categorical domain/order/value와 padding policy의 ordinal/band/point는 range를
 보간하고 기존 native band resolver를 사용한다. 선의 linear/step/step-before/step-after/basis/
 cardinal/monotone/monotone-steffen/natural 및 area의 허용 curve는 기존 path 계산기를 재사용한다.
 수평/수직 방향, 명시 pixel/band/calendar interval 폭과 native grouped offset placement를 보존한다.
+둥근 막대는 막대의 appearance에서 공통 및 모서리별 반지름을 읽어 매 프레임 경로를 재구성한다.
+시간축에서 관측 시점의 간격으로 정해진 막대 폭은 준비 단계에서 해당 척도의 bandwidth와 band 비율로
+계산해 pixel 폭으로 보존한다. 명시한 달력 구간은 기존 interval 정책을 유지한다.
 
-곡선·layout·radius·폭 policy, ordered vertex row membership, categorical domain/order 또는
+일반 원형 점도 범주형 축에서는 선분과 같은 좌표 계산을 사용하며 반지름은 수치로 보간한다.
+선과 영역의 관측 행이 교체되면 같은 계열 안에서 순서가 같은 고유 축 값을 대응시킨다.
+영역은 양쪽 경계의 독립 축을 함께 검사한다. 선형·계단형에서 양쪽 오름차순 수치 좌표에
+공통값이 둘 이상이면 합집합 순서로 맞춰 양쪽의 빠진 꼭짓점을 앞쪽 이웃으로 접는다. 시작 부분은
+첫 이웃을 사용한다. 계단형의 첫 수직 변은 양쪽에 모두 있을 때 별도로 유지한다.
+같은 행이 다른 꼭짓점으로 재배열되면 이 대응을 쓰지 않는다.
+곡선·layout·radius·폭 policy, 대응 불가능한 꼭짓점, categorical domain/order 또는
 scale policy가 달라지면 명시 reason crossfade다. Conditional position은 native final item/vertex의
 선택된 branch 값과 scale을 준비한다. Sample/restore는 조건 AST를 다시 실행하지 않는다.
 Rule과 원형 point의 ordinal offset, error-bar fixed span, box median span 및 실제 raincloud
@@ -201,7 +240,8 @@ namespace별 group은 flat provenance에 저장되며 앞선 계획을 붙잡지
 
 Hierarchy topology·보이는 item 집합·handedness·radial depth direction·radius policy·
 clip·appearance 불일치, 명시 geometry 편집은 사유가 있는 concrete crossfade다.
-현재 CSS gap이 cell을 소비하면 `partition-collapsed-cell` 사유로 body와 label이 함께
+가시 항목이 바뀌어도 양쪽에 있는 직사각형 셀과 레이블은 공통 위치와 크기를 보간하며
+한쪽에만 있는 항목은 진입·퇴장한다. 현재 CSS gap이 cell을 소비하면 `partition-collapsed-cell` 사유로 body와 label이 함께
 fallback한다. Structured paint를 의미별로 보간한다고 주장하지 않는다. Native 현재
 path hit는 현재 shape와 정확한 native item metadata를 재사용한다. Offline animation
 복원에는 editable native 프로그램 권한이 포함되지 않는다.
@@ -211,9 +251,11 @@ path hit는 현재 shape와 정확한 native item metadata를 재사용한다. O
 Native polar coordinate의 point(circle), ordered line, proportional/radial/measured arc는
 `polar-geometry` kernel을 사용한다. Native mapping/sector owner에서 준비한 각도(degree),
 반지름, frame, exact member-key grid를 보존하며 x/y 역산을 하지 않는다. 매 frame 기존
-polar projection·line·annular-sector builder를 재사용한다. 각도는 shortest 방향을 따르고
-180도 동률은 양의 방향이다. 현재 frame에는 unwrapped 각도를 보존한다. Arc의 signed sweep은
-별도로 보간하여 full turn을 유지하며 반대 sweep 방향은 crossfade한다.
+polar projection·line·annular-sector builder를 재사용한다. 점과 선의 각도는 shortest 방향을 따르고
+180도 동률은 양의 방향이다. 현재 frame에는 unwrapped 각도를 보존한다. 인접 부채꼴의 공유 경계는
+양 끝 각도를 각각 같은 unwrapped 범위에서 보간한다. 각도 변화가 180도를 넘어도 경계가
+갈라지지 않는다. 양쪽 모두 한 바퀴 전체이면 최단 방향과 signed sweep을 사용한다.
+반대 sweep 방향은 crossfade한다.
 
 이 kernel은 resolved polar-coordinate 의미를 보간한다. Raw 값과 nonlinear scale 자체를
 동시에 보간한다고 주장하지 않는다. 원 native mapping descriptor(domain, range, clamp 및
@@ -222,7 +264,8 @@ available radius에 대한 비율로 비교하여 같은 상대 범위의 Canvas
 arc는 실제 sector owner가 쓰는 theta range만 비교한다. Digest는 호환성 표식이고 실제 재생 값은
 payload의 angle/radius/frame/grid다.
 
-Line은 ordered member grid와 closed policy를 유지한다. 순서·누락·break·categorical domain 변경,
+Line은 closed policy와 mapping을 유지한다. 행이 교체돼도 같은 순서의 고유한 각도가
+일치하면 해당 반지름을 보간한다. 순서·누락·break·categorical domain 변경,
 conditional position, 비원형 point, edited geometry, 지원되지 않는 style/structured paint 변경은 기존
 명시 fallback이다. Arc pad policy 변경도 fallback이다. Polar Rule/Rect authoring은 native vocabulary에
 없으며 새로 추가하지 않는다. Guide circle/rule의 typed 전환은 별도 범위다.
@@ -243,8 +286,12 @@ Cartesian axis line/tick/fixed label/grid와 polar axis/tick/fixed label/spoke/c
 `guide-parallel-line|guide-parallel-ticks|guide-parallel-labels|guide-parallel-title`이다.
 
 동일 raw value의 scale/domain/range와 frame을 먼저 보간한 뒤 native geometry를 만든다.
+사라지는 격자는 같은 격자 묶음의 위치에서 흐려진다. 묶음 전체가 없어지면 원래 그리기
+순서에서 직전에 남은 항목 뒤에 그려 막대 위로 올라오지 않게 한다.
 새 값과 제거된 값은 enter/exit이며 중복 raw value는 `guide-ambiguity` reason의 별도 enter/exit다.
-같은 값의 label 문자열·font/static policy 변경은 appearance crossfade다. 명시 geometry
+점선 패턴의 길이가 같으면 각 간격을 보간하고 실선에서는 간격을 0부터 늘린다.
+축 제목·레이블의 굵기가 바뀌면 schema 1에서 측정된 양쪽 글꼴을 중간 시점에 교체하고
+색과 위치는 계속 보간한다. 표시 문자열이나 호환되지 않는 글꼴 변경은 교차 전환한다. 명시 geometry
 편집은 `guide-edited`다. 현재 crossfade guide는 identity만 보존한 `guide-unavailable` 상태에서
 다음 transition도 명시 fallback한다.
 
@@ -379,7 +426,9 @@ drawing order를 검산한다. 현재 sample/rebase/offline에서 같은 drawing
 StrokeWidth는 양 endpoint에 명시된 finite non-negative 값일 때만 보간한다.
 원 endpoint의 작성된 CSS 색 문자열과 graphicSpec은 정확히 보존한다.
 
-Structured fill 변경·미해결 host color·다른 font/text/effect/static policy 변경은
+Cartesian 사각형은 방향과 각 stop 위치가 같은 선형 그라디언트의 색과 alpha도 같은 방식으로
+보간한다. 밀도 띠는 색 인코딩이 없어도 생성 시점부터 각 프로필의 행 키를 유지한다. 범주 중심·대역폭 비율·측정값 양 끝으로 매번 하나의 사각형을 구성한다.
+이외의 structured fill 변경·미해결 host color·다른 font/text/effect/static policy 변경은
 appearance 사유 crossfade다. 동일 structured Geo style의 native part 재물질화는 기존대로
 유지하며 structured paint 자체를 보간하지 않는다. 현재 solid 색/수치는 concrete properties에서
 재기준하고 별도 semantic state나 이전 plan 연쇄를 보존하지 않는다. Decision kernel은 해당
@@ -527,6 +576,8 @@ kernel을 사용한다. 원 geographic/planar geometry, polygon winding, mode, e
 해결된 camera parameters를 한 번 준비한다. Quaternion 최단 회전, positive scale의 log 보간,
 translation 및 CSS point radius를 기존 camera/value owner로 계산한 후 native projection stream을
 다시 실행한다. Pixel 역산이나 endpoint path command의 단순 보간을 하지 않는다.
+Equirectangular, Equal Earth, Natural Earth, Mercator의 중심은 정규화 경도 차가 180도 미만이고
+Mercator의 극점을 포함하지 않을 때 경위도를 선형 보간한다. 그 밖의 중심 변경은 교차 전환한다.
 
 중간 clip/horizon/seam 때문에 endpoint에 없던 feature 또는 part가 나타날 수 있다. 이 경우
 `{kind:'geographic',kernel:'native-geo',ownerKey,itemKey,role}` decision을 사용하며 가짜
@@ -534,7 +585,14 @@ translation 및 CSS point radius를 기존 camera/value owner로 계산한 후 n
 같은 순서로 만들고 native scene key 규칙을 재사용한다. 정확 t0/t1은 원 scene/graphicSpec을
 그대로 반환한다. Hidden source도 명시 collection slot에 보존하여 drawing order를 유지한다.
 
-Projection type·static clip/parameter·binding·원 geometry/winding·source paint 정책이 다른
+같은 논리 소스의 단일 지점 LOD 레벨이 바뀌어도 원래 typed feature key와 원본 좌표가
+일치할 때만 연속 투영하며 도착 레벨의 키를 사용한다.
+
+동일 키의 Geo line은 두 LineString의 2차원 꼭짓점 수가 같으면 순서대로 대응한다.
+지리 좌표는 최단 구면 호, 평면 좌표는 직선으로 이동한 뒤 현재 카메라로 투영하고 자른다.
+대척점과 같이 경로가 모호한 경우는 제외한다.
+
+Projection type·static clip/parameter·binding·비호환 geometry/winding·source paint 정책이 다른
 feature는 명시 reason의 concrete crossfade다. 같은 owner의 다른 호환 feature는 typed camera
 경로를 유지한다. 변경되는 structured paint 보간은 지원하지 않지만 동일 paint의 현재 geometry
 bounds는 기존 materializer로 계산한다. Primitive 직접 편집도 `edited-geo-graphics`로 구분한다.

@@ -281,3 +281,97 @@ test("selection handles obey path clips and shared work accounting before return
   assert.throws(() => prepareResizeHandles(p, binding, base, base.scene, [1, 0, 0, 1, 0, 0], base, () => { throw new RangeError("shared work exceeded"); }), /shared work exceeded/);
   assert.equal(s.getState().program, p);
 });
+
+test("moveRegion previews a clamped interval, keeps its edges, and yields to a resize handle", () => {
+  const program = chartWithRegion().editMarkSelection({ selection: "picked",
+    region: { x: { ranges: [{ min: 20, max: 100, maxInclusive: false }] } } });
+  const binding = { target: "points", selection: "picked", axis: "x" };
+  const host = surface(), session = createInteractionSession({ program, bindings: [
+    { type: "brush", ...binding }, { type: "moveRegion", ...binding }, { type: "resize", ...binding }
+  ] });
+  session.mount(host);
+  host.fire("pointerdown", 50, 100);
+  host.fire("pointermove", 280, 100);
+  host.flush();
+  assert.equal(session.getState().program, program);
+  const preview = range(session.getState().previewProgram);
+  assertClose(preview.min, 220, { tolerance: 1e-12 });
+  assert.equal(preview.max, 300);
+  assert.equal(preview.maxInclusive, false);
+  const handles = session.getSelectionHandles().handles;
+  assertClose(handles[0].point.x, 220, { tolerance: 1e-12 });
+  assert.equal(handles[1].point.x, 300);
+  host.fire("pointercancel", 280, 100);
+  assert.equal(session.getState().history.undoCount, 0);
+  host.fire("pointerdown", 50, 100);
+  host.fire("pointerup", 100, 100);
+  assert.equal(range(session.getState().program).min, 70);
+  assert.equal(range(session.getState().program).max, 150);
+  assert.equal(session.getState().history.undoCount, 1);
+  host.fire("pointerdown", 150, 100);
+  host.fire("pointerup", 180, 100);
+  assert.equal(range(session.getState().program).min, 70);
+  assert.equal(range(session.getState().program).max, 180);
+  session.dispatch({ type: "undo" });
+  session.dispatch({ type: "undo" });
+  assert.equal(session.getState().program, program);
+  session.destroy();
+  assert.throws(() => createInteractionSession({ program, bindings: [
+    { type: "moveRegion", ...binding, axis: "theta" }
+  ] }), /Cartesian/);
+});
+
+test("moveRegion snaps by categories, preserves the count at either end, and lets Shift rebrush", () => {
+  const dates = ["a","b","c","d","e","f"];
+  const program = chart().createCanvas({ width: 300, height: 200, margin: 0 })
+    .createData({ values: dates.map((date, i) => ({ date, count: i + 1 })) })
+    .createBarPlot({ id: "bars", x: { field: "date", fieldType: "ordinal" },
+      y: { field: "count", aggregate: "sum" }, guides: false })
+    .selectMarks({ id: "picked", target: "bars", region: { x: { values: ["b", "c"] } } });
+  const binding = { target: "bars", selection: "picked", axis: "x" };
+  const session = createInteractionSession({ program, bindings: [
+    { type: "moveRegion", ...binding, modifiers: { shift: false } }, { type: "brush", ...binding }
+  ] });
+  const host = surface();
+  session.mount(host);
+  const drag = (a, b, shiftKey = false) => {
+    host.fire("pointerdown", a, 100, { shiftKey });
+    host.fire("pointerup", b, 100, { shiftKey });
+    return resolveStoredSelection(session.getState().program, "picked").selector.region.x.values;
+  };
+  assert.deepEqual(drag(95, 105), ["b", "c"]);
+  assert.equal(session.getState().history.undoCount, 0);
+  assert.deepEqual(drag(95, 150), ["c", "d"]);
+  assert.deepEqual(drag(150, 395), ["e", "f"]);
+  assert.deepEqual(drag(250, -20), ["a", "b"]);
+  assert.deepEqual(drag(25, 275, true), dates);
+  assert.deepEqual(drag(75, 125), ["b", "c"]);
+  session.destroy();
+});
+
+test("moveRegion translates both axes in local coordinates and respects clipping", () => {
+  const program = chartWithRegion()
+    .editMarkSelection({ selection: "picked", region: {
+      x: { ranges: [{ min: 20, max: 100 }] }, y: { ranges: [{ min: 40, max: 140 }] }
+    } })
+    .editGraphics({ target: "points", property: "clip", value: { x: 50, y: 0, width: 250, height: 200 } });
+  const session = createInteractionSession({ program, bindings: [
+    { type: "moveRegion", target: "points", selection: "picked", axis: "xy" }
+  ] });
+  const host = surface(600, 400);
+  session.mount(host, { rootTransform: [2, 0, 0, 2, 0, 0] });
+  host.fire("pointerdown", 80, 140);
+  host.fire("pointerup", 120, 200);
+  assert.equal(session.getState().program, program);
+  host.fire("pointerdown", 150, 140);
+  host.fire("pointerup", 210, 80);
+  const moved = session.getState().program;
+  const { x, y } = resolveStoredSelection(moved, "picked").selector.region;
+  assertClose(x.ranges[0].min, 50, { tolerance: 1e-12 });
+  assertClose(x.ranges[0].max, 130, { tolerance: 1e-12 });
+  assertClose(y.ranges[0].min, 10, { tolerance: 1e-12 });
+  assertClose(y.ranges[0].max, 110, { tolerance: 1e-12 });
+  assert.equal(session.getState().history.undoCount, 1);
+  assert.equal(session.getSelectionHandles().handles.length, 0);
+  session.destroy();
+});

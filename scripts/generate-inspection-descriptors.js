@@ -216,7 +216,7 @@ const MADE_BY = Object.freeze({
   editLegendBlock: ["createLegend"], editLegendLayout: ["createLegend"], editLegendLabels: ["createLegend"],
   editLegendTitle: ["createLegend"], editLegendSymbols: ["createLegend"], editLegendBorder: ["createLegend"],
   editXScale: ["encodeX"], editYScale: ["encodeY"], editXOffsetScale: ["encodeXOffset"], editYOffsetScale: ["encodeYOffset"],
-  editThetaScale: ["encodeTheta"], editRScale: ["encodeRadius"], editColorScale: ["encodeColor"],
+  editThetaScale: ["encodeTheta"], editRScale: ["encodeR"], editColorScale: ["encodeColor"],
   editStrokeScale: ["encodeStroke"], editSizeScale: ["encodeSize"], editOpacityScale: ["encodeOpacity"],
   editShapeScale: ["encodeShape"], editStrokeWidthScale: ["encodeStrokeWidth"], editStrokeDashScale: ["encodeStrokeDash"]
 });
@@ -246,7 +246,7 @@ export async function buildActionContract() {
   const names = new Set(cards.map(card => card.name));
   const makers = {};
   for (const card of cards) {
-    if (/^(?:edit|remove)[A-Z]/.test(card.name)) continue;
+    if (/^(?:edit|remove|change)[A-Z]/.test(card.name)) continue;
     for (const edit of card.editableVia ?? []) {
       if (edit !== card.name && /^(?:edit|remove)[A-Z]/.test(edit)) (makers[edit] ??= []).push(card.name);
     }

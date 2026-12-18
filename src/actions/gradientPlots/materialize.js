@@ -1,3 +1,4 @@
+import { materializeMarkOutput } from "../../materialization/markOutput.js";
 import { applyFacadeGuides } from "../charts/shared.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { fulfillGradientPlotLegend } from "./components.js";
@@ -150,6 +151,7 @@ export const materializeGradientPlotFill = /* @__PURE__ */ action(
     }
     next = replaceGraphicItems(next, owner, "rect",
       bodyItems(next, findLayer(next, owner), dataset, config));
+    next = materializeMarkOutput(next, owner);
     next = applyMaterializationPlan(
       next,
       buildMaterializationPlan({

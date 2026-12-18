@@ -193,15 +193,22 @@ test("frame subscriber reentry is FIFO and throwing disposal leaves an already p
   assert.deepEqual(c.releases, ["throwing", "initial", "second"]);
 });
 
-test("weighted frames preserve actual endpoint hit through mount and pending preparation uses latest transform", async () => {
+test("weighted symbols follow the visible centre through mount and pending preparation uses latest transform", async () => {
   const p = points(), target = moved(p).encodeColor({ value: "red" }).editPointMark({shape:"square"}), frame = sampleTransition(plan(p, target), 50), c = controlled(p), s = c.s; await ready(c);
   assert.ok(frame.scene.nodes.some(node => node.type === "weighted-blend"));
   s.dispatch(frameCommand(s, frame, 5)); await tick();
   const off = s.mount({ addEventListener() {}, removeEventListener() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }) }, { rootTransform: [2, 0, 0, 2, 10, 15] });
   c.calls[1].resolve(c.lease("weighted")); await s.whenSettled();
-  for (const point of [{ x: 90, y: 307 }, { x: 410, y: 83 }]) { s.dispatch({ type: "inspect", point, slop: 0 }); assert.equal(s.getState().hit.candidates.length, 1); }
+  // The circle and square share the interpolated centre (120, 90).
+  // Neither original centre contains visible ink at this time.
+  for (const point of [{ x: 90, y: 307 }, { x: 410, y: 83 }]) {
+    s.dispatch({ type: "inspect", point, slop: 0 });
+    assert.equal(s.getState().hit.candidates.length, 0);
+  }
+  s.dispatch({ type: "inspect", point: { x: 250, y: 195 }, slop: 0 });
+  assert.equal(s.getState().hit.candidates.length, 1);
   assert.equal(s.getState().focus.itemKey, getMarkItems(p)[0].key); off();
-  s.dispatch({ type: "inspect", point: { x: 40, y: 146 }, slop: 0 }); assert.equal(s.getState().hit.candidates.length, 1);
+  s.dispatch({ type: "inspect", point: { x: 120, y: 90 }, slop: 0 }); assert.equal(s.getState().hit.candidates.length, 1);
   assert.equal(s.getState().animationFrame, frame); s.destroy();
 });
 

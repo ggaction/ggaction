@@ -383,6 +383,8 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 
 ## `editLegend`
 
+새 코드에서 배치·심볼·테두리는 `editLegend`로 편집한다. 기존 세 전용 액션의 입력 검증과 기록을 유지한다. `editLegendLabels`와 `editLegendTitle`은 계속 독립적으로 사용한다.
+
 - `itemsOffset?: {x?: Finite, y?: Finite} | "auto"`는 제목의 native anchor를 유지하면서 symbol·label 또는 gradient strip·tick·label을 함께 이동한다. 양수 x/y는 오른쪽/아래쪽 Canvas px이며 기본 0이다. Partial edit는 반대 좌표를 보존하고 omission은 intent를 보존, auto는 intent를 제거한다. Empty/unknown key·null·boolean·non-finite·다른 문자열은 atomic error다. 기존 target/channel/all selector 계약을 따른다.
 - Body offset은 해당 legend config가 단독 소유한다. Native lane/group 정렬은 offset 적용 전 geometry를 기준으로 하며 최종 concrete bounds는 이동한 body와 고정 title을 모두 포함한다. Border·clip window도 이 bounds/이동을 반영한다. Whole legend 이동은 상대 offset을 유지하고, style·Canvas·scale·filter·facet/shared/nested composition·serialization replay에서 누적하지 않는다. Facet promotion은 block 내부 symbol/label 정렬을 유지한다.
 - Evidence: `test/unit/actions/guides/legend-items-offset.test.js`, `test/contracts/guide-visibility-types.test.js`.

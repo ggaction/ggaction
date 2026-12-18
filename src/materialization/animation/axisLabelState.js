@@ -1,3 +1,4 @@
+import { interpolateGuideFrame } from "./guideFrame.js";
 import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
@@ -165,8 +166,11 @@ export function prepareAxisLabelInterpolation(fromInput, toInput) {
 }
 export function prepareAxisAnimationLayoutPair(from, to) {
   const a = normalizeLayout(from), b = normalizeLayout(to);
+  const weightChange = a.config.fontWeight !== b.config.fontWeight &&
+    a.metrics.schemaVersion === 1 && b.metrics.schemaVersion === 1;
   const policy = layout => ({ channel: layout.channel, edgeAligned: layout.edgeAligned, values: layout.values,
-    config: { ...layout.config, offset: 0, alongOffset: 0 }, metrics: layout.metrics });
+    config: { ...layout.config, offset: 0, alongOffset: 0, ...(weightChange ? { fontWeight: 0 } : {}) },
+    metrics: weightChange ? layout.metrics.measurements.map(m => m.text) : layout.metrics });
   if (!same(policy(a), policy(b))) return fade("guide-layout");
   const position = prepareCartesianPosition(a.mapping, b.mapping);
   if (position.kind === "crossfade") return fade(position.reason);
@@ -195,8 +199,10 @@ export function sampleAxisAnimationLayout(from, to, progress) {
   if (mapped.kind === "crossfade") return fade(mapped.reason);
   const numbers = (x, y) => Object.fromEntries(Object.keys(x).map(key => [key, interpolateNumber(x[key], y[key], progress)]));
   try {
-    const layout = normalizeLayout({ ...a, mapping: { value: mapped.value, scale: mapped.scale },
-      frame: numbers(a.frame, b.frame), canvas: numbers(a.canvas, b.canvas), config: { ...a.config,
+    // Use the exact measured font that the appearance kernel displays.
+    const measured = progress < .5 ? a : b;
+    const layout = normalizeLayout({ ...measured, mapping: { value: mapped.value, scale: mapped.scale },
+      frame: interpolateGuideFrame(a.frame, b.frame, progress), canvas: numbers(a.canvas, b.canvas), config: { ...measured.config,
         offset: interpolateNumber(a.config.offset, b.config.offset, progress), alongOffset: interpolateNumber(a.config.alongOffset, b.config.alongOffset, progress) } });
     if (!sampledLayouts.has(a)) sampledLayouts.set(a, new WeakMap());
     sampledLayouts.get(a).set(b, { progress, layout });

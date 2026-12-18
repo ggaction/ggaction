@@ -93,7 +93,7 @@ function incompatibleFrame(source, args, error, operation) {
 // names the mark in the way only when the same request runs once that mark
 // is removed. A request that names a scale itself asked for the second scale
 // and keeps the frame's own refusal.
-const REDRAWS = Object.freeze(new Set(["editPlot", "switchMark"]));
+const REDRAWS = Object.freeze(new Set(["editPlot", "changeAggregate", "changeOrientation", "switchMark"]));
 const namesScale = value => Array.isArray(value) ? value.some(namesScale)
   : isPlainObject(value) && Object.entries(value).some(([key, inner]) => /scale$/i.test(key) || namesScale(inner));
 

@@ -15,8 +15,8 @@ const bars = chart()
   .createBarPlot({ category: "region", value: { field: "revenue", aggregate: "sum" } })
   .createTitle({ text: "Revenue by region" });
 
-const horizontal = bars.editPlot({ orientation: "horizontal" });
-const averaged = horizontal.editPlot({ value: { field: "revenue", aggregate: "mean" } });
+const horizontal = bars.changeOrientation({ to: "horizontal" });
+const averaged = horizontal.changeAggregate({ to: "mean" });
 const dots = averaged.switchMark({ to: "point" });
 const retitled = dots.editTitle({ text: "Mean revenue by region" });
 console.log(retitled.semanticSpec.layers[0].mark.type); // "point"

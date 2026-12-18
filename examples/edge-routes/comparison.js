@@ -7,7 +7,7 @@ export function createEdgeRouteComparison(method = "edge-path") {
     .createData({ id: "edges", keyField: "id", values: routeEdges })
     .createPointMark({ id: "values" })
     .encodeX({ field: "amount", scale: { id: "measure", domain: [0, 10], nice: false } })
-    .encodeY({ field: "rank", scale: { domain: [0, 3], nice: false } }).encodeRadius({ value: 5 })
+    .encodeY({ field: "rank", scale: { domain: [0, 3], nice: false } }).encodePointRadius({ value: 5 })
     .encodeColor({ field: "category", scale: { range: ["#dc2626", "#2563eb"] } })
     .createXAxis({ scale: "measure", title: false, ticksAndLabels: { values: [0, 5, 10] } })
     .createLegend({ target: "values" });

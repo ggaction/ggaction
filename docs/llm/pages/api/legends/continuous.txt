@@ -58,8 +58,7 @@ ramp's geometry and space. Mark opacity is independent and is never inferred
 into this option. Ramp opacity applies once and does not rewrite mapped colors.
 The existing continuous-color vocabulary is unchanged.
 
-Use `editLegend({ gradient: { opacity: 0.4 } })` or
-`editLegendSymbols({ gradient: { opacity: 0.4 } })` to revise it. Omitted fields
+Use `editLegend({ gradient: { opacity: 0.4 } })` to revise it. Omitted fields
 retain their stored values. `representation: "symbols"` rejects `gradient`;
 switching back to a gradient resets its dimensions and opacity to their creation
 defaults unless the switching call supplies them. Existing saved ramps without
@@ -71,7 +70,7 @@ appearance without reversing labels. Its neutral default symbol is a circle
 with radius `7` and fill `#4c78a8`; pass one `{ type: "point", ... }` recipe to
 override it. `type` is optional and only accepts `"point"`; `radius` must be
 positive. `fill`, `stroke`, and non-negative `strokeWidth` are also supported.
-The same recipe works with `editLegend`, `editLegendSymbols`, and
+The same recipe works with `editLegend` and
 `createGuides({ legend: ... })`, including TypeScript.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
@@ -152,7 +151,7 @@ bottom to top with labels on the left at a left anchor and on the right otherwis
 Scale reverse and transformed-scale sampling retain their existing behavior.
 
 Gradient titles accept `titlePosition: "top" | "bottom"` in creation and editing,
-including `editLegendLayout`; `"left"` is unsupported. A bottom title clears the
+including `editLegend`; `"left"` is unsupported. A bottom title clears the
 complete strip, tick and label bounds by 12 pixels. Its default anchor is the
 strip center for a horizontal ramp and the strip left for a vertical ramp;
 `titleStyle.align` still applies. Explicit line breaks and blank lines are retained.
@@ -231,7 +230,7 @@ const program = chart()
     values: [2, 4, 6, 8],
     position: "top-left"
   })
-  .editLegendSymbols({ symbol: { type: "point", radius: 5 } });
+  .editLegend({ symbol: { type: "point", radius: 5 } });
 ```
 
 With no exact `values`, symbols uses five samples by default; `count` chooses
@@ -309,7 +308,7 @@ legends support four edges and four plot corners with `layout: "edge"`. Side leg
 single vertical column, center alignment and a top title. At top/bottom, use
 `align`, `direction`, `columns` and `titlePosition` to arrange the item grid.
 `titlePosition: "left"` places the title beside the grid. The same controls
-are editable through `editLegend` and `editLegendLayout`. Symbol size, label
+are editable through `editLegend`. Symbol size, label
 style, spacing and borders remain editable. Swatch layout includes its full
 stroke width in both dimensions. The default `labels.offset: 8` is the gap
 after the painted swatch edge. Large samples and text expand rows and keep

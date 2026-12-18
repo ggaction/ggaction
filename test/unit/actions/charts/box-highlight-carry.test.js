@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
-import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertParentUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 // A highlight on a box plot colours the box and what the box owns (its
 // outliers). A later revision of what the box measures, or of how, keeps it:
@@ -21,6 +21,17 @@ const highlight = program => program.highlightMarks({
   id: "hl", target: "m", select: { field: "country", op: "eq", value: "KR" }, color: "#dc2626"
 });
 const outlierFills = program => program.graphicSpec.objects.mOutliers.items.map(item => item.properties.fill);
+
+test("inline and saved box selections highlight the same owned outliers", () => {
+  const parent = box();
+  const select = { field: "country", op: "eq", value: "KR" };
+  const inline = assertParentUntouched(parent, p => p.highlightMarks({ select, color: "#dc2626" }));
+  const saved = parent.selectMarks({ id: "chosen", target: "m", ...select });
+  const named = assertParentUntouched(saved, p => p.highlightMarks({ selection: "chosen", color: "#dc2626" }));
+  assert.deepEqual(outlierFills(named).sort(), ["#111111", "#dc2626"]);
+  assert.deepEqual(outlierFills(inline), outlierFills(named));
+  assert.equal(named.materializationConfigs.highlights["chosen-mOutliers"].groupSelection, "chosen");
+});
 
 const REVISIONS = {
   "another measure": program => program.editBoxPlot({ target: "m", y: { field: "n", fieldType: "quantitative" } }),

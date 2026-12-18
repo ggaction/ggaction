@@ -340,7 +340,19 @@ step and smooth lines, closed areas, horizontal and vertical bars, rounded corne
 and explicit band, pixel, or calendar-interval widths. Categorical transitions require
 the same typed domain order, item value, and padding policy; their ranges may change.
 
-Changed sample membership, curve/layout/width/corner policy, categorical domain,
+A solid linear line and an unstacked linear area with the same ordered continuous
+observations can change into one another. The line expands into a narrow ribbon
+with bounded joins. For filled nonzero contour bands, the outer ring and a single
+oppositely wound hole interpolate separately along their respective perimeters.
+A missing or ambiguous ring correspondence retains the concrete fallback.
+Identical anonymous decorations keep their original opacity through a transition.
+
+For range rectangles drawn from the edges and positive counts of the same
+one-dimensional bin dataset, a nested split keeps the leading occupied interval.
+The remaining bars grow from zero as the first bar narrows. A merge reverses
+this motion. Keys still enter and exit because the underlying intervals change.
+
+Incompatible sample membership, curve/layout/width/corner policy, categorical domain,
 scale policy, unsupported style, or structured paint uses an explicit crossfade reason.
 Conditional positions use the branch values and scales selected at each endpoint;
 the sampler does not rerun expressions. Native ordinal offsets, error-bar caps,
@@ -501,7 +513,7 @@ layout as the static legend. Hidden and multiline labels remain associated with 
 original values. Changed text, fonts, shapes, domain order, or layout policies fade
 explicitly; clipped, bordered, or overflow layouts retain their explicit fallbacks.
 
-Explicit `editLegendLayout` groups can combine categorical, size, and color/stroke-gradient
+Explicit `editLegend` groups can combine categorical, size, and color/stroke-gradient
 blocks. The current frame uses the same measured block bounds and `row`, `column`, or
 `wrap` packing as a static legend, including edge, corner, and plot-relative `at` placement.
 A wrap layout can change rows as the available width changes. Each item keeps its raw
@@ -548,7 +560,7 @@ const from = chart().createCanvas({ width: 800, height: 500, margin: 140 })
   .encodeSize({ field: "value", scale: { range: [20, 80] } })
   .createLegend({ channels: ["color"], title: "Group", offset: 20 })
   .createLegend({ channels: ["size"], title: "Value", values: [1, 4], offset: 20 })
-  .editLegendLayout({ target: "points", position: "bottom", blockLayout: "row", offset: 20 });
+  .editLegend({ target: "points", position: "bottom", blockLayout: "row", offset: 20 });
 const to = from.editCanvas({ width: 1000 }).editScale({ id: "size", range: [80, 320] });
 const transition = planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
 const restored = deserializeAnimation(serializeAnimation(transition));
@@ -627,9 +639,17 @@ console.log(renderToSVG(sampleTransition(plan, 500)));
 
 ## Move geographic cameras
 
+A point can persist across two detail levels of the same logical resource when
+its original typed feature key and coordinates agree. During reprojection it
+takes the destination level’s key. A coincident point alone is insufficient.
+
 Native Geo shape, point, line, and graticule items use their original geometry and
 resolved camera parameters. Sampling applies quaternion rotation, logarithmic positive
 scale, and translation through the same projection stream as native Geo marks.
+For Equirectangular, Equal Earth, Natural Earth and Mercator, a change to
+`centerDeg` also pans the camera. Longitude and latitude interpolate in degrees
+when the normalized longitudes differ by less than 180° and neither Mercator
+center is at a pole. Other center changes use a crossfade.
 Horizon clips and seams may change the number of current parts. A source feature can
 be visible midway even when both endpoint scenes hide it. Every frame reprojects every
 source vertex; see [Geographic camera cost](../performance.md#geographic-camera-cost)
@@ -639,6 +659,12 @@ These current parts report a `geographic` decision with `kernel: 'native-geo'`,
 `ownerKey`, `itemKey`, and `role`. They have no fabricated endpoint indices. Exact
 endpoints preserve the original scene and graphics; current frames remain directly
 renderable, interruptible, and serializable with their actual source geometry.
+
+A keyed Geo line can change its source `LineString` while the camera moves.
+For equal counts of two-dimensional vertices in traversal order, each vertex
+travels along the shortest spherical arc or a straight planar segment. The map
+projects and clips the resulting route at each frame. Ambiguous antipodal
+motions and incompatible vertex layouts retain separate paths.
 
 Incompatible projection policies, source geometry, winding, or appearance retain an
 explicit crossfade reason. Other compatible features of the same owner still move

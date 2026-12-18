@@ -127,7 +127,7 @@ export function bundleEdgePathRoutes(input, optionsInput = {}, signal, scope) {
     routes[index] = { edgeKey: edge.key, points, controlPoints: controls, ...(reason === undefined ? {} : { reason }) };
     provenance.set(edge.key, { pathEdges: pathEdges.map(edgeIndex => edges[edgeIndex].key), pathNodes, originalPathLength: worldPathLength, routeLength: worldLength, normalizedCost: costs[index], smoothing });
   }
-  const result = finalizeRouteResult(context, "edge-path@1", routes);
+  const result = finalizeRouteResult(context, "edge-path@1", routes, provenance);
   const states = new Map(edges.map((edge, index) => [edge.key, { locked: lock[index], skipped: skip[index] }]));
   return cloneAndFreeze({ ...result, options,
     routes: result.routes.map(route => ({ ...route, provenance: { ...route.provenance, ...provenance.get(route.edgeKey), ...states.get(route.edgeKey) } })),

@@ -84,6 +84,7 @@ function unique(values) {
 
 function operationAndSubject(name) {
   if (name === "switchCategoryMark") return { operation: "edit", subject: "CategoryMark" };
+  if (name === "changeAggregate" || name === "changeOrientation") return { operation: "edit", subject: name.slice(6) };
   if (name === "switchMark") return { operation: "edit", subject: "Mark" };
   if (name === "setMarkVisibility") return { operation: "edit", subject: "MarkVisibility" };
   if (name === "bundleGraphEdges") return { operation: "layout", subject: "GraphEdges" };
@@ -262,7 +263,9 @@ function actionResources(action, optionNames, intentSource) {
     prerequisites.push("materialized linear regression dataset");
   }
 
-  if (action.name === "layoutHierarchy") {
+  if (action.name === "changeAggregate" || action.name === "changeOrientation") {
+    prerequisites.push("existing plot");
+  } else if (action.name === "layoutHierarchy") {
     prerequisites.push("existing hierarchy resource");
   } else if (action.name === "createMarkLabels") {
     prerequisites.push("existing eligible source mark");

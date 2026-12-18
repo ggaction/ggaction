@@ -1,3 +1,4 @@
+import { assertClose } from "../../support/numeric-assertions.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chart,hconcat} from '../../../src/index.js';
@@ -67,6 +68,25 @@ test('visibility, hierarchy topology, edited geometry and paint retain explicit 
  const mirrored=prepare(before,after.editPartitionPlot({direction:'clockwise'}));assert.ok(mirrored.tracks.every(track=>track.reason==='handedness'));
  assert.deepEqual(sampleTransition(restored(focus),50),sampleTransition(focus,50));
 });
+test('partition focus resizes shared rectangular cells in both directions', () => {
+  const { before } = partitionFrameEndpoints();
+  const zoom = before.editPartitionPlot({ focus: { key: 'A' } });
+  for (const [from, to] of [[before, zoom], [zoom, before]]) {
+    const plan = prepare(from, to), frame = sampleTransition(plan, 50);
+    let resized = 0;
+    for (const { sourceIndex, targetIndex, reason } of plan.tracks) {
+      if (reason !== 'visibility') continue;
+      const a = plan.from.scene.nodes[sourceIndex], b = plan.to.scene.nodes[targetIndex];
+      if (a.type !== 'rect' || a.properties.width === b.properties.width) continue;
+      const sources = frame.scene.nodes[targetIndex].properties.sources;
+      for (const { properties } of sources)
+        assertClose(properties.width, (a.properties.width + b.properties.width) / 2, { tolerance: 1e-8 });
+      resized++;
+    }
+    assert.ok(resized > 0);
+  }
+});
+
 test('closed partition transport rejects missing kernels, forged semantic state and unreferenced groups',()=>{
  const {before,after}=partitionFrameEndpoints({padding:2}),payload=exportTransitionPlan(prepare(before,after));
  const reject=change=>{const input=structuredClone(payload);change(input);assert.throws(()=>restoreTransitionPlan(input));};
@@ -116,4 +136,19 @@ test('a gap that consumes an intermediate cell falls back with both body and lab
  assert.equal(frame.decisions.filter(d=>d.reason==='partition-collapsed-cell').length,2);
  assert.deepEqual(sampleTransition(restored(plan),50),frame);
  assert.ok(prepare(frame,after).tracks.every(track=>track.kind==='crossfade'));
+});
+test('labels entering and leaving do not dissolve the matching partition bodies',()=>{
+ const {before,after}=partitionFrameEndpoints({padding:2});
+ const plain=after.editPartitionPlot({labels:false});
+ for(const [from,to] of [[before,plain],[plain,before]]) for(const formatVersion of [undefined,6]) {
+  const options={durationMs:100,easing:'linear',...(formatVersion?{formatVersion}:{})};
+  const plan=planTransition({from,to,options});
+  assert.equal(plan.tracks.filter(t=>t.kind==='semantic-partition').length,5);
+  assert.ok(!plan.tracks.some(t=>t.reason==='visibility'));
+  const mid=sampleTransition(plan,50);
+  assert.deepEqual(sampleTransition(restored(plan),50),mid);
+  const reverse=planTransition({from:mid,to:from,options});
+  assert.equal(reverse.tracks.filter(t=>t.kind==='semantic-partition').length,5);
+  assert.deepEqual(sampleTransition(restored(reverse),30),sampleTransition(reverse,30));
+ }
 });

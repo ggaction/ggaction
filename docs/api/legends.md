@@ -102,7 +102,7 @@ keep blocks of their own. Options a block does not have (`gradient` or `count` o
 
 ## Fine positioning
 
-Keep an edge anchor while adjusting its position with `editLegend` or `editLegendLayout`. `offset` sets the perpendicular gap from the plot; `alongOffset` is a signed pixel shift along that edge. Positive values move right on top/bottom and in-plot corners, and down on left/right. Omission preserves the value; `0` resets the shift.
+Keep an edge anchor while adjusting its position with `editLegend`. `offset` sets the perpendicular gap from the plot; `alongOffset` is a signed pixel shift along that edge. Positive values move right on top/bottom and in-plot corners, and down on left/right. Omission preserves the value; `0` resets the shift.
 
 <!-- snippet-context:start -->
 
@@ -179,7 +179,7 @@ blocks sample the domain; discrete size blocks show every interval.
 Side positions stack the blocks; horizontal positions place them in rows. A left block must
 fit outside any left y-axis guides; omitted offsets reserve this clearance automatically.
 Stroke-width legends support all four edges and plot corners through `createLegend` and
-`editLegendLayout`. Use `layout: "edge"`, `offset`, `itemGap`, and horizontal
+`editLegend`. Use `layout: "edge"`, `offset`, `itemGap`, and horizontal
 `align`, `direction`, `columns`, and `titlePosition` controls. Title, count,
 label/title styles, and border are editable. Side positions require vertical
 direction, center alignment, one column, and a top title. Symbol recipes,
@@ -214,7 +214,7 @@ an existing item-based legend:
 <!-- snippet-context:end -->
 
 ```javascript
-const updated = program.editLegendLayout({ rowPadding: 7, titlePadding: 20 });
+const updated = program.editLegend({ rowPadding: 7, titlePadding: 20 });
 ```
 
 {% include chart-example.html id="legend-content-spacing" %}
@@ -231,7 +231,7 @@ reserve no distance. Text bounds use the library's deterministic font-size and
 hard-line-break measurement, rather than browser-specific glyph ink.
 
 Both values accept finite non-negative logical pixels, including zero.
-`editLegend` and `editLegendLayout` accept `"auto"` to remove either policy;
+`editLegend` accepts `"auto"` to remove either policy;
 omitting a value preserves it. Creation accepts numbers only. The original
 layout is unchanged when neither policy is supplied. Gradient strips accept
 `titlePadding` only; reset `rowPadding` before switching an item legend to a

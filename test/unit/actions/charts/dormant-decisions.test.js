@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { renderToSVG } from "ggaction/svg";
+import { serializeProgram, deserializeProgram } from "ggaction/persistence";
+import { assertParentUntouched } from "../../../support/program-state.js";
 import { chart } from "../../../../src/index.js";
 import { getErrorDetails } from "../../../../src/diagnostics.js";
 import { withoutAllocatedIdentity } from "../../../support/identity-equivalence.js";
@@ -182,4 +185,54 @@ test("legends and constant colours survive a revision that redraws the colour", 
   const pie = base(rows).createPiePlot({ id: "pie", category: "c", value: "v" }).encodeColor({ value: "#be123c" });
   const fills = program => [...new Set(items(program, "pie").map(item => item.properties.fill))].join(",");
   assert.equal(fills(pie.editPlot({ category: "g" })), "#be123c");
+});
+
+test("a part keeps its constant dash encoding through a change of kind and a saved program", () => {
+  const box = base(obs).createBoxPlot({ id: "bx", x: "g", y: "v" })
+    .editRuleMark({ target: "bxMedian", strokeDash: [6, 3] });
+  const violin = assertParentUntouched(box, p => p.switchMark({ to: "violin" }));
+  assert.equal(layer(violin, "bxMedian"), undefined);
+  const loaded = deserializeProgram(serializeProgram(violin));
+  const back = assertParentUntouched(loaded, p => p.switchMark({ to: "box" }));
+  assert.deepEqual(layer(back, "bxMedian").encoding.strokeDash, { datum: [6, 3] });
+  assert.match(renderToSVG(back), /stroke-dasharray="6 3"/);
+  for (const p of [box, back, back.editPlot({ orientation: "horizontal" })]) {
+    assert.ok(items(p, "bxMedian").length > 0);
+    for (const item of items(p, "bxMedian")) assert.deepEqual(item.properties.strokeDash, [6, 3]);
+    assert.deepEqual(items(p, "bxWhisker")[0].properties.strokeDash, []);
+  }
+  const changed = back.editRuleMark({ target: "bxMedian", strokeDash: [2, 1] })
+    .switchMark({ to: "violin" }).switchMark({ to: "box" });
+  assert.deepEqual(items(changed, "bxMedian")[0].properties.strokeDash, [2, 1]);
+});
+
+test("a rule switched off and back keeps a named dash, including its resolved drawing", () => {
+  const plot = base(obs).createGradientPlot({ id: "gr", x: { field: "g", fieldType: "nominal" }, y: { field: "v" } })
+    .editRuleMark({ target: "grCenter", strokeDash: "dashed" });
+  const back = plot.editGradientPlot({ center: false }).editGradientPlot({ center: {} });
+  assert.deepEqual(layer(back, "grCenter").encoding.strokeDash, { datum: "dashed" });
+  assert.deepEqual(items(back, "grCenter")[0].properties.strokeDash, items(plot, "grCenter")[0].properties.strokeDash);
+});
+
+test("a line recovers a constant dash with its paint after an area plot", () => {
+  const plot = base(obs).createECDFPlot({ id: "e", field: "v" })
+    .editLineMark({ target: "e", stroke: "#607087", strokeWidth: 3 })
+    .encodeStrokeDash({ target: "e", value: [4, 2] });
+  const back = plot.switchMark({ to: "density" }).switchMark({ to: "ecdf" });
+  const { stroke, strokeWidth, strokeDash } = items(back, "e")[0].properties;
+  assert.deepEqual({ stroke, strokeWidth, strokeDash }, { stroke: "#607087", strokeWidth: 3, strokeDash: [4, 2] });
+});
+
+test("a transferred outline uses an area's default width only when none was stated", () => {
+  const box = base(obs).createBoxPlot({ id: "bx", x: "g", y: "v" });
+  for (const style of [{ stroke: "#607087" }, { stroke: "#607087", strokeWidth: 3 }, { stroke: "#607087", strokeWidth: 0 }]) {
+    const painted = box.editBarMark({ target: "bx", ...style });
+    const violin = assertParentUntouched(painted, p => p.switchMark({ to: "violin" }));
+    assert.ok(items(violin, "bx").length > 0);
+    for (const item of items(violin, "bx")) {
+      assert.equal(item.properties.stroke, style.stroke);
+      assert.equal(item.properties.strokeWidth, style.strokeWidth ?? 1);
+    }
+    assert.match(renderToSVG(violin), /stroke="#607087"/);
+  }
 });

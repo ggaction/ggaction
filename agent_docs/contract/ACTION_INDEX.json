@@ -5494,6 +5494,42 @@
       }
     },
     {
+      "name": "changeAggregate",
+      "layer": "user-facing",
+      "domain": "charts",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Change the statistic of the existing plot measure while retaining compatible authored decisions",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/COMPLETE_CHARTS.md",
+        "anchor": "changeaggregate"
+      }
+    },
+    {
+      "name": "changeOrientation",
+      "layer": "user-facing",
+      "domain": "charts",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Set the direction of the existing plot while retaining compatible authored decisions",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/COMPLETE_CHARTS.md",
+        "anchor": "changeorientation"
+      }
+    },
+    {
       "name": "switchMark",
       "layer": "user-facing",
       "domain": "charts",

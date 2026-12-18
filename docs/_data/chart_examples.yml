@@ -1790,7 +1790,7 @@
   thumbnail_height: 316
   caption: The 270-pixel legend fits the 375-pixel plot union without expanding 60-pixel panels.
   summary: Declare and edit one parent legend across a repeated chart.
-  actions: facet · editLegendLayout
+  actions: facet · editLegend
   tasks: composition and guide editing
   url: /api/composition/facets/#declare-a-legend-for-the-complete-facet
   figure_only: true
@@ -1806,7 +1806,7 @@
   thumbnail_height: 320
   caption: A sample keeps its encoded radius while a centered window crops its visible height.
   summary: Clip an oversized sample without changing its physical area.
-  actions: encodeSize · createLegend · editLegendSymbols
+  actions: encodeSize · createLegend · editLegend
   tasks: comparison
   url: /api/legends/categorical/#sample-windows
   figure_only: true
@@ -1822,7 +1822,7 @@
   thumbnail_height: 384
   caption: The complete fill and outline form one translucent sample without a darker overlap.
   summary: Apply opacity to one recipe layer while retaining labels and mapped colors.
-  actions: createLegend · editLegendSymbols
+  actions: createLegend · editLegend
   tasks: comparison
   url: /api/legends/categorical/#recipe-layer-opacity
   figure_only: true
@@ -1870,7 +1870,7 @@
   thumbnail_height: 360
   caption: A 120 by 16 color ramp clears its bottom title by 12 pixels; only the size block moves to the bottom left.
   summary: Start with legend blocks, then edit orientation, title, border and one local anchor.
-  actions: createLegend · editLegendLayout · editLegendBorder · editLegendBlock
+  actions: createLegend · editLegend · editLegendBlock
   tasks: appearance guide editing
   url: /api/legends/categorical/#independent-legend-appearance
   figure_only: true
@@ -1886,7 +1886,7 @@
   thumbnail_height: 480
   caption: Painted sample heights of 18, 26 and 42 pixels have equal 7-pixel gaps; the title clears the body by 20 pixels.
   summary: Set occupied row gaps separately from title padding and legacy center pitch.
-  actions: createLegend · editLegendLayout
+  actions: createLegend · editLegend
   tasks: appearance guide editing
   url: /api/legends/#space-rows-by-content
   figure_only: true
@@ -1902,7 +1902,7 @@
   thumbnail_height: 360
   caption: Line and point layers carry explicit opacity while the label remains opaque.
   summary: Style an existing legend with a complete line and point recipe.
-  actions: createLegend · editLegendLabels · editLegendSymbols
+  actions: createLegend · editLegendLabels · editLegend
   tasks: appearance guide editing
   url: /api/legends/categorical/#layered-recipe-opacity
   figure_only: true

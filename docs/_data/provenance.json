@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "status": "published-release",
+  "status": "development",
   "packageVersion": "0.0.30",
-  "contractId": "sha256:b091ef0c4c8e5ac335fb339da4764bd30fa5112ef975de0f3b2e202d5a6ba67a",
-  "sourceRef": "v0.0.30",
-  "exampleSourceRef": "v0.0.30",
+  "contractId": "development",
+  "sourceRef": "main",
+  "exampleSourceRef": "main",
   "baseline": {
     "tag": "v0.0.13",
     "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
     "actionCount": 234
   },
-  "actionCount": 391,
+  "actionCount": 393,
   "actionAvailability": {
     "createCanvas": {
       "availableBy": "v0.0.13"
@@ -1063,6 +1063,14 @@
       "introducedAfter": "v0.0.13",
       "availableBy": "v0.0.30",
       "status": "published-release"
+    },
+    "changeAggregate": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
+    },
+    "changeOrientation": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
     },
     "switchMark": {
       "introducedAfter": "v0.0.13",

@@ -390,7 +390,7 @@ Keep an encoded size while showing only a vertical slice of its symbol:
 ```js
 const clipped = program
   .createLegend({ channels: ["size"], clipHeight: 30 })
-  .editLegendSymbols({ channel: "size", clipHeight: 24 })
+  .editLegend({ channel: "size", clipHeight: 24 })
   .editLegendBlock({ target: "points", channel: "size", clipHeight: "auto" });
 ```
 
@@ -424,7 +424,7 @@ not change. Omission keeps separate legends.
 ```js
 const combined = program
   .createLegend({ combine: "color-size", values: [0, 5, 10] })
-  .editLegendSymbols({ channel: "color", symbol: { stroke: "black", strokeWidth: 1, opacity: 0.7 } })
+  .editLegend({ channel: "color", symbol: { stroke: "black", strokeWidth: 1, opacity: 0.7 } })
   .editLegendBlock({ target: "points", channel: "size", labelMap: [{ value: 5, label: "middle" }] });
 const separate = combined.editLegend({ combine: "separate" });
 ```

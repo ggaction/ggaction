@@ -138,3 +138,24 @@ test("Basic Cartesian families retain the same typed preparation and offline ren
     assert.equal(sampleTransition(plan,100).graphicSpec,to.graphicSpec);
   }
 });
+
+test("time-scale bars keep their resolved band width through animation and restore", () => {
+  const values = rows.map((row, i) => ({ ...row, date: new Date(Date.UTC(2020 + i, 0, 1)).toISOString() }));
+  const base = chart().createCanvas().createData({ id: "series", values, keyField: "id" })
+    .createBarMark({ id: "bars" })
+    .encodeX({ field: "date", fieldType: "temporal" })
+    .encodeY({ field: "y", aggregate: "mean" });
+  for (const from of [base, base.encodeBarWidth({ band: 0.5 })]) {
+    const to = from.reviseData({ source: "series", id: "next", values: values.map(r => ({ ...r, y: r.y + 1 })) });
+    const { states } = projection(from);
+    const bars = states.filter(state => state.kind === "bar");
+    assert.equal(bars.length, values.length);
+    for (const bar of bars) {
+      assert.equal(bar.policy.width.pixels, from.graphicSpec.objects.bars.items[0].properties.width);
+    }
+    const plan = planTransition({ from, to, options: { durationMs: 100 } });
+    assert.equal(plan.tracks.filter(t => t.kind === "semantic-cartesian").length, values.length);
+    const restored = deserializeAnimation(serializeAnimation(plan)).plan;
+    assert.deepEqual(sampleTransition(restored, 50), sampleTransition(plan, 50));
+  }
+});

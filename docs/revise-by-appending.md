@@ -14,7 +14,8 @@ step before returned, and every program along the way stays valid.
 <div class="docs-concept-flow" role="img" aria-label="A bar chart is sorted, colored by segment, switched to means, redrawn as lines, faceted by region, and returned to one panel, one appended call per step">
   <span>createBarPlot<strong>start</strong></span><b aria-hidden="true">→</b>
   <span>orderCategories<strong>sort</strong></span><b aria-hidden="true">→</b>
-  <span>editPlot<strong>color, statistic</strong></span><b aria-hidden="true">→</b>
+  <span>editPlot<strong>color</strong></span><b aria-hidden="true">→</b>
+  <span>changeAggregate<strong>statistic</strong></span><b aria-hidden="true">→</b>
   <span>switchMark<strong>redraw</strong></span><b aria-hidden="true">→</b>
   <span>facet / removeFacet<strong>panels</strong></span>
 </div>
@@ -51,7 +52,7 @@ const sorted = bars.orderCategories({ by: { field: "revenue", aggregate: "sum" }
 // 2. "Split each bar by sales channel."
 const bySegment = sorted.editPlot({ color: "segment" });
 // 3. "Show the mean instead of the total."
-const means = bySegment.editPlot({ aggregate: "mean" });
+const means = bySegment.changeAggregate({ to: "mean" });
 // 4. "Draw it as lines."
 const lines = means.switchMark({ to: "line" });
 // 5. "One panel per region."
@@ -66,7 +67,7 @@ const unfaceted = faceted.removeFacet();
    its own: later calls keep it.
 2. `editPlot({ color: "segment" })` names a field for the plot's series. The bars
    split by segment, a legend appears, and the order stays.
-3. `editPlot({ aggregate: "mean" })` changes the statistic. The series, the
+3. `changeAggregate({ to: "mean" })` changes the statistic. The series, the
    order, and the legend stay; the axis title follows the new statistic.
 4. `switchMark({ to: "line" })` redraws the same category, value, statistic, and
    series as lines, one per segment.

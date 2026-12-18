@@ -2,7 +2,7 @@ import { axisLabelDependencyGroup, axisLabelDependencySnapshot, axisLabelDepende
 import { normalizeLegendAxisLaneState, legendAxisLaneKeys, legendAxisReferenceKeys, legendAxisLaneMatchesNode, prepareLegendAxisLaneInterpolation, sampleLegendAxisLaneInterpolation } from "../materialization/animation/legendAxisLaneState.js";
 import { guideAnimationOwnerKey } from "../grammar/animation/ownerKey.js";
 import { sampleAnimationAppearance } from "./appearance.js";
-import { interpolateNodeFrame } from "./concrete.js";
+import { interpolateNodeFrame, stationaryPanelTargets } from "./concrete.js";
 import { normalizeLegendLaneAnimationState, legendLaneAnimationKeys, legendLaneAnimationMatchesNode, prepareLegendLaneInterpolation, sampleLegendLaneInterpolation } from "../materialization/animation/legendLaneState.js";
 import { normalizeAxisTitleAnimationState, axisTitleAnimationMatchesNode, axisTitleAnimationLabels, prepareAxisTitleInterpolation, sampleAxisTitleInterpolation } from "../materialization/animation/axisTitleState.js";
 import { normalizeLegendGroupAnimationState, legendGroupAnimationKeys, legendGroupAnimationMatchesNode, prepareLegendGroupInterpolation, sampleLegendGroupInterpolation } from "../materialization/animation/legendGroupState.js";
@@ -145,17 +145,25 @@ function indexStates(states) {
   });
   return index;
 }
+// Exact retention needs one concrete primitive, even when the layout
+// does not expose a geometry kernel. Never upgrade an interrupted blend.
+export function canRetainGuide(state, node) {
+  return (state.reason === undefined || state.reason === "guide-layout" || state.reason === "guide-edited") &&
+    ["line", "path", "text", "rect", "circle"].includes(node.type);
+}
 function prepareTrack(match, from, to, a, b) {
   const source = from.scene.nodes[match.sourceIndex], target = to.scene.nodes[match.targetIndex];
   const fade = reason => ({ ...match, kind: "crossfade", reason });
+  // A layout fallback limits interpolation, not exact retention. Check both
+  // guide meaning and concrete ink before introducing any blend sources.
+  if (canRetainGuide(a, source) && a.kind !== "legend-axis-lane" && a.layout?.labels?.group === undefined && sameConcreteValue(source, target) && sameConcreteValue(a, b)) return { ...match, kind: "exact" };
   if (a.reason !== undefined || b.reason !== undefined) return fade(a.reason ?? b.reason);
   if (source.type !== target.type) return fade("primitive-kind");
   if (source.topology !== target.topology) return fade("topology");
-  if (a.kind !== "legend-axis-lane" && a.layout?.labels?.group === undefined && sameConcreteValue(source, target) && sameConcreteValue(a, b)) return { ...match, kind: "exact" };
   if (!clipInterpolationCompatible(source, target)) return fade("clip-topology");
   const appearance = properties => Object.fromEntries(Object.entries(properties).filter(([key]) =>
     !["x", "y", "x1", "x2", "y1", "y2", "commands", "textAlign", "textBaseline", ...(["categorical-legend", "legend-group", "legend-lane", "legend-axis-lane"].includes(a.kind) ? ["width", "height", "radius"] : a.kind === "legend" ? ["width", "height"] : a.kind === "size-legend" ? ["radius"] : [])].includes(key)));
-  const style = prepareAnimationAppearance(appearance(source.properties), appearance(target.properties));
+  const style = prepareAnimationAppearance(appearance(source.properties), appearance(target.properties), false, a.kind);
   if (style.kind === "crossfade") return fade(style.reason);
   const guide = a.kind !== b.kind ? { kind: "crossfade", reason: "guide-policy" }
     : a.kind === "legend-axis-lane" ? prepareLegendAxisLaneInterpolation(a, b)
@@ -171,7 +179,7 @@ function prepareTrack(match, from, to, a, b) {
 const axisDependencies = new WeakMap(), dependencySamples = new WeakMap(), titleFrames = new WeakMap();
 export function prepareGuideTracks(from, to) {
   const a = from.guides ?? emptyAnimationGuides(from), b = to.guides ?? emptyAnimationGuides(to);
-  const sources = indexStates(a), targets = indexStates(b), tracks = [], ambiguous = { source: [], target: [] };
+  const sources = indexStates(a), targets = indexStates(b), matchesByOwner = [], ambiguous = { source: [], target: [] };
   for (const [guideKey, indices] of sources) {
     const matches = targets.get(guideKey);
     if (indices.length !== 1 || matches !== undefined && matches.length !== 1) {
@@ -181,9 +189,14 @@ export function prepareGuideTracks(from, to) {
     }
     if (matches === undefined) continue;
     const sourceIndex = indices[0], targetIndex = matches[0];
-    tracks.push(prepareTrack({ guideKey, role: `guide-${a[sourceIndex].identity.component}`, sourceIndex, targetIndex }, from, to, a[sourceIndex], b[targetIndex]));
+    matchesByOwner.push({ guideKey, role: `guide-${a[sourceIndex].identity.component}`, sourceIndex, targetIndex });
   }
   for (const [key, indices] of targets) if (!sources.has(key) && indices.length !== 1) ambiguous.target.push(...indices);
+  const stationary = stationaryPanelTargets(matchesByOwner, from, to, (i, j) =>
+    a[i].identity.namespaces.length > 0 && canRetainGuide(a[i], from.scene.nodes[i]) && sameConcreteValue(a[i], b[j]));
+  const tracks = matchesByOwner.map(match => stationary.has(match.targetIndex)
+    ? { ...match, kind: "exact" }
+    : prepareTrack(match, from, to, a[match.sourceIndex], b[match.targetIndex]));
   const trackByKey = new Map(tracks.map(track => [track.guideKey, track]));
   const preparedAxes = new Map();
   let dependencyWork = 0;

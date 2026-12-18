@@ -18,7 +18,13 @@ const families=new Set(["point","rule","rect","bar","line","area"]);
 function projectLayer(program,layer) {
   if(!families.has(layer.mark.type))return unavailable("unsupported-family");
   if(layer.derivedBindings?.overlay)return projectCartesianOverlay(program,layer);
-  if(layer.mark.type==="point"&&(!program.markConfigs[layer.id]?.categorySlotOffset&&!["xOffset","yOffset"].some(channel=>hasPositionBinding(layer,channel))||
+  // Ordinary continuous points use the dedicated point planner. Points on
+  // categorical axes need the same native slot mapping as Cartesian rules.
+  const categoricalPoint = layer.mark.type === "point" &&
+    ["x", "y"].some(channel => ["ordinal", "band", "point"].includes(
+      program.resolvedScales[layer.encoding?.[channel]?.scale]?.type
+    ));
+  if(layer.mark.type==="point"&&(!categoricalPoint&&!program.markConfigs[layer.id]?.categorySlotOffset&&!["xOffset","yOffset"].some(channel=>hasPositionBinding(layer,channel))||
     program.materializationConfigs.jitters?.[layer.id]||program.materializationConfigs.pointPacking?.[layer.id]))return unavailable("unsupported-family");
   if(requireCoordinate(program,layer.coordinate).type!=="cartesian")return unavailable("coordinate-family");
   if(["line","area"].includes(layer.mark.type)&&["x","y"].some(channel=>!hasPositionBinding(layer,channel)))return unavailable("incomplete-position");

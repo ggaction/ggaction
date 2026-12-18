@@ -49,7 +49,7 @@ function analysis(rows) {
     .createPointMark({ id: "values" })
     .encodeX({ field: "amount", scale: { id: "measure", domain: [0, 10], nice: false } })
     .encodeY({ field: "rank", scale: { id: "rank", domain: [0, 3], nice: false } })
-    .encodeRadius({ value: 5 })
+    .encodePointRadius({ value: 5 })
     .encodeColor({ field: "category", scale: { id: "category", range: ["#dc2626", "#2563eb", "#16a34a"] } })
     .createXAxis({ scale: "measure", title: false, ticksAndLabels: { values: [0, 5, 10] } })
     .createLegend({ target: "values" });

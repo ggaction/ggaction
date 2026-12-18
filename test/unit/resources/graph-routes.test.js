@@ -197,3 +197,19 @@ test("guide margin growth keeps exact plot screen routes bound to the enlarged C
   assert.equal(count(next.trace.children.at(-1), "refreshScreenEdgeRoutes"), 1);
   assert.deepEqual(deserializeProgram(serializeProgram(next)).graphicSpec, next.graphicSpec);
 });
+
+test("edge-path restores near-zero interior anchors of circular layouts exactly", () => {
+  const nodes = Array.from({ length: 12 }, (_, i) => ({ id: String(i) }));
+  const edges = [[6, 8], [4, 8], [5, 7], [6, 7], [4, 5]].map(([u, v], i) => ({
+    id: String(i), source: String(u), target: String(v)
+  }));
+  const routed = chart().createCanvas({ width: 760, height: 580, margin: 20 })
+    .createData({ id: "nodes", keyField: "id", values: nodes })
+    .createData({ id: "edges", keyField: "id", values: edges })
+    .createGraphData({ id: "graph", nodes: "nodes", edges: "edges", nodeKey: "id", edgeKey: "id",
+      source: "source", target: "target", directed: false })
+    .layoutGraph({ id: "layout", method: "circular", options: { radius: 232 } })
+    .bundleGraphEdges({ id: "routes", method: "edge-path" });
+  assert.ok(get(routed).result.routes.some(route => route.controlPoints.length > 2));
+  assert.deepEqual(deserializeProgram(serializeProgram(routed)).semanticSpec, routed.semanticSpec);
+});

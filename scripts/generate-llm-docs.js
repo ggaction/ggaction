@@ -370,24 +370,27 @@ export async function buildSelectiveLlmArtifacts(context) {
   return files;
 }
 
-export async function generateFullLlmDocumentation() {
+export async function generateFullLlmDocumentation({ check = false } = {}) {
   const [concise, context] = await Promise.all([
     buildConciseLlmDocumentation(),
     llmSections()
   ]);
   const chunks = await buildSelectiveLlmArtifacts(context);
-  for (const artifact of chunks) {
-    const target = resolve(docsRoot, artifact.path);
-    await mkdir(resolve(target, ".."), { recursive: true });
-    await writeFile(target, artifact.content);
-  }
   const full = fullDocumentation(context);
   const manifest = `${JSON.stringify(llmManifest(context), null, 2)}\n`;
-  await Promise.all([
-    writeFile(conciseOutput, concise),
-    writeFile(output, full),
-    writeFile(manifestOutput, manifest)
-  ]);
+  async function emit(target, content) {
+    if (check) {
+      if (await readFile(target, "utf8") !== content) {
+        throw new Error(`${target} is stale. Run npm run docs:llms.`);
+      }
+      return;
+    }
+    await mkdir(resolve(target, ".."), { recursive: true });
+    await writeFile(target, content);
+  }
+  for (const artifact of chunks) await emit(resolve(docsRoot, artifact.path), artifact.content);
+  await Promise.all([emit(conciseOutput, concise), emit(output, full), emit(manifestOutput, manifest)]);
+  if (check) return;
   process.stdout.write("generated docs/llms.txt, docs/llms-full.txt, and docs/llms-manifest.json\n");
 }
 
@@ -395,5 +398,5 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
-  await generateFullLlmDocumentation();
+  await generateFullLlmDocumentation({ check: process.argv.includes("--check") });
 }

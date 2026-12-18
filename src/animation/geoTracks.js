@@ -1,6 +1,7 @@
 import { prepareAnimationAppearance, sampleAnimationAppearance } from "./appearance.js";
 import { cloneAndFreeze } from "../core/immutable.js";
 import { sameCanonicalJSON } from "../core/contentDigest.js";
+import { validateTypedRowKeyToken } from "../core/itemIdentity.js";
 import { validateUnitInterval, validateGeneratedItemLimit, validateWorkLimit } from "../core/validation.js";
 import { prepareGeoInterpolation, sampleGeoInterpolation } from "../grammar/animation/geoState.js";
 import { interpolateNumber } from "../grammar/animation/values.js";
@@ -16,6 +17,42 @@ function subset(presentation, keys) {
   return normalizeGeoAnimationPresentation({...presentation,geometry:{...presentation.geometry,features:indices.map(index=>presentation.geometry.features[index])},styles:indices.map(index=>presentation.styles[index])});
 }
 
+// A level qualifies its original typed feature token with its own name. Only
+// admit one complete level of named point features, including clipped points.
+function pointLevel(features) {
+  const points = new Map();
+  let level;
+  for (const feature of features) {
+    const { key, geometry } = feature;
+    if (geometry?.type !== "Point" || !key.startsWith('["tuple",')) return;
+    try {
+      const [, parts] = JSON.parse(validateTypedRowKeyToken(key));
+      if (parts.length !== 2 || parts[0][0] !== "string" || parts[1][0] !== "string") return;
+      const name = parts[0][1], original = validateTypedRowKeyToken(parts[1][1]);
+      if (!name || (level !== undefined && level !== name) || points.has(original)) return;
+      level = name;
+      points.set(original, feature);
+    } catch { return; }
+  }
+  return { level, points };
+}
+
+// Reconcile only the local camera input. The original endpoints, resource
+// identities and selection keys stay intact. A parent representing a different
+// place is not a match, even when it happens to project to the same pixel.
+function levelAliases(from, to) {
+  if (from.binding.mode !== "point" || to.binding.mode !== "point" ||
+      from.logicalId !== to.logicalId || from.binding.geometry.id !== to.binding.geometry.id) return;
+  const source = pointLevel(from.features), target = source && pointLevel(to.features);
+  if (!target || source.level === target.level) return;
+  const aliases = new Map();
+  for (const [token, feature] of source.points) {
+    const next = target.points.get(token);
+    if (next && same(feature.geometry, next.geometry)) aliases.set(feature.key, next.key);
+  }
+  return aliases.size ? aliases : undefined;
+}
+
 // Pair whole owners before looking at visible nodes. A hidden feature has an
 // explicit collection slot and source identity, never a fabricated scene index.
 export function prepareGeoTracks(from,to,capacityEnabled=false) {
@@ -26,8 +63,12 @@ export function prepareGeoTracks(from,to,capacityEnabled=false) {
   for(const [targetGroup,target] of to.groups.entries()) {
     const sourceGroup=sourceGroups.get(target.presentation.geometry.key);
     if(sourceGroup===undefined)continue;
-    const source=from.groups[sourceGroup],a=source.presentation,b=target.presentation;
-    validateWorkLimit(work+=a.geometry.features.length+b.geometry.features.length,"Animation Geo track preparation");
+    const source=from.groups[sourceGroup],original=source.presentation,b=target.presentation;
+    validateWorkLimit(work+=original.geometry.features.length+b.geometry.features.length,"Animation Geo track preparation");
+    const aliases = levelAliases(original.geometry, b.geometry);
+    const a = aliases === undefined ? original : { ...original, geometry: { ...original.geometry,
+      features: original.geometry.features.map(feature => aliases.has(feature.key) ?
+        { ...feature, key: aliases.get(feature.key) } : feature) } };
     const interpolation=prepareGeoInterpolation(a.geometry,b.geometry);
     const reason=source.reason??target.reason??(!clipInterpolationCompatible(a.frame,b.frame)?"clip-topology":interpolation.kind==="crossfade"?interpolation.reason:undefined);
     const failures=new Map(interpolation.failures?.map(failure=>[failure.key,failure.reason])??[]),old=new Map(a.geometry.features.map((feature,index)=>[feature.key,index]));
@@ -40,7 +81,10 @@ export function prepareGeoTracks(from,to,capacityEnabled=false) {
       if(failure)fallback.push({key:feature.key,reason:failure});else eligible.add(feature.key);
     }
     const targetIndices=new Map();
-    for(const index of fromIndex[sourceGroup])if(eligible.has(from.items[index].key))skipFrom.add(index);
+    for (const index of fromIndex[sourceGroup]) {
+      const key = from.items[index].key;
+      if (eligible.has(aliases?.get(key) ?? key)) skipFrom.add(index);
+    }
     for(const index of toIndex[targetGroup]){const item=to.items[index];if(!targetIndices.has(item.key))targetIndices.set(item.key,index);if(eligible.has(item.key))skipTo.add(index);}
     const allIndices=toIndex[targetGroup];
     let next=allIndices.length?allIndices.at(-1)+1:target.insertion;

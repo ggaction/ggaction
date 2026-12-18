@@ -628,19 +628,19 @@ Representative actions: `createAxes`, `editYAxis`, `editYAxisLabels`. [Documenta
 
 Declare and edit one parent legend across a repeated chart.
 
-Representative actions: `facet`, `editLegendLayout`. [Documentation](https://ggaction.github.io/ggaction/api/composition/facets/#declare-a-legend-for-the-complete-facet).
+Representative actions: `facet`, `editLegend`. [Documentation](https://ggaction.github.io/ggaction/api/composition/facets/#declare-a-legend-for-the-complete-facet).
 
 ### [Encoded area symbol window](./symbol-window/)
 
 Clip an oversized sample without changing its physical area.
 
-Representative actions: `encodeSize`, `createLegend`, `editLegendSymbols`. [Documentation](https://ggaction.github.io/ggaction/api/legends/categorical/#sample-windows).
+Representative actions: `encodeSize`, `createLegend`, `editLegend`. [Documentation](https://ggaction.github.io/ggaction/api/legends/categorical/#sample-windows).
 
 ### [Whole symbol opacity](./legend-appearance/)
 
 Apply opacity to one recipe layer while retaining labels and mapped colors.
 
-Representative actions: `createLegend`, `editLegendSymbols`. [Documentation](https://ggaction.github.io/ggaction/api/legends/categorical/#recipe-layer-opacity).
+Representative actions: `createLegend`, `editLegend`. [Documentation](https://ggaction.github.io/ggaction/api/legends/categorical/#recipe-layer-opacity).
 
 ### [Directional point shapes preserve area](./named-shapes/)
 
@@ -658,19 +658,19 @@ Representative actions: `encodeColor`, `encodeSize`, `createLegend`, `editLegend
 
 Start with legend blocks, then edit orientation, title, border and one local anchor.
 
-Representative actions: `createLegend`, `editLegendLayout`, `editLegendBorder`, `editLegendBlock`. [Documentation](https://ggaction.github.io/ggaction/api/legends/categorical/#independent-legend-appearance).
+Representative actions: `createLegend`, `editLegend`, `editLegendBlock`. [Documentation](https://ggaction.github.io/ggaction/api/legends/categorical/#independent-legend-appearance).
 
 ### [Equal gaps between different-sized legend rows](./legend-content-spacing/)
 
 Set occupied row gaps separately from title padding and legacy center pitch.
 
-Representative actions: `createLegend`, `editLegendLayout`. [Documentation](https://ggaction.github.io/ggaction/api/legends/#space-rows-by-content).
+Representative actions: `createLegend`, `editLegend`. [Documentation](https://ggaction.github.io/ggaction/api/legends/#space-rows-by-content).
 
 ### [Opacity of a layered legend recipe](./legend-recipe-opacity/)
 
 Style an existing legend with a complete line and point recipe.
 
-Representative actions: `createLegend`, `editLegendLabels`, `editLegendSymbols`. [Documentation](https://ggaction.github.io/ggaction/api/legends/categorical/#layered-recipe-opacity).
+Representative actions: `createLegend`, `editLegendLabels`, `editLegend`. [Documentation](https://ggaction.github.io/ggaction/api/legends/categorical/#layered-recipe-opacity).
 
 ### [Quantitative color within independent area series](./continuous-area-color/)
 

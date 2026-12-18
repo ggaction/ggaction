@@ -47,6 +47,16 @@ Filled paths honor nonzero/evenodd holes, strokes honor widths, dash gaps, caps 
 
 Preparation defaults to at most 100,000 scene nodes and independently bounded 10,000,000-unit binding and index work. `createInteractionSession` accepts optional `hitPreparation: {maxSceneNodes?, maxWork?, pathGeometry?}`. Omission, `undefined`, `{}`, and own undefined fields retain the defaults. `maxSceneNodes` is a safe integer from 1 through 200,000; `maxWork` is a safe integer from 1 through 128,000,000. Each binding and index preparation has its own maxWork bound (at most 256,000,000 combined), not one shared allowance. The closed plain record rejects null, unknown fields and accessors without reading inherited optional properties.
 
+An unchanged, authenticated hit scene with an identical host transform and preparation
+policy can reuse its prepared shapes across revisions. A filled circle with a solid
+outline has a single analytic outer disk for its stroke footprint. Hollow circles
+and dashed strokes still preserve their gaps. An internal Cartesian region presenter
+can consume the projected overlay, region and matching local item keys on each
+animation frame for replace gestures. The preview and commit use the same
+region predicate at the committed final mark grain. Only the
+final native gesture applies the edit in that mode. The public session retains
+its materialized preview, event and history contracts.
+
 The policy is snapshotted for one session, is absent from program/state/codec, and cannot be changed by commands, frames or mount options. It applies to initial, nested aggregate, current-frame, preview, replacement, history, mount and async commit preparation. Background and every actual child node count; there is no free background exemption. Cached native bases recheck the current count and recharge their original preparation work. Exact fully validated immutable metadata can reuse its normalized info, identity key and signature; every reuse recharges its full original validation and serialization cost against the current policy. Caller-owned, cloned, ordinarily frozen and partially owned metadata receive full validation and isolated normalization. Native owner, source revision, epoch, asset, clip and exact frame authority remain independent requirements. Failed candidates leave the previous program, scene and history intact.
 
 Indexed entries and lineage arrays remain limited to 100,000; a query retains its 2,000,000-unit budget. The default shape/path, 10,000,000-unit external snapshot, selection, keyboard and animation limits are unchanged. Explicit preparation does not grant those consumers larger budgets or prove a latency target. External frame snapshot work is bounded before canonical concrete validation. Guide layout reuse accounts for sample comparisons before computation. Frames containing accessors, cycles, unsupported objects, excessive work or mismatched semantic cardinality are rejected atomically.
@@ -398,6 +408,17 @@ Evidence: `test/unit/selection-region.test.js`, `test/unit/actions/selection/reg
 
 
 ### Selection-region and category handles
+
+Full sessions accept `{type:"moveRegion",target,selection,axis,channels?,priority?,modifiers?}`
+for a contiguous Cartesian region. The explicit axis is x, y or xy. The binding uses
+the same position channels, eligibility and native projection as resize. A drag
+starts inside the projected region and plot clips. Empty, disjoint or full-span
+regions yield to lower-priority bindings. Starting from the pointer-down state,
+each preview clamps the visual span to the scale range, preserves continuous
+endpoint inclusion, and snaps categorical axes by whole steps without changing
+the number of categories. Release commits a single select replacement through
+the ordinary selection transaction. Cancellation and unchanged moves leave
+history untouched. Only a resize binding adds handles to getSelectionHandles().
 
 Full sessions accept `{type:"resize",target,selection,axis,channels?,slop?,priority?,modifiers?}`.
 `axis` is required and is exactly `x`, `y`, `xy`, or `theta`; channels use the same matching
@@ -880,7 +901,7 @@ test/unit/interaction-preview-preparation.test.js, test/unit/animation/graph-dra
 
 Every select, legend-selection/visibility, brush, lasso, moveNode, annotate or navigate binding accepts
 optional `priority` and `modifiers`. Priority is an integer from -1,000,000 to 1,000,000. Defaults are
-selection resize and category reorder 60, annotation 50, brush/lasso 40, node 30, navigation 20 and click/legend 10. Modifiers are an own-data record
+selection resize and category reorder 60, annotation 50, region movement 45, brush/lasso 40, node 30, navigation 20 and click/legend 10. Modifiers are an own-data record
 with optional boolean alt, ctrl, meta and shift conjunctions; omission leaves that key unconstrained.
 Equal priorities whose modifier conditions can overlap are initialization errors, even for different
 owners. Explicit priority or disjoint modifier conditions resolve the ambiguity; array order never does.

@@ -81,7 +81,7 @@ editable Full program. See [Saved programs](../data-updates.md#save-and-restore-
 
 `encodeColor`, `encodeStroke`, `encodeSize`, `encodeShape`, `encodeOpacity`,
 `encodeStrokeWidth`, `encodeStrokeDash`, `encodeAngle`, the position encoders,
-`encodeText`, `encodeDx`, `encodeDy`, and `encodePointRadius`/`encodeRadius` accept ordered
+`encodeText`, `encodeDx`, `encodeDy`, and `encodePointRadius` accept ordered
 `conditions` and a required `otherwise`. Each branch contains the corresponding
 encoder's usual payload without `target`. The first true predicate wins; opacity
 `0` remains fully transparent. Every branch is validated, including inactive ones.
@@ -266,8 +266,8 @@ const variable = fixed.encodeColor({ field: "group" })
 
 `encodeStroke` likewise accepts constant colors or field mappings. Field-driven
 Line/Area appearance must still be unambiguous within each series; fixed values
-work without requiring a suitable field. `encodeRadius` remains a direct radius
-assignment; said after an active size mapping it replaces that mapping and its
+work without requiring a suitable field. `encodePointRadius` sets the radius directly.
+After a size mapping, it replaces that mapping and its
 legend. Use `encodeSize({ value })` to state a constant area instead.
 
 

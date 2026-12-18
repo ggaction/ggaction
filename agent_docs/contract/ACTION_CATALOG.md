@@ -311,6 +311,8 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`editRaincloudPlot`](current/COMPLETE_CHARTS.md#editraincloudplot) | charts | Mutable resource | Intentional | ✅ / ✅ / ✅ |
 | user-facing | [`switchCategoryMark`](current/BASIC_CHARTS.md#switchcategorymark) | charts | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editPlot`](current/COMPLETE_CHARTS.md#editplot) | charts | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`changeAggregate`](current/COMPLETE_CHARTS.md#changeaggregate) | charts | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`changeOrientation`](current/COMPLETE_CHARTS.md#changeorientation) | charts | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`switchMark`](current/COMPLETE_CHARTS.md#switchmark) | charts | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createBarPlot`](current/BASIC_CHARTS.md#createbarplot) | charts | Aggregate create-only | Intentional | ✅ / ✅ / ✅ |
 | user-facing | [`createHistogram`](current/BASIC_CHARTS.md#createhistogram) | charts | Aggregate create-only | Intentional | ✅ / ✅ / ✅ |

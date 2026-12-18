@@ -639,6 +639,16 @@ import {
     program.switchCategoryMark({ to: "sparkle" });
     // @ts-expect-error The grouped summary action requires the full program.
     basicChart().switchCategoryMark({ to: "point" });
+    program.changeAggregate({ to: "mean" }).changeOrientation({ target: "teams", to: "horizontal" });
+    program.changeAggregate({ to: { op: "quantile", probability: 0.9 } }).changeAggregate({ to: false });
+    // @ts-expect-error The statistic must be supplied.
+    program.changeAggregate({});
+    // @ts-expect-error Only the two explicit directions are accepted.
+    program.changeOrientation({ to: "flip" });
+    // @ts-expect-error Plot revision requires the full program.
+    basicChart().changeAggregate({ to: "count" });
+    // @ts-expect-error Plot revision requires the full program.
+    basicChart().changeOrientation({ to: "vertical" });
     const plotEdit: EditPlotOptions = { y: { aggregate: "mean" }, orientation: "horizontal" };
     const kind: PlotKind = "lollipop";
     const markKind: SwitchMarkOptions = { to: kind, x: "category" };

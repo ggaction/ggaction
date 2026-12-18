@@ -885,39 +885,52 @@ export function extendGroupHighlights(result, { source }) {
   return next;
 }
 
+function resolveHighlightRequest(program, args) {
+  args = inlineSelect(args);
+  if (isPlainObject(args.select)) args = { ...args, select: selectorConditionWords(args.select) };
+  if (args.select !== undefined || args.id !== undefined) return args;
+
+  const named = resolveStoredSelection(program, args.selection);
+  if (highlightTargets(program, named.definition.target).length <= 1) return args;
+  if (args.target !== undefined && args.target !== named.definition.target) {
+    throw new Error("highlightMarks target must match its selection target.");
+  }
+  const { selection, ...style } = args;
+  return { ...style, id: named.id, target: named.definition.target, select: named.selector };
+}
+
+// An implicit plot includes the marks it owns (regression lines, bands,
+// whiskers). Leave a single mark to the ordinary target resolver.
+function resolveHighlightTargets(program, args) {
+  if (args.target !== undefined) return highlightTargets(program, args.target);
+  if (args.select === undefined || args.id !== undefined) return [];
+  let implicit;
+  try { implicit = resolveTarget(program, undefined, "highlight mark"); } catch { return []; }
+  if (implicit === undefined) return [];
+  const targets = highlightTargets(program, implicit.id);
+  return targets.length > 1 ? targets : [];
+}
+
+function highlightGroup(program, args, targets) {
+  const group = groupSelectionSource(program, targets[0], args.select);
+  // The request is kept on the owner's highlight: a member the owner gains later joins it.
+  const { id: _id, target: _target, select: _select, selection: _selection, ...request } = args;
+  if (args.id === undefined) {
+    assertDefaultSelectionFree(program, targets[0], args.select, stored => sameValue(stored.groupRequest, request));
+  }
+  const baseId = args.id ?? resolveSelectionCreationId(program, undefined, targets[0]);
+  let next = program;
+  for (const target of targets) next = highlightGroupMember(next, program, args, baseId, targets[0], target, group);
+  next = next._withHighlightConfig(baseId, { ...next.materializationConfigs.highlights[baseId], groupRequest: request });
+  return next._withContext({ currentSelection: baseId });
+}
+
 export const highlightMarks = /* @__PURE__ */ closedAction(
   { op: "highlightMarks", description: "Select and emphasize final visual mark items." }, HIGHLIGHT_OPTIONS,
   function (args = {}) {
-    args = inlineSelect(args);
-    if (isPlainObject(args.select)) args = { ...args, select: selectorConditionWords(args.select) };
-    if (args.select === undefined && args.id === undefined) {
-      const named = resolveStoredSelection(this, args.selection);
-      if (highlightTargets(this, named.definition.target).length > 1) {
-        if (args.target !== undefined && args.target !== named.definition.target) throw new Error("highlightMarks target must match its selection target.");
-        args = { ...args, id: named.id, target: named.definition.target, select: named.selector };
-        delete args.selection;
-      }
-    }
-    // A highlight that names no mark highlights the mark it would resolve to,
-    // and with it the marks that mark's plot owns (regression lines and
-    // bands, a box's whiskers), as naming the plot does.
-    if (args.target === undefined && args.select !== undefined && args.id === undefined) {
-      let implicit;
-      try { implicit = resolveTarget(this, undefined, "highlight mark"); } catch { implicit = undefined; }
-      if (implicit !== undefined && highlightTargets(this, implicit.id).length > 1) args = { ...args, target: implicit.id };
-    }
-    const targets = args.target === undefined ? [] : highlightTargets(this, args.target);
-    if (targets.length <= 1 || args.select === undefined) return highlightSingle.call(this, { ...args, ...(targets[0] ? { target: targets[0] } : {}) });
-    const group = groupSelectionSource(this, targets[0], args.select);
-    // The request is kept on the owner's highlight: a member the owner gains later joins it.
-    const { id: _id, target: _target, select: _select, selection: _selection, ...request } = args;
-    if (args.id === undefined) {
-      assertDefaultSelectionFree(this, targets[0], args.select, stored => sameValue(stored.groupRequest, request));
-    }
-    const baseId = args.id ?? resolveSelectionCreationId(this, undefined, targets[0]);
-    let next = this;
-    for (const target of targets) next = highlightGroupMember(next, this, args, baseId, targets[0], target, group);
-    next = next._withHighlightConfig(baseId, { ...next.materializationConfigs.highlights[baseId], groupRequest: request });
-    return next._withContext({ currentSelection: baseId });
+    const request = resolveHighlightRequest(this, args);
+    const targets = resolveHighlightTargets(this, request);
+    if (targets.length > 1 && request.select !== undefined) return highlightGroup(this, request, targets);
+    return highlightSingle.call(this, targets[0] ? { ...request, target: targets[0] } : request);
   }
 );

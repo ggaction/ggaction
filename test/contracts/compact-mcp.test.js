@@ -98,7 +98,7 @@ test("answers a request to change an existing chart with calls to append", async
     assert.equal(packet.schemaVersion, 5);
     assert.deepEqual(packet.authoring.prerequisites, []);
     assert.deepEqual(packet.authoring.steps, [
-      'program = program.editPlot({ orientation: "horizontal" })',
+      'program = program.changeOrientation({ to: "horizontal" })',
       'program = program.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })'
     ]);
     assert.deepEqual(packet.placeholderBindings.map(entry => [entry.name, entry.kind, entry.required]),

@@ -66,11 +66,17 @@ function offsetLimit(policy, slotWidth) {
   return slotWidth / 2;
 }
 
+// Tangent candidates lose low bits when translated to plot coordinates.
+// Bound roundoff by both the coordinate scale and the required separation.
+function overlaps(a, b, separation) {
+  const tolerance = Math.min(2 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b)), separation * 1e-8);
+  return Math.abs(a - b) < separation - tolerance;
+}
+
 function candidateOffsets(entry, placed, minimum, maximum, padding) {
   const candidates = [0, minimum - entry.base, maximum - entry.base];
   for (const other of placed) {
-    if (Math.abs(entry.fixed - other.fixed) >=
-        entry.fixedHalfExtent + other.fixedHalfExtent + padding) continue;
+    if (!overlaps(entry.fixed, other.fixed, entry.fixedHalfExtent + other.fixedHalfExtent + padding)) continue;
     const distance = entry.halfExtent + other.halfExtent + padding;
     candidates.push(other.final - entry.base - distance, other.final - entry.base + distance);
   }
@@ -82,9 +88,8 @@ function candidateOffsets(entry, placed, minimum, maximum, padding) {
 
 function collisions(entry, final, placed, padding) {
   return placed.filter(other =>
-    Math.abs(entry.fixed - other.fixed) <
-      entry.fixedHalfExtent + other.fixedHalfExtent + padding &&
-    Math.abs(final - other.final) < entry.halfExtent + other.halfExtent + padding
+    overlaps(entry.fixed, other.fixed, entry.fixedHalfExtent + other.fixedHalfExtent + padding) &&
+    overlaps(final, other.final, entry.halfExtent + other.halfExtent + padding)
   );
 }
 

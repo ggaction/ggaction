@@ -7,17 +7,18 @@ is available at ./llms-full.txt
 
 ## Two jobs
 
-**One request, one appended call.** Use `editPlot` to change the plot's roles,
-statistic, or series; `switchMark` to redraw it as another kind; a `remove*`
-action to take a part away; and an `edit*` or `create*` action for a guide or a
-style. Never rebuild the chart.
+**One request, one appended call.** Use `changeAggregate` for the statistic,
+`changeOrientation` for the direction, and `editPlot` for a field, a series, or
+several plot options together. Use `switchMark` to redraw the plot as another
+kind, a `remove*` action to take a part away, and an `edit*` or `create*` action
+for a guide or a style. Never rebuild the chart.
 
 - Create a chart: `chart().createCanvas({ width, height }).createData({ values })`,
   then one plot action such as `createBarPlot({ x, y })`. The plot action adds
   its scales, axes, and grid, and a legend when a field is encoded as color.
   First runnable chart: ./getting-started/
 - Revise a chart: append one call to the program you were given, for example
-  `program.editPlot({ orientation: "horizontal" })`. Do not rebuild the chain,
+  `program.changeOrientation({ to: "horizontal" })`. Do not rebuild the chain,
   do not read the earlier calls first, and do not hand-tune layout.
   Request-to-call table: ./editing-charts/
 
@@ -29,8 +30,8 @@ a refused call loses nothing. Choose the call by what the request changes:
 - The plot itself: `editPlot({ orientation })`, `editPlot({ category })`,
   `editPlot({ value })`, and `editPlot({ aggregate })` revise a plot with role
   words; `editPlot` also takes the options of the action that made the plot.
-  State one change per call: one `editPlot` for the orientation, another for
-  the statistic. `switchMark({ to: "line" })` redraws the plot as another kind
+  State one change per call: `changeOrientation` for the direction and
+  `changeAggregate` for the statistic. `switchMark({ to: "line" })` redraws the plot as another kind
   and keeps its mark id.
 - Category order: `orderCategories({ by: { field, aggregate }, direction })`,
   `orderCategories({ by: "category" })`, `orderCategories({ by: "count" })`, or

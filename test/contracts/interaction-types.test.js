@@ -201,6 +201,9 @@ session.dispatch({type:'setVisibility',target:'points',payload:{clear:true,chann
 createInteractionSession({program,bindings:[{type:'brush',target:'points',selection:'picked',axis:'xy',mode:'intersect'}]});
 createInteractionSession({program,bindings:[{type:'brush',target:'bars',selection:'picked',axis:'y',channels:{y:'y2'}}]});
 createInteractionSession({program,bindings:[{type:'lasso',target:'points',selection:'picked',mode:'add'}]});
+createInteractionSession({program,bindings:[{type:'moveRegion',target:'points',selection:'picked',axis:'x',modifiers:{shift:false}}]});
+// @ts-expect-error Moving a selection requires Cartesian axes
+createInteractionSession({program,bindings:[{type:'moveRegion',target:'points',selection:'picked',axis:'theta'}]});
 createInteractionSession({program,bindings:[{type:'resize',target:{childPath:['left'],id:'points'},selection:'picked',axis:'xy',slop:4}]});
 createInteractionSession({program,bindings:[{type:'resize',target:'points',selection:'picked',axis:'theta',channels:{theta:'theta'}}]});
 createInteractionSession({program,bindings:[{type:'reorder',target:'bars',channel:'x',modifiers:{shift:true}}]});

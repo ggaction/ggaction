@@ -11,7 +11,7 @@ import { resolveRuleMode } from "../../grammar/rules.js";
 import { fixedRuleSpanSize } from "../../grammar/ruleGeometry.js";
 import { resolveRectMode } from "../../grammar/rects.js";
 import { resolveBarGrain, resolveBarChannels, resolveBarColorLayout, resolveBarOffsetChannel } from "../../grammar/bars/policy.js";
-import { normalizeBarWidth } from "../../grammar/bars/geometry.js";
+import { normalizeBarWidth, resolveBarSlotBandwidth, resolveBarWidth } from "../../grammar/bars/geometry.js";
 import { RECT_RADIUS_PROPERTIES } from "../../grammar/roundedRect.js";
 import { cartesianPosition } from "../../grammar/animation/cartesianPosition.js";
 import { unavailableCartesianAnimation as unavailable } from "../../grammar/animation/cartesianState.js";
@@ -19,7 +19,7 @@ import { requireLayer } from "../../selectors/layers.js";
 
 export function projectCartesianRows(program,layer,dataset) {
   const config=program.markConfigs[layer.id]??{}, type=layer.mark.type;
-  if(type==="rule"&&config.fixedSpan===undefined&&config.boxSpanOwner===undefined&&resolveRuleMode(layer)===undefined || type==="rect"&&resolveRectMode(layer)===undefined || type==="bar"&&resolveBarGrain(layer)===undefined)return unavailable("incomplete-position");
+  if(type==="rule"&&config.fixedSpan===undefined&&config.boxSpanOwner===undefined&&resolveRuleMode(layer)===undefined || type==="rect"&&!config.gradientPlot?.materialized&&resolveRectMode(layer)===undefined || type==="bar"&&resolveBarGrain(layer)===undefined)return unavailable("incomplete-position");
   const items=resolveMarkItems(program,layer.id), output=new Map(), resolvers={resolveMarkItems,resolveMarkSourceItems};
   const itemSources=resolveItemPositionBindings(program,layer,items,resolvers);
   const template=conditionalPositionTemplate(layer,BAR_POSITION_CHANNELS);
@@ -39,7 +39,8 @@ export function projectCartesianRows(program,layer,dataset) {
     resolveRowEncodingValues(program,layer,dataset,channel,resolvers,{mapped:false,includeScale:true})]));
   const bounds=resolveCoordinateBounds(program,layer.coordinate);
   const frame=(channel,end)=>cartesianPosition(end?1:0,{type:"linear",domain:[0,1],range:channel==="x"?[bounds.x,bounds.x+bounds.width]:[bounds.y,bounds.y+bounds.height]});
-  const radius=Object.fromEntries(RECT_RADIUS_PROPERTIES.filter(key=>Object.hasOwn(config,key)).map(key=>[key,config[key]]));
+  const appearance = type === "bar" ? config.barAppearance ?? {} : config;
+  const radius = Object.fromEntries(RECT_RADIUS_PROPERTIES.filter(key => Object.hasOwn(appearance, key)).map(key => [key, appearance[key]]));
   for(const [itemIndex,item] of items.entries()) {
     const source=itemSources?.[itemIndex]??layer;
     let failure;
@@ -74,6 +75,15 @@ export function projectCartesianRows(program,layer,dataset) {
           width:normalizeBarWidth(ownerConfig.barWidth),...(ownerConfig.boxPlot?.median?.width?.pixels===undefined?{}:{pixels:ownerConfig.boxPlot.median.width.pixels}),
           ...(slot===undefined?{}:{slotBand:slot.band})}};
       }
+    } else if (type === "rect" && config.gradientPlot?.materialized) {
+      // A gradient profile has one band centre and a pair of measured
+      // endpoints, the same native placement as a ranged bar.
+      const { orientation, width } = config.gradientPlot;
+      const [category, measure] = orientation === "vertical" ? ["x", "y"] : ["y", "x"];
+      const center = at(category);
+      state = { kind: "bar", grid: [], radius,
+        policy: { orientation, width: normalizeBarWidth(width), layout: "overlay", aggregate: false, explicitGroup: false },
+        points: [measure, measure + "2"].map(channel => ({ [category]: center, [measure]: at(channel) })) };
     } else if(type==="rect") {
       const mode=resolveRectMode(layer),x=at("x"),y=at("y");
       if(mode===undefined)return unavailable("incomplete-position");
@@ -93,7 +103,14 @@ export function projectCartesianRows(program,layer,dataset) {
         const category=channels.category,measure=channels.measure;
         const a={[category]:position(category,item.channels[category]),[measure]:position(measure,item.channels[measure])};
         const b={...a,[measure]:position(measure,item.channels[`${measure}2`])};
-        state={kind:"bar",policy:{orientation:channels.orientation,layout,aggregate:grain==="aggregate",explicitGroup:layer.encoding.group!==undefined&&layer.encoding.group.inferredFrom===undefined,...(offset===undefined?{}:{seriesIndex:offsetScale.domain.indexOf(offset.value)}),width:normalizeBarWidth(config.barWidth??(grain==="centered"?{pixels:5}:{}))},grid:[],radius,...(offset===undefined?{}:{offset}),points:[a,b]};
+        let width=normalizeBarWidth(config.barWidth??(grain==="centered"?{pixels:5}:{}));
+        // A time position retains the continuous mapping, but its slot comes from
+        // all observed dates. Resolve it while that shared scale is still available.
+        if (offset===undefined && width.band!==undefined && a[category]?.scale.type==="time") {
+          const scale=program.resolvedScales[source.encoding[category].scale];
+          width={pixels:resolveBarWidth(width,resolveBarSlotBandwidth(scale))};
+        }
+        state={kind:"bar",policy:{orientation:channels.orientation,layout,aggregate:grain==="aggregate",explicitGroup:layer.encoding.group!==undefined&&layer.encoding.group.inferredFrom===undefined,...(offset===undefined?{}:{seriesIndex:offsetScale.domain.indexOf(offset.value)}),width},grid:[],radius,...(offset===undefined?{}:{offset}),points:[a,b]};
       }
     }
     if(config.categorySlotOffset!==undefined)state={...state,slot:config.categorySlotOffset};

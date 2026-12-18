@@ -40,7 +40,6 @@
     "encodeY",
     "encodeX2",
     "createPointMark",
-    "encodeY2",
     "createGuides"
   ],
   "editableVia": [

@@ -71,7 +71,7 @@ test("stationary projections and current-frame rebasing preserve exact camera va
 test("every static projection policy change keeps explicit endpoint crossfade payloads", () => {
   const pairs = [
     [from, { ...from, type: "mercator" }, "projection-type"],
-    ...[{ clipExtentPx: [[0, 0], [700, 360]] }, { clipAngleDeg: 80 }, { centerDeg: [10, 20] },
+    ...[{ clipExtentPx: [[0, 0], [700, 360]] }, { clipAngleDeg: 80 }, { centerDeg: [180, 20] },
       { reflectX: true }, { reflectY: true }, { precisionPx: 1 }].map(patch => [from, { ...from, ...patch }, "projection-parameters"]),
     [{ type: "conic-equal-area" }, { type: "conic-equal-area", parallelsDeg: [10, 50] }, "projection-parameters"]
   ];
@@ -181,5 +181,22 @@ test("larger-than-hemisphere generated disks keep their source meaning during ca
   for (const t of [0, .5, 1]) {
     const parameters = sample(prepare(from, to), t).parameters, current = base.editProjection({ ...parameters }), kernel = createProjectionKernel(parameters);
     for (const [lon, expected] of [[0, true], [100, true], [-150, false]]) assert.equal(hit(current, "disk", kernel.forward([lon, 0]).point), expected);
+  }
+});
+
+test("continuous centres pan the native map and rebase from the rendered camera", () => {
+  for (const type of ["equirectangular", "mercator", "equal-earth", "natural-earth"]) {
+    const start = { ...from, type, centerDeg: [-12, 4] }, end = { ...to, type, centerDeg: [32, 24] };
+    const plan = JSON.parse(JSON.stringify(prepare(start, end)));
+    const half = sample(plan, .5);
+    assert.equal(half.mode, "camera");
+    close(half.parameters.centerDeg, [10, 14]);
+    const expected = createProjectionKernel({ ...start, centerDeg: [10, 14], scalePx: 200, translatePx: [380, 190], rotateDeg: [15, 0, 0] });
+    close(createProjectionKernel(half.parameters).forward([12, 8]).point, expected.forward([12, 8]).point);
+    close(interpolateGeoCamera(half.parameters, start, .5).parameters.centerDeg, [-1, 9]);
+  }
+  for (const [type, a, b] of [["mercator", [0, 90], [0, 80]], ["natural-earth", [179, 2], [-179, 2]],
+    ["gnomonic", [-100, 0], [20, 0]]]) {
+    assert.equal(prepare({ type, centerDeg: a }, { type, centerDeg: b }).reason, "projection-parameters");
   }
 });

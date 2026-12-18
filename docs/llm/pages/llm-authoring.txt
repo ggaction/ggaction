@@ -5,10 +5,11 @@ for its two jobs: write one complete ggaction program, and revise the program
 it is given by appending one call. For narrower option details, continue to
 the linked API family or the [complete action reference](../../reference/actions/).
 
-**One request, one appended call.** Use `editPlot` to change the plot's roles,
-statistic, or series; `switchMark` to redraw it as another kind; a `remove*`
-action to take a part away; and an `edit*` or `create*` action for a guide or a
-style. Never rebuild the chart. The request-to-call table is
+**One request, one appended call.** Use `changeAggregate` for the statistic,
+`changeOrientation` for the direction, and `editPlot` for a field, a series, or
+several plot options together. Use `switchMark` to redraw the plot as another
+kind, a `remove*` action to take a part away, and an `edit*` or `create*` action
+for a guide or a style. Never rebuild the chart. The request-to-call table is
 [Editing a Chart](../../editing-charts/).
 
 ## Complete program bootstrap
@@ -60,8 +61,8 @@ This fragment needs the caller's `program`; here that is a bar chart of
 `revenue` by `country` whose rows also have `region`. Each line is one request:
 
 ```javascript
-program = program.editPlot({ orientation: "horizontal" })
-program = program.editPlot({ aggregate: "mean" })
+program = program.changeOrientation({ to: "horizontal" })
+program = program.changeAggregate({ to: "mean" })
 program = program.orderCategories({ by: { field: "revenue", aggregate: "mean" }, direction: "descending" })
 program = program.encodeColor({ field: "region" })
 program = program.editTitle({ text: "Mean revenue by country" })
@@ -71,7 +72,8 @@ Choose the call by what the request changes:
 
 | Request changes | Appended call |
 | --- | --- |
-| A field, statistic, or orientation of the plot | `editPlot({ ... })` with an option of the action that created the plot, or a role word: `orientation`, `category`, `value`, `aggregate`, `summary`, `color`, `groupBy`, `x`, `y`, `theta`, `radius`, `data`. Every `create*Plot` action reads the same words, so a plot can be created in them too |
+| Only the statistic or direction | `changeAggregate({ to: "mean" })` or `changeOrientation({ to: "horizontal" })` |
+| A field or several plot options together | `editPlot({ ... })` with an option of the action that created the plot, or a role word: `orientation`, `category`, `value`, `aggregate`, `summary`, `color`, `groupBy`, `x`, `y`, `theta`, `radius`, `data`. Every `create*Plot` action reads the same words, so a plot can be created in them too |
 | The chart kind | `switchMark({ to: "line" })` |
 | The order of categories | `orderCategories({ by: { field, aggregate }, direction })`, `orderCategories({ by: "category" })`, or `orderCategories({ values: [...] })` |
 | Color, size, or shape by a field | `encodeColor({ field })`; on a scatter plot also `encodeSize({ field })` and `encodeShape({ field })` |
@@ -85,8 +87,8 @@ An appended call can rely on these rules:
 
 - Earlier decisions survive later edits. A category order stays across a
  change of statistic or measure.
-- Make one change per call: one `editPlot` for the orientation, another for
- the statistic.
+- Make one change per call: `changeOrientation` for the direction and
+ `changeAggregate` for the statistic.
 - `target` is optional while one mark can be meant. On a chart with several
  marks the call uses the mark made last or asks for a target, and an unknown
  target is refused with the valid IDs in `candidates`.

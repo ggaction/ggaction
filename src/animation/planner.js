@@ -1,3 +1,4 @@
+import { matchCartesianCells } from "./cartesianMatching.js";
 import { prepareBatchSampling } from "./batchSample.js";
 import { projectBatchNumericColumns, restoreBatchNumericColumns, batchLogicalPlanWork } from "./batchCodec.js";
 import { createBatchSceneBuilder, projectBatchSceneRows } from "./batchScene.js";
@@ -37,11 +38,11 @@ import { animationFrameProvenance, registerAnimationPlan } from "./frameProvenan
 import { prepareFrameEndpoint, validateSampledEndpointMetadata } from "./frameEndpoint.js";
 import { canvasSceneProgram } from "../renderers/canvasScene.js";
 import { projectPointAnimationPositions } from "../materialization/animation/point.js";
-import { ANIMATION_POSITION_VERSION, createPositionPreparationContext, preparePositionInterpolation, samplePositionInterpolation } from "../grammar/animation/positions.js";
+import { ANIMATION_POSITION_VERSION, createPositionPreparationContext, prepareReencodedPosition, preparePositionInterpolation, samplePositionInterpolation } from "../grammar/animation/positions.js";
 import { validateGraphic } from "../persistence/validation.js";
 import { validatePointAnimationPosition } from "../grammar/animation/pointState.js";
 import { easeProgress } from "../grammar/animation/values.js";
-import { sameConcreteValue, clipInterpolationCompatible, blendAnimationNodes, validateAnimationFallbackReason } from "./concrete.js";
+import { sameConcreteValue, stationaryPanelTargets, clipInterpolationCompatible, blendAnimationNodes, validateAnimationFallbackReason } from "./concrete.js";
 
 import { projectGraphAnimationState, validateAnimationGraphState } from "../materialization/animation/graph.js";
 import { ANIMATION_GRAPH_VERSION } from "../grammar/animation/graphState.js";
@@ -101,20 +102,40 @@ function budget(endpoints, restored = false, resources) {
 function frameTracks(from, to) {
   const backgrounds = endpoint => new Map(endpoint.backgrounds.map(value=>[value.owner,value.index]));
   const a = backgrounds(from), b = backgrounds(to);
-  return [...b].flatMap(([owner, targetIndex]) => {
+  const tracks = [...b].flatMap(([owner, targetIndex]) => {
     const sourceIndex = a.get(owner);
     if (sourceIndex === undefined) return [];
-    return [{ sourceIndex, targetIndex, owner, role: "canvas-background",
-      ...(sameConcreteValue(from.scene.nodes[sourceIndex], to.scene.nodes[targetIndex])
-        ? { kind: "exact" } : { kind: "crossfade", reason: "canvas-background" }) }];
+    return [{ sourceIndex, targetIndex, owner, role: "canvas-background" }];
   });
+  const stationary = stationaryPanelTargets(tracks, from, to, () => true);
+  return tracks.map(t => stationary.has(t.targetIndex) || sameConcreteValue(from.scene.nodes[t.sourceIndex], to.scene.nodes[t.targetIndex])
+    ? { ...t, kind: "exact" } : { ...t, kind: "crossfade", reason: "canvas-background" });
 }
-function track(match,from,to,a,b,context) {
+// Position values can change without a data revision when a channel
+// switches fields. Decide once per scoped mark, including coincident rows.
+function reboundChannels(matches, from, to, a, b) {
+  const changed = new Map();
+  for (const { sourceIndex: i, targetIndex: j } of matches) {
+    if (!a[i]?.x || !b[j]?.x) continue;
+    const source = from.identities[i]?.lineage, target = to.identities[j]?.lineage;
+    if (!source || !target || source.logicalDataId !== target.logicalDataId || source.revision !== target.revision) continue;
+    for (const channel of ["x", "y"]) {
+      if (a[i][channel].value === b[j][channel].value) continue;
+      const owner = graphicAnimationOwnerKey(to.identities[j]);
+      if (!changed.has(owner)) changed.set(owner, new Set());
+      changed.get(owner).add(channel);
+    }
+  }
+  return changed;
+}
+function track(match,from,to,a,b,context,rebound) {
   const metadata={...match},source=from.scene.nodes[match.sourceIndex],target=to.scene.nodes[match.targetIndex];
   const fade=reason=>{validateAnimationFallbackReason(reason);return {...metadata,kind:"crossfade",reason};};
   if(source.type!==target.type)return fade("primitive-kind");
   if(source.topology!==target.topology)return fade("topology");
   const unchanged=sameConcreteValue(source,target);
+  if (unchanged && source.type === "text" && match.role === "body")
+    return { ...metadata, kind: "exact" };
   if(a.reason||b.reason)return fade(a.reason??b.reason);
   if(source.type!=="circle")return fade("unsupported-point-primitive");
   if(unchanged&&sameConcreteValue(a,b))return {...metadata,kind:"exact"};
@@ -122,7 +143,9 @@ function track(match,from,to,a,b,context) {
   const style=value=>Object.fromEntries(Object.entries(value).filter(([key])=>!["x","y","radius"].includes(key)));
   const appearance=prepareAnimationAppearance(style(source.properties),style(target.properties));
   if(appearance.kind==="crossfade")return fade(appearance.reason);
-  const x=preparePositionInterpolation(a.x,b.x,context),y=preparePositionInterpolation(a.y,b.y,context);
+  const changed = rebound.size ? rebound.get(graphicAnimationOwnerKey(to.identities[match.targetIndex])) : undefined;
+  const position = channel => (changed?.has(channel) ? prepareReencodedPosition : preparePositionInterpolation)(a[channel], b[channel], context);
+  const x=position("x"),y=position("y");
   if(x.kind==="crossfade"||y.kind==="crossfade")return fade(x.reason??y.reason);
   for(const [value,channel]of [[x,"x"],[y,"y"]]) {
     if(samplePositionInterpolation(value,0).position!==source.properties[channel]||samplePositionInterpolation(value,1).position!==target.properties[channel])return fade("edited-position");
@@ -148,7 +171,7 @@ export function normalizeTransitionOptions(input) {
 function assemble(from,to,a,b,options,graphs,cartesian,partitions,polars,geos,guides,geotexts,axislabels,resources,version=TRANSITION_PLAN_VERSION) {
   validatePreparedEndpointResources(from,guides.from,resources);validatePreparedEndpointResources(to,guides.to,resources);
   validateGeneratedItemLimit(from.scene.nodes.length+to.scene.nodes.length,"Animation endpoint nodes",animationResourceLimits(resources)?.maxEndpointNodes);
-  const matching=matchAnimationEndpoints(from,to);
+  const matching=matchCartesianCells(matchAnimationEndpoints(from,to),from,to,cartesian,{from:a,to:b});
   const axisPreparation=prepareAxisLabelTracks(axislabels.from,axislabels.to);
   const geoPreparation=prepareGeoTracks(geos.from,geos.to,version>=NUMERIC_TRANSITION_PLAN_VERSION);
   const geoTextPreparation=prepareGeoTextTracks(geotexts.from,geotexts.to);
@@ -156,8 +179,8 @@ function assemble(from,to,a,b,options,graphs,cartesian,partitions,polars,geos,gu
   const guidePreparation=prepareGuideTracks({...from,guides:guides.from,axislabels:axislabels.from},{...to,guides:guides.to,axislabels:axislabels.to});
   const graphPreparation=graphTrackPreparation(from,to,graphs.from,graphs.to);
   const partitionPreparation=partitionTrackPreparation(from,to,partitions.from,partitions.to,resources);
-  const pointContext=createPositionPreparationContext();
-  let tracks=matching.matches.filter(match=>!geoPreparation.skipFrom.has(match.sourceIndex)&&!geoPreparation.skipTo.has(match.targetIndex)&&!geoTextPreparation.skipFrom.has(match.sourceIndex)&&!geoTextPreparation.skipTo.has(match.targetIndex)).map(match=>geoTextPreparation.fallbackTrack(match)??geoPreparation.fallbackTrack(match)??partitionPreparation.track(match)??graphPreparation.track(match)??preparePolarTrack(match,from,to,polars.from[match.sourceIndex],polars.to[match.targetIndex])??prepareCartesianTrack(match,from,to,cartesian.from[match.sourceIndex],cartesian.to[match.targetIndex])??track(match,from,to,a[match.sourceIndex],b[match.targetIndex],pointContext));
+  const pointContext=createPositionPreparationContext(), rebound=reboundChannels(matching.matches,from,to,a,b);
+  let tracks=matching.matches.filter(match=>!geoPreparation.skipFrom.has(match.sourceIndex)&&!geoPreparation.skipTo.has(match.targetIndex)&&!geoTextPreparation.skipFrom.has(match.sourceIndex)&&!geoTextPreparation.skipTo.has(match.targetIndex)).map(match=>geoTextPreparation.fallbackTrack(match)??geoPreparation.fallbackTrack(match)??partitionPreparation.track(match)??graphPreparation.track(match)??preparePolarTrack(match,from,to,polars.from[match.sourceIndex],polars.to[match.targetIndex])??prepareCartesianTrack(match,from,to,cartesian.from[match.sourceIndex],cartesian.to[match.targetIndex])??track(match,from,to,a[match.sourceIndex],b[match.targetIndex],pointContext,rebound));
   tracks.push(...guidePreparation.tracks.map(axisPreparation.fallbackTrack));
   const owners=Object.fromEntries([['from',from],['to',to]].map(([side,endpoint])=>[side,endpoint.identities.map((identity,index)=>identity!==undefined?graphicAnimationOwnerKey(identity):guides[side][index]===null?undefined:guideAnimationOwnerKey(guides[side][index].identity))]));
   tracks=tracks.map(track=>owners.to[track.targetIndex]===undefined?track:{...track,ownerKey:owners.to[track.targetIndex]});

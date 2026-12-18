@@ -611,13 +611,15 @@ function readPositionRoles({ entry, operation, given, out, foreign, rows, editin
     put(out, operation, "value", "value", measure, editing && typeof value === "string" ? { field: value } : value);
   }
   if (beside !== undefined) {
-    const object = spec(out[measure] ?? (editing ? base[measure] : undefined)) ?? {};
+    // A previous interval centre is the decision being replaced. Only a
+    // centre in this request can conflict with the new statistic.
+    const object = spec(out[measure] ?? (editing && entry.summary !== "center" ? base[measure] : undefined)) ?? {};
     if (object.aggregate !== undefined && object.aggregate !== beside) {
       throw stated(operation, "summary", "aggregate", beside, `${measure}.aggregate`, object.aggregate);
     }
     out[measure] = { ...object, aggregate: beside };
   }
-  if (entry.summary === "center") centerFromAggregate(operation, out);
+  if (entry.summary === "center") centerFromAggregate(operation, out, base);
   if (asked === undefined) return placed;
   if (editing) {
     if (asked === stands) return placed;
@@ -658,7 +660,7 @@ function readPositionRoles({ entry, operation, given, out, foreign, rows, editin
 }
 
 // An interval's centre is the summary its marks stand for.
-function centerFromAggregate(operation, out) {
+function centerFromAggregate(operation, out, base) {
   for (const channel of ["x", "y"]) {
     const object = spec(out[channel]);
     if (object?.aggregate === undefined) continue;
@@ -672,7 +674,15 @@ function centerFromAggregate(operation, out) {
       throw stated(operation, "summary", `${channel}.aggregate`, aggregate, `${channel}.center`, rest.center);
     }
     // A median interval spans the quartiles: the one extent it has.
-    out[channel] = { ...rest, center: aggregate, ...(aggregate === "median" && rest.extent === undefined ? { extent: "iqr" } : {}) };
+    const previous = spec(base[channel]);
+    const extent = rest.extent ?? (aggregate === "median" ? "iqr" : previous?.extent === "iqr" ? "ci" : undefined);
+    // Confidence settings belong to the old extent, not to the quartiles.
+    if (extent === "iqr") {
+      for (const key of ["method", "level"]) {
+        if (previous?.[key] !== undefined && !Object.hasOwn(rest, key)) rest[key] = undefined;
+      }
+    }
+    out[channel] = { ...rest, center: aggregate, ...(extent === undefined ? {} : { extent }) };
   }
 }
 

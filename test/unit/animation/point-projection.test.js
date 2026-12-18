@@ -32,7 +32,10 @@ test("unknown scale values and categorical Y stay distinct from continuous numer
   assert.equal(reasons(unknown)[0], "nonfinite-semantic-value");
   const nominalY = base([{ id: "a", x: 2, y: "A" }, { id: "b", x: 8, y: "B" }])
     .createPointMark({ id: "points" }).encodeX({ field: "x" }).encodeY({ field: "y", fieldType: "nominal" });
-  assert.deepEqual(reasons(nominalY), ["scale-type", "scale-type"]);
+  const changed = nominalY.reviseData({ source: "rows", id: "next", values: [{ id: "a", x: 4, y: "A" }, { id: "b", x: 6, y: "B" }] });
+  const moving = prepare(nominalY.encodePointRadius({ value: 2 }), changed.encodePointRadius({ value: 6 }));
+  assert.ok(moving.tracks.every(t => t.kind === "semantic-cartesian"));
+  assert.equal(sampleTransition(moving, 50).scene.nodes.find(n => n.type === "circle").properties.radius, 4);
 });
 
 test("transformed scales retain the exact resolved parameters in semantic tracks", () => {

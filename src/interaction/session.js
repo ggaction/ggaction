@@ -25,6 +25,7 @@ import { interactionOptions as options, snapshotInteractionInput, interactionOri
 import { prepareInteractionEdit, interactionTransaction, INTERACTION_EDIT_TYPES } from "./selection.js";
 import { getErrorDetails } from "../core/diagnostics.js";
 import { resolveHitCoordinates, transformHitPoint } from "../grammar/hitCoordinates.js";
+import { selectRegionItemKeys } from "../grammar/selectionRegion.js";
 import { normalizeHitQuery } from "../grammar/hitShapes.js";
 import { prepareProgramHitFrame, rebindProgramHitFrame, prepareAnimationHitFrame, requireAnimationFrameProgram } from "./hitProgram.js";
 import { createHitFrameBridge } from "./hitFrame.js";
@@ -44,7 +45,7 @@ function bindings(program, value) {
   const inspect = [], context = [], linked = [], editing = [], keyboard = [];
   for (const binding of value) {
     const head = options(binding, ["type"], ["events", "slop", "hitInvisible", "id", "sources", "target", "selection", "resolve", "mode", "onMiss", "axis", "channels", "channel", "effect", "scaleDomain", "scaleExtent", "initial", "rotationStepDeg", "priority", "modifiers", "targets"], "Interaction binding");
-    (head.type === "keyboard" ? keyboard : ["select", "legend", "brush", "lasso", "resize", "reorder", "moveNode", "annotate", "navigate"].includes(head.type) ? editing : head.type === "contextMenu" ? context : ["linkSelection", "linkFilter"].includes(head.type) ? linked : inspect).push(head);
+    (head.type === "keyboard" ? keyboard : ["select", "legend", "brush", "lasso", "resize", "moveRegion", "reorder", "moveNode", "annotate", "navigate"].includes(head.type) ? editing : head.type === "contextMenu" ? context : ["linkSelection", "linkFilter"].includes(head.type) ? linked : inspect).push(head);
   }
   if (inspect.length > 1 || context.length > 1) throw new TypeError("Interaction bindings support at most one inspect and one context menu.");
   if (keyboard.length > 1) throw new TypeError("Interaction bindings support at most one keyboard binding.");
@@ -54,7 +55,7 @@ function bindings(program, value) {
   const pointers = editing.map((head, index) => {
     const { priority, modifiers, ...domain } = head;
     const normalize = head.type === "navigate" ? normalizeCameraNavigation : head.type === "annotate" ? normalizeAnnotationMovement : head.type === "moveNode" ? normalizeNodeMovement
-      : head.type === "reorder" ? normalizeReorderBinding : head.type === "resize" ? normalizeResizeBinding : ["brush", "lasso"].includes(head.type) ? normalizeRegionBinding : head.type === "legend" ? (head.effect === "visibility" ? normalizeLegendVisibility : normalizeLegendSelection) : normalizeClickSelection;
+      : head.type === "reorder" ? normalizeReorderBinding : ["resize", "moveRegion"].includes(head.type) ? normalizeResizeBinding : ["brush", "lasso"].includes(head.type) ? normalizeRegionBinding : head.type === "legend" ? (head.effect === "visibility" ? normalizeLegendVisibility : normalizeLegendSelection) : normalizeClickSelection;
     return { binding: normalize(program, domain, links), policy: policies[index] };
   });
   return { pointers, linked: links, keyboard: keyboard.length ? normalizeKeyboardBinding(program, keyboard[0], links) : null, inspect: freezeOwned([...inspect, ...context].map(binding => {
@@ -88,6 +89,19 @@ const emptyHit = (frameVersion, diagnostics) => cloneAndFreeze({ target: null, c
 
 /** Browser-safe inspection and atomic authoring command lifecycle. */
 export function createInteractionSession(input) {
+  return createSession(input);
+}
+
+// Internal host adapter for a transient Cartesian selection rectangle. Use the
+// native gesture's scale inversion, capture and frame scheduler. The host can
+// present the rectangle directly without preparing a new chart and hit index
+// on every pointer sample. The final edit still follows the normal lifecycle.
+export function createRegionPreviewSession(input, present) {
+  if (typeof present !== "function") throw new TypeError("A region presenter is required.");
+  return createSession(input, present);
+}
+
+function createSession(input, present) {
   const request = options(input, ["program"], ["bindings", "selectionPolicy", "historyLimit", "assetResolver", "hitPreparation"], "Interaction session");
   const hitPreparation = normalizeHitPreparation(request.hitPreparation);
   const programFrame = (program, version) => prepareProgramHitFrame(program, version, undefined, hitPreparation);
@@ -392,7 +406,7 @@ export function createInteractionSession(input) {
     }
     for (const {binding} of configured.pointers) {
       const resolve = binding.type === "navigate" ? resolveCameraNavigation : binding.type === "annotate" ? resolveAnnotationMovement : binding.type === "moveNode" ? resolveNodeMovement
-        : binding.type === "reorder" ? resolveReorderBinding : binding.type === "resize" ? resolveResizeBinding : ["brush", "lasso"].includes(binding.type) ? resolveRegionBinding : resolvePointerSelection;
+        : binding.type === "reorder" ? resolveReorderBinding : ["resize", "moveRegion"].includes(binding.type) ? resolveResizeBinding : ["brush", "lasso"].includes(binding.type) ? resolveRegionBinding : resolvePointerSelection;
       resolve(linked.program, binding, true);
     }
     const verified = reconcileSelections(linked.program, linked.records ?? reconciled.records, selectionPolicy, { verify: true });
@@ -629,7 +643,7 @@ export function createInteractionSession(input) {
           }
           const editing = [];
           for (const { binding, policy } of configured.pointers.filter(({ binding }) => !["select", "legend"].includes(binding.type))) {
-            const resizing = binding.type === "resize", reordering = binding.type === "reorder", navigating = binding.type === "navigate", moving = reordering || navigating || binding.type === "moveNode" || binding.type === "annotate", eventType = navigating ? "setViewport" : moving ? binding.type : "select";
+            const resizing = binding.type === "resize" || binding.type === "moveRegion", reordering = binding.type === "reorder", navigating = binding.type === "navigate", moving = reordering || navigating || binding.type === "moveNode" || binding.type === "annotate", eventType = navigating ? "setViewport" : moving ? binding.type : "select";
             const movement = binding.type === "annotate" ? { prepare: prepareAnnotationMovement, command: annotationMovementCommand }
               : { prepare: prepareNodeMovement, command: nodeMovementCommand };
             const scheduler = element.ownerDocument?.defaultView ?? element;
@@ -657,8 +671,18 @@ export function createInteractionSession(input) {
               if (token.previous !== program) throw new Error("Selection gesture baseline is stale.");
               const result = navigating ? cameraNavigationDraft(token.context, token.pointers) : (reordering ? reorderGestureCommand : resizing ? resizeGestureCommand : moving ? movement.command : regionGestureCommand)(token.context, token.points, final);
               if ((resizing || reordering) && final && result.unchanged) return { unchanged: true };
+              const direct = present && (resizing || binding.type === "brush") && binding.mode === "replace" &&
+                result.command.payload.select?.region && Array.isArray(result.overlay);
+              if (direct && !final) {
+                const { region } = result.command.payload.select;
+                // Use the committed final item grain for the whole gesture.
+                // This is the same predicate as the native selection edit.
+                const itemKeys = selectRegionItemKeys(token.context.owner.resolved.items, region);
+                present(cloneAndFreeze({ region, overlay: result.overlay, itemKeys }));
+                return;
+              }
               const command = interactionTransaction(result.command, token.transactionId), draft = result.frame && !final ? null : prepareEdit(command, result.prepared);
-              if (final && preparation.enabled) return { command, draft };
+              if (final && (direct || preparation.enabled)) return { command, draft };
               const next = moving ? draft?.prepared.program ?? program : materializeRegisteredSelectionPreview(draft?.prepared.program ?? program, result.overlay);
               const accept = () => {
                 let frame;

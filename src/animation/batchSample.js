@@ -10,7 +10,7 @@ import { validateGeneratedItemLimit, validateWorkLimit } from '../core/validatio
 import { animationResourceLimits } from './resources.js';
 import { sampleAnimationAppearance } from './appearance.js';
 import { equalBatchValue } from './batchScene.js';
-import { interpolateNodeFrame, blendAnimationNodes } from './concrete.js';
+import { interpolateNodeFrame, blendAnimationNodes, needsPanelUnderlay } from './concrete.js';
 import { prepareBatchEndpointMapping, projectSampledAnimationEndpoint } from './endpoints.js';
 import { animationPlanProvenance, registerAnimationFrame } from './frameProvenance.js';
 import { sampleTransitionTimeline } from './timelineSample.js';
@@ -24,7 +24,7 @@ const frame = node => ({ offset: node.offset, clip: node.clip, clips: node.clips
 // point tracks and partition body tracks. Every other family uses the
 // existing kernel and concrete fallback.
 export function prepareBatchSampling(plan, state) {
-  if (plan.version !== 6 || plan.exits.length || state.timeline?.tracks.some(track => track.property !== 'geometry')) return;
+  if (plan.version !== 6 || plan.exits.length || needsPanelUnderlay(plan) || state.timeline?.tracks.some(track => track.property !== 'geometry')) return;
   const updates = new Map([...plan.tracks, ...plan.frameTracks].map(track => [track.targetIndex, track]));
   if (updates.size !== plan.to.scene.nodes.length) return;
   const fromPositions = state.positions.from, toPositions = state.positions.to, partitions = state.partitions;
@@ -132,7 +132,7 @@ export function samplePreparedBatch(plan, timeMs, progress) {
       positions.push(freezeOwned({ kind: 'path-run' })); continue;
     }
     if (group.kind === 'single') {
-      const node = group.track.kind === 'exact' ? group.to : blendAnimationNodes(group.from, group.to, progress, width, height);
+      const node = group.track.kind === 'exact' ? group.to : blendAnimationNodes(group.from, group.to, progress, width, height, group.track.reason);
       entries.push(freezeOwned({ kind: 'single', node, decision: group.decision }));
       positions.push(freezeOwned({ kind: 'single', value: freezeOwned({ reason: 'anonymous' }) })); logical++; continue;
     }

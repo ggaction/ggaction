@@ -304,6 +304,8 @@ export const DEFAULT_ACTION_METHODS = /* @__PURE__ */ Object.freeze([
   "editRaincloudPlot",
   "switchCategoryMark",
   "editPlot",
+  "changeAggregate",
+  "changeOrientation",
   "switchMark",
   "createBarPlot",
   "createHistogram",

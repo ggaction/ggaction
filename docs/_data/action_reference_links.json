@@ -302,6 +302,8 @@
   "editRaincloudPlot": "/reference/actions/charts-data/#editraincloudplot",
   "switchCategoryMark": "/reference/actions/charts-data/#switchcategorymark",
   "editPlot": "/reference/actions/charts-data/#editplot",
+  "changeAggregate": "/reference/actions/charts-data/#changeaggregate",
+  "changeOrientation": "/reference/actions/charts-data/#changeorientation",
   "switchMark": "/reference/actions/charts-data/#switchmark",
   "createBarPlot": "/reference/actions/charts-data/#createbarplot",
   "createHistogram": "/reference/actions/charts-data/#createhistogram",

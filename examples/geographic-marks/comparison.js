@@ -15,7 +15,7 @@ export function createGraticuleComparison() {
     .createData({ id: "grid-values", keyField: "id", values: graticuleMeasurements(grid) })
     .createPointMark({ id: "values" })
     .encodeX({ field: "value", scale: { id: "degrees", domain: [-40, 40], nice: false } })
-    .encodeY({ field: "rank", scale: { domain: [0, 7], nice: false } }).encodeRadius({ value: 5 })
+    .encodeY({ field: "rank", scale: { domain: [0, 7], nice: false } }).encodePointRadius({ value: 5 })
     .encodeColor({ field: "axis", scale: { range: ["#dc2626", "#2563eb", "#059669"] } })
     .createXAxis({ scale: "degrees", title: false, ticksAndLabels: { values: [-40, 0, 40] } })
     .createLegend({ target: "values" });

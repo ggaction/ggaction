@@ -11,6 +11,7 @@ import { validateGeoSourceBinding } from "../geo/mark.js";
 import { prepareGeoCameraInterpolation, sampleGeoCameraInterpolation } from "../geo/cameraInterpolation.js";
 import { geoMarkGeometry, validateGeoMarkGeometry, geoPartGeometry } from "../geo/markGeometry.js";
 import { geoBindingCapacity } from "../geo/capacity.js";
+import { sphericalMotion } from "../geo/projectionMath.js";
 import { projectGeometry } from "../geo/stream.js";
 import { interpolateNumber } from "./values.js";
 
@@ -143,6 +144,37 @@ function resolveNormalizedAnimationGeoGeometry(group, capacityEnabled) {
   return cloneAndFreeze({ features, diagnostics: { work, points } });
 }
 
+// Retain the source vertices, never the projected stream parts. Changes in
+// clipping or adaptive tessellation do not change a keyed route's topology.
+const routeMotions = new WeakMap();
+function prepareRoute(group, a, b) {
+  if (group.binding.mode !== "line" || a?.type !== "LineString" || b?.type !== "LineString" ||
+      a.coordinates.length !== b.coordinates.length || !a.coordinates.length) return;
+  const geographic = group.coordinateKind === "geographic", motions = [];
+  for (const [i, start] of a.coordinates.entries()) {
+    const end = b.coordinates[i];
+    if (start.length !== 2 || end.length !== 2) return;
+    if (!geographic) {
+      motions.push(t => start.map((v, k) => interpolateNumber(v, end[k], t)));
+      continue;
+    }
+    const arc = sphericalMotion(start, end);
+    if (!(arc.distance < Math.PI - 2e-6)) return;
+    if (i && group.binding.interpolation === "great-circle" && !safeSegment(motions[i-1], arc)) return;
+    motions.push(arc.distance === 0 ? Object.assign(() => start, { distance: 0 }) : arc);
+  }
+  return t => ({ type: "LineString", coordinates: motions.map(move => move(t)) });
+}
+
+// The endpoint speeds bound the angular length anywhere within a time
+// interval. Refine uncertain intervals only, with bounded preparation work.
+function safeSegment(a, b, start = 0, span = 1) {
+  const half = span / 2, t = start + half;
+  const length = sphericalMotion(a(t), b(t)).distance;
+  if (length + half * (a.distance + b.distance) < Math.PI - 2e-6) return true;
+  return span > 1 / 8 && safeSegment(a, b, start, half) && safeSegment(a, b, t, half);
+}
+
 export function prepareGeoInterpolation(inputFrom, inputTo) {
   const from = normalizeAnimationGeoGroup(inputFrom), to = normalizeAnimationGeoGroup(inputTo);
   if (from.key !== to.key || from.logicalId !== to.logicalId || from.coordinateKind !== to.coordinateKind) return fade("geo-identity");
@@ -151,12 +183,24 @@ export function prepareGeoInterpolation(inputFrom, inputTo) {
   const camera = prepareGeoCameraInterpolation(from.parameters, to.parameters);
   if (camera.mode === "crossfade") return fade(camera.reason);
   const previous = new Map(from.features.map(feature => [feature.key, feature]));
-  const failures = to.features.flatMap(feature => {
+  const routes = new Map(), failures = [];
+  for (const feature of to.features) {
     const source = previous.get(feature.key);
-    return source === undefined ? [{ key: feature.key, reason: "geo-feature-topology" }]
-      : !equal(source.geometry, feature.geometry) || source.polygonWinding !== feature.polygonWinding ? [{ key: feature.key, reason: "geo-feature-geometry" }] : [];
-  });
-  const plan = cloneAndFreeze({ kind: "geo", version: ANIMATION_GEO_VERSION, from, to, camera, failures }); plans.add(plan); return plan;
+    if (!source) {
+      failures.push({ key: feature.key, reason: "geo-feature-topology" });
+      continue;
+    }
+    if (source.polygonWinding === feature.polygonWinding) {
+      if (equal(source.geometry, feature.geometry)) continue;
+      const route = prepareRoute(from, source.geometry, feature.geometry);
+      if (route) { routes.set(feature.key, route); continue; }
+    }
+    failures.push({ key: feature.key, reason: "geo-feature-geometry" });
+  }
+  const plan = cloneAndFreeze({ kind: "geo", version: ANIMATION_GEO_VERSION, from, to, camera, failures });
+  plans.add(plan);
+  if (routes.size) routeMotions.set(plan, routes);
+  return plan;
 }
 
 export function sampleGeoInterpolation(plan, progress) {
@@ -165,9 +209,11 @@ export function sampleGeoInterpolation(plan, progress) {
   if (progress === 0 || progress === 1) return Object.freeze({ group: progress === 0 ? plan.from : plan.to, failures: Object.freeze([]) });
   const previous = new Map(plan.from.features.map(feature => [feature.key, feature])), failed = new Set(plan.failures.map(failure => failure.key));
   const parameters = sampleGeoCameraInterpolation(plan.camera, progress).parameters;
+  const routes = routeMotions.get(plan);
   const sample = cloneAndFreeze({ group: { ...plan.to, parameters, features: plan.to.features.map(feature => failed.has(feature.key) ? feature : {
-    ...feature, radiusPx: interpolateNumber(previous.get(feature.key).radiusPx, feature.radiusPx, progress)
+    ...feature, geometry: routes?.get(feature.key)?.(progress) ?? feature.geometry,
+    radiusPx: interpolateNumber(previous.get(feature.key).radiusPx, feature.radiusPx, progress)
   }) }, failures: plan.failures });
-  sampledGroups.set(sample.group, plan.to);
+  if (!routes) sampledGroups.set(sample.group, plan.to);
   return sample;
 }

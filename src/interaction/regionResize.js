@@ -3,6 +3,7 @@ import { validateWorkLimit } from "../core/validation.js";
 import { requireLayer } from "../selectors/layers.js";
 import { resolveCoordinateBounds, resolveCoordinatePolarFrame } from "../materialization/coordinateBounds.js";
 import { projectSelectionHandles } from "../grammar/selectionHandles.js";
+import { invertPositionInterval } from "../grammar/scales/inversion.js";
 import { normalizeSelectionRegion } from "../grammar/selectionRegion.js";
 import { normalizeSelectionSelector } from "../grammar/selectionExpression.js";
 import { normalizeHitQuery } from "../grammar/hitShapes.js";
@@ -17,13 +18,16 @@ const brush = binding => ({ ...binding, type: "brush" });
 const within = (point, bounds) => point.x >= bounds.x && point.x <= bounds.x + bounds.width && point.y >= bounds.y && point.y <= bounds.y + bounds.height;
 
 export function normalizeResizeBinding(program, value, links) {
-  const request = options(value, ["type", "target", "selection", "axis"], ["channels", "slop"], "Selection resize binding");
+  const moving = value.type === "moveRegion";
+  const request = options(value, ["type", "target", "selection", "axis"],
+    moving ? ["channels"] : ["channels", "slop"], moving ? "Selection movement binding" : "Selection resize binding");
+  if (moving && request.axis === "theta") throw new TypeError("Selection movement requires a Cartesian axis.");
   if (!["x", "y", "xy", "theta"].includes(request.axis)) throw new TypeError("Selection resize requires an explicit x, y, xy or theta axis.");
-  if (request.type !== "resize") throw new TypeError("Selection resize binding requires resize type.");
+  if (!moving && request.type !== "resize") throw new TypeError("Selection resize binding requires resize type.");
   const { slop, ...region } = request;
   const normalized = normalizeRegionBinding(program, { ...region, type: "brush", mode: "replace" }, links);
   const query = normalizeHitQuery(slop === undefined ? {} : { slop });
-  return cloneAndFreeze({ ...normalized, type: "resize", axis: request.axis, ...(slop === undefined ? {} : { slop: query.slop }) });
+  return cloneAndFreeze({ ...normalized, type: request.type, axis: request.axis, ...(slop === undefined ? {} : { slop: query.slop }) });
 }
 
 export function resolveResizeBinding(program, binding, allowMissing = false) {
@@ -83,6 +87,25 @@ export function prepareResizeHandles(program, binding, base, scene, rootTransfor
 export function prepareResizeGesture(program, binding, base, scene, rootTransform, point, displayed, pointerType = "mouse", hitPreparation) {
   const context = prepareResizeHandles(program, binding, base, scene, rootTransform, displayed, undefined, hitPreparation);
   if (context === null) return null;
+  if (binding.type === "moveRegion") {
+    const start = context.coordinates.map(point);
+    const root = context.coordinates.toRoot(start), spend = handleWork();
+    const clips = [context.placement.clip, context.collection.clip, ...context.collection.clips];
+    if (!within(start, context.bounds) || !clips.every(clip => containsClip(clip, root, spend))) return null;
+    const origins = {};
+    let movable = false;
+    for (const [axis, extent] of Object.entries(context.projected.extents)) {
+      if (start[axis] < Math.min(...extent) || start[axis] > Math.max(...extent)) return null;
+      const scale = context.scales[axis], region = context.projected.region[binding.channels[axis]];
+      if (region.values) {
+        spend(scale.domain.length + region.values.length);
+        const selected = new Set(region.values);
+        origins[axis] = scale.domain.findIndex(value => selected.has(value));
+        if (region.values.length < scale.domain.length) movable = true;
+      } else if (Math.abs(extent[1] - extent[0]) < Math.abs(scale.range[1] - scale.range[0])) movable = true;
+    }
+    return movable ? freezeOwned({ ...context, start, origins }) : null;
+  }
   const query = normalizeHitQuery({ pointerType, ...(binding.slop === undefined ? {} : { slop: binding.slop }) });
   let selected, distance = Infinity, ambiguous = false;
   for (const handle of context.handles) {
@@ -95,9 +118,36 @@ export function prepareResizeGesture(program, binding, base, scene, rootTransfor
   return selected === undefined ? null : freezeOwned({ ...context, selected });
 }
 
+// Translate from the pointer-down region on every sample so rounding and
+// clipping never accumulate across successive previews.
+function movedRegion(context, current) {
+  const { binding, projected, scales, start } = context;
+  const region = {};
+  for (const [axis, channel] of Object.entries(binding.channels)) {
+    const original = projected.region[channel], scale = scales[axis];
+    const delta = current[axis] - start[axis];
+    if (original.values) {
+      const n = original.values.length, domain = scale.domain;
+      const first = context.origins[axis];
+      const index = Math.max(0, Math.min(domain.length - n, first + Math.round(delta / scale.step)));
+      region[channel] = index === first ? original : { values: domain.slice(index, index + n) };
+    } else {
+      const extent = projected.extents[axis];
+      const shift = Math.max(Math.min(...scale.range) - Math.min(...extent),
+        Math.min(Math.max(...scale.range) - Math.max(...extent), delta));
+      if (!shift) { region[channel] = original; continue; }
+      const { bounds } = invertPositionInterval(scale, extent.map(position => position + shift));
+      region[channel] = { ranges: [{ ...original.ranges[0], min: bounds[0], max: bounds[1] }] };
+    }
+  }
+  const select = { region: normalizeSelectionRegion(region), grain: context.owner.resolved.definition.grain };
+  return { command: { type: "select", target: binding.target, payload: { id: binding.selection, select, mode: "replace" }, origin: "user" } };
+}
+
 export function resizeGestureCommand(context, points) {
   const { binding, projected, coordinates, polarFrame } = context, spend = handleWork();
   const current = coordinates.map(points.at(-1));
+  if (binding.type === "moveRegion") return finishRegionEdit(context, movedRegion(context, current), spend);
   let start, end = current;
   if (polarFrame !== undefined) {
     const theta = polarThetaAtPoint(current, polarFrame);
@@ -136,6 +186,11 @@ export function resizeGestureCommand(context, points) {
     }
     next.region = normalizeSelectionRegion(region);
   }
+  return finishRegionEdit(context, result, spend);
+}
+
+function finishRegionEdit(context, result, spend) {
+  const { coordinates, polarFrame } = context, next = result.command.payload.select;
   const nextProjection = projectSelectionHandles({ ...context.input, region: next.region, screenAngles: next.screenAngles }, spend);
   if (polarFrame === undefined && nextProjection !== null) {
     const x = nextProjection.extents.x ?? [context.bounds.x, context.bounds.x + context.bounds.width];

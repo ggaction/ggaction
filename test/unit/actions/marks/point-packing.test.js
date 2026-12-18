@@ -160,3 +160,17 @@ test("rejects overflow, duplicate keys, wrong axes, and jitter conflicts atomica
     undefined
   );
 });
+
+test("decimal padding admits tangent glyphs far from zero and rejects true overlap", () => {
+  const points = chart().createCanvas({ width: 840, height: 440, margin: { left: 82, right: 35, bottom: 62, top: 25 } })
+    .createData({ id: "input", values: Array.from({ length: 6 }, () => ({ species: "Gentoo", d: 15 })) })
+    .createPointMark({ id: "birds", stroke: "#fff", strokeWidth: .55 }).encodeRadius({ value: 2.5 })
+    .encodeX({ field: "species", fieldType: "nominal", scale: { type: "band", domain: ["Adelie", "Chinstrap", "Gentoo"] } })
+    .encodeY({ field: "d", scale: { domain: [12, 22], nice: false, zero: false } });
+  const pack = pixels => points.packPoints({ target: "birds", channel: "x", padding: .25, maxOffset: { pixels }, overflow: "error" });
+  const result = pack(96).materializationConfigs.pointPacking.birds.resolved;
+  assert.equal(result.unresolvedItemCount, 0);
+  const x = result.items.map(item => item.final).sort((a, b) => a - b);
+  assert.ok(x.slice(1).every((v, i) => Math.abs(v - x[i] - 5.8) < 1e-10));
+  assert.throws(() => pack(5.79), /overlap/);
+});

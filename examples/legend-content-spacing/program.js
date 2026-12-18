@@ -11,7 +11,7 @@ export function createLegendContentSpacingProgram() {
     .editLegendLabels({fontSize:10,fontFamily:'sans-serif',color:'#000'})
     .editLegendTitle({fontSize:14,fontFamily:'sans-serif',color:'#000'})
     .editLegendBlock({target:'scatterPlot',channel:'size',symbol:{fill:'#2563eb',stroke:'#2563eb',strokeWidth:2}})
-    .editLegendLayout({rowPadding:7,titlePadding:20});
+    .editLegend({rowPadding:7,titlePadding:20});
 }
 
 export const legendContentSpacingCalls = [
@@ -24,5 +24,5 @@ export const legendContentSpacingCalls = [
   {op:'editLegendLabels',args:{fontSize:10,fontFamily:'sans-serif',color:'#000'}},
   {op:'editLegendTitle',args:{fontSize:14,fontFamily:'sans-serif',color:'#000'}},
   {op:'editLegendBlock',args:{target:'scatterPlot',channel:'size',symbol:{fill:'#2563eb',stroke:'#2563eb',strokeWidth:2}}},
-  {op:'editLegendLayout',args:{rowPadding:7,titlePadding:20}}
+  {op:'editLegend',args:{rowPadding:7,titlePadding:20}}
 ];

@@ -128,6 +128,8 @@ interface ChartProgramActions {
   createStripPlot(options: CreateStripPlotOptions): ChartProgram;
   switchCategoryMark(options: SwitchCategoryMarkOptions): ChartProgram;
   editPlot(options: EditPlotOptions): ChartProgram;
+  changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram;
+  changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram;
   switchMark(options: SwitchMarkOptions): ChartProgram;
   createBarPlot(options: CreateBarPlotOptions): ChartProgram;
   createHistogram(options: CreateHistogramOptions): ChartProgram;
@@ -1201,6 +1203,32 @@ changes the statistic and keeps the field. `orientation` turns any plot that has
 two orientations. Omit `target` when the chart has one plot.
 [Editing Charts](../editing-charts.md#revise-or-redraw-any-plot)
 
+### `changeAggregate`
+
+```javascript
+changeAggregate({ target?, to })
+```
+
+Change the statistic of the current measure without choosing an axis. Use
+`to: "mean"` for an average, `to: "count"` for a row count, or a supported
+operation such as `to: { op: "quantile", probability: 0.9 }`. Use `to: false`
+only on plots that can draw unsummarized values. A pie accepts only counts
+and sums. To change the field too, use `editPlot({ value: { field, aggregate } })`.
+Omit `target` for the current or only plot.
+[Editing Charts](../editing-charts.md#revise-or-redraw-any-plot)
+
+### `changeOrientation`
+
+```javascript
+changeOrientation({ target?, to })
+```
+
+Set the direction of the current or targeted plot to `"horizontal"` or
+`"vertical"`. The measure, statistic and axis settings follow the turn.
+Setting the same direction again keeps it. Plots with one direction, such
+as a pie or an ECDF, refuse the request.
+[Editing Charts](../editing-charts.md#revise-or-redraw-any-plot)
+
 ### `switchMark`
 
 ```javascript
@@ -1994,16 +2022,17 @@ is needed. Both reference facades are available in the full entry point.
 createMarkLabels({ clip?, id?, source?, field?, value?, content?, normalizeBy?, format?, inheritColor?, lineHeight?, blockAlign?, fill?, opacity?, fontSize?, fontFamily?, fontWeight?, align?, baseline?, rotation?, dx?, dy?, layout?, placement?, select?, selection? } = {})
 ```
 
-Label source mark items. The default content is the source's semantic value;
-Point/Line/Rule/Rect require a field or constant. A Line creates one label per
-series at its final path coordinate. The default ID is `<source>-labels`.
+Label source mark items. Omit `field`, `value` and `content` to infer the label
+from the plot. A point with two quantitative positions shows its y value. A line
+shows its series name or final value at the end of each path. The default ID is
+`<source>-labels`.
 Omit `select` and `selection` to label every final item. Pass `select: MarkSelector`
 for an inline predicate or `selection: id` for a live stored selection on the same
 source. Empty matches are valid, and selected labels keep source item order.
 Semantic content is computed before membership filtering, so a selected share label
 keeps its percentage of the complete source.
 `placement` applies the semantic boundary policy described below during creation.
-[Text marks](../api/marks/text.md)
+[Label options and defaults](../api/marks/labels.md#createmarklabelsoptions)
 
 ### `editMarkLabelSelection`
 
@@ -2666,7 +2695,7 @@ encodeRadius({ value, target? })
 encodeRadius({ target?, conditions: [{ when, value }], otherwise })
 ```
 
-Apply a constant or conditionally selected point pixel radius, separate from Polar distance. [Constant appearance](../api/appearance.md)
+Use `encodePointRadius` for new calls that assign a constant or conditional point radius in pixels. For Polar distance use `encodeR`. [Constant appearance](../api/appearance.md)
 
 Ordered conditional branches retain the native payload and final item grain. Every branch is validated.
 See [Conditional encodings](../api/encodings.md#choose-appearance-with-conditions).
@@ -3496,6 +3525,10 @@ numeric keys only; unmatched samples keep their normal formatter. `"auto"` remov
 
 ### Focused legend edits
 
+Use `editLegend` for layout, symbols, and borders. The focused actions below
+remain available with narrower option checks. Use `editLegendLabels` and
+`editLegendTitle` for direct label and title changes.
+
 ```javascript
 editLegendLayout({
   target?, channel?, position?, layout?, align?, direction?, columns?, offset?, alongOffset?,
@@ -3509,7 +3542,7 @@ editLegendSymbols({ target?, channel?, symbol?, count?, gradient? })
 editLegendBorder({ target?, channel?, border })
 ```
 
-`editLegendLayout` owns content spacing and its edit-only `"auto"` reset. Title editing remains text/style-only; block editing retains its original gap contract. See [content spacing](../api/legends.md#space-rows-by-content).
+Use `editLegend` for content spacing and its edit-only `"auto"` reset. Title editing remains text/style-only; block editing retains its original gap contract. See [content spacing](../api/legends.md#space-rows-by-content).
 
 Edit one legend component without constructing the nested options accepted by
 `editLegend`. Each action uses the same target inference, validation, and

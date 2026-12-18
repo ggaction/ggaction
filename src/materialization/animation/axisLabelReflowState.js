@@ -1,3 +1,4 @@
+import { interpolateGuideFrame } from "./guideFrame.js";
 import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
@@ -213,7 +214,7 @@ export function sampleAxisLabelReflow(from, to, progress, accountWork) {
   const numbers = (x, y) => Object.fromEntries(Object.keys(x).map(key => [key, interpolateNumber(x[key], y[key], progress)]));
   try {
     const layout = normalizeAxisLabelReflow({ ...a, mapping: { value: mapping.value, scale: mapping.scale },
-      frame: numbers(a.frame, b.frame), canvas: numbers(a.canvas, b.canvas),
+      frame: interpolateGuideFrame(a.frame, b.frame, progress), canvas: numbers(a.canvas, b.canvas),
       config: { ...a.config, base: { ...a.config.base,
         offset: interpolateNumber(a.config.base.offset, b.config.base.offset, progress),
         alongOffset: interpolateNumber(a.config.base.alongOffset, b.config.base.alongOffset, progress) } },

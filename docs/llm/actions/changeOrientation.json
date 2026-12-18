@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 3,
+  "name": "changeOrientation",
+  "layer": "user-facing",
+  "domain": "charts",
+  "summary": "Set the direction of the current or targeted plot to \"horizontal\" or \"vertical\".",
+  "signature": "changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram;",
+  "intents": [
+    "change orientation",
+    "edit",
+    "change",
+    "complete chart",
+    "chart facade",
+    "plot orientation",
+    "turn the plot"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing plot",
+      "canvas and dataset context"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark",
+    "removeScale",
+    "createDotPlot",
+    "createBarPlot"
+  ],
+  "editableVia": [
+    "changeOrientation",
+    "editPlot",
+    "removeMark"
+  ],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing plot",
+      "canvas and dataset context"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    },
+    {
+      "name": "to",
+      "required": true,
+      "type": "\"horizontal\" | \"vertical\""
+    }
+  ],
+  "callPatterns": [
+    "changeOrientation({ to, target? })"
+  ],
+  "snippet": "program.changeOrientation({ to: \"horizontal\" })",
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"to\": changeOrientation requires a destination in \"to\".",
+      "fix": "Pass one of details.candidates (to)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown changeOrientation option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, to)."
+    }
+  ],
+  "route": "/reference/actions/charts-data/#changeorientation"
+}

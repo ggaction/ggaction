@@ -1,3 +1,4 @@
+import { sameCanonicalJSON } from "../../core/contentDigest.js";
 import { withResponsiveLayoutStages } from "../responsiveLayout.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { restoreGuideVisibilityPaint, applyGuideVisibilityPaint } from "./visibility.js";
@@ -45,10 +46,12 @@ export function withoutGuideLayoutPass(program, apply) {
   return result._clone({ context });
 }
 
-function* applyGuidePassStages(program, apply) {
+function* applyGuidePassStages(program, apply, before = program) {
   let result = yield* apply(program);
-  if (hasLegendClipGraphics(program) && !hasLegendClipGraphics(result) &&
-      Object.values(result.guideConfigs.legend ?? {}).some(config => config.clipHeight !== undefined)) {
+  // An authored-margin pass has already unwrapped the sample windows on its
+  // candidate. Check the original chart when an edit leaves the symbols alone.
+  if (Object.values(result.guideConfigs.legend ?? {}).some(config => config.clipHeight !== undefined) &&
+      hasLegendClipGraphics(before) && !hasLegendClipGraphics(result)) {
     result = result.rematerializeLegend();
   }
   if (result.compositionSpec === undefined && needsSideLegendAxisReflow(program, result)) {
@@ -201,7 +204,9 @@ function inkSignature(program) {
 
 function sameCanvasConfig(first, second) {
   const a = first.materializationConfigs.canvas, b = second.materializationConfigs.canvas;
-  return a === b || JSON.stringify(a) === JSON.stringify(b);
+  // A paint edit can rebuild the same responsive settings in another key
+  // order. Only changes to their values can invalidate the measured layout.
+  return a === b || sameCanonicalJSON(a, b);
 }
 
 // The Canvas size and plot are a function of what the chart holds and the size
@@ -324,7 +329,7 @@ function settledAroundExactPlot(program) {
 }
 
 function* exactPlotPassStages(program, candidate, apply, scope) {
-  let result = yield* applyGuidePassStages(candidate, apply);
+  let result = yield* applyGuidePassStages(candidate, apply, program);
   const resources = yield* prepareCanvasResourceRevisionStages(result, scope);
   if (resources !== undefined) {
     result = applyCanvasResourceRevision(result, resources);

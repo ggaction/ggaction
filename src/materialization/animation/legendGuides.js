@@ -36,6 +36,13 @@ export function legendAnimationItems(program, namespaces, spend, axisStates = []
     if (offsets.length) axisLanes.set(kind, { layout, axes, offsets, ...(labelGroups.length ? { labelGroups } : {}) });
   }
   for (const item of legendGuideItems(program, spend)) {
+    // Sampled legends have a native raw-value identity even without a
+    // continuous layout kernel. Preserve it across unrelated edits.
+    if (["interval", "strokeInterval", "opacity", "strokeWidth", "colorSize"].includes(item.kind)) {
+      const identity = { namespaces, owner: item.ownerId, component: `legend-${item.component}`, value: item.value, line: item.line };
+      result.push({ graphicId: item.graphicId, state: normalizeGuideAnimationState({ identity, reason: "guide-layout" }) });
+      continue;
+    }
     const categorical = ["series", "color", "stroke"].includes(item.kind);
     if (!categorical && (!["gradient", "strokeGradient", "size"].includes(item.kind) || item.kind !== "size" && item.component === "symbol")) continue;
     const component = `legend-${item.component}`, config = resolveEffectiveLegendBlockConfig(program, item.kind, configs[item.kind]);

@@ -278,6 +278,8 @@ interface ChartProgramActions {
   createAreaPlot(options: TargetedOptions<CreateAreaPlotOptions>): ChartProgram;
   switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
   editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
+  changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram;
+  changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram;
   switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
   createBarPlot(options: TargetedOptions<CreateBarPlotOptions>): ChartProgram;
   createHistogram(options: TargetedOptions<CreateHistogramOptions>): ChartProgram;
@@ -2520,6 +2522,38 @@ export type CategoryValueRoleWords<Value = PlotMeasureRole> = {
 </details>
 
 Related types: [`PlotMeasureRole`](#type-plotmeasurerole) · [`PlotCategoryRole`](#type-plotcategoryrole) · [`PlotOrientationRole`](#type-plotorientationrole).
+
+### `ChangeAggregateOptions` {#type-changeaggregateoptions}
+
+<details markdown="1">
+<summary>Expand ChangeAggregateOptions</summary>
+
+```typescript
+export type ChangeAggregateOptions = {
+  target?: string;
+  to: AggregateOperation | false;
+};
+/** Set the direction of a plot that can turn. */
+```
+
+</details>
+
+Related types: [`AggregateOperation`](#type-aggregateoperation).
+
+### `ChangeOrientationOptions` {#type-changeorientationoptions}
+
+<details markdown="1">
+<summary>Expand ChangeOrientationOptions</summary>
+
+```typescript
+export type ChangeOrientationOptions = {
+  target?: string;
+  to: "vertical" | "horizontal";
+};
+/** `to` and any option of the new kind's create action, given in the same call. */
+```
+
+</details>
 
 ### `ColorEncodingOptions` {#type-colorencodingoptions}
 
@@ -8060,7 +8094,7 @@ export type EditPlotOptions = {
   summary?: AggregateOperation | false;
   [option: string]: unknown;
 };
-/** `to` and any option of the new kind's create action, given in the same call. */
+/** Replace only the statistic of the measured value, on either axis. */
 ```
 
 </details>

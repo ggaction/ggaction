@@ -2472,6 +2472,22 @@
     "layer": "user-facing",
     "domain": "charts"
   },
+  "changeAggregate": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "charts"
+  },
+  "changeOrientation": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "charts"
+  },
   "switchMark": {
     "operation": "edit",
     "authoringRoles": [

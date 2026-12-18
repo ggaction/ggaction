@@ -205,7 +205,7 @@ export const DOCUMENTATION_ONLY_PROGRAMS = Object.freeze({
   "readme-rose-sequence": "Paper Nightingale sequence used by the generated README animation, with progressive intermediate states.",
   "getting-started": "Program for the Getting Started guide over the repository cars dataset.",
   "readme-authoring-sequence": "Stepwise animation for the repository README.",
-  "edit-by-appending": "Walkthrough that revises one bar chart by appending editPlot, switchMark and editTitle; tested by test/docs/edit-by-appending.test.js.",
+  "edit-by-appending": "Walkthrough that revises one bar chart by appending changeOrientation, changeAggregate, switchMark and editTitle. Tested by test/docs/edit-by-appending.test.js.",
   "switch-category-mark": "Walkthrough that switches a grouped summary between bars and dots with switchCategoryMark; tested by test/docs/edit-by-appending.test.js."
 });
 

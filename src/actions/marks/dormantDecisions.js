@@ -1,5 +1,5 @@
 import { isPlainObject } from "../../core/immutable.js";
-import { POSITION_CHANNELS } from "../../core/vocabulary.js";
+import { APPEARANCE_MARK_TYPES, POSITION_CHANNELS } from "../../core/vocabulary.js";
 import { findLayer } from "../../selectors/layers.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { ownedClosure, ownership, partRecord } from "../../selectors/markOwners.js";
@@ -73,8 +73,13 @@ function pick(source, keys) {
 
 function paintOf(program, id) {
   const config = program.markConfigs[id] ?? {};
+  // A constant dash lives on the encoding, ahead of the mark's default
+  // pattern. Keep its authored spelling, never a resolved field value.
+  const style = pick(config, MARK_STYLE_KEYS);
+  const dash = findLayer(program, id)?.encoding?.strokeDash;
+  if (dash?.datum !== undefined) style.strokeDash = dash.datum;
   return {
-    style: pick(config, MARK_STYLE_KEYS),
+    style,
     ...(config.barAppearance === undefined ? {} : { barAppearance: pick(config.barAppearance, MARK_STYLE_KEYS) })
   };
 }
@@ -196,13 +201,20 @@ function withPaint(program, layer, paint, skip) {
     .filter(([key, value]) => !skip.has(key) && !same(config[key], value)));
   const bar = Object.fromEntries(Object.entries(paint.barAppearance ?? {})
     .filter(([key, value]) => !skip.has(key) && !same(config.barAppearance?.[key], value)));
-  if (Object.keys(style).length === 0 && Object.keys(bar).length === 0) return program;
-  const next = program._withMarkConfig(layer.id, withBandFill({
-    ...config, ...style,
-    ...(Object.keys(bar).length === 0 ? {} : { barAppearance: { ...config.barAppearance, ...bar } })
-  }, config, layer));
-  const step = getMarkMaterializationStep(next, layer);
-  return step === undefined ? next : applyMaterializationPlan(next, [step]);
+  // The encoder owns constant dashes. A binding on the returning mark wins.
+  const dash = APPEARANCE_MARK_TYPES.encodeStrokeDash.includes(layer.mark.type);
+  const pattern = dash && layer.encoding?.strokeDash === undefined ? style.strokeDash : undefined;
+  if (dash) delete style.strokeDash;
+  let next = program;
+  if (Object.keys(style).length > 0 || Object.keys(bar).length > 0) {
+    next = next._withMarkConfig(layer.id, withBandFill({
+      ...config, ...style,
+      ...(Object.keys(bar).length === 0 ? {} : { barAppearance: { ...config.barAppearance, ...bar } })
+    }, config, layer));
+    const step = getMarkMaterializationStep(next, layer);
+    if (step !== undefined) next = applyMaterializationPlan(next, [step]);
+  }
+  return pattern === undefined ? next : next.encodeStrokeDash({ target: layer.id, value: pattern });
 }
 
 // What is back now takes the decision that waited for it.

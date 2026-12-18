@@ -4,6 +4,36 @@ All notable changes to `ggaction` are recorded in this file.
 
 ## Unreleased
 
+### Plot editing
+
+- `changeAggregate` sets the statistic of the current measure and
+  `changeOrientation` sets the plot direction. Use `editPlot` to change
+  several options together.
+- Switching an interval between the median and mean now replaces the previous
+  center and selects a compatible extent.
+- New examples and MCP suggestions use `encodePointRadius` for point size and
+  `editLegend` for layout, symbols and borders. Existing calls to `encodeRadius`,
+  `editLegendLayout`, `editLegendSymbols` and `editLegendBorder` remain supported.
+- Polar position errors and radial scale inspection now point to `encodeR`.
+- Hiding legend labels now preserves clipped sample symbols and their offsets.
+- A box plot keeps its median dash pattern on a round trip through a violin
+  plot. Changing the outline before switching plots no longer loses the width.
+
+### Interaction and animation
+
+- A `moveRegion` session binding lets readers drag an existing selection.
+  Brush previews reuse the mounted hit geometry and resolve matching item keys.
+- Compatible lines, areas, contours and geographic paths now move between
+  shapes. Guides keep stationary edges in place. Ambiguous correspondences
+  still use separate paths.
+- Splitting or merging nested histogram bins animates bars from their baseline.
+
+### Layout
+
+- A background edit preserves measured layout when the Canvas settings have
+  the same values. Composed figures reuse identical size trials during one
+  layout search.
+
 ### Documentation and tests
 
 - Context7 no longer indexes `docs/reference/types.md` and

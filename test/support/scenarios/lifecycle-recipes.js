@@ -1502,6 +1502,8 @@ function buildDirectDataResources(factors) {
       summary: "mean",
       guides: false
     }).editPlot({ target: "revisedPlot", summary: "median" })
+      .changeAggregate({ target: "revisedPlot", to: "mean" })
+      .changeOrientation({ target: "revisedPlot", to: "horizontal" })
       .switchMark({ target: "revisedPlot", to: "bar" }) },
     { id: "lollipop", program: panel().createLollipopPlot({
       id: "directLollipop",
@@ -2482,6 +2484,7 @@ function observeLifecycleFeatures(base, program, factors) {
   }
   if ([...operations].some(value =>
     value.startsWith("edit") || value === "jitterPoints" || value === "packPoints" ||
+      value === "changeAggregate" || value === "changeOrientation" ||
       value === "orderCategories" || value === "switchCategoryMark" || value === "switchMark"
   )) features.push("lifecycle:edit");
   if ([...operations].some(value => value.startsWith("remove"))) {
@@ -2661,7 +2664,7 @@ export const LIFECYCLE_EXPECTED_ACTIONS = Object.freeze([
   "createScatterPlot", "createTextPlot", "createLinePlot", "createAreaPlot", "layoutSeries", "createBarPlot", "createParallelCoordinates",
   "createRugPlot", "createStripPlot", "packPoints", "removePointPacking",
   "createBeeswarmPlot", "createRaincloudPlot", "editRaincloudPlot",
-  "createECDFData", "createDotPlot", "switchCategoryMark", "editPlot", "switchMark",
+  "createECDFData", "createDotPlot", "switchCategoryMark", "editPlot", "changeAggregate", "changeOrientation", "switchMark",
   "createLollipopPlot", "createDumbbellPlot", "editEndpointPlot",
   "removeData", "removeScale", "removeCoordinate",
   "createECDFPlot", "editECDFPlot", "createIntervalPlot", "createRegressionPlot",

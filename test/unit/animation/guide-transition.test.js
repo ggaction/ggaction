@@ -162,3 +162,66 @@ test("sampled guide decisions cannot impersonate anonymous canvas backgrounds or
   }
   assert.deepEqual(exportTransitionPlan(restoreTransitionPlan(payload)), payload);
 });
+
+test("emphasis changes keep one label, title and grid with measured weights and moving dash gaps", () => {
+  const from = base().createXAxis({ ticksAndLabels: { values: [0, 5, 10] }, title: { text: "Time" } })
+    .createHorizontalGrid({ values: [5] });
+  const to = from.editXAxisLabels({ fontWeight: 700, color: "#332995" })
+    .editXAxisTitle({ fontWeight: 700, color: "#332995" }).editHorizontalGrid({ strokeDash: [4, 3] });
+  const p = plan(from, to);
+  for (const time of [25, 75]) {
+    const f = sampleTransition(p, time);
+    const entries = guides(f);
+    assert.ok(entries.every(({ decision }) => decision.kind !== "crossfade"));
+    assert.deepEqual(entries.find(e => e.key[3] === "grid").node.properties.strokeDash, [7 - time * .03, time * .03]);
+    const labels = entries.filter(e => e.node.type === "text");
+    assert.equal(labels.length, 4);
+    assert.ok(labels.every(e => (e.node.properties.fontWeight === 700) === (time > 50)));
+    assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(p)).plan, time), f);
+    assert.doesNotThrow(() => sampleTransition(plan(f, from), 50));
+  }
+});
+
+test("reordered panels keep repeated axes and backgrounds at their original screen positions", () => {
+  const panel = fill => axis().editPointMark({ fill }).createVerticalGrid({ values: [0,5,10] });
+  const a = hconcat({ id: "pair", gap: 20, programs: [
+    { id: "left", program: panel("red") }, { id: "right", program: panel("blue") }
+  ] });
+  const b = a.reorderCompositionChildren({ order: ["right","left"] });
+  for (const [from,to] of [[a,b],[b,a]]) {
+    const prepared = plan(from,to);
+    for (const time of [25,50,75]) {
+      const frame = sampleTransition(prepared,time), items = guides(frame);
+      assert.ok(items.length >= 12);
+      assert.deepEqual([...new Set(items.map(item=>item.node.offset[0]))].sort((a,b)=>a-b), [0,520]);
+      for (const { decision,node } of items) {
+        assert.equal(decision.kind,"exact");
+        assert.deepEqual(node,prepared.to.scene.nodes[decision.targetIndex]);
+      }
+      assert.ok(frame.decisions.filter(d=>d.role==="canvas-background").every(d=>d.kind==="exact"));
+      const lastBackground = frame.decisions.findLastIndex(d=>d.role==="canvas-background");
+      assert.ok(lastBackground < frame.decisions.findIndex(d=>d.role==="body"));
+      const reverse = plan(frame,from);
+      assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(reverse)).plan,50),sampleTransition(reverse,50));
+    }
+  }
+  const expanded = sampleTransition(plan(a,b.editCompositionLayout({gap:70})),50);
+  assert.ok(guides(expanded).some(({decision})=>decision.kind!=="exact"));
+});
+
+test("fixed headings and text marks render once at full opacity through interruption", () => {
+  const a = base().createTextMark({id:"names",data:"d"}).encodeX({field:"x",scale:{id:"x"}})
+    .encodeY({field:"y",scale:{id:"y"}}).encodeText({field:"id"}).createTitle({text:"Steady"});
+  const b = a.editPointMark({target:"points",fill:"orange"});
+  let current = a;
+  for (const to of [b,a,b]) {
+    const prepared=plan(current,to);
+    current=sampleTransition(prepared,50);
+    const texts=current.scene.nodes.filter(n=>n.type==="text");
+    assert.equal(texts.length,3);
+    assert.ok(texts.every(n=>(n.properties.opacity??1)===1));
+    assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(prepared)).plan,50),current);
+  }
+  const changed=sampleTransition(plan(a,b.editTitle({text:"Different"})),50);
+  assert.ok(changed.scene.nodes.some(n=>n.properties.text==="Different"&&n.properties.opacity===.5));
+});

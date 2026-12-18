@@ -38,6 +38,8 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`applyTheme`](./actions/charts-data.md#applytheme) | user-facing | core |
 | [`bindMarkData`](./actions/charts-data.md#bindmarkdata) | user-facing | core |
 | [`bundleGraphEdges`](./actions/charts-data.md#bundlegraphedges) | user-facing | core |
+| [`changeAggregate`](./actions/charts-data.md#changeaggregate) | user-facing | charts |
+| [`changeOrientation`](./actions/charts-data.md#changeorientation) | user-facing | charts |
 | [`createAdjacentPlot`](./actions/charts-data.md#createadjacentplot) | user-facing | composition |
 | [`createAnnotation`](./actions/marks.md#createannotation) | user-facing | marks |
 | [`createArcMark`](./actions/marks.md#createarcmark) | user-facing | marks |

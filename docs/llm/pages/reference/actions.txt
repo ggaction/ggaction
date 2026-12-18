@@ -26,6 +26,8 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`applyTheme`](../../../reference/actions/charts-data/#applytheme) | user-facing | core |
 | [`bindMarkData`](../../../reference/actions/charts-data/#bindmarkdata) | user-facing | core |
 | [`bundleGraphEdges`](../../../reference/actions/charts-data/#bundlegraphedges) | user-facing | core |
+| [`changeAggregate`](../../../reference/actions/charts-data/#changeaggregate) | user-facing | charts |
+| [`changeOrientation`](../../../reference/actions/charts-data/#changeorientation) | user-facing | charts |
 | [`createAdjacentPlot`](../../../reference/actions/charts-data/#createadjacentplot) | user-facing | composition |
 | [`createAnnotation`](../../../reference/actions/marks/#createannotation) | user-facing | marks |
 | [`createArcMark`](../../../reference/actions/marks/#createarcmark) | user-facing | marks |

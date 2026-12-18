@@ -31,9 +31,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/v0.0.30/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/main/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/v0.0.30/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/main/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -212,7 +212,7 @@ For the revision request above, the steps are this fragment. It needs the
 caller's `program`; here that is a bar chart of `revenue` by category:
 
 ```javascript
-program = program.editPlot({ orientation: "horizontal" })
+program = program.changeOrientation({ to: "horizontal" })
 program = program.orderCategories({
   by: { field: "revenue", aggregate: "sum" },
   direction: "descending"
@@ -221,8 +221,8 @@ program = program.orderCategories({
 
 | Request | Appended call |
 | --- | --- |
-| `make it horizontal` | `editPlot({ orientation: "horizontal" })` |
-| `show the average instead` | `editPlot({ aggregate: "mean" })` |
+| `make it horizontal` | `changeOrientation({ to: "horizontal" })` |
+| `show the average instead` | `changeAggregate({ to: "mean" })` |
 | `set the value to cost` | `editPlot({ value: "cost" })` |
 | `switch to a line chart` | `switchMark({ to: "line" })` |
 | `sort by revenue descending` | `orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })` |

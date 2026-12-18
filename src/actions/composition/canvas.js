@@ -392,16 +392,20 @@ function settle(program, asked, editCanvas, keepModes) {
   // passes it by: the views are asked for less only if that brings the
   // figure back toward the asked size (a title that reaches past the first
   // view moves in with them; one that reaches past the last stays).
-  const shared = search(startFrom(program, asked, keepModes), asked, editCanvas, keepModes, viewsSizeOf, true);
+  // Rounding to track steps can ask the same view sizes again at a new
+  // pace. Reuse that drawing (or refusal) only while the source is identical.
+  // Each probe still spends its budget and teaches the search its own pace.
+  const probes = new Map();
+  const shared = search(startFrom(program, asked, keepModes), asked, editCanvas, keepModes, viewsSizeOf, true, probes);
   const hold = compositionTitleHold(shared);
   return hold.width === 0 && hold.height === 0 ? shared
-    : search(shared, asked, editCanvas, keepModes, sizeOf, false);
+    : search(shared, asked, editCanvas, keepModes, sizeOf, false, probes);
 }
 
 // `measure` is the size the search brings to the asked one: what the views
 // make (`viewsSizeOf`) or the whole figure. `first`: whether the search opens
 // with the plain share.
-function search(next, asked, editCanvas, keepModes, measure, first) {
+function search(next, asked, editCanvas, keepModes, measure, first, probes) {
   let budget = SHARE_OUTS;
   const pace = { width: 1, height: 1 };
   const under = (figure, side) => asked[side] !== undefined && measure(figure)[side] < asked[side] - 0.5;
@@ -421,14 +425,18 @@ function search(next, asked, editCanvas, keepModes, measure, first) {
       if (first && !plain) planned = shares(next, aim, true, measure);
       if (!changesAnyView(planned)) continue;
       if (!plain) budget -= 1;
-      let candidate;
-      try {
-        candidate = withComposedSizeRequest(shareOut(next, asked, editCanvas, planned, keepModes), asked);
-        if (!keepsItsPlot(candidate)) candidate = undefined;
-      } catch (error) {
-        // A size the author states is refused as the views refuse it.
-        if (!keepModes && first) throw error;
-        candidate = undefined;
+      const key = shareKey(planned, keepModes);
+      let candidate = probes.get(key);
+      if (!probes.has(key)) {
+        try {
+          candidate = withComposedSizeRequest(shareOut(next, asked, editCanvas, planned, keepModes), asked);
+          if (!keepsItsPlot(candidate)) candidate = undefined;
+        } catch (error) {
+          // A size the author states is refused as the views refuse it.
+          if (!keepModes && first) throw error;
+          candidate = undefined;
+        }
+        probes.set(key, candidate);
       }
       if (candidate === undefined) {
         // A share the views refuse (a strict layout that cannot hold its
@@ -493,7 +501,10 @@ function search(next, asked, editCanvas, keepModes, measure, first) {
     // A share-out that came no closer is tried once more when it taught a
     // side its pace.
     if (closer === undefined && !learned) break;
-    if (closer !== undefined) next = closer;
+    if (closer !== undefined) {
+      next = closer;
+      probes.clear();
+    }
   }
   return next;
 }

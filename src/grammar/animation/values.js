@@ -4,6 +4,8 @@ import { validateNonNegativeFinite, validateUnitInterval } from "../../core/vali
 
 export const ANIMATION_COLOR_VERSION = "premultiplied-linear-srgb@1";
 
+export const sameConcreteValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
 function finite(value, label) {
   if (!Number.isFinite(value)) throw new TypeError(`${label} must be finite.`);
 }

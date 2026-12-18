@@ -430,6 +430,16 @@
       "category mark",
       "switch between bars and points"
     ],
+    "Aggregate": [
+      "plot statistic",
+      "change aggregate",
+      "summarize the current measure"
+    ],
+    "Orientation": [
+      "plot orientation",
+      "turn the plot",
+      "horizontal or vertical"
+    ],
     "Plot": [
       "plot",
       "change the statistic, field, series or orientation of a chart",
@@ -1178,11 +1188,11 @@
     "createRadarPlot": "Draws a complete Radar plot from long category-value rows or explicitly selected wide fields as closed Polar profiles.",
     "createTickMark": "Creates short tick glyphs for compact one-dimensional distributions or aligned value marks.",
     "encodeAngle": "Maps a constant or quantitative field to point or tick rotation angle.",
-    "editLegendLayout": "Edits one legend's position, alignment, direction, columns, title placement, and item spacing.",
+    "editLegendLayout": "Edits one legend's position, alignment, direction, columns, title placement, and item spacing. Prefer editLegend for new calls.",
     "editLegendLabels": "Edits the text style of one legend's item labels.",
     "editLegendTitle": "Edits one legend's title text and title style.",
-    "editLegendSymbols": "Edits one legend's discrete symbols or continuous gradient.",
-    "editLegendBorder": "Adds, removes, or styles the border around one legend.",
+    "editLegendSymbols": "Edits one legend's discrete symbols or continuous gradient. Prefer editLegend for new calls.",
+    "editLegendBorder": "Adds, removes, or styles the border around one legend. Prefer editLegend for new calls.",
     "createScale": "Creates a named scale that maps a semantic domain to a graphical range.",
     "editScale": "Partially edits a named or uniquely resolvable scale and rematerializes its consumers.",
     "editSemantic": "Sets or removes one semantic property inside an extension action.",
@@ -1570,6 +1580,12 @@
     },
     "switchCategoryMark": {
       "to": "point"
+    },
+    "changeAggregate": {
+      "to": "mean"
+    },
+    "changeOrientation": {
+      "to": "horizontal"
     },
     "editPlot": {
       "orientation": "horizontal"

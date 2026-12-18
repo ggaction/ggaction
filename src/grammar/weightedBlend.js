@@ -1,3 +1,4 @@
+import { equalMeaning } from "../core/programMeaning.js";
 import { ownArray } from "../core/ownData.js";
 import { linearLight, encodedLight } from "./linearColor.js";
 
@@ -5,6 +6,22 @@ export const MAX_BLEND_SOURCES = 64;
 export const MAX_BLEND_ITEM_PIXELS = 1_048_576;
 export const MAX_BLEND_SCENE_PIXELS = 16_777_216;
 export const MAX_BLEND_PIXEL_WORK = 67_108_864;
+
+export function collapseOpacityBlend(active) {
+  // With identical geometry, paint and clipping, premultiplied color
+  // and alpha both scale linearly with the source opacity. One drawing
+  // therefore also covers interrupted blends with different opacities.
+  const first = active[0];
+  const appearance = { ...first.properties, opacity: 1 };
+  if (active.every(source => source === first || source.type === first.type &&
+      equalMeaning(source.offset, first.offset) && equalMeaning(source.clip, first.clip) &&
+      equalMeaning(source.clips, first.clips) && equalMeaning({ ...source.properties, opacity: 1 }, appearance))) {
+    const alpha = active.reduce((sum, s) => sum + s.weight * (s.properties.opacity ?? 1), 0);
+    const opacity = Math.min(1, alpha / active.reduce((sum, s) => sum + s.weight, 0));
+    return { ...first, properties: { ...appearance, opacity } };
+  }
+  return undefined;
+}
 
 export function validateBlendWeights(weights) {
   ownArray(weights, "Weighted blend weights");

@@ -7,7 +7,8 @@ step before returned, and every program along the way stays valid.
 
  createBarPlot start →
  orderCategories sort →
- editPlot color, statistic →
+ editPlot color →
+ changeAggregate statistic →
  switchMark redraw →
  facet / removeFacet panels
 
@@ -43,7 +44,7 @@ const sorted = bars.orderCategories({ by: { field: "revenue", aggregate: "sum" }
 // 2. "Split each bar by sales channel."
 const bySegment = sorted.editPlot({ color: "segment" });
 // 3. "Show the mean instead of the total."
-const means = bySegment.editPlot({ aggregate: "mean" });
+const means = bySegment.changeAggregate({ to: "mean" });
 // 4. "Draw it as lines."
 const lines = means.switchMark({ to: "line" });
 // 5. "One panel per region."
@@ -58,7 +59,7 @@ const unfaceted = faceted.removeFacet();
  its own: later calls keep it.
 2. `editPlot({ color: "segment" })` names a field for the plot's series. The bars
  split by segment, a legend appears, and the order stays.
-3. `editPlot({ aggregate: "mean" })` changes the statistic. The series, the
+3. `changeAggregate({ to: "mean" })` changes the statistic. The series, the
  order, and the legend stay; the axis title follows the new statistic.
 4. `switchMark({ to: "line" })` redraws the same category, value, statistic, and
  series as lines, one per segment.

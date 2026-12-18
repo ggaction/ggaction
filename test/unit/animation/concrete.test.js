@@ -40,3 +40,44 @@ test("rectangular placements interpolate while path clip topology remains explic
   assert.equal(blendAnimationNodes(nonnormal, nonnormal, .5, 100, 100).properties.blend, "multiply");
   assert.throws(() => blendAnimationNodes(a, nonnormal, .5, 100, 100), /backdrop blend/);
 });
+
+test("matching and geometry are independent of the failing semantic kernel", () => {
+  const path = commands => node("none", { type: "path", properties: { commands, stroke: "red", strokeWidth: 2 } });
+  const a = path([{ op: "M", x: 10, y: 20 }, { op: "L", x: 80, y: 20 }]);
+  const b = path([{ op: "M", x: 10, y: 60 }, { op: "L", x: 30, y: 80 }, { op: "L", x: 80, y: 40 }]);
+  const sources = (end, why) => blendAnimationNodes(a, end, .5, 100, 100, why).properties.sources;
+  for (const reason of ["topology", "edited-position", "appearance", "series-grid"]) {
+    const [left, right] = sources(b, reason);
+    assert.deepEqual(left.properties.commands, right.properties.commands);
+    assert.equal(left.properties.commands[0].y, 40);
+    assert.equal(left.properties.commands.at(-1).y, 30);
+  }
+  for (const reason of ["projection-type", "guide-ambiguity", "clip-topology"]) {
+    const [left, right] = sources(b, reason);
+    assert.notDeepEqual(left.properties.commands, right.properties.commands);
+  }
+  const split = path([...b.properties.commands, ...a.properties.commands]);
+  assert.deepEqual(sources(split, "topology")[0].properties.commands, a.properties.commands);
+});
+
+test("oppositely wound contour rings retain a common boundary through interruptions", () => {
+  const ring = points => [...points.map(([x,y],i) => ({ op: i ? "L" : "M", x, y })), { op: "Z" }];
+  const outer = ring([[0,0],[90,0],[90,90],[0,90]]);
+  const a = [[10,10],[10,70],[70,70],[70,10]], b = [[75,75],[75,15],[15,15],[15,50],[30,75]];
+  const path = (commands,strokeWidth) => node("none", { type: "path", properties: {
+    commands, fill: "red", fillRule: "nonzero", stroke: "black", strokeWidth } });
+  const blend = (x,y) => blendAnimationNodes(x,y,.5,100,100,"topology");
+  const start = path([...outer,...ring(a)],1), end = path([...outer,...ring(b)],3);
+  const band = blend(start,end), inside = blend(path(ring(a.toReversed()),1),path(ring(b.toReversed()),3));
+  const shared = (current,width) => {
+    const [first,...rest] = current.properties.sources;
+    assert.equal(first.properties.strokeWidth,width);
+    for (const source of rest) assert.deepEqual(source.properties,first.properties);
+    return first.properties.commands.filter(c => c.op !== "Z").map(c => [c.x,c.y]);
+  };
+  const [seam,...other] = shared(inside,2);
+  assert.deepEqual(shared(band,2).slice(4), [seam,...other.reverse()]);
+  shared(blend(band,start),1.5);
+  const ambiguous = path([...outer,...ring(b.toReversed())],3);
+  assert.deepEqual(blend(start,ambiguous).properties.sources[0].properties.commands, start.properties.commands);
+});

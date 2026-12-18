@@ -36,15 +36,26 @@ function rotation(from, to, progress) {
   return [longitude, latitude, roll].map(value => value / RADIANS);
 }
 
-function staticParameters(options) {
+// These world projections have a continuous raw centre within one map
+// sheet. Do not pan through a seam, a Mercator pole or a singular branch.
+const continuousCenters = new Set(["equirectangular", "equal-earth", "natural-earth", "mercator"]);
+function canPanCenter(from, to) {
+  if (!continuousCenters.has(from.type) || from.type !== to.type) return false;
+  const [x, y] = from.centerDeg, [u, v] = to.centerDeg;
+  return Math.abs(x - u) < 180 && (from.type !== "mercator" || Math.max(Math.abs(y), Math.abs(v)) < 90);
+}
+
+function staticParameters(options, pan) {
   const { scalePx, translatePx, rotateDeg, ...parameters } = options;
+  if (pan) delete parameters.centerDeg;
   return parameters;
 }
 
 export function prepareGeoCameraInterpolation(inputFrom, inputTo) {
   const from = normalizeProjectionOptions(inputFrom), to = normalizeProjectionOptions(inputTo);
+  const pan = canPanCenter(from, to);
   const reason = from.type !== to.type ? "projection-type"
-    : canonicalJSON(staticParameters(from)) !== canonicalJSON(staticParameters(to)) ? "projection-parameters" : undefined;
+    : canonicalJSON(staticParameters(from, pan)) !== canonicalJSON(staticParameters(to, pan)) ? "projection-parameters" : undefined;
   return cloneAndFreeze({ kind: "geo-camera", version: GEO_CAMERA_INTERPOLATION_VERSION,
     mode: reason === undefined ? "camera" : "crossfade", from, to, ...(reason === undefined ? {} : { reason }) });
 }
@@ -72,6 +83,7 @@ function sampleTrack({ from, to, reason }, progress) {
   const parameters = normalizeProjectionOptions({ ...from,
     scalePx: interpolatePositiveScale(from.scalePx, to.scalePx, progress),
     translatePx: from.translatePx.map((value, index) => interpolateNumber(value, to.translatePx[index], progress)),
+    ...(from.centerDeg === undefined ? {} : { centerDeg: from.centerDeg.map((v, i) => interpolateNumber(v, to.centerDeg[i], progress)) }),
     ...(from.rotateDeg === undefined ? {} : { rotateDeg: rotation(from.rotateDeg, to.rotateDeg, progress) }) });
   return cloneAndFreeze({ mode: "camera", parameters, progress });
 }
