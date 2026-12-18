@@ -237,3 +237,37 @@ test("reusing committed hit shapes requires the identical frame, transform and p
   const copy = structuredClone(mounted.scene);
   assert.notEqual(rebindProgramHitFrame(mounted,copy,5,transform).entries,mounted.entries);
 });
+
+test("selection frames can reuse geometry while rebuilding metadata and charging full preparation", () => {
+  const program = pointProgram(), original = prepareProgramHitFrame(program);
+  const painted = program.encodeColor({ value: "#aa2266" });
+  const fresh = { work: 0 }, warm = { work: 0 };
+  const expected = prepareProgramHitFrame(painted, 1, fresh);
+  const updated = prepareProgramHitFrame(painted, 1, warm, undefined, original);
+  assert.deepEqual(updated, expected);
+  assert.deepEqual(warm, fresh);
+  const node = original.scene.nodes.find(n => n.type === "circle");
+  const entry = frame => frame.entries.find(item => item.nodeKey === node.key);
+  assert.equal(entry(updated).shape, entry(original).shape);
+  assert.notEqual(entry(updated).metadata, entry(original).metadata);
+  const budget = { work: warm.limit - warm.work + 1 };
+  assert.throws(() => prepareProgramHitFrame(painted, 2, budget, undefined, updated), /work budget/);
+  const transform = [2, 0, 0, 2, 3, 5];
+  const mounted = rebindProgramHitFrame(updated, updated.scene, 2, transform, undefined, updated);
+  assert.notEqual(entry(mounted).shape, entry(updated).shape);
+  const copy = structuredClone(updated.scene);
+  const bind = () => rebindProgramHitFrame(updated, copy, 3, transform, undefined, mounted);
+  assert.equal(entry(bind()).shape, entry(mounted).shape);
+  const point = nodePoint(node), pixel = { x: 2 * point.x + 3, y: 2 * point.y + 5 };
+  assert.ok(hit(mounted, pixel).target);
+  const edited = copy.nodes.find(n => n.key === node.key);
+  edited.properties.opacity = 0;
+  assert.equal(hit(bind(), pixel).target, null);
+  edited.properties.opacity = 1;
+  edited.properties.radius += 3;
+  assert.notEqual(entry(bind()).shape, entry(mounted).shape);
+  edited.properties.radius -= 3;
+  edited.clip = [0, 0, 1, 1];
+  assert.equal(hit(bind(), pixel).target, null);
+  assert.ok(hit(mounted, pixel).target);
+});

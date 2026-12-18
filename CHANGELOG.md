@@ -23,6 +23,8 @@ All notable changes to `ggaction` are recorded in this file.
 
 - A `moveRegion` session binding lets readers drag an existing selection.
   Brush previews reuse the mounted hit geometry and resolve matching item keys.
+  Selection commits and animation frames reuse unchanged hit shapes while
+  refreshing row identities and respecting the original work limits.
 - Compatible lines, areas, contours and geographic paths now move between
   shapes. Guides keep stationary edges in place. Ambiguous correspondences
   still use separate paths.
