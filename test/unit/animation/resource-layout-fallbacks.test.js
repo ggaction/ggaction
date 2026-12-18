@@ -1,3 +1,4 @@
+import { assertClose } from "../../support/numeric-assertions.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../src/index.js";
@@ -51,7 +52,7 @@ for (const family of ["tree", "treemap", "dag", "cyclic"]) {
         for (const key of left.type === "line" ? ["x1", "x2", "y1", "y2"] : ["x", "y"]) {
           assert.equal(left.properties[key], right.properties[key]);
           if (a.properties[key] === b.properties[key]) continue;
-          assert.ok(Math.abs(left.properties[key] - (.6 * a.properties[key] + .4 * b.properties[key])) < 1e-8);
+          assertClose(left.properties[key], .6 * a.properties[key] + .4 * b.properties[key], { tolerance: 1e-8 });
           moved++;
         }
       }

@@ -1,3 +1,4 @@
+import { assertClose } from "../../support/numeric-assertions.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chart,hconcat} from '../../../src/index.js';
@@ -79,7 +80,7 @@ test('partition focus resizes shared rectangular cells in both directions', () =
       if (a.type !== 'rect' || a.properties.width === b.properties.width) continue;
       const sources = frame.scene.nodes[targetIndex].properties.sources;
       for (const { properties } of sources)
-        assert.ok(Math.abs(properties.width - (a.properties.width + b.properties.width) / 2) < 1e-8);
+        assertClose(properties.width, (a.properties.width + b.properties.width) / 2, { tolerance: 1e-8 });
       resized++;
     }
     assert.ok(resized > 0);

@@ -1,3 +1,4 @@
+import { assertClose } from "../../support/numeric-assertions.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../src/index.js";
@@ -53,7 +54,7 @@ test("aggregate statistic changes move the same measured cells", () => {
   assert.equal(mid.decisions.filter(d => d.kernel === "cartesian-geometry").length, 2);
   const heights = ms => sampleTransition(plan(from, to), ms).scene.nodes.filter(n => n.type === "rect").map(n => n.properties.height);
   const a = heights(0), b = heights(100);
-  heights(50).forEach((value, i) => assert.ok(Math.abs(value - (a[i] + b[i]) / 2) < 1e-8));
+  assertClose(heights(50), a.map((value, i) => (value + b[i]) / 2), { tolerance: 1e-8 });
 });
 
 test("unique filtered slots move together, ambiguous and explicitly keyed rows stay independent", () => {
@@ -234,7 +235,7 @@ test("complete 2D bin grids split and merge along shared edges across interrupti
     assert.ok(cells.every(v => (v.opacity ?? 1) === 1 && v.width > 0 && v.height > 0));
     const area = cells.reduce((sum, v) => sum + v.width * v.height, 0);
     const extent = (k, size) => Math.max(...cells.map(v => v[k] + v[size])) - Math.min(...cells.map(v => v[k]));
-    assert.ok(Math.abs(area - extent("x", "width") * extent("y", "height")) < 1e-6);
+    assertClose(area, extent("x", "width") * extent("y", "height"), { tolerance: 1e-6 });
     return cells;
   }
   for (const [from, to] of [[a,b], [b,a]]) {
