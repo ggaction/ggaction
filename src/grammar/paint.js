@@ -4,7 +4,7 @@ import { normalizeRadialGradient } from "./radialGradient.js";
 import { parsePaintColor } from "./color.js";
 import { validateGradientStops } from "./gradientStops.js";
 export { validateGradientStops } from "./gradientStops.js";
-import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
+import { cloneAndFreeze, isOwned, isPlainObject } from "../core/immutable.js";
 import { interpolateNumber } from "./numeric.js";
 
 const PAINT_KEYS = Object.freeze(["type", "from", "to", "stops"]);
@@ -49,11 +49,16 @@ function normalizeStructuredPaint(value, label) {
   return cloneAndFreeze({ type, ...gradient });
 }
 
+// Validation only proves the exact linear gradient and its primitive leaves.
+// A shallow freeze or an owned container with mutable stops is insufficient.
+const validatedGradients = new WeakSet();
+
 export function validateFillPaint(value, label = "fill") {
   if (typeof value === "string") {
     if (value.length === 0) throw new TypeError(`${label} must be a non-empty string or linear gradient.`);
     return value;
   }
+  if (validatedGradients.has(value)) return value;
   if (isPlainObject(value)) {
     ownRecord(value, label);
     if (isPatternPaint(value) || isRadialGradientPaint(value)) return normalizeStructuredPaint(value, label);
@@ -74,6 +79,8 @@ export function validateFillPaint(value, label = "fill") {
     throw new Error("Linear gradient from and to must differ.");
   }
   validateGradientStops(value.stops);
+  if (isOwned(value) && isOwned(value.from) && isOwned(value.to) &&
+      isOwned(value.stops) && value.stops.every(isOwned)) validatedGradients.add(value);
   return value;
 }
 

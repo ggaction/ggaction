@@ -281,10 +281,10 @@ export class ChartProgram {
       parentPath,
       actionNode
     );
-    const actionStack = cloneAndFreeze([
-      ...this.actionStack,
-      { id, path: appended.path }
-    ]);
+    // The path is freshly allocated from checked integer indices. Older
+    // stack entries already belong to this immutable program.
+    const entry = freezeOwned({ id, path: freezeOwned(appended.path) });
+    const actionStack = freezeOwned([...this.actionStack, entry]);
 
     return this._clone({
       trace: appended.root,
@@ -299,7 +299,7 @@ export class ChartProgram {
     }
 
     return this._clone({
-      actionStack: cloneAndFreeze(this.actionStack.slice(0, -1))
+      actionStack: freezeOwned(this.actionStack.slice(0, -1))
     });
   }
 }

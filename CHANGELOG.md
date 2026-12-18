@@ -36,6 +36,14 @@ All notable changes to `ggaction` are recorded in this file.
   the same values. Composed figures reuse identical size trials during one
   layout search.
 
+### Editing performance
+
+- Nested actions reuse frozen stack entries and copy fewer trace fields.
+  Repeated validation of a fully owned linear gradient reuses the first
+  successful check. Mutable input is checked on every call.
+- Repeated refusal checks on the same chart reuse the result of testing
+  an adjacent plot with the same simple options.
+
 ### Documentation and tests
 
 - Context7 no longer indexes `docs/reference/types.md` and

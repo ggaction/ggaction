@@ -174,3 +174,17 @@ test("a plot that names no data reads the dataset its fields choose", () => {
   const boxes = base().createBoxPlot({ id: "m", x: "c", y: "v" }).createBoxPlot({ id: "n", x: "c", y: "y" });
   assert.equal(boxes.semanticSpec.datasets.find(dataset => dataset.id === "nSummaryData").source, "d");
 });
+
+test("an adjacent plot suggestion follows the current fields on each chart", () => {
+  const bars = base().createBarPlot({ id: "bars", ...KINDS.bar[1] });
+  const options = { x: "t", y: "v" };
+  const ask = () => attempt(() => bars.createRegressionPlot(options));
+  const first = ask();
+  assert.equal(first.details.use, "createAdjacentPlot");
+  assert.deepEqual(ask().details, first.details);
+  options.x = "missing";
+  assert.notEqual(ask().details.use, "createAdjacentPlot");
+  options.x = "t";
+  assert.equal(ask().details.use, "createAdjacentPlot");
+  assert.ok(base().createRegressionPlot(options).semanticSpec.layers.length);
+});
