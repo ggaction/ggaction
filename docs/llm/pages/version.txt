@@ -1,7 +1,7 @@
 # Documentation Version
 
-The current site documents **ggaction 0.0.30** with a
-**development** contract.
+The current site documents **ggaction 0.0.31** with a
+**published-release** contract.
 A `published-release` contract matches that package version. A `development`
 contract can include newer behavior; its package version alone does not establish
 API availability. Each action entry identifies its release availability.
@@ -9,8 +9,8 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract | `development` |
-| Example and dataset source | `main` |
+| Contract | `sha256:29794338bd4b1effb00089ab33217b66bd1e50f8d7683eb0345e9b6f77138f56` |
+| Example and dataset source | `v0.0.31` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 393 |
 | Declared actions in that release | 234 |

@@ -4,6 +4,8 @@ All notable changes to `ggaction` are recorded in this file.
 
 ## Unreleased
 
+## [0.0.31] - 2026-12-18
+
 ### Plot editing
 
 - `changeAggregate` sets the statistic of the current measure and
