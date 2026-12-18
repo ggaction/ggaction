@@ -114,6 +114,7 @@
   },
   "scripts": {
     "test": "node scripts/run-tests.js all",
+    "test:quick": "node scripts/run-tests.js all capability:quick",
     "test:unit": "node scripts/run-tests.js unit",
     "test:contracts": "node scripts/run-tests.js contracts",
     "test:charts": "node scripts/run-tests.js charts",

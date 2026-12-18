@@ -133,8 +133,9 @@ p.createLinePlot({x:"x",y:"y",guides:{grid:{horizontal:invalidHorizontal}}});
 });
 
 test("the option inventory follows the corrected line role without excluding valid grid options", async () => {
-  const cards = JSON.parse(await readFile(path.join(root, "knowledge/action-cards.json"), "utf8"));
-  const inventory = await buildPublicOptionInventory(cards);
+  const { cards } = JSON.parse(await readFile(path.join(root, "knowledge/action-cards.json"), "utf8"));
+  const actions = new Set(["createLinePlot", "createScatterPlot", "createGrid"]);
+  const inventory = await buildPublicOptionInventory(cards.filter(card => actions.has(card.name)));
   const paths = new Map(inventory.optionPaths.map(option => [option.id, option]));
 
   for (const id of [

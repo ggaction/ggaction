@@ -6,12 +6,22 @@ const testRoot = fileURLToPath(new URL("../test/", import.meta.url));
 const timingFile = new URL("../test/realistic-timings.json", import.meta.url);
 export const REALISTIC_TIMINGS = Object.freeze(JSON.parse(readFileSync(timingFile, "utf8")).durationMs);
 
-export function partitionTestFiles(files, total, timings = REALISTIC_TIMINGS) {
+const normal = JSON.parse(readFileSync(new URL("../test/normal-timings.json", import.meta.url), "utf8"));
+export const NORMAL_TIMINGS = Object.freeze(normal.durationMs);
+
+// Only outliers are recorded for the normal suite. Their median would
+// overprice every short file, including newly discovered tests.
+export function partitionNormalTests(files, total) {
+  return partitionTestFiles(files, total, NORMAL_TIMINGS, normal.defaultMs);
+}
+
+export function partitionTestFiles(files, total, timings = REALISTIC_TIMINGS, defaultMs) {
   if (!Number.isSafeInteger(total) || total < 1) throw new Error("Shard total must be a positive safe integer.");
   if (new Set(files).size !== files.length) throw new Error("Test files must be unique before sharding.");
   const known = Object.values(timings).sort((a, b) => a - b);
   if (known.some(value => !Number.isFinite(value) || value <= 0)) throw new Error("Test timing weights must be positive finite numbers.");
-  const fallback = known[Math.floor(known.length / 2)] ?? 1;
+  const fallback = defaultMs ?? known[Math.floor(known.length / 2)] ?? 1;
+  if (!Number.isFinite(fallback) || fallback <= 0) throw new Error("Invalid fallback timing.");
   const weight = file => timings[path.relative(testRoot, file).split(path.sep).join("/")] ?? fallback;
   const scheduled = [...files].sort((a, b) => weight(b) - weight(a) || (a < b ? -1 : a > b ? 1 : 0));
   const shards = Array.from({ length: total }, (_, index) => ({ index: index + 1, files: [], estimatedMs: 0 }));

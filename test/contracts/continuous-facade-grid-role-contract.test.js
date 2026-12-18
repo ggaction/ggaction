@@ -118,13 +118,24 @@ p.createHistogram({field:"x",guides:{grid:{vertical:nonfresh}}});
 });
 
 test("generated option inventory retains real band paths and omits unreachable continuous ones", async () => {
-  const cards = JSON.parse(await readFile(path.join(root, "knowledge/action-cards.json"), "utf8"));
-  const inventory = await buildPublicOptionInventory(cards);
+  const { cards } = JSON.parse(await readFile(path.join(root, "knowledge/action-cards.json"), "utf8"));
+  const continuous = [
+    ["createHistogram", ["vertical", "horizontal"]],
+    ["createDensityPlot", ["vertical", "horizontal"]],
+    ["createRugPlot", ["vertical", "horizontal"]],
+    ["createHorizonPlot", ["vertical"]]
+  ];
+  const categorical = ["createAreaPlot", "createStripPlot", "createBeeswarmPlot", "createRaincloudPlot"];
+  const actions = new Set([...continuous.map(([action]) => action), ...categorical]);
+  const selected = cards.filter(card => card.layer === "user-facing" && actions.has(card.name));
+  // An absent action must not make an unreachable-path assertion pass.
+  assert.deepEqual(new Set(selected.map(card => card.name)), actions);
+  const inventory = await buildPublicOptionInventory(selected);
   const paths = new Map(inventory.optionPaths.map(option => [option.id, option]));
-  for (const [action, directions] of [["createHistogram", ["vertical", "horizontal"]], ["createDensityPlot", ["vertical", "horizontal"]], ["createRugPlot", ["vertical", "horizontal"]], ["createHorizonPlot", ["vertical"]]]) {
+  for (const [action, directions] of continuous) {
     for (const direction of directions) assert.equal(paths.has(`option-path:${action}.guides.grid.${direction}.bandPosition`), false);
   }
-  for (const action of ["createAreaPlot", "createStripPlot", "createBeeswarmPlot", "createRaincloudPlot"]) {
+  for (const action of categorical) {
     for (const direction of ["vertical", "horizontal"]) {
       const id = `option-path:${action}.guides.grid.${direction}.bandPosition`;
       assert.equal(paths.get(id)?.required, true, id);
