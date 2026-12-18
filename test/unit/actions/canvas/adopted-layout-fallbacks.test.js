@@ -205,3 +205,18 @@ test("labels wrapped and turned by their author stay as authored when the layout
   assert.ok(itemsOf(titled, "xAxisLabels").every(label => label.rotation !== 0));
   assertRestores(titled);
 });
+
+test("repainting a grown Canvas reuses its measured layout and keeps its requested size", () => {
+  const source = bars({ width: 220, height: 160 });
+  const before = canvasOf(source);
+  assert.equal(before.adoptedLayout, true);
+  assert.deepEqual(before.requestedSize, { width: 220, height: 160 });
+  const painted = source.editCanvas({ background: "#eee" });
+  assert.equal(canvasOf(painted).responsiveResult, before.responsiveResult);
+  assert.deepEqual(canvasOf(painted), before);
+  assert.equal(painted.graphicSpec.objects.canvas.properties.background, "#eee");
+  assert.notEqual(source.graphicSpec.objects.canvas.properties.background, "#eee");
+  const wider = painted.editCanvas({ width: 600 });
+  assert.notEqual(canvasOf(wider).responsiveResult, before.responsiveResult);
+  assertRestores(painted);
+});

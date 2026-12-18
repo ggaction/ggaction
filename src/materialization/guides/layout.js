@@ -1,3 +1,4 @@
+import { sameCanonicalJSON } from "../../core/contentDigest.js";
 import { withResponsiveLayoutStages } from "../responsiveLayout.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { restoreGuideVisibilityPaint, applyGuideVisibilityPaint } from "./visibility.js";
@@ -203,7 +204,9 @@ function inkSignature(program) {
 
 function sameCanvasConfig(first, second) {
   const a = first.materializationConfigs.canvas, b = second.materializationConfigs.canvas;
-  return a === b || JSON.stringify(a) === JSON.stringify(b);
+  // A paint edit can rebuild the same responsive settings in another key
+  // order. Only changes to their values can invalidate the measured layout.
+  return a === b || sameCanonicalJSON(a, b);
 }
 
 // The Canvas size and plot are a function of what the chart holds and the size

@@ -16,6 +16,23 @@ All notable changes to `ggaction` are recorded in this file.
   `editLegendLayout`, `editLegendSymbols` and `editLegendBorder` remain supported.
 - Polar position errors and radial scale inspection now point to `encodeR`.
 - Hiding legend labels now preserves clipped sample symbols and their offsets.
+- A box plot keeps its median dash pattern on a round trip through a violin
+  plot. Changing the outline before switching plots no longer loses the width.
+
+### Interaction and animation
+
+- A `moveRegion` session binding lets readers drag an existing selection.
+  Brush previews reuse the mounted hit geometry and resolve matching item keys.
+- Compatible lines, areas, contours and geographic paths now move between
+  shapes. Guides keep stationary edges in place. Ambiguous correspondences
+  still use separate paths.
+- Splitting or merging nested histogram bins animates bars from their baseline.
+
+### Layout
+
+- A background edit preserves measured layout when the Canvas settings have
+  the same values. Composed figures reuse identical size trials during one
+  layout search.
 
 ### Documentation and tests
 
