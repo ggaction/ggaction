@@ -143,26 +143,28 @@ export function parseTypedCsv(source, definition) {
   const headers = validatedCsvHeader(normalized);
   if (headers === undefined) return [];
   const missingTokens = definition.missingTokens ?? [""];
+  // Resolve duplicate headers (last column wins) and integer key order once.
+  const columns = Object.entries(Object.fromEntries(
+    headers.map((field, index) => [field, index])
+  ));
+  // Keep repeated categories shared within this file, without retaining an
+  // unbounded dictionary for long descriptions or unique identifiers.
+  const strings = new Map();
   const rows = [];
   visitCsvRecords(normalized, (values, recordIndex) => {
     if (recordIndex === 0) return;
-    const rawRow = Object.fromEntries(headers.map((field, columnIndex) => [
-      field,
-      values[columnIndex]
-    ]));
-    rows.push(Object.freeze(Object.fromEntries(
-      Object.entries(rawRow).map(([field, value]) => [
-        field,
-        definition.fields[field] === undefined
-          ? value
-          : typedValue(
-              value,
-              definition.fields[field],
-              missingTokens,
-              `${definition.id} row ${recordIndex} field ${field}`
-            )
-      ])
-    )));
+    rows.push(Object.freeze(Object.fromEntries(columns.map(([field, index]) => {
+      const schema = definition.fields[field];
+      const value = schema === undefined ? values[index] : typedValue(
+        values[index], schema, missingTokens,
+        `${definition.id} row ${recordIndex} field ${field}`
+      );
+      if (typeof value !== "string" || value.length > 128) return [field, value];
+      const shared = strings.get(value);
+      if (shared !== undefined) return [field, shared];
+      if (strings.size < 4096) strings.set(value, value);
+      return [field, value];
+    }))));
   });
   return rows;
 }

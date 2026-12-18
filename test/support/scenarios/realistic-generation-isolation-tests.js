@@ -72,6 +72,10 @@ export function isolationLimitTests(limit) {
       `${report.isolatedResources.maximumCombinedRssBytes} <= ` +
         `${MAX_ISOLATED_TOTAL_RSS}`
     );
+    const memory = report.referenceResources;
+    assert.ok(memory.heapUsedBytes > 0 && memory.heapUsedBytes <= memory.heapTotalBytes);
+    assert.ok(memory.heapTotalBytes <= memory.heapLimitBytes);
+    assert.ok(memory.externalBytes >= 0 && memory.arrayBuffersBytes >= 0);
     assert.equal(
       report.referenceResources.maximumRssBytes <= MAX_ISOLATED_CHILD_RSS,
       true,

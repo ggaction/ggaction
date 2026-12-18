@@ -1,3 +1,4 @@
+import { getHeapStatistics } from "node:v8";
 import {
   finalizeRealisticScenarioGenerationState,
   generateScenarioDescriptors,
@@ -25,10 +26,15 @@ function serializedError(error) {
 }
 
 function resourceReport() {
-  const rssBytes = process.memoryUsage().rss;
+  const { rss, heapUsed, heapTotal, external, arrayBuffers } = process.memoryUsage();
   return Object.freeze({
-    rssBytes,
-    maximumRssBytes: Math.max(rssBytes, process.resourceUsage().maxRSS * 1_024)
+    rssBytes: rss,
+    heapUsedBytes: heapUsed,
+    heapTotalBytes: heapTotal,
+    heapLimitBytes: getHeapStatistics().heap_size_limit,
+    externalBytes: external,
+    arrayBuffersBytes: arrayBuffers,
+    maximumRssBytes: Math.max(rss, process.resourceUsage().maxRSS * 1_024)
   });
 }
 

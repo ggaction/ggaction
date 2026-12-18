@@ -10,6 +10,9 @@ const childPath = fileURLToPath(new URL(
 
 const MAX_DIAGNOSTIC_OUTPUT = 8_192;
 // Leave native/parser and V8 non-heap headroom below the unchanged 448MiB RSS ceiling.
+// Only the monolithic parity reference carries all earlier datasets' results
+// across later CSV parses. Reserve another 24 MiB for its native allocations.
+const REFERENCE_OLD_SPACE_MIB = 200;
 const GENERATION_CHILD_OLD_SPACE_MIB = 224;
 const GENERATION_CHILD_SEMI_SPACE_MIB = 8;
 const DEFAULT_GENERATION_TIMEOUT = 30 * 60_000;
@@ -503,10 +506,12 @@ export function runRealisticGenerationChild(message, {
   }
   return new Promise((resolve, reject) => {
     const started = performance.now();
+    const oldSpaceMiB = message.operation === "reference"
+      ? REFERENCE_OLD_SPACE_MIB : GENERATION_CHILD_OLD_SPACE_MIB;
     const child = spawn(childPath, [], {
       execArgv: [
         "--expose-gc",
-        `--max-old-space-size=${GENERATION_CHILD_OLD_SPACE_MIB}`,
+        `--max-old-space-size=${oldSpaceMiB}`,
         `--max-semi-space-size=${GENERATION_CHILD_SEMI_SPACE_MIB}`
       ],
       serialization: "advanced",
