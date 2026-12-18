@@ -1,4 +1,4 @@
-import { hasAction } from "../../core/programActions.js";
+import { hasAction, isLibraryProgram } from "../../core/programActions.js";
 import { registerRequestRefusal } from "../../core/action.js";
 import { chooseUntargetedData } from "./dataChoice.js";
 import { currentAuthoredData } from "../../selectors/markOwners.js";
@@ -42,11 +42,29 @@ function readData(program, operation, args) {
   }
 }
 
+// Several refusal checks can try the same maker on one immutable chart.
+// Keep only its last simple request, including an unsuccessful search. An
+// editor with different fields or structured options still has to prove it.
+const arrangements = new WeakMap();
 function drawsBeside(program, operation, args) {
   const source = plain(program);
   const { id, ...written } = args;
   void id;
   const data = readData(program, operation, written);
+  if (!isLibraryProgram(source.constructor) || !Object.values(written).every(value => typeof value === "string")) {
+    return tryArrangements(source, operation, written, data);
+  }
+  let makers = arrangements.get(source);
+  if (!makers) arrangements.set(source, makers = new Map());
+  const key = JSON.stringify(Object.entries(written));
+  const previous = makers.get(operation);
+  if (previous?.key === key) return previous.result;
+  const result = tryArrangements(source, operation, written, data);
+  makers.set(operation, { key, result });
+  return result;
+}
+
+function tryArrangements(source, operation, written, data) {
   for (const options of data === undefined ? [written] : [written, { ...written, data }]) {
     for (const share of SHARES) {
       for (const position of ["right", "bottom"]) {

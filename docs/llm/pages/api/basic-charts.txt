@@ -412,7 +412,7 @@ on a single layer with a nominal X group, a linear Y measure, and no other
 encoded channel; its axes and grid stay.
 The action carries over the bar's aggregate or reuses a supplied summary.
 Call `switchCategoryMark({ to: "bar" })` on the result to switch back.
-The [working example](https://github.com/ggaction/ggaction/tree/main/examples/switch-category-mark)
+The [working example](https://github.com/ggaction/ggaction/tree/v0.0.31/examples/switch-category-mark)
 shows how the category order follows a later change of measure.
 This action requires the full program. Any other plot (colored or horizontal
 bars, a dot plot), and any other `to`, is redrawn as `switchMark` redraws it,

@@ -4,6 +4,8 @@ All notable changes to `ggaction` are recorded in this file.
 
 ## Unreleased
 
+## [0.0.31] - 2026-12-18
+
 ### Plot editing
 
 - `changeAggregate` sets the statistic of the current measure and
@@ -23,6 +25,8 @@ All notable changes to `ggaction` are recorded in this file.
 
 - A `moveRegion` session binding lets readers drag an existing selection.
   Brush previews reuse the mounted hit geometry and resolve matching item keys.
+  Selection commits and animation frames reuse unchanged hit shapes while
+  refreshing row identities and respecting the original work limits.
 - Compatible lines, areas, contours and geographic paths now move between
   shapes. Guides keep stationary edges in place. Ambiguous correspondences
   still use separate paths.
@@ -33,6 +37,14 @@ All notable changes to `ggaction` are recorded in this file.
 - A background edit preserves measured layout when the Canvas settings have
   the same values. Composed figures reuse identical size trials during one
   layout search.
+
+### Editing performance
+
+- Nested actions reuse frozen stack entries and copy fewer trace fields.
+  Repeated validation of a fully owned linear gradient reuses the first
+  successful check. Mutable input is checked on every call.
+- Repeated refusal checks on the same chart reuse the result of testing
+  an adjacent plot with the same simple options.
 
 ### Documentation and tests
 

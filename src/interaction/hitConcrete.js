@@ -1,3 +1,4 @@
+import { sameCanonicalJSON } from "../core/contentDigest.js";
 import { translateGraphicClip } from "../grammar/schemas/graphicClip.js";
 import { validateConcreteGraphicProperties } from "../grammar/schemas/concreteGraphic.js";
 import { resolveTextBounds } from "../core/textMetrics.js";
@@ -45,8 +46,19 @@ function clipGeometry(clip) {
     : { type: "path", commands: clip.commands, fillRule: clip.fillRule ?? "nonzero" };
 }
 
+function footprint(node, metrics, rootTransform, pathGeometry) {
+  const p = node.properties, edge = stroke(p);
+  const origin = transformHitPoint(rootTransform, { x: node.offset[0], y: node.offset[1] });
+  const fill = node.type === "image" || p.fill !== undefined && p.fill !== "none";
+  return { geometry: geometry(node, metrics, pathGeometry),
+    paint: { fill: node.type === "text" ? fill || edge !== null : fill,
+      stroke: node.type === "text" ? null : edge, opacity: p.opacity ?? 1 },
+    transform: [...rootTransform.slice(0, 4), origin.x, origin.y],
+    clips: [node.clip, ...(node.clips ?? [])].map(clip => ({ geometry: clipGeometry(clip), transform: rootTransform })) };
+}
+
 /** Consume validated concrete scene geometry, never semantic encodings or renderer objects. */
-export function prepareConcreteHitShape(node, metrics, rootTransform = identity, pathGeometry) {
+export function prepareConcreteHitShape(node, metrics, rootTransform = identity, pathGeometry, previous) {
   if (node.type === "weighted-blend") {
     validateConcreteGraphicProperties(node.type, node.properties);
     const asSceneClip = clip => clip.type === "path" ? clip : [clip.x, clip.y, clip.width, clip.height];
@@ -58,12 +70,10 @@ export function prepareConcreteHitShape(node, metrics, rootTransform = identity,
         clips: [...node.clips ?? [], moved(source.clip), ...source.clips.map(moved)] }, Array.isArray(metrics) ? metrics[index] : metrics, rootTransform, pathGeometry);
     }));
   }
-  const p = node.properties, edge = stroke(p);
-  const origin = transformHitPoint(rootTransform, { x: node.offset[0], y: node.offset[1] });
-  const fill = node.type === "image" || p.fill !== undefined && p.fill !== "none";
-  return prepareHitShape({ geometry: geometry(node, metrics, pathGeometry),
-    paint: { fill: node.type === "text" ? fill || edge !== null : fill,
-      stroke: node.type === "text" ? null : edge, opacity: p.opacity ?? 1 },
-    transform: [...rootTransform.slice(0, 4), origin.x, origin.y],
-    clips: [node.clip, ...(node.clips ?? [])].map(clip => ({ geometry: clipGeometry(clip), transform: rootTransform })) }, pathGeometry);
+  const input = footprint(node, metrics, rootTransform, pathGeometry);
+  // Compare the actual adapter inputs, including measured text boxes and clips.
+  // Selection paint can change without changing the painted footprint.
+  if (previous?.node.type === node.type &&
+      sameCanonicalJSON(input, footprint(previous.node, previous.metrics, rootTransform, pathGeometry))) return previous.shape;
+  return prepareHitShape(input, pathGeometry);
 }

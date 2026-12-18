@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "packageVersion": "0.0.30",
+  "packageVersion": "0.0.31",
   "constraints": [
     {
       "id": "program.canvas",

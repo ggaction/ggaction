@@ -104,15 +104,18 @@ export function createRegionPreviewSession(input, present) {
 function createSession(input, present) {
   const request = options(input, ["program"], ["bindings", "selectionPolicy", "historyLimit", "assetResolver", "hitPreparation"], "Interaction session");
   const hitPreparation = normalizeHitPreparation(request.hitPreparation);
-  const programFrame = (program, version) => prepareProgramHitFrame(program, version, undefined, hitPreparation);
-  const rebindFrame = (base, scene, version, transform) => rebindProgramHitFrame(base, scene, version, transform, hitPreparation);
-  const sampledHitFrame = (sample, version, transform) => prepareAnimationHitFrame(sample, version, transform, hitPreparation);
+  let base, displayed;
+  const programFrame = (program, version) => prepareProgramHitFrame(program, version, undefined, hitPreparation, base);
+  const rebindFrame = (base, scene, version, transform) => rebindProgramHitFrame(base, scene, version, transform, hitPreparation, displayed);
+  const sampledHitFrame = (sample, version, transform) => prepareAnimationHitFrame(sample, version, transform, hitPreparation, displayed);
   const frameBridge = frame => createHitFrameBridge(frame, hitPreparation);
   const ownScene = scene => ownHitScene(scene, hitPreparation);
   const configured = bindings(request.program, request.bindings), selectionPolicy = normalizeSelectionPolicy(request.selectionPolicy);
   const hasMoving = configured.pointers.some(({ binding }) => ["moveNode", "annotate", "navigate", "reorder"].includes(binding.type));
   const managedSelections = configured.linked.filter(link => !link.filter);
-  let program = request.program, base = programFrame(program), bridge = frameBridge(base), displayed = base;
+  let program = request.program;
+  base = displayed = programFrame(program);
+  let bridge = frameBridge(base);
   const keyboardFrames = new WeakMap();
   const keyboardFrameFor = (current, frame) => {
     if (configured.keyboard === null) return null;
@@ -317,13 +320,14 @@ function createSession(input, present) {
     if (!prepared) { const restored = clearEdgePresentation(true, true); preparation.cancel("superseded"); return outcome(restored ? "applied" : "unchanged"); }
     const prepareCommit = () => {
       // Host mount/frame changes while assets load do not invalidate an immutable
-      // candidate. Rebind its concrete geometry to the current host transform.
-      frame = rebindFrame(candidate, candidate.scene, nextInteger(bridge.getState().version), rootTransform);
+      // candidate. Recheck the prepared host frame against the current transform
+      // so an unchanged mount can keep its prepared shapes through commit.
+      frame = rebindFrame(frame, frame.scene, nextInteger(bridge.getState().version), rootTransform);
       keyboardFrameFor(prepared.program, frame);
       return () => {
         clearEdgePresentation();
         mounted?.capture?.cancel("updateProgram"); previewProgram = null; previewFrame = null;
-        if (frame.version <= bridge.getState().version) frame = rebindFrame(candidate, candidate.scene, nextInteger(bridge.getState().version), rootTransform);
+        if (frame.version <= bridge.getState().version) frame = rebindFrame(frame, frame.scene, nextInteger(bridge.getState().version), rootTransform);
         setFrame(frame, prepared.program); base = candidate; program = prepared.program;
         const releaseFrame = detachAnimationFrame();
         linkedSelections = prepared.projections; selectionRecords = reconciled.records;
@@ -372,12 +376,12 @@ function createSession(input, present) {
       throw error;
     }
     const prepareCommit = () => {
-      frame = rebindFrame(candidate, candidate.scene, nextInteger(bridge.getState().version), rootTransform);
+      frame = rebindFrame(frame, frame.scene, nextInteger(bridge.getState().version), rootTransform);
       keyboardFrameFor(entry.state.program, frame);
       return () => {
         clearEdgePresentation();
         mounted?.capture?.cancel("updateProgram"); previewProgram = null; previewFrame = null;
-        if (frame.version <= bridge.getState().version) frame = rebindFrame(candidate, candidate.scene, nextInteger(bridge.getState().version), rootTransform);
+        if (frame.version <= bridge.getState().version) frame = rebindFrame(frame, frame.scene, nextInteger(bridge.getState().version), rootTransform);
         setFrame(frame, entry.state.program); base = candidate;
         const releaseFrame = detachAnimationFrame();
         ({ program, selectionRecords, linkedSelections } = entry.state);
@@ -416,12 +420,12 @@ function createSession(input, present) {
     keyboardFrameFor(linked.program, frame);
     if (edgePresentation !== null || hasMoving && (previewProgram !== null || previewFrame !== null)) nextInteger(nextInteger(bridge.getState().version));
     const prepareCommit = tags => {
-      frame = rebindFrame(candidate, candidate.scene, nextInteger(bridge.getState().version), rootTransform);
+      frame = rebindFrame(frame, frame.scene, nextInteger(bridge.getState().version), rootTransform);
       keyboardFrameFor(linked.program, frame);
       return () => {
         clearEdgePresentation();
         mounted?.capture?.cancel("updateProgram");
-        if (frame.version <= bridge.getState().version) frame = rebindFrame(candidate, candidate.scene, nextInteger(bridge.getState().version), rootTransform);
+        if (frame.version <= bridge.getState().version) frame = rebindFrame(frame, frame.scene, nextInteger(bridge.getState().version), rootTransform);
         setFrame(frame, linked.program); base = candidate; program = linked.program; generation = nextGeneration; revision = nextRevision; lastHit = null;
         const releaseFrame = detachAnimationFrame();
         linkedSelections = linked.projections; selectionRecords = verified.records;
@@ -690,7 +694,7 @@ function createSession(input, present) {
                   frame = sampledHitFrame(result.frame, nextInteger(bridge.getState().version), transform);
                   nextInteger(nextInteger(frame.version));
                 } else if (moving && draft) {
-                  frame = rebindFrame(draft.candidate, draft.candidate.scene, nextInteger(bridge.getState().version), transform);
+                  frame = rebindFrame(draft.frame, draft.frame.scene, nextInteger(bridge.getState().version), transform);
                   nextInteger(nextInteger(frame.version));
                 } else if (navigating && token.previewed) frame = rebindFrame(token.frame, token.scene, nextInteger(bridge.getState().version), transform);
                 const frameProgram = result.frame ? program : draft?.prepared.program ?? program;

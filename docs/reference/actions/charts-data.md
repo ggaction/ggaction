@@ -4161,7 +4161,7 @@ two orientations. Omit `target` when the chart has one plot.
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.31. See [release compatibility](../../version.md).
 
 ```typescript
 changeAggregate(options: TargetedOptions<ChangeAggregateOptions>): ChartProgram;
@@ -4200,7 +4200,7 @@ Omit `target` for the current or only plot.
 
 **API layer:** user-facing.
 
-**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.31. See [release compatibility](../../version.md).
 
 ```typescript
 changeOrientation(options: TargetedOptions<ChangeOrientationOptions>): ChartProgram;

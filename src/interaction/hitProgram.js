@@ -127,8 +127,20 @@ function geoSourceResolver(budget) {
   };
 }
 
+const identityTransform = [1, 0, 0, 1, 0, 0];
+
+// Only a single authenticated frame can supply geometry. Keep rebuilding the
+// current lineage, guide identities and z order, and charge the full work.
+function previousShapes(frame, policy, transform = identityTransform) {
+  const source = hitFrameSource(frame);
+  if (!source || !(source.transform ?? source.sampleTransform).every((v, i) => Object.is(v, transform[i])) ||
+      JSON.stringify(policy) !== JSON.stringify(source.policy)) return;
+  return new Map(frame.entries.map(({ nodeKey, shape }) =>
+    [nodeKey, { shape, node: source.nodes.get(nodeKey), metrics: source.profiles.get(nodeKey) }]));
+}
+
 /** Bind existing concrete item identities to the exact scene; no rematerialization. */
-export function prepareProgramHitFrame(program, version = 0, budget, options) {
+export function prepareProgramHitFrame(program, version = 0, budget, options, previous) {
   const policy = normalizeHitPreparation(options);
   budget ??= { work: 0 };
   budget.limit = policy.maxWork;
@@ -140,6 +152,7 @@ export function prepareProgramHitFrame(program, version = 0, budget, options) {
     count += object.items?.length ?? 1;
     if (count > policy.maxSceneNodes) throw new RangeError("Hit program exceeds its item budget.");
   }
+  const prior = previousShapes(previous, policy);
   const owners = contexts(program, budget);
   const snapshot = canvasSceneSnapshot(program);
   if (snapshot.scene.nodes.length > policy.maxSceneNodes) throw new RangeError("Hit program exceeds its item budget.");
@@ -165,7 +178,7 @@ export function prepareProgramHitFrame(program, version = 0, budget, options) {
       itemMetadata = cloneAndFreeze({ itemKey, ownerId: guide.ownerId, role: guide.role,
         childPath: context.childPath, rowKeys: [], resourceRefs: [] });
     }
-    const shape = prepareConcreteHitShape(snapshot.scene.nodes[i], context.program.materializationConfigs.textMetrics, undefined, policy.pathGeometry);
+    const shape = prepareConcreteHitShape(snapshot.scene.nodes[i], context.program.materializationConfigs.textMetrics, undefined, policy.pathGeometry, prior?.get(source.nodeKey));
     spend(budget, hitShapePreparationWork(shape));
     profiles.set(source.nodeKey, context.program.materializationConfigs.textMetrics);
     entries.push(freezeOwned({ nodeKey: source.nodeKey, zIndex: i, metadata: itemMetadata, shape }));
@@ -181,7 +194,7 @@ export function prepareProgramHitFrame(program, version = 0, budget, options) {
     const context = owners.get(collection.graphicId);
     if (context) collections.set(JSON.stringify([context.childPath, context.localId]), collection);
   }
-  registerHitFrameSource(frame, { transform: [1,0,0,1,0,0], policy, profiles, placements, collections, nodeCount: count, work: budget.work - initialWork, nodes: new Map(Array.from(animationSceneRows(frame.scene, { decisions: false }), ({ node }) => [node.key, node])) });
+  registerHitFrameSource(frame, { transform: identityTransform, policy, profiles, placements, collections, nodeCount: count, work: budget.work - initialWork, nodes: new Map(Array.from(animationSceneRows(frame.scene, { decisions: false }), ({ node }) => [node.key, node])) });
   return frame;
 }
 
@@ -205,7 +218,7 @@ export function programHitOwnerCollection(base, target) {
 }
 
 /** Bind a sampled concrete frame only to the exact program's known node identities. */
-export function rebindProgramHitFrame(base, scene, version, rootTransform = [1, 0, 0, 1, 0, 0], options) {
+export function rebindProgramHitFrame(base, scene, version, rootTransform = [1, 0, 0, 1, 0, 0], options, previous) {
   const policy = normalizeHitPreparation(options);
   const source = hitFrameSource(base);
   if (source === undefined) throw new TypeError("Frame binding requires an authentic program hit frame.");
@@ -221,6 +234,7 @@ export function rebindProgramHitFrame(base, scene, version, rootTransform = [1, 
     registerHitFrameSource(frame, source);
     return frame;
   }
+  const prior = previousShapes(previous, policy, rootTransform);
   const owned = ownHitScene(scene, policy), metadata = new Map(base.entries.map(entry => [entry.nodeKey, entry.metadata]));
   const entries = [], budget = { work: 0, limit: policy.maxWork };
   for (const { node, index: zIndex } of animationSceneRows(owned, { decisions: false })) {
@@ -229,7 +243,7 @@ export function rebindProgramHitFrame(base, scene, version, rootTransform = [1, 
       throw new TypeError("Interaction frame node identity or topology is not owned by its current program.");
     }
     if (!metadata.has(node.key)) continue;
-    const shape = prepareConcreteHitShape(node, source.profiles.get(node.key), rootTransform, policy.pathGeometry);
+    const shape = prepareConcreteHitShape(node, source.profiles.get(node.key), rootTransform, policy.pathGeometry, prior?.get(node.key));
     spend(budget, hitShapePreparationWork(shape));
     entries.push(freezeOwned({ nodeKey: node.key, zIndex, metadata: metadata.get(node.key), shape }));
   }
@@ -255,7 +269,7 @@ export function currentAnimationGraphFrame(frame, program) {
   return proof.graphs === undefined ? undefined : { sample: source.sample, graphs: proof.graphs };
 }
 
-export function prepareAnimationHitFrame(sample, version = 0, rootTransform = [1, 0, 0, 1, 0, 0], options) {
+export function prepareAnimationHitFrame(sample, version = 0, rootTransform = [1, 0, 0, 1, 0, 0], options, previous) {
   const policy = normalizeHitPreparation(options);
   const proof = animationFrameProvenance(sample);
   if (proof === undefined) throw new TypeError("Animation hit requires an authentic sampled frame.");
@@ -265,10 +279,11 @@ export function prepareAnimationHitFrame(sample, version = 0, rootTransform = [1
   if (animationSceneLength(sample.scene) > policy.maxSceneNodes) throw new RangeError("Hit program exceeds its item budget.");
   const budget = { work: 0, limit: policy.maxWork }, entries = [], profiles = new Map(), counted = new Set(), geographicSources = new Map();
   spend(budget, proof.native.owners.length);
+  const prior = previousShapes(previous, policy, rootTransform);
   const authorized = new Set(proof.native.owners), geoSource = geoSourceResolver(budget);
   const baseFor = program => {
     let value = nativeBases.get(program);
-    if (value === undefined) {
+    if (value === undefined || JSON.stringify(value.source.policy.pathGeometry) !== JSON.stringify(policy.pathGeometry)) {
       const base = prepareProgramHitFrame(program, 0, budget, policy);
       value = { base, source: hitFrameSource(base), entries: new Map(base.entries.map(entry => [entry.nodeKey, entry.metadata])) };
       nativeBases.set(program, value);
@@ -314,13 +329,13 @@ export function prepareAnimationHitFrame(sample, version = 0, rootTransform = [1
     if (original.metadata === undefined) continue;
     const values = source.metrics.map(origin => resolve(origin).metrics);
     const metrics = node.type === "weighted-blend" ? values : values[0];
-    const shape = prepareConcreteHitShape(node, metrics, rootTransform, policy.pathGeometry);
+    const shape = prepareConcreteHitShape(node, metrics, rootTransform, policy.pathGeometry, prior?.get(node.key));
     spend(budget, hitShapePreparationWork(shape)); profiles.set(node.key, metrics);
     entries.push(freezeOwned({ nodeKey: node.key, zIndex, metadata: original.metadata, shape }));
     if (original.geographicSource !== undefined) geographicSources.set(original.metadata.itemKey, original.geographicSource);
   }
   const frame = freezeOwned({ scene: sample.scene, entries: freezeOwned(entries), version });
-  registerHitFrameSource(frame, { profiles, geographicSources, sample, nativeOwners: authorized, placements: baseFor(proof.native.placement).source.placements,
+  registerHitFrameSource(frame, { profiles, geographicSources, sample, sampleTransform: [...rootTransform], policy, nativeOwners: authorized, placements: baseFor(proof.native.placement).source.placements,
     nodes: new Map(Array.from(animationSceneRows(frame.scene, { decisions: false }), ({ node }) => [node.key, node])) });
   return frame;
 }

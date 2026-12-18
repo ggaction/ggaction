@@ -193,3 +193,20 @@ test("persistent traces retain Array semantics, older branches, and snapshot ide
   assert.throws(() => appendActionNodeAtPath(program.trace, [-1], leaf), /Unknown parent/);
   assert.throws(() => appendActionNodeAtPath(program.trace, null, leaf), /must be an array/);
 });
+
+test("nested traces retain immutable active paths and restored request fields", () => {
+  const action = { op: "probe", description: "Probe.", args: {} };
+  const outer = new TestProgram()._enterAction(action);
+  const inner = outer._enterAction(action);
+  assert.deepEqual(inner.actionStack.map(entry => entry.path), [[0], [0, 0]]);
+  assert.throws(() => inner.actionStack[1].path.push(3), TypeError);
+  assert.throws(() => { inner.actionStack[0].id = "changed"; }, TypeError);
+  assert.deepEqual(inner._exitAction().actionStack, outer.actionStack);
+  assert.deepEqual(outer.trace.children[0].children, []);
+  const restored = { ...outer.trace.children[0], request: { target: "original" } };
+  const leaf = createActionNode({ ...action, id: "child" });
+  const result = appendActionNodeAtPath(restored, [], leaf);
+  assert.deepEqual(result.root.request, restored.request);
+  assert.deepEqual(result.root.children, [leaf]);
+  assert.deepEqual(restored.children, []);
+});

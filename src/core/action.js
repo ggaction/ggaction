@@ -604,8 +604,13 @@ function withChildList(node, list) {
   // nonconfigurable descriptors per append force dictionary-shaped objects;
   // freezing those dominates long nested materialization traces in V8.
   // Copy data properties without evaluating the lazy children array.
-  const next = Object.fromEntries(Object.keys(node)
-    .filter(key => key !== "children").map(key => [key, node[key]]));
+  // The active branch has the same four fields at every depth. Preserve all
+  // extra fields and their order on restored and extension nodes.
+  const keys = Object.keys(node);
+  const next = keys.length === 5 && keys[0] === "id" && keys[1] === "op" &&
+    keys[2] === "description" && keys[3] === "args" && keys[4] === "children"
+    ? { id: node.id, op: node.op, description: node.description, args: node.args }
+    : Object.fromEntries(keys.filter(key => key !== "children").map(key => [key, node[key]]));
   Object.defineProperty(next, "children", { enumerable: true, get: readChildren });
   childLists.set(next, list);
   return freezeOwned(next);

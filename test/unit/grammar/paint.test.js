@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { cloneAndFreeze, freezeOwned } from "../../../src/core/immutable.js";
 
 import {
   resolveLinearGradientCoordinates,
@@ -85,4 +86,20 @@ test("rejects malformed paint shapes before rendering", () => {
   ]) {
     assert.throws(() => validateFillPaint(value), message);
   }
+});
+
+test("repeated gradient validation trusts only the complete owned paint tree", () => {
+  const owned = cloneAndFreeze(verticalPaint);
+  assert.equal(validateFillPaint(owned), owned);
+  assert.equal(validateFillPaint(owned), owned);
+  const stop = { ...owned.stops[0] };
+  const partial = freezeOwned({ ...owned, stops: freezeOwned([stop, ...owned.stops.slice(1)]) });
+  assert.equal(validateFillPaint(partial), partial);
+  stop.offset = 2;
+  assert.throws(() => validateFillPaint(partial), RangeError);
+  const caller = structuredClone(owned);
+  Object.freeze(caller);
+  validateFillPaint(caller);
+  caller.from.x = NaN;
+  assert.throws(() => validateFillPaint(caller), RangeError);
 });

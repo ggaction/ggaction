@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "packageVersion": "0.0.30",
+  "packageVersion": "0.0.31",
   "typeSource": "types/program.d.ts",
   "errorPolicy": "errors lists refusals the action itself gave to probe calls (or curated ones). For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
   "count": 393,
