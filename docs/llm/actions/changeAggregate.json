@@ -77,8 +77,8 @@
   "snippet": "program.changeAggregate({ to: \"mean\" })",
   "errors": [
     {
-      "error": "code \"missing-input\", reason \"unsupported-request\" at \"to\": changeAggregate requires a destination in \"to\".",
-      "fix": "State the option details.optionPath names, or the resource the action needs first."
+      "error": "code \"invalid-option\", reason \"required-option\" at \"to\": changeAggregate requires a destination in \"to\".",
+      "fix": "Pass one of details.candidates (to)."
     },
     {
       "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown changeAggregate option \"unknownOption\".",

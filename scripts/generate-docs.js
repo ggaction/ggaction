@@ -1,8 +1,7 @@
 // One entry for every generated documentation artifact, run in one process in
 // dependency order: `node scripts/generate-docs.js` writes them, and
 // `node scripts/generate-docs.js --check` reports every stale one in one pass.
-// Chart images (`docs:images`) and the LLM bundle (`docs:llms`) have no check
-// mode of their own; their freshness is tested by test/docs.
+// The chart image generator has no check mode. Its freshness is tested by test/docs.
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -31,7 +30,7 @@ const STEPS = [
   step("docs:search", "./generate-doc-search-index.js", m => m.generateDocSearchIndex({ check })),
   step("docs:images", "./generate-doc-images.js", m => check ? undefined : m.generateDocImages()),
   step("docs:machine", "./generate-doc-machine-artifacts.js", m => m.generateDocMachineArtifacts({ check })),
-  step("docs:llms", "./generate-llm-docs.js", m => check ? undefined : m.generateFullLlmDocumentation())
+  step("docs:llms", "./generate-llm-docs.js", m => m.generateFullLlmDocumentation({ check }))
 ];
 
 /** The generation steps in the order they run. */

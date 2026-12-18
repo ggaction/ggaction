@@ -6,8 +6,8 @@
   "artifacts": [
     {
       "path": "actions.json",
-      "sha256": "7d0bc0b270ebad87708b39a0ca56ce5713ddebfc76322182cc9748dc1ad6fcf4",
-      "bytes": 1496631
+      "sha256": "d9553e5f9697b2dd2f0126eafd1f334897d6c39dc5f482ac36a59204f79f1c4a",
+      "bytes": 1496533
     },
     {
       "path": "mcp-resources.json",
@@ -46,7 +46,7 @@
       "count": 393,
       "path": "llm/actions.json",
       "bytes": 112146,
-      "sha256": "7c9efd43331b6a88a80bca78db3652fb14eef4b744d8e5623b7fb2f61363ce6d"
+      "sha256": "3488de9048ecc32d8f5fc8ee8fc724e8299e1e7156719b59616978f4eeeb2df2"
     },
     "types": {
       "count": 1126,
