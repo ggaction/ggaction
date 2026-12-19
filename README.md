@@ -2,6 +2,12 @@
 
 [![npm version](https://img.shields.io/npm/v/ggaction.svg)](https://www.npmjs.com/package/ggaction) [![CI](https://github.com/ggaction/ggaction/actions/workflows/ci.yml/badge.svg)](https://github.com/ggaction/ggaction/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/ggaction.svg)](./LICENSE) [![documentation](https://img.shields.io/badge/docs-ggaction.github.io-2563eb)](https://ggaction.github.io/ggaction/)
 
+> **Try ggaction in action**
+>
+> [Visualization Autocomplete](https://vis.autocomplete.studio/) suggests each
+> step as you build a chart. Watch the generated ggaction code update in real
+> time. No account required.
+
 ### A grammar for how charts are made.
 
 Most visualization grammars describe a finished chart. **ggaction** represents chart authoring itself as an immutable, traceable sequence of graphical actions.
@@ -15,6 +21,9 @@ Build, inspect, select, and revise charts one meaningful action at a time.
 Every frame is rendered from an immutable `ChartProgram`. This is the paper’s Nightingale rose-plot authoring sequence: create the chart, encode mortality and cause, adjust sector spacing, add the title, and change the palette.
 
 ## Quick start
+
+Want to try it before installing? Open [Visualization Autocomplete](https://vis.autocomplete.studio/)
+and pick a recommendation to see how it changes both the chart and the code.
 
 Install the current public release:
 
